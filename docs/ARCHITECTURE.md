@@ -144,7 +144,10 @@ is a feature the port added that serves both clients in one shape, listed so the
 in one place. A declaration is `clients = { ... }` on the row, the event row, the column or the
 seed list; `C.FEATURE_CLIENTS` (`core/Constants.lua`) names the Retail-only features DW-FP10 and
 DW-FP11 gate, and `C.FEATURE` holds each one's `ForClient` answer, read once. A default only a
-Retail-only feature reads is added on Retail alone (`defaults/Profile.lua`, DW-FP21).
+Retail-only feature reads is added on Retail alone (`defaults/Profile.lua`, DW-FP21). The table
+stays in this hub as clients-§4 asks, though it is most of Module Map's length and keeps the hub
+over documentation-§3's roughly 400 lines; [WowAddonStandards#19](https://github.com/tusharsaxena/WowAddonStandards/issues/19)
+tracks that conflict between the two rules.
 
 The two class lists are seed data, LibKa0s-Verdict-1.0's `VerdictClassData.lua` since the Item
 Search split (vendored at `libs/LibKa0s/`), and their seed contract is LibKa0s's since LibKa0s#109:
@@ -368,159 +371,19 @@ General page's last tab, Keybindings, is LibKa0s's `O.KeybindingsTab` over it (o
 ## Event Subscriptions
 
 Every game event is declared in `NS.FEATURE_EVENTS` and registered through
-`NS.SafeRegisterEvent`, so `OnEnable` and the stand-up register exactly that list and the
-stand-down unregisters it. (Compact mode's Filters menu is LibKa0s-Widgets' shared menu, whose own
-`GLOBAL_MOUSE_DOWN` listener closes it on a press outside it; the addon registers none for it,
-`modules/CompactChrome.lua`.) Two
-modules may declare the same event: AceEvent keeps one handler per event, so such an event is
-registered once, on `DW:OnSharedFeatureEvent`, which calls each declared handler in row order (the
-TOC order of the modules). Each handler runs under `pcall`, so one that raises never skips the
-rest: its error is an `Init` debug line, and the first error is raised once every handler has run,
-the way the client's own registrant dispatch and AceAddon's errorCollector behave. `NS.FeatureEventNames()` is the declared list with each event once.
-`NS.DeliverEvent(event, ...)`, beside the dispatcher in `core/DropWatcher.lua`, is the simulator's
-replay of the same `NS.FEATURE_EVENTS` rows (`NS.Sim:Fire` and `NS.Sim:DeliverForCleanup` call it):
-it skips an event listed in `NS.rejectedEvents`, as the client never delivers one it rejected at
-registration, calls each declared handler in row order under `pcall`, writes a raise as a `SIM`
-debug line and never rethrows it (the deliberate difference from the live dispatcher), and answers
-how many handlers it called.
-
-| Event | Handler | Why |
-|---|---|---|
-| `PLAYER_REGEN_DISABLED` | `DW.OnCombatStart`, then `DW.OnInspectCombatEvent`, then `DW.OnToastCombatStart` (through `DW:OnSharedFeatureEvent`) | ends test mode; re-runs the window's show decision; hands the combat edge to `modules/Restrictions.lua`; then parks the inspect queue (`modules/Inspect.lua`); then, unless `toast.inCombat`, holds the toast: the shell's `Hold` takes every toast on screen down and puts them back at the head of its queue, in order (`modules/Toast.lua`) |
-| `PLAYER_REGEN_ENABLED` | `DW.OnCombatEnd`, then `DW.OnVerdictEvent`, then `DW.OnCollectRegenEvent`, then `DW.OnInspectCombatEvent`, then `DW.OnToastCombatEnd` (the same) | re-runs the window's show decision; hands the combat edge to `modules/Restrictions.lua`; then the verdict engine arms the gear rebuild a bag event deferred in combat (`core/VerdictSetup.lua`, LibKa0s-Verdict-1.0's gear); then (since DW-CAT3) arms the collection re-read for the live collectibles still at `collectUnknown`, whose protected answer may read now (`modules/CollectFeed.lua`); then resumes the inspect queue (`modules/Inspect.lua`); then shows the toast combat held, the shell's `Release` (`modules/Toast.lua`) |
-| `ADDON_RESTRICTION_STATE_CHANGED` | `DW.OnRestrictionEvent` | records the type's state as a hint and re-reads the restrictions (`modules/Restrictions.lua`); sends `RestrictionChanged` on a change |
-| `PLAYER_ENTERING_WORLD` | `DW.OnSimWorldEvent`, then `DW.OnSessionWorldEvent`, then `DW.OnSituationEvent`, then `DW.OnInspectWorldEvent`, then `DW.OnPendingWorldEvent`, then `DW.OnPendingWhere`, then `DW.OnRetentionWorldEvent`, then `DW.OnRestoreWorldEvent`, then `DW.OnAutoAskWorldEvent` (through `DW:OnSharedFeatureEvent`) | ends a running simulation when the real client is now inside an instance or in a group (`modules/Sim.lua`, read past the seam); then (since DW-Q0) an initial login starts the session now, a reload keeps it (`modules/Session.lua`, `char.session.start`); then re-classifies the situation (`modules/Situations.lua`); sends `SituationChanged` on a change; then, inside an instance, arms the inspect warm-up (`modules/Inspect.lua`); then (since DW-FP14) rebuilds the open group-loot rolls from the client, every encounter's open drops and your open roll popups, never opening a drop twice (`modules/Pending.lua`, Forever port design §5.2); then (since DW-FP18) expires each pending master-loot item seen in another instance (`modules/PendingML.lua`); then (since DW-A5) the first one of the session arms the History's prune by age five seconds later on a cancelable timer the stand-down takes back (`modules/HistoryRetention.lua`); then (since DW-Q0) the first one of a load that says `isReloadingUi` rebuilds the Drops tab from this session's History entries (`modules/FeedRestore.lua`); then (since DW-62) ends auto-ask's encounter hold when no Encounter restriction is left in force, so a player who left mid-fight is not held for good, or, while it is still in force, lets its later lifting (`RestrictionChanged`) end the hold (`modules/AutoAsk.lua`) |
-| `ZONE_CHANGED_NEW_AREA` | `DW.OnSimWorldEvent`, then `DW.OnSituationEvent`, then `DW.OnAutoAskWorldEvent` (through `DW:OnSharedFeatureEvent`) | the simulation's automatic stop and the situation, as above; then auto-ask's encounter hold, as above |
-| `CHALLENGE_MODE_START` | `DW.OnSituationEvent`, then `DW.OnFeedRunStart`, then `DW.OnCompactRunStart` (through `DW:OnSharedFeatureEvent`) | Retail only (`clients = { "retail" }`, DW-FP09: WoW Forever has no keystones): the same (a keystone started); then opens the run's drop group (`modules/LootFeed.lua`); then (since DW-C0) clears compact mode's completed-key latch and its grace timer (`modules/WindowCompact.lua`) |
-| `CHALLENGE_MODE_COMPLETED` | `DW.OnSituationEvent`, then `DW.OnFeedRunEnd`, then `DW.OnAskFlushEvent`, then `DW.OnCompactRunEnd` (the same) | Retail only (`clients = { "retail" }`, DW-FP09): the same (a keystone ended); then keeps the run's group open while you stay in its instance, else 120 seconds, for the chest and a late bonus roll (feedback-20); then re-reads the restrictions and flushes the queued asks when chat may be sent (`modules/Asks.lua`); then (since DW-C0) arms compact mode's grace timer: 120 seconds later the run override ends (a hidden window lets go at once, a shown one when next hidden) and the situation is latched, since a completed key still reads as mythicPlus until the player leaves (`modules/WindowCompact.lua`) |
-| `GROUP_ROSTER_UPDATE` | `DW.OnSimWorldEvent`, then `DW.OnSituationEvent`, then `DW.OnRosterEvent`, then `DW.OnInspectRosterEvent`, then `DW.OnPendingRoster`, then `DW.OnAskRosterEvent`, then `DW.OnAutoAskRosterEvent`, then `DW.OnRollsPanelRosterEvent` (through `DW:OnSharedFeatureEvent`) | the simulation's automatic stop (joining a real group ends it); then the situation (solo and open-world group turn on it); then re-reads the group's members (`modules/Roster.lua`), and on a change its sinks grow the open group's roster and its History group's (`modules/GroupRoster.lua`); then drops the inspect entries of members who left and arms the inspect warm-up (`modules/Inspect.lua`); then (since DW-FP18), out of a group, expires every pending master-loot item (`modules/PendingML.lua`); then cancels the asks queued to members who left, and the queued announces once you are out of a group (`modules/Asks.lua`); then cancels the waiting automatic asks to looters who left (`modules/AutoAsk.lua`); then (RX-28) repaints a shown Rolls panel, so a group growing into a raid folds it at once (`modules/RollsPanel.lua`) |
-| `PLAYER_DIFFICULTY_CHANGED` | `DW.OnSituationEvent` | the same |
-| `SPELL_TEXT_UPDATE` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | (since TT-1) a spell's text arrived: every cached item whose use spell it is and whose use text came back empty (`useSpellLoading`, not loaded yet) reads its use text, tier-token flag, made slot and category again (the engine's facts cache); a drop of such an item already waits for the spell through `ItemFacts.Request` |
-| `TRANSMOG_COLLECTION_UPDATED` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | Retail only (`clients = { "retail" }`, the engine's `C.FEATURE_CLIENTS.transmog`, DW-FP10: WoW Forever has no transmog): re-reads whether each cached item's appearance is collected, then arms the engine's collection re-read, whose `"collection"` change runs the feed's pass, so a live cosmetic's verdict follows (`modules/CollectFeed.lua`) |
-| `NEW_MOUNT_ADDED`, `NEW_PET_ADDED`, `NEW_TOY_ADDED`, `NEW_RECIPE_LEARNED`, `SKILL_LINES_CHANGED` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | (since DW-CAT3) a mount, pet, toy or recipe learned, or a profession gained or lost: arms the engine's one 0.5-second timer, so a burst reads once; it re-reads the cached collectibles and tells the host, whose `"collection"` change re-judges each live collectible whose verdict moved through `LootFeed.Refresh(rec, "collection")`, which sends `DropUpdated(id, "collection")` (`modules/CollectFeed.lua`); the stand-down cancels the timer. `PET_JOURNAL_LIST_UPDATE` is not used: it fires too often |
-| `PLAYER_EQUIPMENT_CHANGED` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | arms the engine's throttled gear rebuild (LibKa0s-Verdict-1.0's `VerdictGear.lua`); its `"gear"` change sends `GearChanged` when the snapshot moved |
-| `BAG_UPDATE_DELAYED` | `DW.OnVerdictEvent`, then `DW.OnTradeTimerEvent` (through `DW:OnSharedFeatureEvent`) | the same (a better item may have entered or left the bags), except in combat, where it is noted for the combat's end (the combat check is the engine host's `deferWhile`, `core/VerdictSetup.lua`, a check of `NS.Restrictions.InCombat`); a bag-only rebuild keeps the worn slots whose link stayed and reads no worn tooltip; then asks for the trade timer's scan of your own drops' bag items, at most one per 2 seconds (`modules/TradeTimer.lua`) |
-| `PLAYER_SPECIALIZATION_CHANGED` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | Retail only (`clients = { "retail" }`): the same, for your own unit only (another member's spec change is ignored) |
-| `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | WoW Forever only (`clients = { "forever" }`, DW-FP05): a talent change is the spec change there (the talent trees are the specs), so it arms the same rebuild, which re-reads your top talent tree (the engine's own `PlayerTalentTree` read, LibKa0s-Verdict-1.0's `lib.Reads`) |
-| `PLAYER_LEVEL_UP` | `DW.OnVerdictEvent` (core/VerdictSetup.lua: the verdict engine's row, handed to its instance) | WoW Forever only (`clients = { "forever" }`, DW-FP09): a level gained moves what you can wear (plate or mail from level 40), so it arms the same rebuild, which re-reads your level once the throttle runs |
-| `CHAT_MSG_LOOT` | `DW.OnChatMsgLoot` | parses the line (`modules/LootParser.lua`), counts it, and hands a receipt to the feed's sink (`modules/LootFeed.lua`) |
-| `INSPECT_READY` | `DW.OnInspectReadyEvent` | reads the inspected member's slots and spec after 0.15s, for the job in flight or any other group member (`modules/Inspect.lua`); sends `InspectDone` when the job ends |
-| `UNIT_INVENTORY_CHANGED` | `DW.OnInspectInventoryEvent` | marks a group member's inspect read stale and re-queues it as a warm-up job (`modules/Inspect.lua`) |
-| `ENCOUNTER_START` | `DW.OnFeedEncounterStart`, then `DW.OnAutoAskEncounterStart` (through `DW:OnSharedFeatureEvent`) | the encounter in progress, which names the group of the drops that follow (`modules/LootFeed.lua`); then holds the waiting automatic asks until it ends (`modules/AutoAsk.lua`) |
-| `ENCOUNTER_END` | `DW.OnFeedEncounterEnd`, then `DW.OnAskFlushEvent`, then `DW.OnAutoAskEncounterEnd` (through `DW:OnSharedFeatureEvent`) | a kill keeps the encounter's group open 120 seconds for its loot; a wipe closes it; then re-reads the restrictions and flushes the queued asks when chat may be sent (`modules/Asks.lua`); then makes every waiting automatic ask due its delay after now (`modules/AutoAsk.lua`) |
-| `ENCOUNTER_LOOT_RECEIVED` | `DW.OnFeedEncounterLoot` | a drop reported by the encounter, with its encounter id; merged with the chat line of the same drop, the more complete of the two links kept (ui spec §0) |
-| `LOOT_CLOSED` | `DW.OnTradeTimerEvent` | asks for the trade timer's scan: the items just looted are in the bags (`modules/TradeTimer.lua`) |
-| `LOOT_HISTORY_UPDATE_ENCOUNTER` | `DW.OnPendingEncounter` | both clients (since DW-FP14): walks the encounter's drops (`Compat.LootHistoryDropsFor`) and opens each open one that passes the feed's pre-looter gates (`NS.FeedFilter.PassesForMe` through `LootFeed.GateFor`, design §11.1) as a pending roll item (`modules/Pending.lua`); sends `PendingChanged(id, "open")` |
-| `LOOT_HISTORY_UPDATE_DROP` | `DW.OnPendingDrop` | both clients (the feed's until DW-FP14): re-reads one drop's roll table (`Compat.LootHistoryRolls`, `core/CompatLoot.lua`). A changed table of an open item sends `PendingChanged(id, "rolls")` once; a winner hands the final table to the feed (`LootFeed.OnLootHistoryDrop` with `roll` and `pendingKey`: the `history` source, taken once, merged with the other reports, the most complete link kept, `rec.roll` kept) and closes the item (`PendingChanged(id, "closed")`); everyone passing keeps the item 60 s, then closes it, with nothing in the feed; a drop with a winner and no item goes to the feed as before |
-| `LOOT_HISTORY_CLEAR_HISTORY` | `DW.OnPendingClear` | both clients (since DW-FP14): drops the pending store's live key mapping and detaches every open roll item from its `encounterID:dropKey` (a reused key never resolves the wrong drop); a detached item, or an open item whose drop the history no longer answers, expires on the next tick |
-| `START_LOOT_ROLL`, `CANCEL_LOOT_ROLL` | `DW.OnPendingStartRoll`, then `DW.OnRollPopupStart`; `DW.OnPendingCancelRoll`, then `DW.OnRollPopupCancel` (through `DW:OnSharedFeatureEvent`) | both clients (since DW-FP14): your own roll popup (`Compat.LootRollInfo`) claims the oldest unclaimed open item of its item ID (`Pending.ForRoll`, for the popup mark, design §7), and lets it go when canceled; then (since DW-FP20) the popup mark reads the popup's item, judges it for you and caches it by rollID, drawing a simulated roll on a stand-in of its own, stacked above the last (since RX-07; test mode's sample rolls too, since RX-22), and drops it when canceled (`modules/RollPopup.lua`) |
-| `LOOT_READY`, `LOOT_OPENED` | `DW.OnPendingLootReady`, `DW.OnPendingLootOpened` | both clients (since DW-FP18; on Retail master loot is Guild Master Loot only): under master loot (`Compat.LootMethod`, `core/CompatLoot.lua`) and when you are not the master looter, holds each loot-window slot (`Compat.LootSlots`) at or above the group's loot threshold (`Compat.LootThreshold`: `GetLootThreshold`, else 2, Uncommon; rolls UX RX-03, not `MasterLootQualityThreshold`, which only gates Blizzard's distribution-confirm popup) that passes the feed's pre-looter gates as a pending `ml` item keyed `sourceGUID:itemID` (`modules/PendingML.lua`); a re-opened corpse adds nothing. A chat or encounter receipt for that item inside 600 s assigns it (the drop carries `pendingKey` and `askedML`); it expires at 900 s |
-| `PARTY_LOOT_METHOD_CHANGED` | `DW.OnPendingLootMethod` | both clients (since DW-FP18): made master looter, your pending `ml` items expire (nothing is pending for the master looter) |
-| `TRADE_SHOW` | `DW.OnHistoryTradeShow` | a trade opened: its partner (`UnitCharacterName("NPC")`: the whole name on WoW Forever) and the window's items are read (`modules/History.lua`, through `core/Compat.lua`) |
-| `TRADE_PLAYER_ITEM_CHANGED`, `TRADE_TARGET_ITEM_CHANGED` | `DW.OnHistoryTradeItems` | the items moved: re-read, and any both-accepted state is off |
-| `TRADE_ACCEPT_UPDATE` | `DW.OnHistoryTradeAccept` | either side accepted: the items are read once more and kept as the offer, since they are gone by the end |
-| `TRADE_CLOSED` | `DW.OnHistoryTradeClosed` | the window closed, completed or not: the trade waits `CLOSED_GRACE` (5) seconds for its "Trade complete."; alone it is a cancel or a failure and completes nothing. The client's second `TRADE_CLOSED` changes nothing |
-| `EJ_LOOT_DATA_RECIEVED` (the client's spelling) | `DW.OnSimPoolLoot` | Retail only (`clients = C.FEATURE_CLIENTS.journalPool`, DW-FP10: WoW Forever disables the journal, and its pool is your own gear): a journal entry loaded: every item-pool build waiting for its data (a simulation's, or test mode's since DW-84) reads the journal again once the burst settles (`modules/SimPool.lua`); with no build waiting it does nothing |
-| `UI_INFO_MESSAGE` | `DW.OnHistoryInfoMessage` | the client's "Trade complete." (`Compat.IsTradeCompleteMessage`), before the close or within the grace after it, completes the trade: the offer's items you got mark the matching drops `received`, the items you gave your own `tradedAway`; sends `HistoryChanged`. Any other message, or no trade, returns at once |
-| `UI_SCALE_CHANGED`, `DISPLAY_SIZE_CHANGED` | `DW.OnIconScaleEvent` | the client's UI scale or display size moved every pixel: each item button made so far whose effective scale changed re-snaps its icon edge to one physical pixel (`NS.IconStyle.Resnap`, `modules/IconStyle.lua`; the window's and the toast's Scale rows call it too, R5-ICON) |
-
-AceDB's `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` callbacks are setup and stay up
-while disabled. Events the client refuses are kept in `NS.rejectedEvents` and reported by the
-`[Init]` summary and the diagnostics report.
-
-### The simulator on LibKa0s-Sim-1.0
-
-The simulator is LibKa0s-Sim-1.0 hosting DropWatcher's scenarios, world providers, event drivers,
-restriction model and nine verbs (DW-02..DW-04, LibKa0s#54). The library owns the answer seam, the
-session and its two-phase stop, the timeline's step machine, the `/dw sim` grammar and the step
-panel; it reaches this addon's handlers only through `NS.DeliverEvent` above. The host contract
-(LibKa0s `docs/api/Sim/version-2.3.10.3-docs.md`, *The host contract (H1–H10)*; the standard's
-preview-mode, *The in-game simulator*) binds this addon, and each obligation is met here:
-
-| | Obligation | Where DropWatcher meets it |
-|---|---|---|
-| H1 | Every simulated client read and outward action is a Compat member, or a read of the verdict instance's `v.R`, read at call time; senders and actions are guarded | `NS.Compat` routing (`core/Compat.lua`, `CompatWorld.lua`, `CompatItem.lua`) and `Sim:Cover` over `NS.VerdictEngine.R` (`core/VerdictSetup.lua`, LibKa0s#111); the chat sender, the inspect calls and the trade action in `core/SimSetup.lua`'s `GUARDED`; `test_sim_e2e`'s scan fails a module that names a world global the simulator answers |
-| H2 | `Sim:NewSeam` straight after the Compat files, `Sim:Cover` over the verdict instance's reads before `modules/Sim*.lua` register, and `Unwrapped()` empty | `core/SimSetup.lua`'s TOC slot right after `core/CompatCollect.lua` (the last of the compat family), under a LOAD-BEARING comment; `core/VerdictSetup.lua` (ahead of `modules/Sim.lua` in the TOC) covers `v.R` right after `V:New(host)`, and a provider keyed by a cover-only read (`modules/SimWorld.lua`'s `BagItemLevelQuality`) raises at load without it; `test_sim_e2e` asserts `NS.SimSeam:Unwrapped()` empty and every `v.R` read but `PlayerRole` and the pure keys in `Keys()` |
-| H3 | One `deliver` with the client's handler set and order | `NS.DeliverEvent` (`core/DropWatcher.lua`, this section above): the `NS.FEATURE_EVENTS` rows in order, `NS.rejectedEvents` skipped |
-| H4 | Session-only storage for every saved write the capture path reaches, and a before/after test | `History.LogFor` (`modules/History.lua`) gives a simulated drop or trade the session's log, never `global.history`; `test_sim_core`'s `sim history` cases hold the saved history untouched |
-| H5 | `refusal` covers stood-down, test mode and the world rules | `NS.SimHost.Refusal` (`modules/Sim.lua`): stood down, test mode, combat, an instance, a real group; test mode refuses while a simulation runs (`Test mode is not available while a simulation runs.`) |
-| H6 | `Stop("standDown")` is the first stand-down step | `modules/Sim.lua` puts `NS.Sim:Stop("standDown")` first in `NS.STAND_DOWN` (it loads before every other module that adds one); the automatic stops say `group` and `instance` with their own lines |
-| H7 | One Slash-1.0 feature-verb row, slash-only | the `sim` row in `settings/Slash.lua` calling `NS.Sim:RunVerb`; no key binding. Not slash-only any more: since LibKa0s v1.85.0 the launcher menu's Sim mode entry (`isSimMode` / `toggleSim`, `core/LauncherSetup.lua`; SG-RV) and Master controls' Sim mode box (R6-SIM) run that same verb through `NS.ToggleSim` (`core/DropWatcher.lua`), so a click prints what `/dw sim` or `/dw sim stop` prints; since R7-SIM the pair reads "panel shown or running" and an untick also closes the panel |
-| H8 | A marker while a session runs, a diagnostics section and a debug tag | the cyan simulation strip docked under the title bar (`f.simBanner`, `modules/Window.lua`; DW-10), the Rolls panel's own sim strip under its title band (`simStrip`, `modules/RollsPanel.lua`; RX-21), the `SIM` title text while minimized or with no strip (`modules/WindowTitleBar.lua`, `SIM` in compact), the footer's `Simulating: <situation> · n members` line (`modules/WindowFooter.lua`), the `sim` diagnostics section (`modules/Diagnostics.lua`) and the `SIM` debug tag (the descriptor's `debug` sink) |
-| H9 | The degradation stub, with surface parity | the seam stub in `core/SimSetup.lua` and the session stub in `modules/Sim.lua`; `test_surface_parity` holds both to the live surface |
-| H10 | The panel position is session-only | the descriptor's `panel` (`modules/SimPanel.lua`) carries no `store`; migration 9 (`core/Database.lua`) retired the old `profile.simPanel` point, and `schema.md` names the position session-only |
-
-The pool also keeps the journal's drops that are not gear, by item kind (`NS.SimPool.Extras`: the
-tier tokens, mounts, pets, toys, recipes and cosmetics), so a loot burst draws one line in eight from
-them and `/dw sim drop <kind> [player|me]` sends one item of a named kind (`NS.SimEvents.Drop`); a
-kind the journal lists none of falls back to `NS.SimPool.COLLECTIBLE_SAMPLES`, curated ids that ship
-empty until each is checked in the client (issue #13, DW-CAT6, smoke check COLL-8). Test mode's sixth
-boss draws its item-kind samples the same way (`NS.TestMode.Source`).
-
-**Sample characters (preview-mode, *Sample characters*; LibKa0s#87, AD-87-DW).** Test mode's people
-follow the collection's convention: every name a capitalized `Sample` or `Mock` word, never a real
-player's or realm's, one word on Retail (on your realm) and `First Surname` on WoW Forever, never
-localized. Its five protagonists (`NS.TestData.SAMPLE_KEYS`: Samplehunter, Sampleblade, Mockflame,
-Samplemender and Mockshield) are LibKa0s-Sim-1.0's `Sim.Sample(client)`, with the library's class and
-spec (Retail's specID, Forever's talent tree). Since LibKa0s v1.113.0 (LibKa0s#104, FB2-DW-01; the
-convention's rule 6 retired) every other named person is the library's too: the nineteen members
-that fill the raids keep their slot's class and spec, and each is the first person of that class in
-`Sim.SampleCrowd(client, CROWD_MAX, NS.TestData.CROWD_SEED)` (seed 1), the alt (`NS.TestData.ALT`)
-the crowd's next Warlock. Members are keyed by their GUID's number (`m01` is `Player-0-0000T001`),
-never by a name. Without the library nobody is named: each member is the placeholder `Member<NN>`.
-The simulator's group and the raid's rollers (`modules/SimRoster.lua`, `R.Crowd`) are the session's
-seeded crowd: the group its first rows, the raiders the rows past it. `test_sample_names` holds the
-addon's own code (outside `tests/`, `libs/` and `docs/`) to no `Sample`/`Mock` name of its own.
+`NS.SafeRegisterEvent`, so `OnEnable` and the stand-up register exactly that list and the stand-down
+unregisters it; an event two modules declare is registered once, on `DW:OnSharedFeatureEvent`, which
+calls each handler in TOC order under `pcall`. The simulator replays the same rows through
+`NS.DeliverEvent`. The event table (every event, its handlers in order and why), the dispatcher's
+error rule and the simulator's host contract (H1-H10) spilled to
+[`data-flow.md`](data-flow.md#event-subscriptions) (documentation-§3).
 
 ## Tooltip placement
 
-Every tooltip the addon places itself goes through `LibKa0s-Tooltip-1.0` (LibKa0s#92, AD-92-DW;
-WowAddonStandards standalone-windows, *Tooltip placement*), by where the hovered element sits and
-never by where the pointer is. `modules/RowTooltip.lua` is the one seam onto it; `Window.AttachTooltip`
-(`modules/Window.lua`) owns `GameTooltip` at `ANCHOR_NONE`, fills it, shows it, then places it by the
-widget's class:
-
-- **Body** (no `place`): a table row and every cell, button and item icon in it, a group header, a
-  column label, a compact card, the detail cards' lines and chips, the History card's actions, the
-  Pending box, the Offer panel's candidate rows, column labels and item header, the Rolls panel's
-  roller rows, folded lines and item headers, the toast and a roll popup's side card.
-  `RowTooltip.Place` calls `PlaceBeside` on the row the element sits in (its nearest ancestor marked
-  `tipRow`, else the element) with the **window group** `RowTooltip.GroupOf` builds: the outermost
-  frame under UIParent and every frame it names in `tipDocks` (the Offer panel `offer`, the Rolls
-  panel `rolls`) that is docked beside it. The tooltip opens outside the group's right edge, else its
-  left, top level with the row, 2 px off; a docked panel's own rows prefer its side away from the
-  window; with room on neither side it is attached above the row. A **window** row's tooltip first
-  tries flush beside the window alone (the same rule over the window's own edges) and keeps that spot
-  unless it would overlap a shown docked panel (`RowTooltip.FlushOverlaps`), so a tooltip from a row
-  below a short Rolls panel sits against the window rather than beyond the panel (AF-DW-TIP, a
-  documented deviation below). The item tooltips (`WindowGroup`'s
-  item buttons and the Rolls panel's item headers) take the same path, so their comparison tooltips
-  open further out on the same side.
-- **Chrome** (`place = "chrome"`): the title bar's controls, mode word, badge and new-drops chip; the
-  TEST and SIM strips on the window, the Offer panel and the Rolls panel; the tabs; every filter-bar
-  control (the compact Filters button included); the footer's left line and its marks; the Offer
-  panel's footer note and Announce mark; the Edit message box's Send and Cancel (a modal's controls).
-  `RowTooltip.PlaceChrome` calls `PlaceAttached`: centered on the control, 2 px above it, below only
-  without room above.
-- **The Insights charts**: `NS.ChartsHost()` (`core/ChartsSetup.lua`) keeps the library's default
-  tooltip and names `host.group` (Charts minor 2) as `RowTooltip.WindowGroup`, so a mark's tooltip
-  opens beside the window and its docked panels through `ctx:PlaceTip`.
-
-When the library is absent or a geometry read is not a plain number, both paths attach the tooltip
-centered above the element (`BOTTOM` on its `TOP`, 2 px), never at the pointer and never at a corner.
-No addon file names `ANCHOR_CURSOR`, a corner anchor or `GetCursorPosition` for a tooltip
-(`tests/test_tooltip_placement.lua` holds the source to it).
-
-**Left out, and why** (standalone-windows, *What it does not bind*):
-
-| Tooltip | Who places it | Why it stays |
-|---|---|---|
-| Every tooltip on the Settings pages (`settings/*.lua`, the library's Options widgets through `h.AttachTooltip`) | LibKa0s-Options-1.0 | Settings canvas pages: options-ui governs them |
-| The minimap button's tooltip | LibKa0s-Launcher (`PlaceLauncher`, Launcher minor 11) on LibDBIcon-1.0's button | The library's launcher placer (launcher-§7); no host code |
-| A LibDataBroker display's bar tooltip (Titan Panel, ChocolateBar) | The display | The display draws the frame and places the tooltip |
-| The History row menu's entries (`NS.ContextMenu`, `{ cursor = true }`) and every other client `MenuUtil` menu | The client's menu system, or LibKa0s-Widgets' menu | A menu the client draws (its entries' tooltips are `MenuUtil`'s); the library's own menus are the library's to place. The menu opening at the pointer is a menu, not a tooltip |
-| The library's own windows (debug console, perf, sim and step panels, skin picker, icon browser, Copy window, dropdown menus, drag handles) | LibKa0s, since v1.105.0 | A window the library draws is the library's to move |
-| The game's own tooltips over Blizzard frames (the group-loot roll frame the popup's side card sits beside) | The client | Blizzard's frames; the addon writes no lines onto them |
+Every tooltip the addon places goes through `LibKa0s-Tooltip-1.0`, by where the hovered element
+sits and never by where the pointer is (`modules/RowTooltip.lua`, `Window.AttachTooltip`). The body
+and chrome rules, the Insights charts, the fallback and the tooltips left out are in
+[`skins.md`](skins.md#tooltip-placement); its one deviation is in *Documented deviations* below.
 
 ## Frame layering
 
@@ -543,143 +406,12 @@ long line never covers it or takes its clicks. No frame changes strata at runtim
 
 ## Skins
 
-The window and every surface around it are painted from the skin the player picks (LibKa0s-Skin-1.0,
-skinning-§4): `core/SkinSetup.lua` registers the owner `DropWatcher` with its owner tokens (`dw.*`) and
-publishes the facade `NS.Skin`. No look value is typed at a call site (anti-pattern #107): a color is
-read from a library or owner token, a face from the skin, the monospace glyphs from `font.mono`. Under
-Ka0s Default each is the pixel the addon drew before skins. The drop tables' tones keep their shape,
-`NS.Constants.TONE[key]`, refilled from the tokens `C.TONE_TOKEN` names at load and first on every skin
-switch; what the addon paints itself at build goes through `NS.SkinPaint`, which repaints it on a switch,
-and the window, the Offer panel and every toast on screen repaint on `NS.Skin.OnLooksChanged`.
-`tests/test_skin_chrome.lua` pins the chrome. The kit gates typed colors and textures (`test_skin_values`) and proves each declared surface changes on a skin switch (`test_skin_switch`, `tests/skin_switch_facts.lua`).
-
-- **The choice.** The player picks on Settings → General → **Skin**, the library's own tab
-  (`O.AppearanceTab` over `NS.SkinChoice` / `NS.WriteSkinChoice`, `settings/Panel.lua`): the skin
-  source (the Ka0s skins, or EllesmereUI's when it can skin this addon), the skin, the Font and
-  texture overrides, the Font outline (`skin.outline`, LibKa0s v1.82.0: HUD text only by default since
-  v1.83.0, all text or off, applied with `Skin:SetOutline`) and the Scope (Ignore settings panel, Ignore fonts). The eight `skin.*` rows are
-  `skipRender` rows of the one seam, so `/dw get|set` reaches the same values, and a pick calls
-  `Skin:SetChoice` first: the repaint is live, with no reload. A profile switch, copy or reset applies
-  the incoming profile's skin, scope, overrides and outline (`reloadProfile`). `tests/test_skin_setup.lua`,
-  `tests/test_skin_outline.lua` and `tests/test_skin_settings.lua` pin the seam and the rows.
-- **The HUD.** Drop Watcher's HUD is the item icon's border (Window › Icons). While **Use the skin's
-  border** (`icons.borderStyleFromSkin`, the composer's `fromSkin = "icon"`, on by default) is on,
-  the border's style and thickness are the skin's icon border family (`icon.borderStyle`,
-  `icon.borderSize`); every skin's is Solid 1px since LibKa0s v1.85.0's R3-FIX. The thickness is
-  physical pixels at the button's effective scale (`NS.Compat.PixelFactor`, as the library's
-  `S.IconBorder`), re-snapped on a Scale row's write and on `UI_SCALE_CHANGED` and `DISPLAY_SIZE_CHANGED` (`NS.IconStyle.Resnap`), and its color is a window's `icon.outline` (Ka0s Default's #4D4D57), the toast's
-  icon alone keeping the HUD's `icon.border` (`WG.ItemButton`'s `hud`; R5-ICON, the library's icon
-  rule in its docs/api). Show border and the zoom stay the player's. Migration step 10 (`NS.ResetIconBorderToSkin`) turned the companion on once per stored
-  profile (the rollout's O2) and kept the stored style. `tests/test_skin_hud.lua`.
-- **The colors and the shadow (FS-DW-FLIP, causes D4, D5, D6; the owner's rulings of 2026-11-01).** A
-  *Use the skin's ...* companion, on by default, stands in front of each stored value:
-  `icons.borderColorFromSkin` (`icon.outline` in a window, `icon.border` on the toast, R5-ICON), `glow.<g>.colorFromSkin` (`dw.glowMain`,
-  `dw.glowOffSpec`) and `window.tableFontShadowFromSkin` (`dw.tableShadow`). A class or quality color
-  comes first and has no companion. The three owner tokens keep this addon's pixels under Ka0s
-  Default, whose `glow.color` is gold and whose `hud.shadow` is none. Every shipped skin answers one
-  `glow.color`, `sem.warband` and `icon.border` today, so the border's color and the glows move only
-  once, leaving Ka0s Default; the shadow varies by skin. Migration step 11
-  (`NS.ResetProfileToSkin`, `Skin.FollowOnce`) moves stored profiles once, recorded per profile in
-  `skin.fullSkinReset`. `tests/test_skin_flip.lua`.
-- **The row washes clear the library's floors (AD-82-DW, LibKa0s#82 and #84).** LibKa0s v1.105.0 raised
-  Ka0s Default's rows (stripe white .08, hover gold .16, selection gold .26) and seven skins'
-  `icon.hot`. This addon defines no `*.hot` owner token, and its fallback copy's `icon.hot` and
-  `list.stripe` are the library's (held by `test_surface_parity`). Its one list alias, `dw.rowOpen`
-  (an expanded row's or card's wash, following `list.hover`), kept its own gold .08 under Ka0s
-  Default, which then stood 7 L* off the window and no further than a striped row; its default is
-  now gold .16, Ka0s Default's `list.hover`, which stands 12 or more off the window and 3 or more
-  off a striped row, as the library's floors ask. `tests/test_skin_setup.lua`. From SD-SK-DW (the
-  owner's U-18 of 2026-11-20) `dw.rowOpen` follows the skin's selection, `list.sel`, Ka0s Default's
-  gold .26, so an open row stands apart from a hovered one in every skin (ruling Q2, skinning-§4).
-- **The Edit message box's typed text follows the skin (SD-SK-DW, the owner's U-19 of 2026-11-20).**
-  Its EditBox takes the skin's body face through `S.Font` (Ignore fonts gives chat's `ChatFontNormal`
-  back) and the skin's `input.text` color, repainted on a switch. Until then it kept chat's face
-  (the rollout's call D6, a lead's call the owner overturned).
-- **The window's own surfaces (FS-DW-FIX, causes A1, L4, L8, L9).** The flat button is `S.Button`,
-  its box remapped to `dw.btnBg` and `dw.btnBorder`; the library does not reach `b.label` or `b.art`,
-  which carry a state tone (decision D1), so `NS.WindowTitleBar.PaintButtonLook` draws an untoned one
-  in `btn.text`, `btn.hover` and `btn.icon`. The detail boxes are `S.Card`, the tabs `S.Tab` (decision
-  D11 reversed: they gain the skin's backing, and an idle label reads `tab.text`), the column heads
-  `S.SortHeaderBar`, the title bar `S.TitleBar` with `place` (the one `title.bg`
-  layer: the window's `S.Shell` takes `noTopBar`), and a row takes `list.hover` through `S.ListRow`,
-  from a cell or an item button inside it too (`NS.WindowRows.WashRowOf`). Without the
-  library the tabs keep their text roles and underline. `tests/test_skin_host.lua`.
-- **Headers on the band (R5-WIN, LibKa0s v1.85.0's `S.Band` and `S.Header`).** Every window's header
-  sits on the title band S.Shell lays, flush inside the edge at its inset (`win.borderSize` in from
-  a flat edge, else 1) and `title.height` high, as Ka0s Loot History's. The main window's title bar
-  takes the band's rect (`S.Header` `bars`), so its title, mode words, lock button (RX-08, in the
-  right-hand cluster since RX-14), badge and controls, anchored to the bar at y 0, sit on the band's
-  middle; minimized, the window is the band and its two edges. The Offer panel and the Edit message
-  box keep the band S.Shell draws, put their title (by `title.align`) and their title-bar marks
-  (settings and close, the Edit message box's close alone; AD-86-DW) on it through `S.Header`, and start their content `POPOVER_TOP` (36) down. The detail card is an expanded row
-  with no header, and the toast opts out of the band. Without the library the builders' own anchors
-  stand. `tests/test_header_band.lua`.
-- **The first-run picker.** `NS.MaybeShowSkinPicker` shows the library's picker (`O.SkinPicker`)
-  while the profile's `skin.pickerSeen` is false: two seconds after login, at a stand-up, and after a
-  profile event; never while stood down, and a start in combat waits for combat's end. Its preview
-  is test mode (`spec.preview`, LibKa0s OptionsSkinPicker 11, round 6): shown with the window hidden
-  and test mode off, the picker turns test mode on through `NS.SetTestMode`, the seam `/dw test`, the
-  launcher and the Master controls checkbox share; its eye toggles it (lit on, dimmed off); every
-  close (Apply, Apply to all, the gear, the close control, Escape, `NS.HideSkinPicker`) puts back what
-  the picker and the eye moved, and test mode's end closes the window only if its start opened it. A
-  window already shown, or test mode already on, is left alone. Its gear opens General → Skin. Its title is the library's "Choose a
-  skin", the addon's name on its own line above the dropdown (LibKa0s v1.81.0). Only the player's
-  close writes `pickerSeen`. `/dw skin` (`NS.RunSkinVerb`, `O.SkinVerb`) opens it on demand, whatever
-  `pickerSeen` says. `tests/test_skin_picker.lua`, `tests/test_skin_verb.lua`.
-- **The settings panel.** Every AceGUI widget the pages acquire themselves is painted for this owner
-  (`NS.SkinPaintAce`, restored on release), the Situations table's session-held cells repaint on a
-  switch, and the Profiles page paints the tree AceConfigDialog draws (`NS.SkinPaintAceTree`).
-  Nothing in the panel is painted while Ignore settings panel is on (a new profile's default): the
-  cells go back stock, and the table's own headers, labels and stripes read `NS.SkinPanelColor`, which
-  answers the Ka0s Default value while the panel is ignored.
-- **What Ka0s Default changes.** Ka0s Default keeps every color, but three things look new under it:
-  every string reads in Prototype (the library's Ka0s Default face since LibKa0s v1.82.0; Oxanium before) instead of Friz Quadrata, the title
-  bar wears the shell's darker band, and the four scroll bars are the library's corridor and flat
-  knob instead of the stock art (the rollout's DropWatcher calls D3 and D2). The smoke checks in `smoke-tests.md` → Skins say so.
-- **Fonts, outline and widths (LibKa0s v1.82.0, the default moved in v1.83.0).** Window text is
-  unoutlined by default (*HUD text only*, D-10); the Skin tab's Font outline (`skin.outline`) puts it
-  on all text (*All text*) or takes it off everywhere (*Off*), and a stored mode stays. Every string outside the drop tables takes the skin's face and flags through `S.Font` /
-  `S.Text`, its color from the skin's tokens and the verdict tones, and the verdict glyphs the mono
-  role, which the skin never outlines. The drop tables' text is the one font setting (D-07, the lead's
-  ruling on DW-01's review): Window › Layout › Tables carries the library's composed font block
-  (`H.FontGroup` with `fromSkin` and `flagsFromSkin`, `settings/ComposedRows.lua`): Font
-  (`window.tableFont`, read only while Use the skin's font, `window.tableFontFromSkin`, is off), Font
-  size (`window.fontSize`, 0 Default as before), Font color and Use class color
-  (`window.tableFontColor`, `window.tableFontClassColor`, with Use the skin's color,
-  `window.tableFontColorFromSkin`, the composer's from LibKa0s v1.108.0), Font flags (`window.tableFontFlags`, From
-  skin by default, resolved by `S.FontFlags(v, "window")` through the Font outline; a picked flag wins)
-  and Font shadow (`window.tableFontShadow`, with Use the skin's shadow). `NS.WindowRows` draws it on
-  both tabs and both layouts through `S.HudFont`: one named font object per string (a 12.0.7 client
-  draws a font object's shadow, not a runtime one),
-  the color on the tables' plain text only (`WR.SetTone`; verdicts, qualities and classes keep theirs),
-  read as the skin's plain color while Use the skin's color is on, so the defaults keep the look the
-  tables had (`tests/test_table_font.lua`; migration step 14 turned the companion off once where a
-  profile stored a pick, so it still draws). The glyphs keep their face and flags and take the size. No
-  flag was stored before the block, so none migrates; and the addon draws no HUD text, so
-  `S.HudFontSize` (D-09) reaches nothing. Each skin's
-  body and title sizes are the library's, measured so every skin's text is as wide as Ka0s Default's.
-- **Characters every face draws.** `tests/test_locale.lua` runs the kit's display-glyph guard
-  (`T.assertDisplayGlyphs`, kit revision 45): a string outside the safe set fails unless it is drawn
-  in the mono role and marked `glyph: mono` (the verdict glyphs ▲ ≈ ▼ and ⊘).
-
-### Intentional exceptions
-
-What stays out of the skin, each for its reason (the literal gate's allow-list carries the chat ones):
-
-| What | Why |
-|---|---|
-| Chat output: the `[DW]` prefix, the command highlights, debug ON / OFF, the schema validator's errors | printed into the client's chat frame, not a frame this addon draws |
-| `NS.GroupRoster.Colored`'s escape format | it writes the color its caller hands it (a token's, a class's) |
-| The four secondary stats' name colors (`C.TONE.stat*`) | identity by hue: each stat is told from the others by its color |
-| The upgrade glows' default colors (`C.TONE.glowMain`, `glowOffSpec`) | Ka0s Default's values of `dw.glowMain` and `dw.glowOffSpec`, and of the swatches a player sees with the companion off; the two hues mean main spec against off-spec |
-| Item quality and class colors | game meaning; a quality reads the skin's `q.*` (Ka0s Default's are the client's own colors byte for byte since LibKa0s v1.81.0), and a quality the schema does not name the client's |
-| GameTooltip's frame, StaticPopups, the launcher's button and menu | Blizzard or third-party frames (skinning-§7); the tooltip LINES this addon writes take skin colors |
-| The icon border's `IS.SOLID_EDGE` (WHITE8X8) and `IS.BORDER_FALLBACK` (UI-Tooltip-Border) in `modules/IconStyle.lua` | LibSharedMedia key resolution for the border's edge file, not a color: what a style name draws when LSM has no path for it |
-
-The resize grips are not on this list: every one, the main window's and the four tool windows', is
-LibKa0s's grip given this addon as its skin owner (Core minor 14, `opts.owner`), so it follows the
-skin's `icon.grip`, tinted under a skin that sets it and the client's own art under Ka0s Default and
-WoW Default.
+The window and every surface around it are painted from the skin the player picks
+(LibKa0s-Skin-1.0, skinning-§4): `core/SkinSetup.lua` registers the owner `DropWatcher` with its
+`dw.*` owner tokens and publishes `NS.Skin`, and no look value is typed at a call site. The choice,
+the HUD border, the colors and shadow companions, the row washes, the window's surfaces, the header
+band, the first-run picker, the settings panel, fonts and the intentional exceptions are in
+[`skins.md`](skins.md#skins).
 
 ## Taint Notes
 
@@ -790,7 +522,7 @@ checkpointed plan) and `docs/investigations/`.
 | `module-map.md` | Every non-vendored file, its responsibility, and the TOC load order (the verdict engine's seam `core/VerdictSetup.lua` and its views `core/VerdictViews.lua`, the off-spec look `modules/OffSpecCells.lua`, the upgrade glow `modules/Glow.lua` and every item icon's look `modules/IconStyle.lua`) |
 | `schema.md` | The SavedVariables shape, every default, and the migration path |
 | `settings-panel.md` | The `Page \| Covers` table and the page → tab → row tree |
-| `data-flow.md` | The loot pipeline end to end, then each stage: a setting written, the show decision, the repaints, the feed, inspecting, the trade timer, the sends, the history, the Insights tab, the toast and auto-ask, and the off-spec verdict with its tones and ask precedence, Can't use and Trade's Can't use in dim red, and the upgrade glow |
+| `data-flow.md` | The loot pipeline end to end, then each stage (and, last, Event Subscriptions: every game event with its handlers, and the simulator's host contract): a setting written, the show decision, the repaints, the feed, inspecting, the trade timer, the sends, the history, the Insights tab, the toast and auto-ask, and the off-spec verdict with its tones and ask precedence, Can't use and Trade's Can't use in dim red, and the upgrade glow |
 | `common-tasks.md` | Recipes for the changes made most often here |
 
 ### Conditional (documentation-§3, Tier 2)
@@ -826,6 +558,7 @@ checkpointed plan) and `docs/investigations/`.
 | `design-readings.md` | How the code reads every case the design spec leaves open, module by module (linked from `known-limitations.md`) |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the enum-literal and skill-line flavors (`retail` on `wow`, `forever` on `wowf`; the class lists' are LibKa0s's `retail-classes` and `forever-classes`), `tools/seeds/seeds.py`'s steps, the precedent a ruling follows and the gate |
 | `forever-probes.md` | The WoW Forever port's in-game probe sheet: each open read of the port's design and research, a line to type and what to read (linked from `smoke-tests.md` and `known-limitations.md`) |
+| `skins.md` | Skins and Tooltip placement, spilled from this hub (documentation-§3): every surface the skin paints, the Skin tab's rows, the HUD border, the companions, fonts, the intentional exceptions, and where every tooltip opens |
 
 ## Documented deviations
 
