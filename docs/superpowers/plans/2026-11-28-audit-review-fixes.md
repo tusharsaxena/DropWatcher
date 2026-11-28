@@ -14,7 +14,7 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 |---|---|---|---|---|
 | U | File upstream issues; relabel DW#19 | U-1, U-3, U-4, U-5, U-6, F-005, DRW-18 | done: WAS#18 (U-1), #19 (U-4), #20 (U-5), #21 (U-6); LibKa0s#112 (U-3), #113 (F-005); DW#19 relabeled | n/a |
 | A1 | Docs and metadata: TOC comments, README keybinding sentence, compat count, §17 re-check note, README-H1 register row, `.pkgmeta`, v1.120.0 re-vendor bundle | DRW-12, -14, -07, -11, -13, -17, -16 | done | 30ffc3a |
-| A2 | Hub split: Event Subscriptions -> data-flow.md, Skins + Tooltip placement -> docs/skins.md, map registered, anchors fixed | DRW-03 | todo | |
+| A2 | Hub split: Event Subscriptions -> data-flow.md, Skins + Tooltip placement -> docs/skins.md, map registered, anchors fixed | DRW-03 | done | 9ad5a2f |
 | B1 | Skin notice: no timer, held flag, two tests | F-001 | todo | |
 | B2 | `NS.Rethrowable` at the seven rethrow sites, test names the handler | F-003 | todo | |
 | B3 | Refusal wording, localized fallback, Preview refuses collectibles, two tests | F-004 | todo | |
