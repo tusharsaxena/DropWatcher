@@ -89,6 +89,11 @@ and the window, the Offer panel and every toast on screen repaint on `NS.Skin.On
   skin", the addon's name on its own line above the dropdown (LibKa0s v1.81.0). Only the player's
   close writes `pickerSeen`. `/dw skin` (`NS.RunSkinVerb`, `O.SkinVerb`) opens it on demand, whatever
   `pickerSeen` says. `tests/test_skin_picker.lua`, `tests/test_skin_verb.lua`.
+- **The skin notice.** `NS.MaybeShowSkinNotice` asks the library's account-wide notice
+  (`O.SkinNotice`, `db.global.skinNotice`). A notice the library refuses in combat is held, with no
+  timer, for the `PLAYER_REGEN_ENABLED` edge (`NS.SkinPickerCombatEnd`), which asks again; the
+  stand-down (`NS.HideSkinPicker`) drops the hold, so a disabled addon has nothing armed (review
+  2026-11-28-2 F-001). `tests/test_skin_picker.lua`.
 - **The settings panel.** Every AceGUI widget the pages acquire themselves is painted for this owner
   (`NS.SkinPaintAce`, restored on release), the Situations table's session-held cells repaint on a
   switch, and the Profiles page paints the tree AceConfigDialog draws (`NS.SkinPaintAceTree`).

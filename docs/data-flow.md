@@ -769,7 +769,9 @@ ENCOUNTER_START / ENCOUNTER_END, CHALLENGE_MODE_START / COMPLETED ─> the group
 A collectible is feed-only: no Ask (WindowCells' No action, `Messaging.AskTemplate` nil, so no
 transmog ask for a cosmetic either), no toast and so no auto-ask (`Toast.Qualifies`: `collectible`),
 no Offer panel (`OfferPanel.Open` nil; `/dw offer` says why), no Announce or Offer request
-(`Asks.Request` refuses `collectible`), not in Post my tradeables (`FB.IsTradeableMine`), no Retry
+(`Asks.Request` refuses `collectible`, and since review 2026-11-28-2 F-004 so does `Asks.Preview`, the
+Edit message box's; chat words it `Collectibles are judged for you alone.`, and a refusal with no words of
+its own prints one localized line, its raw key to the debug log only), not in Post my tradeables (`FB.IsTradeableMine`), no Retry
 inspect (the detail card's is grayed; `NS.RetryInspect` prints why), no glow (its verdict is never
 `upgrade`). A tier token is gear and is not refused.
 
