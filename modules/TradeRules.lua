@@ -24,7 +24,7 @@ local _, NS = ...
 --
 -- WoW Forever (Forever port design §4.6): its one rule, `soulbound` (`bopOnly`), answers every drop
 -- the bind checks did not (anything not BoE) `no soulbound`, basis `bind`: a looted Bind on Pickup
--- item is soulbound there, with no trade window, so LootFeed.FoldTimer passes it through untouched.
+-- item is soulbound there, with no trade window, so FeedJudge.FoldTimer passes it through untouched.
 -- The rule names are the client's own (C.TRADE_RULE_NAMES): a Retail rule is no override there.
 --
 -- It NEVER THROWS: garbage in answers `unknown` with a reason, and the public entry point runs

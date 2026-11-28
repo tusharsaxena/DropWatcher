@@ -236,7 +236,7 @@ priority) only while its trade estimate is not `no`, and asked for when it moves
 trade estimate is made again over time: one shared ticker every 30 seconds
 (`NS.LootFeed.TRADE_SWEEP`), alive while a group drop's trade is not `no`, turns a drop past its
 rule's window `no expired`, and each `TradeTimerTick` re-estimates your own drops, whose estimate
-folds in the trade timer (`LootFeed.FoldTimer`: `yes` with the `timer` basis and `expiresAt`
+folds in the trade timer (`FeedJudge.FoldTimer`: `yes` with the `timer` basis and `expiresAt`
 while the countdown is live, `no expired` once it is gone; a bind answer and a BoE entry keep the
 rule's). A moved estimate sends `DropUpdated(id, "trade")`. A pending score is retried five times, one
 second apart, on one shared timer, and a drop that used them up keeps its answer. Each feed keeps

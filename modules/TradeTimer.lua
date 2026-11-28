@@ -9,7 +9,7 @@ local _, NS = ...
 -- seconds; `expired` is true once the window has passed, and when the tooltip of a bind-on-pickup
 -- item carries no trade-time line at all (an upgrade you cannot trade, or a window already gone):
 -- spec §7.4's `no expired`. `hadWindow` is set once a read finds the line, so an entry expired
--- without it never had a window: the game took the item as an upgrade for you (LootFeed.FoldTimer
+-- without it never had a window: the game took the item as an upgrade for you (FeedJudge.FoldTimer
 -- says so rather than `the window has passed`). A BoE drop never carries that line and has no window: its entry is
 -- `permanent` (no countdown, never expired, never live). The bind is the drop's item facts'
 -- (`rec.facts.bindType`, C.TRADE_BOE_BIND). `warned` is set once the item has warned. Entries are
@@ -45,7 +45,7 @@ local _, NS = ...
 -- NS.Constants.FEATURE.tradeTimer is false (TT.Initialized) the scan still matches your drops to
 -- their bag items (the feed reads their exact level, quality and link from them), but no tooltip
 -- is read: every entry is `permanent`, as a BoE's is, so no entry is ever live, the ticker never
--- starts, nothing warns and LootFeed.FoldTimer folds nothing in.
+-- starts, nothing warns and FeedJudge.FoldTimer folds nothing in.
 
 NS.TradeTimer = NS.TradeTimer or {}
 local TT = NS.TradeTimer

@@ -216,7 +216,7 @@ test("perf: a capture of Receive alone observes evaluate and quality.gate inside
     local NS, _, m = T.enableAddon()
     m.addItem(CACHED, band())
     local b = captured(NS, function() NS.LootFeed.Add(CACHED) end)
-    -- red under: Note("evaluate", ms) with no parent in modules/LootFeed.lua
+    -- red under: Note("evaluate", ms) with no parent in modules/FeedJudge.lua
     assertEqual(b.evaluate.observedWithin, "feed.add")
     assertEqual(b["quality.gate"].observedWithin, "feed.add")
     assertTrue(not b.evaluate.observedMixed and not b["quality.gate"].observedMixed, "never at top level")

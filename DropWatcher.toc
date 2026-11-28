@@ -267,15 +267,29 @@ modules\LootParser.lua
 # last slot read. NS.Roster, NS.ItemFacts, NS.Restrictions and NS.Situations (above) are read at
 # call time.
 modules\Inspect.lua
+# LOAD-BEARING: publishes NS.FeedJudge, the feed's judge (your verdict, the gates' context, the
+# looter's side and the trade estimate; DRW-19, peeled out of modules\LootFeed.lua), which
+# modules\LootFeed.lua and modules\FeedRejudge.lua (below) take at load. Takes NS.Constants and
+# NS.Perf (core\, above) at load; NS.LootFeed and NS.TradeTimer (below), and the modules above, are
+# read at call time.
+modules\FeedJudge.lua
 # LOAD-BEARING: adds its sink to NS.LootParser (modules\LootParser.lua, above) at load, and appends
 # its rows to NS.FEATURE_EVENTS after other files' on shared events: CHALLENGE_MODE_START and
 # CHALLENGE_MODE_COMPLETED after modules\Situations.lua's, so the situation is fresh, and
 # ENCOUNTER_START / ENCOUNTER_END before modules\Asks.lua's and modules\AutoAsk.lua's (below); its
-# NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of the modules above. Publishes
-# NS.LootFeed, the feed orchestrator; registers its InspectDone, GearChanged and TradeTimerTick
-# receivers on a NS.Bus target and takes NS.Perf as a load-time upvalue at load. Every module above,
-# and NS.TradeTimer and NS.Window (below), are read at call time.
+# NS.STAND_DOWN step runs in TOC order, after those of the modules above. Publishes NS.LootFeed, the
+# feed orchestrator; takes NS.FeedJudge (modules\FeedJudge.lua, above) and NS.Perf as load-time
+# upvalues at load. Every module above, and NS.TradeTimer and NS.Window (below), are read at call
+# time.
 modules\LootFeed.lua
+# LOAD-BEARING: takes NS.LootFeed (modules\LootFeed.lua, above) at load and adds the feed's re-judge
+# path to it (the score retry, the trade sweep, the inspect, gear, bag-item and refresh re-judges;
+# DRW-19, peeled out of modules\LootFeed.lua), and NS.FeedJudge (above) at load; registers its
+# InspectDone, GearChanged and TradeTimerTick receivers on a NS.Bus target at load, directly after
+# the feed so they keep the feed's place among the receivers; its NS.STAND_DOWN / NS.STAND_UP steps
+# run in TOC order, directly after modules\LootFeed.lua's. NS.TradeTimer (below) and the modules
+# above are read at call time.
+modules\FeedRejudge.lua
 # LOAD-BEARING: appends its PLAYER_ENTERING_WORLD row to NS.FEATURE_EVENTS after
 # modules\Situations.lua's, so the situation its gates read is fresh when a reload rebuilds the open
 # rolls, and its LOOT_HISTORY_UPDATE_DROP row in place of the feed's; its NS.STAND_DOWN / NS.STAND_UP

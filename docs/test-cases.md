@@ -1762,7 +1762,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (58)
+### test_feed.lua (59)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1822,6 +1822,7 @@ Total.
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
+- feed: the judge and the re-judge path are their own modules, and the feed stays under its split point
 
 ### test_pending.lua (18)
 
@@ -3099,7 +3100,7 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 34 |
-| test_feed.lua | 58 |
+| test_feed.lua | 59 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3155,4 +3156,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2608** |
+| **Total** | **2609** |

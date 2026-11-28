@@ -92,7 +92,8 @@ one-line responsibility and why its position is load-bearing or conventional is 
   reads (`GearQualities.lua`), the group-side judging (`Inspect.lua`, which calls the same kernel
   with another player's candidate); the item lists' one writer (`ItemLists.lua`: Always watch and
   Never watch, which the panel and the CLI share); the edges that read the client; the feed that orchestrates
-  them, with its counts, rosters, places and recorders, and beside it the store of drops seen but
+  them, with its judge and its re-judge path (`FeedJudge.lua`, `FeedRejudge.lua`, DRW-19), its
+  counts, rosters, places and recorders, and beside it the store of drops seen but
   not yet assigned (`Pending.lua`: open group-loot rolls, and `PendingML.lua`'s master-loot drops
   awaiting the master looter, drawn by the Drops tab's Rolling now section, `WindowPending.lua`,
   over the pure `RollCells.lua`, with your verdict marked on Blizzard's own roll popup,
