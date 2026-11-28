@@ -15,12 +15,12 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 | U | File upstream issues; relabel DW#19 | U-1, U-3, U-4, U-5, U-6, F-005, DRW-18 | done: WAS#18 (U-1), #19 (U-4), #20 (U-5), #21 (U-6); LibKa0s#112 (U-3), #113 (F-005); DW#19 relabeled | n/a |
 | A1 | Docs and metadata: TOC comments, README keybinding sentence, compat count, §17 re-check note, README-H1 register row, `.pkgmeta`, v1.120.0 re-vendor bundle | DRW-12, -14, -07, -11, -13, -17, -16 | done | 30ffc3a |
 | A2 | Hub split: Event Subscriptions -> data-flow.md, Skins + Tooltip placement -> docs/skins.md, map registered, anchors fixed | DRW-03 | done | 9ad5a2f |
-| B1 | Skin notice: no timer, held flag, two tests | F-001 | todo | |
+| B1 | Skin notice: no timer, held flag, two tests | F-001 | done | 68f2eb8 |
 | B2 | `NS.Rethrowable` at the seven rethrow sites, test names the handler | F-003 | done | ea292a9 |
-| B3 | Refusal wording, localized fallback, Preview refuses collectibles, two tests | F-004 | todo | |
+| B3 | Refusal wording, localized fallback, Preview refuses collectibles, two tests | F-004 | done | 77567f7 |
 | B4 | Disabled suite step 5 captures F_on; stand-in popup SetToplevel + test | DRW-04, DRW-15 | done | d247938 |
 | B5 | Golden suite: kernel half and fixture table dropped, view tests added | F-002 | done | ff8d5bb |
-| C1 | Split `modules/LootFeed.lua` below its trigger (TOC, load-order test, docs) | DRW-19 | todo | |
+| C1 | Split `modules/LootFeed.lua` below its trigger (TOC, load-order test, docs) | DRW-19 | done | e938c31 |
 | C2 | Split `tests/test_test_mode.lua` | DRW-19 | done | 879b721 |
 | D1 | Close-out: docs sync, automated-test bundle + RESULTS.md with watch-list rulings, gate, push | DRW-10, DRW-19 | needs re-run (reopened: 5229ed1 ran ahead of B1, B3, C1, whose work is staged but not committed; bundle 20261129-002956 is dirty at 39942db and measured no commit. Re-run the battery on a clean tree after B1, B3, C1 land; the new bundle and RESULTS row replace 20261129-002956 as the current record) | 5229ed1 (superseded) |
 | G | Owner go-ahead, merge, cleanup (branch, stashes, worktrees) | | todo | |
