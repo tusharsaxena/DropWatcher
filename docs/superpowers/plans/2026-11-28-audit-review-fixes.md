@@ -22,5 +22,5 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 | B5 | Golden suite: kernel half and fixture table dropped, view tests added | F-002 | done | ff8d5bb |
 | C1 | Split `modules/LootFeed.lua` below its trigger (TOC, load-order test, docs) | DRW-19 | todo | |
 | C2 | Split `tests/test_test_mode.lua` | DRW-19 | done | 879b721 |
-| D1 | Close-out: docs sync, automated-test bundle + RESULTS.md with watch-list rulings, gate, push | DRW-10, DRW-19 | todo | |
+| D1 | Close-out: docs sync, automated-test bundle + RESULTS.md with watch-list rulings, gate, push | DRW-10, DRW-19 | done (bundle 20261129-002956 measured the staged B1, B3, C1 work; not pushed) | 5229ed1 |
 | G | Owner go-ahead, merge, cleanup (branch, stashes, worktrees) | | todo | |
