@@ -1,15 +1,13 @@
--- tests/test_verdict_golden.lua — the golden verdict suite (Item Search split plan, task A1): TODAY'S
--- "my verdict on this item" engine, pinned on both kit profiles through its current public seams
--- alone, over the plain-data table in tests/fixtures/verdict_golden.lua (its header holds the
--- shape). The library's own golden suite ports the same table unchanged (plan tasks B1, B2), so a
--- move that changes one verdict fails on one side or the other.
+-- tests/test_verdict_golden.lua — the golden verdict suite (Item Search split plan, task A1), Drop
+-- Watcher's read half alone (audit-review fixes plan, task B5, review F-002): "my verdict on this
+-- item" pinned end to end through this addon's own seams, over the plain-data table in
+-- tests/fixtures/verdict_golden.lua (its header holds the shape).
 --
--- The kernel half (`cases`) runs NS.Evaluate.Evaluate, or NS.Collectibles.Verdict, on an instance
--- with the case's class list installed (pure code over it, on either profile), the scorer built
--- from the case's data (a table of scores, or NS.Scoring.WeightsScorer). The read half (`me`) seeds
--- the mock's client, reads the link through NS.ItemFacts.Get and judges it through
--- NS.LootFeed.JudgeMe, your gear from NS.Gear.Snapshot, the scorer from NS.Scoring.Scorer; each
--- such case runs on its own client's profile and is a declared skip on the other.
+-- Each case seeds the mock's client, reads the link through NS.ItemFacts.Get and judges it through
+-- NS.LootFeed.JudgeMe, your gear from NS.Gear.Snapshot, the scorer from NS.Scoring.Scorer; it runs
+-- on its own client's profile and is a declared skip on the other. The kernel's verdicts on plain
+-- facts are LibKa0s-Verdict-1.0's, pinned by the library's own golden suite (testing-§8); what this
+-- addon's views add over the kernel is pinned in tests/test_verdict_setup.lua.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -35,79 +33,17 @@ local function expectFields(got, want, label)
 end
 
 local function check(res, expect, label)
-    if expect.none then
-        assertEqual(res, nil, label .. ": no verdict")
-        return
-    end
     assertTrue(type(res) == "table", label .. ": a verdict")
     assertEqual(res.verdict, expect.verdict, label .. ": verdict")
     assertEqual(table.concat(reasonKeys(res), ","), table.concat(expect.reasonKeys or {}, ","), label .. ": reasons")
     expectFields(res, expect.fields, label)
-    for key, detail in pairs(expect.details or {}) do
-        local found
-        for _, r in ipairs(res.reasons) do if r.key == key then found = r.detail end end
-        assertEqual(found, detail, label .. ": " .. key .. " detail")
-    end
     if expect.offSpec then
         assertTrue(type(res.offSpec) == "table", label .. ": an off-spec part")
         expectFields(res.offSpec, expect.offSpec, label .. ".offSpec")
     end
 end
 
--- ── the kernel half ─────────────────────────────────────────────────────────────────────────
-
--- One instance per class list, the list installed (as test_evaluate does).
-local kernels = {}
-local function kernel(client)
-    if not kernels[client] then
-        local NS = T.newAddon()
-        NS.ClassData.Install(NS.ClassData.LISTS[client])
-        kernels[client] = NS
-    end
-    return kernels[client]
-end
-
-local function scorerOf(NS, spec)
-    if spec == nil then return nil end
-    if spec.kind == "table" then
-        return function(f) return type(f) == "table" and spec.scores[f.itemID] or nil end
-    end
-    if spec.kind == "weights" then return NS.Scoring.WeightsScorer(spec.weights) end
-    error("unknown scorer kind " .. tostring(spec.kind))
-end
-
-local function optsOf(NS, data)
-    local out = {}
-    for k, v in pairs(data or {}) do out[k] = v end
-    out.scorer = scorerOf(NS, data and data.scorer)
-    return out
-end
-
-local function candidateOf(data)
-    if type(data) ~= "table" then return data end
-    local out = {}
-    for k, v in pairs(data) do out[k] = v end
-    if type(data.offSpecGear) == "table" then
-        local map = data.offSpecGear
-        out.offSpecGear = function(specID) return map[specID] end
-    end
-    return out
-end
-
-for _, case in ipairs(GOLDEN.cases) do
-    test("golden kernel: " .. case.name, function()
-        local NS = kernel(case.client)
-        local res
-        if case.via == "collect" then
-            res = NS.Collectibles.Verdict(case.facts, case.forced == true)
-        else
-            res = NS.Evaluate.Evaluate(case.facts, candidateOf(case.candidate), optsOf(NS, case.opts))
-        end
-        check(res, case.expect, case.name)
-    end, case.profile and skipFor(case.profile) or nil)
-end
-
--- ── the read half ───────────────────────────────────────────────────────────────────────────
+-- ── the cases ───────────────────────────────────────────────────────────────────────────────
 
 -- A Pawn fake (test_scoring's shape): ready, an item's data for any link, the drop's upgrade list
 -- `upgrades[link]` (nil: not read yet) and an item's value `values[scale][link]`.

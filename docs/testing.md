@@ -405,8 +405,8 @@ bind on pickup flag, the seam wrapping every member, and no other file naming th
 `test_text_parse` (the pure text parsers of `core/TextParse.lua`, the localized strings passed in,
 and that the module reads no global), `test_constants` (the game-data tables; the class lists, the
 verdict kernel, the off-spec pass, the scorers, the item facts and the collection verdict are
-LibKa0s-Verdict-1.0's since the Item Search split, pinned by the library's own suites and by the
-golden suite below), `test_offspec` (feedback-19 spec §0: the off-spec pass's gate in this addon,
+LibKa0s-Verdict-1.0's since the Item Search split, pinned by the library's own suites; the golden
+suite below pins this addon's read of them), `test_offspec` (feedback-19 spec §0: the off-spec pass's gate in this addon,
 Retail's alone through `C.FEATURE.offSpec`, with its rows, template and words),
 `test_verdict_setup` (`core/VerdictSetup.lua` and `core/VerdictViews.lua`: the one instance and its
 client, the vendored Verdict 3 and Sim 6 minors, `PlayerRole` the one host read and every other the
@@ -414,7 +414,9 @@ library's at the call, the events as `NS.FEATURE_EVENTS` rows read from `EventsF
 that the replay reaches (each event the instance registers has its row on the client, no row is dead,
 and the stand-in has none), the lazy stand-up at OnEnable, the quiet first gear read, a gear event
 before it announcing, and `GearChanged` after it, the stand-down, the
-collection change, the client named on every kernel view, the scorer from the settings, the
+collection change, the client named on every kernel view (a client the caller names kept), the off-spec
+gate (`offSpecGear` handed to the kernel where `C.FEATURE.offSpec` is true alone, the class list in
+force never deciding), the scorer from the settings, the
 Comparison rows and the stand-in's surface), `test_offspec_cells` (DW-O1: how
 off-spec looks: the `offspec` cyan, the verdict cell through `WindowCells.Verdict`, the Me cell from
 the off-spec baseline, the compact line, the marks' tone override, the detail card and the History
@@ -824,7 +826,7 @@ providers), `test_sim_pool` (the item pool and group), `test_sim_report` (the lo
 library case asserts the same line, the DW-02, DW-03 and DW-04 commit bodies record each mapping,
 DropWatcher case to library case.
 
-The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1), pins today's "my verdict on this item" engine over a plain-data table, `tests/fixtures/verdict_golden.lua`: its kernel half drives `NS.Evaluate.Evaluate` and `NS.Collectibles.Verdict` on both kit profiles with the case's class list installed, and its read half seeds the mock and judges a link through `NS.ItemFacts.Get` and `NS.LootFeed.JudgeMe`, each case on its own client's profile (a declared skip on the other). LibKa0s-Verdict-1.0's own golden suite ports the same table unchanged, so the move into the library keeps every verdict; since task C1 the seams it drives are `core/VerdictViews.lua`'s views over the library, and the suite and its fixture are byte-unchanged since A1 (`5dafd4e`). An expected value there is what the engine answers, never what it ought to: a surprise is recorded, not fixed.
+The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1), pins "my verdict on this item" end to end through Drop Watcher's own seams over a plain-data table, `tests/fixtures/verdict_golden.lua`: each case seeds the mock and judges a link through `NS.ItemFacts.Get` and `NS.LootFeed.JudgeMe`, your gear from `NS.Gear.Snapshot`, on its own client's profile (a declared skip on the other). Its kernel half, plain facts judged for a plain candidate, was a byte copy of LibKa0s-Verdict-1.0's own golden fixture and was dropped with the fixture's `cases` table (audit-review fixes plan, task B5, review F-002, testing-§8): the library's golden suite owns those verdicts. What `core/VerdictViews.lua` adds over the kernel is pinned in `test_verdict_setup` instead: the client in force named on every view (a client the caller names kept) and the off-spec gate, `C.FEATURE.offSpec`, that hands a candidate's `offSpecGear` to the kernel on Retail alone, whatever class list is in force. An expected value there is what the engine answers, never what it ought to: a surprise is recorded, not fixed.
 
 Write tests first for pure logic. Extend `tests/wow_mock.lua` for a new client API (a collection
 read in `tests/wow_mock_collect.lua`), never `tests/_kit/`.
