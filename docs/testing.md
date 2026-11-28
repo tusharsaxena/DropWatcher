@@ -310,7 +310,9 @@ fuse, the stand-down and stand-up, the combat hold, the off and perf holds, a ne
 who marks it seen, preview, Apply, the close's put-back, the gear, the preview (R6-PV: test mode
 entered at show with the window hidden, the eye's toggle, every close's restore, a shown window left
 alone, the player's own test mode kept, the combat refusal, no window the stand-down's close leaves
-for the stand-up), a pending preview on a stand-down or a profile switch, and the degraded load),
+for the stand-up), a pending preview on a stand-down or a profile switch, the one-time skin notice
+refused in combat held on a flag for the combat edge with no timer and dropped by the stand-down
+(F-001), and the degraded load),
 `test_skin_settings` (the pages' own AceGUI widgets painted past the proxy and restored on release,
 the Situations placeholder's undo and its cells following a switch and Ignore settings panel, the
 Profiles tree, the degraded load, and the tool windows owned by this addon), `test_skin_outline`
@@ -449,8 +451,10 @@ re-estimate; the trade estimate's `collectible`; the trade sweep dropping someon
 your own; `newCollect` through the quality gate's override; the collection events coalesced into one
 re-read that re-judges only a moved verdict, the regen pass for `collectUnknown` alone, a learned
 appearance, the stand-down's cancel and `RereadCollections` the cache's one writer; and the refusals
-at the edges: Asks, the Offer panel and `/dw offer` (a bag collectible refused before it is adopted,
-so no drop is added), auto-ask; and an Always watch drop of no kind staying feed-only once the lists
+at the edges: Asks (`Asks.Preview` refusing as `Asks.Request` does, F-004), the Offer panel and
+`/dw offer` (a bag collectible refused before it is adopted, so no drop is added), auto-ask;
+`NS.PressAsk`'s refusal in words, and a refusal with no words printed as one localized line with its
+raw key in the debug log only (F-004); and an Always watch drop of no kind staying feed-only once the lists
 change, with no looter inspect), `test_item_lists` (DW-CAT5: `NS.ItemLists`' `ParseId`, Add, Remove
 and List, the refusal of an ID on the other list both ways, every write a whole copy through the
 seam, `/dw whitelist|blacklist` and their refusal while disabled, `/dw get` and a named reset; Never
@@ -517,7 +521,10 @@ inspect, the upgrade override, the stored quality settings and a situation's mod
 row by row and the relative item level; an item still loading and one that never loads; your own
 drop with its trade by your verdict and every member a candidate, no inspects for an untradeable
 one, pushed items; `GearChanged`; the score retry and its limit; `Add`, the test feed and `Clear`;
-the cap; secret payloads; and the stand-down), `test_pending` (`modules/Pending.lua`, DW-FP14, on
+the cap; secret payloads; the stand-down; and the DRW-19 split: the judge (`modules/FeedJudge.lua`)
+and the re-judge path (`modules/FeedRejudge.lua`) their own modules, FeedJudge before the feed and
+FeedRejudge directly after it in the TOC, each file under the feed's 1100-line split point),
+`test_pending` (`modules/Pending.lua`, DW-FP14, on
 both kit profiles: an open group-loot roll opening one item, a changed table sending
 `PendingChanged` once, a winner handing its final table to the feed (`rec.roll`) and closing the
 item, a chat receipt that came first taking the roll by merge, two identical items on one encounter
