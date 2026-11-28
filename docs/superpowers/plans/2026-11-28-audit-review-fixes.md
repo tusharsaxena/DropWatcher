@@ -22,5 +22,5 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 | B5 | Golden suite: kernel half and fixture table dropped, view tests added | F-002 | done | ff8d5bb |
 | C1 | Split `modules/LootFeed.lua` below its trigger (TOC, load-order test, docs) | DRW-19 | done | e938c31 |
 | C2 | Split `tests/test_test_mode.lua` | DRW-19 | done | 879b721 |
-| D1 | Close-out: docs sync, automated-test bundle + RESULTS.md with watch-list rulings, gate, push | DRW-10, DRW-19 | needs re-run (reopened: 5229ed1 ran ahead of B1, B3, C1, whose work is staged but not committed; bundle 20261129-002956 is dirty at 39942db and measured no commit. Re-run the battery on a clean tree after B1, B3, C1 land; the new bundle and RESULTS row replace 20261129-002956 as the current record) | 5229ed1 (superseded) |
+| D1 | Close-out: docs sync, automated-test bundle + RESULTS.md with watch-list rulings, gate, push | DRW-10, DRW-19 | done: re-run on a clean tree after B1, B3, C1 landed; bundle 20261129-013617 at d2ae01b replaces 20261129-002956 (dirty at 39942db) as the current record. Push not made: none authorized | d2ae01b, ea1a553 (5229ed1 superseded) |
 | G | Owner go-ahead, merge, cleanup (branch, stashes, worktrees) | | todo | |
