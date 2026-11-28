@@ -139,8 +139,9 @@ a skin switch ─────────────> NS.Skin.OnLooksChanged, a
 ```
 
 Every bus repaint above but InspectDone's and the countdowns' is batched: a message marks the window
-and one repaint runs on the next frame (`C_Timer.After(0)`), so a burst (test mode's placeholders,
-a Scan group's `DropUpdated` per drop) costs one pass. A player's own click repaints at once.
+and one repaint runs on the next frame (`C_Timer.NewTimer(0)`, a handle the stand-down cancels), so
+a burst (test mode's placeholders, a Scan group's `DropUpdated` per drop) costs one pass. A player's
+own click repaints at once.
 
 The tab's body (DW-31, DW-33, DW-51) is handed `Window.TabContext(tab)`: its feed (`test` in test
 mode), its filter state, the controls it honors, `matches(drop)` and `compare(a, b)`.

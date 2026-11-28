@@ -136,6 +136,24 @@ test("layers: the toast is HIGH, above the window and under the modal", function
     assertTrue(m.__layers(f).toplevel)
 end)
 
+-- red under: drop `f:SetToplevel(true)` from modules/RollPopup.lua's buildStandIn (a click on a
+-- stand-in no longer raises it over its ALERT peers, another stand-in among them; audit DRW-15)
+test("layers: the simulator's stand-in popup is HIGH, toplevel and clamped, a movable window", function()
+    local NS, _, m = T.enableAddon({ mock = function(mk) mk.__decorateUIParent = true end })
+    m.seedGearJournal()
+    local p0 = m.print
+    m.print = function() end
+    NS.SetTestMode(true)   -- a stand-in per sample roll (tests/test_roll_popup.lua)
+    m.print = p0
+    local s = NS.RollPopup.StandIn(1)
+    assertTrue(s ~= nil and s:IsShown(), "test mode shows a stand-in")
+    local l = m.__layers(s)
+    assertEqual(l.strata, NS.Constants.LAYERS.STRATA.ALERT)
+    assertTrue(l.toplevel, "a click raises it (frame-layering-§4)")
+    assertTrue(l.clamped)
+    NS.SetTestMode(false)
+end)
+
 test("layers: an item button's border is button + 1, explicit, and the glow button + 2", function()
     local NS, _, m = enabled()
     local V = NS.Constants.LAYERS.LEVEL

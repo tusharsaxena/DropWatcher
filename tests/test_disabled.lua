@@ -115,17 +115,62 @@ test("disabled 1: enabled, the addon registers exactly the events it declares", 
     assertEqual(registered(m, "message"), table.concat(PINNED_MESSAGES, ","))
 end)
 
+-- Step 5's F_on: the frames on screen, each shown up a parent chain that reaches UIParent (a frame
+-- whose own flag is up under a hidden parent is not on screen, nor is a parentless one: the event
+-- frames). The surfaces among them (the window, the Rolls panel docked to it, each toast) are each
+-- hidden in their own right after the disable, so none comes back with its parent on the stand-up.
+local function onScreen(m, f)
+    local seen = 0
+    while f and seen < 64 do
+        if not f:IsShown() then return false end
+        if f == m.UIParent then return true end
+        f, seen = f.__parent, seen + 1
+    end
+    return false
+end
+
+local function framesOnScreen(m)
+    local out = {}
+    for _, f in ipairs(m.__shownFrames()) do
+        if f ~= m.UIParent and onScreen(m, f) then out[#out + 1] = f end
+    end
+    return out
+end
+
+local function surfaces(NS)
+    local out = { window = NS.Window.Frame(), rolls = NS.RollsPanel.Drawn().panel }
+    for i, id in ipairs(NS.Toast.Stats().visible) do out["toast " .. i] = NS.Toast.Frame(id) end
+    return out
+end
+
 for _, way in ipairs(DISABLES) do
     test("disabled 2: through " .. way[1] .. ", nothing is registered, scheduled or shown", function()
         local NS, _, m = T.enableAddon()
+        m.seedGearJournal()   -- the sample +19 crown qualifies for a toast (tests/test_toast.lua)
         NS.SetTestMode(true)
         assertTrue(NS.IsWindowShown())
+        assertTrue(NS.RollsPanel.IsShown(), "test mode's sample roll shows the Rolls panel")
+        assertTrue(#NS.Toast.Stats().visible > 0, "test mode's sample drop shows a toast")
+        local F_on = framesOnScreen(m)
+        assertTrue(#F_on > 0, "F_on is not empty")
+        local inF = {}
+        for _, f in ipairs(F_on) do inF[f] = true end
+        local S = surfaces(NS)
+        for name, f in pairs(S) do assertTrue(inF[f], name .. " is in F_on") end
         way[2](NS)
+        for i, f in ipairs(F_on) do
+            assertFalse(onScreen(m, f), "F_on[" .. i .. "] (" .. tostring(f.__name or f.__seq) .. ") left the screen")
+        end
+        -- red under: drop `if panel then panel:Hide() end` from modules/RollsPanel.lua's NS.STAND_DOWN
+        -- step (the panel stays shown under the hidden window, and returns with it on the stand-up)
+        for name, f in pairs(S) do assertFalse(f:IsShown(), name .. " is hidden") end
         assertTrue(NS.IsStoodDown())
         assertFalse(NS.addon.db.profile.enabled, "the stored setting is the source")
         -- red under: drop the UnregisterEvent loop in NS.StandDown (core/DropWatcher.lua)
         assertEqual(registered(m), "", "every feature event unregistered")
         for _, event in ipairs(PINNED) do assertEqual(m.__fire(event), 0, event) end
+        -- red under: queue the window's bus repaint through C_Timer.After again (modules/Window.lua
+        -- scheduleRepaint), which no stand-down can cancel
         assertEqual(#m.__timers(), 0, "no live timer")
         assertFalse(NS.IsWindowShown(), "the stand-down hid the window")
         assertFalse(NS.State.testMode, "and ended test mode")

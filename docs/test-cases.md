@@ -2526,7 +2526,7 @@ Total.
 - icon style: the compact card's icon and the toast's icon wear it too
 - icon style: the glow starts over the border, and a profile switch re-reads the look
 
-### test_layers.lua (9)
+### test_layers.lua (10)
 
 - layers: one table names the addon's strata by the standard's tier keys
 - layers: the level bands keep border < glow, content < grip < popovers < modal
@@ -2535,6 +2535,7 @@ Total.
 - layers: the compact Filters menu is the library's shared menu at FULLSCREEN_DIALOG, no dropdown moved
 - layers: the Edit message box is DIALOG at W+40 and toplevel
 - layers: the toast is HIGH, above the window and under the modal
+- layers: the simulator's stand-in popup is HIGH, toplevel and clamped, a movable window
 - layers: an item button's border is button + 1, explicit, and the glow button + 2
 - layers: no strata literal and no absolute level in the addon's own source
 
@@ -3166,7 +3167,7 @@ Total.
 | test_toast_stack.lua | 16 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 14 |
-| test_layers.lua | 9 |
+| test_layers.lua | 10 |
 | test_auto_ask.lua | 24 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
@@ -3191,4 +3192,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2648** |
+| **Total** | **2649** |

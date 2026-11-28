@@ -74,7 +74,7 @@ local restrictionSeen = false    -- a RestrictionChanged has arrived since the s
 local instanceSince              -- GetTime() of the last situation change (kept across a reload)
 local footerTicker
 local countdownTicker            -- each second while Drops shows a running countdown
-local repaintPending = false     -- a bus repaint is queued for the next frame
+local repaintTimer               -- a bus repaint queued for the next frame (a handle: the stand-down cancels it)
 local repaintCountdown           -- the countdowns' own repaint (defined with the repaints below)
 local syncCountdownTicker        -- starts or stops the countdown ticker (defined with it)
 
@@ -587,7 +587,7 @@ local function repaint()
 end
 
 local function flushRepaint()
-    repaintPending = false
+    repaintTimer = nil
     repaint()
 end
 
@@ -595,9 +595,8 @@ end
 -- placeholders, a Scan group's DropUpdated per drop, a run of ask states) costs one pass, not one
 -- per message. A player's own click still repaints at once (repaint).
 local function scheduleRepaint()
-    if repaintPending or not (frame and frame:IsShown()) then return end
-    repaintPending = true
-    C_Timer.After(0, flushRepaint)
+    if repaintTimer or not (frame and frame:IsShown()) then return end
+    repaintTimer = C_Timer.NewTimer(0, flushRepaint)
 end
 
 --- Mark the shown window for one repaint on the next frame, shared with the window's own bus
@@ -968,7 +967,8 @@ end)
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     stopTicker()
-    repaintPending = false
+    if repaintTimer then repaintTimer:Cancel() end   -- a queued repaint is a wake-up (slash-commands-§7)
+    repaintTimer = nil
     restrictionSeen, restrictionReason = false, nil
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end
