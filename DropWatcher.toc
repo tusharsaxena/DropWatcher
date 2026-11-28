@@ -260,8 +260,8 @@ modules\LootParser.lua
 # LOAD-BEARING: appends its rows to NS.FEATURE_EVENTS after other files' on shared events:
 # GROUP_ROSTER_UPDATE and PLAYER_ENTERING_WORLD after modules\Roster.lua's and
 # modules\Situations.lua's, so the roster is fresh; both PLAYER_REGEN edges after
-# core\DropWatcher.lua's (PLAYER_REGEN_ENABLED after modules\Gear.lua's too); its NS.STAND_DOWN step
-# runs in TOC order, after those of the modules above. Publishes NS.Inspect, the inspect broker;
+# core\DropWatcher.lua's (PLAYER_REGEN_ENABLED after core\VerdictSetup.lua's too, the verdict engine's
+# rows); its NS.STAND_DOWN step runs in TOC order, after those of the modules above. Publishes NS.Inspect, the inspect broker;
 # appends its handlers to NS.addon, hooks NotifyInspect through NS.Compat and takes NS.Perf as a
 # load-time upvalue at load, and reads NS.Constants.SLOT (core\Constants.lua, above) at load for the
 # last slot read. NS.Roster, NS.ItemFacts, NS.Restrictions and NS.Situations (above) are read at
@@ -290,8 +290,8 @@ modules\Pending.lua
 # rows and its handlers to NS.addon at load. NS.LootFeed, NS.Compat, NS.ItemFacts, NS.Item and
 # NS.Situations are read at call time.
 modules\PendingML.lua
-# LOAD-BEARING: appends its BAG_UPDATE_DELAYED row to NS.FEATURE_EVENTS after modules\Gear.lua's, so
-# the gear handler runs first; its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of
+# LOAD-BEARING: appends its BAG_UPDATE_DELAYED row to NS.FEATURE_EVENTS after core\VerdictSetup.lua's
+# (the verdict engine's rows), so the gear handler runs first; its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of
 # the modules above. Publishes NS.TradeTimer, the own-item trade countdown; appends its LOOT_CLOSED
 # row and its handler to NS.addon, registers its DropAdded receiver on a NS.Bus target and takes
 # NS.Perf as a load-time upvalue at load. NS.LootFeed (above) and NS.Window (below) are read at call
@@ -542,7 +542,7 @@ modules\TestData.lua
 modules\TestMode.lua
 # LOAD-BEARING: adds its removal sink to NS.LootFeed (modules\LootFeed.lua, above) at load, and
 # appends both PLAYER_REGEN rows to NS.FEATURE_EVENTS after core\DropWatcher.lua's and
-# modules\Inspect.lua's (PLAYER_REGEN_ENABLED after modules\Gear.lua's too); its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of
+# modules\Inspect.lua's (PLAYER_REGEN_ENABLED after core\VerdictSetup.lua's too, the verdict engine's rows); its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of
 # the modules above. Publishes NS.Toast, the opt-in upgrade toast; appends its handlers to NS.addon
 # and registers its DropAdded, DropUpdated and AskStateChanged receivers on a NS.Bus target at load.
 # NS.LootFeed, NS.Asks, NS.Window, NS.WindowGroup, NS.WindowCells, NS.SideCells (the verdicts),

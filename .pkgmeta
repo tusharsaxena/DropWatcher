@@ -8,8 +8,10 @@ ignore:
   - .pkgmeta         # dev-only: this file configures the packager; it is not part of the package
   - .gitignore
   - .gitattributes   # dev-only: the repo's line-ending policy (line-endings)
-  # - .claude        # ONLY once the repo HAS a .claude/ (packaging); it has none today
+  - .claude         # dev-only: Claude Code's local state (packaging)
   # - .superpowers   # ONLY once the repo HAS a .superpowers/; it has none today
+  - .pytest_cache   # dev-only: pytest's cache from tools/seeds; untracked and self-gitignored, ignored anyway (WowAddonStandards#20)
+  - .ruff_cache     # dev-only: ruff's cache; untracked and self-gitignored, ignored anyway (WowAddonStandards#20)
   - docs             # holds docs/audits/, docs/reviews/, docs/revendor/ and docs/superpowers/ too
   - tests
   - tools            # the seed-validation tool (tools/seeds/, layout-§1): dev-only
