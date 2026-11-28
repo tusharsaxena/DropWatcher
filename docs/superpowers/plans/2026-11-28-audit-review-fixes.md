@@ -18,7 +18,7 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 | B1 | Skin notice: no timer, held flag, two tests | F-001 | todo | |
 | B2 | `NS.Rethrowable` at the seven rethrow sites, test names the handler | F-003 | done | ea292a9 |
 | B3 | Refusal wording, localized fallback, Preview refuses collectibles, two tests | F-004 | todo | |
-| B4 | Disabled suite step 5 captures F_on; stand-in popup SetToplevel + test | DRW-04, DRW-15 | todo | |
+| B4 | Disabled suite step 5 captures F_on; stand-in popup SetToplevel + test | DRW-04, DRW-15 | done | d247938 |
 | B5 | Golden suite: kernel half and fixture table dropped, view tests added | F-002 | todo | |
 | C1 | Split `modules/LootFeed.lua` below its trigger (TOC, load-order test, docs) | DRW-19 | todo | |
 | C2 | Split `tests/test_test_mode.lua` | DRW-19 | todo | |
