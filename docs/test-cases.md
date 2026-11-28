@@ -2014,7 +2014,7 @@ Total.
 - header: your own drop is listed in Drops with the others, never counted as hidden
 - header: History names its hidden drops too, and a long list is cut with a count
 
-### test_collect_feed.lua (16)
+### test_collect_feed.lua (18)
 
 - collect feed: someone else's mount reads its collection verdict, asks no inspect and has no Them
 - collect feed: your own mount is judged for nobody, none inspected, also when its trade leaves no
@@ -2028,6 +2028,8 @@ Total.
 - collect feed: the stand-down cancels a waiting re-read
 - collect feed: RereadCollections is the cache's one writer and reads the collectibles alone
 - collect feed: Asks refuses an ask, an offer and an announce for a collectible
+- collect feed: Asks.Preview refuses a collectible as Asks.Request does
+- collect feed: PressAsk on a collectible says why in words; an unworded refusal never prints its key
 - collect feed: the Offer panel never opens for your collectible, and /dw offer says why
 - collect feed: /dw offer refuses a bag collectible the feed never saw, and adds no drop
 - collect feed: an Always watch drop of no kind stays feed-only after the list changes
@@ -3106,7 +3108,7 @@ Total.
 | test_roll_popup.lua | 24 |
 | test_rolls_panel.lua | 66 |
 | test_feed_counts.lua | 10 |
-| test_collect_feed.lua | 16 |
+| test_collect_feed.lua | 18 |
 | test_item_lists.lua | 12 |
 | test_group_roster.lua | 13 |
 | test_group_place.lua | 15 |
@@ -3153,4 +3155,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2606** |
+| **Total** | **2608** |

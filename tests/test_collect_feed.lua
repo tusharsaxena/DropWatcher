@@ -286,6 +286,39 @@ test("collect feed: Asks refuses an ask, an offer and an announce for a collecti
     assertEqual(NS.Asks.StateOf("ask", "Brakk", theirs.id), "ready", "nothing filed")
 end)
 
+test("collect feed: Asks.Preview refuses a collectible as Asks.Request does", function()
+    local NS, m, LF = party()
+    addMount(m, 300, 77, false)
+    brakkLoots(m, 300)
+    local theirs = LF.Drops()[1]
+    -- red under: A.Preview without the collectible refusal (it previews an ask Request refuses)
+    local preview, why = NS.Asks.Preview("ask", "Brakk", theirs.id)
+    assertNil(preview)
+    assertEqual(why, "collectible")
+    assertEqual(why, select(2, NS.Asks.Request("ask", "Brakk", theirs.id)), "the two agree")
+end)
+
+test("collect feed: PressAsk on a collectible says why in words; an unworded refusal never prints its key", function()
+    local NS, m, LF = party()
+    addMount(m, 300, 77, false)
+    brakkLoots(m, 300)
+    local theirs = LF.Drops()[1]
+    local printed, logged = {}, {}
+    local print0, debug0, press0 = NS.Print, NS.Debug, NS.Asks.Press
+    NS.Print = function(text) printed[#printed + 1] = text end
+    NS.Debug = function(tag, fmt, ...) logged[#logged + 1] = tag .. " " .. fmt:format(...) end
+    local state, reason = NS.PressAsk(theirs.id)
+    -- red under: remove collectible from ASK_REFUSAL (chat prints "Not asked: It could not be sent.")
+    NS.Asks.Press = function() return "refused", "someNewReason" end
+    NS.PressAsk(theirs.id)
+    NS.Print, NS.Debug, NS.Asks.Press = print0, debug0, press0
+    assertEqual(state, "refused"); assertEqual(reason, "collectible")
+    assertEqual(printed[1], NS.L["Not asked: %s"]:format(NS.L["Collectibles are judged for you alone."]))
+    -- red under: the tostring(reason) fallback (chat prints the raw key)
+    assertEqual(printed[2], NS.L["Not asked: %s"]:format(NS.L["It could not be sent."]))
+    assertEqual(logged[#logged], "MSG refusal without words: someNewReason", "the key goes to the debug log")
+end)
+
 test("collect feed: the Offer panel never opens for your collectible, and /dw offer says why", function()
     local NS, m, LF = party()
     addMount(m, 301, 78, false)

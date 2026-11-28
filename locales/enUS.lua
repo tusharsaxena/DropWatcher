@@ -455,6 +455,8 @@ L["You already asked %s for it."] = "You already asked %s for it."
 L["The message is longer than chat allows; shorten the ask template."] =
     "The message is longer than chat allows; shorten the ask template."
 L["That drop is gone."] = "That drop is gone."
+L["That request could not be made."] = "That request could not be made."
+L["It could not be sent."] = "It could not be sent."
 L["Not asked: %s"] = "Not asked: %s"
 L["Nobody to inspect for that drop."] = "Nobody to inspect for that drop."
 L["No trade: %s"] = "No trade: %s"
