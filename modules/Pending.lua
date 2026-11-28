@@ -448,7 +448,7 @@ end
 function P.Rebuild(restore)
     if stoodDown() then return end
     rebuilding = restore == true
-    local ok, err = pcall(walkEncounters)
+    local ok, err = NS.Rethrowable(walkEncounters)
     rebuilding = false
     if not ok then error(err, 0) end
     for _, rollID in ipairs(NS.Compat.ActiveLootRolls()) do P.OnStartRoll(rollID) end

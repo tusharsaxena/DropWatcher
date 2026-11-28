@@ -16,6 +16,24 @@ NS.Util = NS.Util or {}
 -- diagnostics report surface it.
 NS.rejectedEvents = NS.rejectedEvents or {}
 
+-- A string error gains the stack at the raise; anything else (a table, a secret) passes untouched.
+local function withStack(err)
+    if type(err) ~= "string" or not (NS.IsConcatSafe and NS.IsConcatSafe(err)) then return err end
+    local stack = (_G.debugstack and _G.debugstack(2))
+        or (debug and debug.traceback and debug.traceback("", 2)) or ""
+    return err .. "\n" .. stack
+end
+
+--- pcall for a site that cleans up and then re-raises with error(err, 0): the stack is captured
+--- before pcall would unwind it, so the re-raised text still names the frame that raised. Answers
+--- true, fn's results | false, the error with its stack appended (a string error only).
+--- @param fn function
+--- @return boolean ok, any ...
+function NS.Rethrowable(fn, ...)
+    local n, args = select("#", ...), { ... }
+    return xpcall(function() return fn(unpack(args, 1, n)) end, withStack)
+end
+
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
 if not lib then

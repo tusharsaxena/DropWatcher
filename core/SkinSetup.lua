@@ -566,7 +566,7 @@ function NS.HideSkinPicker()
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
-    local ok, err = pcall(O.HideSkinPicker)
+    local ok, err = NS.Rethrowable(O.HideSkinPicker)
     quietClose = false
     if not ok then error(err, 0) end
 end

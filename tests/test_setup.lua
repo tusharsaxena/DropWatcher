@@ -61,7 +61,7 @@ end)
 
 test("core: a raising shared handler costs only itself; the first error is raised after the rest ran", function()
     local NS, _, m = T.enableAddon()
-    local order, ranRoster, ranRaiser = {}, 0, 0
+    local order, ranRoster, ranRaiser, raiseLine = {}, 0, 0, nil
     for _, row in ipairs(NS.FEATURE_EVENTS) do
         if row[1] == "GROUP_ROSTER_UPDATE" then order[#order + 1] = row[2] end
     end
@@ -72,13 +72,19 @@ test("core: a raising shared handler costs only itself; the first error is raise
     assertTrue(iRaiser and iRoster and iRaiser < iRoster, "the raiser's row precedes the roster's")
     local addon = NS.addon
     local realSituation, realRoster = addon.OnSituationEvent, addon.OnRosterEvent
-    addon.OnSituationEvent = function() ranRaiser = ranRaiser + 1; error("boom", 0) end
+    addon.OnSituationEvent = function()
+        ranRaiser = ranRaiser + 1
+        raiseLine = debug.getinfo(1, "l").currentline; error("boom", 0)
+    end
     addon.OnRosterEvent = function(self, ...) ranRoster = ranRoster + 1; return realRoster(self, ...) end
     local ok, err = pcall(m.__fire, "GROUP_ROSTER_UPDATE")
     addon.OnSituationEvent, addon.OnRosterEvent = realSituation, realRoster
     -- red under: revert core/DropWatcher.lua's OnSharedFeatureEvent to the bare loop
     assertFalse(ok, "the first error still surfaces")
-    assertEqual(err, "boom")
+    assertEqual(err:match("^[^\n]*"), "boom", "the message leads, unchanged")
+    -- red under: swap NS.Rethrowable back to pcall in OnSharedFeatureEvent (core/DropWatcher.lua)
+    assertTrue(err:find("test_setup.lua:" .. raiseLine .. ":", 1, true) ~= nil,
+        "the re-raised text keeps the stack down to the handler that raised")
     assertEqual(ranRaiser, 1)
     assertEqual(ranRoster, 1, "the handler after the raiser still ran")
 end)
@@ -245,7 +251,9 @@ test("perf: a Receive that raises does not leave later work counted inside feed.
     local ok, err = pcall(NS.LootFeed.Add, CACHED)
     E.Evaluate = real
     assertFalse(ok, "the raise still reaches the caller")
-    assertEqual(err, "boom")
+    assertEqual(err:match("^[^\n]*"), "boom", "the message leads, unchanged")
+    -- red under: swap NS.Rethrowable back to pcall in LF.Receive (modules/LootFeed.lua)
+    assertTrue(err:find("LootFeed.lua:", 1, true) ~= nil, "the re-raised text keeps the feed's stack")
     local b = captured(NS, function()
         NS.LootFeed.Add(LOADS)
         m.advance(0.5)

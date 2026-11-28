@@ -320,7 +320,7 @@ end
 function Helpers.RestoreAllDefaults()
     local db = DW.db
     if db and db.ResetProfile then
-        local ok, err = pcall(S.ResetCounted, function() db:ResetProfile() end, notGlobal)
+        local ok, err = NS.Rethrowable(S.ResetCounted, function() db:ResetProfile() end, notGlobal)
         if not ok then
             NS.Debug("Set", "reset profile '%s' to defaults (stopped by an error)", db:GetCurrentProfile())
             error(err, 0)

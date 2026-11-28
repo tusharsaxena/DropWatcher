@@ -740,7 +740,7 @@ end
 function LF.Receive(r)
     local t0 = Perf.on and debugprofilestop()
     receiving = receiving + 1
-    local ok, id, status = pcall(receive, r)
+    local ok, id, status = NS.Rethrowable(receive, r)
     receiving = receiving - 1
     if not ok then error(id, 0) end
     if t0 then Perf.Note("feed.add", debugprofilestop() - t0) end
