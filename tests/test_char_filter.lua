@@ -4,7 +4,7 @@
 -- entry; the filter bar's dropdown on both tabs (All, Current, each character; Current by
 -- default; multi-select); History filtered by who saw each drop, an older entry with no recorder
 -- shown only under All; the session tab (Drops) never hiding a drop. Test mode's alt group is
--- test_test_mode's; a simulated run's recorder, test_sim_e2e's.
+-- test_test_mode_data's; a simulated run's recorder, test_sim_e2e's.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =

@@ -1136,7 +1136,38 @@ Total.
 - tooltip placement: the Insights charts' marks open beside the window group (host.group)
 - tooltip placement: the addon's own code names no cursor or corner anchor (anti-pattern #119)
 
-### test_test_mode.lua (55)
+### test_test_mode.lua (28)
+
+- feed: AddTest puts a sample in the test feed as given, never in the live one
+- feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
+- test mode: on fills the test feed from the item pool, off empties it; the live feed is never touched
+- test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready
+- test mode: turned off while the pool loads, nothing arrives later
+- test mode: with no journal and no gear of your own there is no sample, and it says so
+- test mode: combat and the stand-down both empty the test feed
+- test mode: the Drops tab shows View: All while on, and the player's View comes back
+- history: test mode shows its sample groups, every outcome, and never writes the account's history
+- history: the account's kept groups come back when test mode ends
+- window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row
+- window: test mode draws every sample, under the two key runs and the six bosses, with real icons
+- window: every cell of every sample row says something and has a reason
+- window: the rows show every ask state, every Them gear state and every trade chip
+- window: test mode's Can't use samples read Can't use on Trade, a No stays No, an off-spec keeps Yes
+- window: test mode's looter who left keeps their spec on the detail card, and says they are gone
+- window: a sample's You is its own worn gear in both layouts, the item its card replaces, never yours (fb18)
+- window: a sample's Them shows its own worn item, and its detail card its own inspect
+- window: Drops lists your samples with the others, and its footer counts the tradeable ones
+- window: the empty state comes back once test mode ends with nothing in the live feed
+- labels: your own rows on Drops say Offer, and no cell of theirs ends in an ellipsis
+- labels: no button the addon builds is labeled with a trailing ellipsis
+- sends: Ask on a sample prints the text and sends nothing; its state is the edge's from then on
+- sends: Post my tradeables in test mode prints its lines and sends nothing
+- hooks: AskState shows a sample's own state only while the edge holds none
+- window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
+- window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
+- test mode: shows one open roll and a History drop with rolls
+
+### test_test_mode_data.lua (27)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1159,39 +1190,11 @@ Total.
 - test mode data: History's sent and settled entries carry the stamps a live one does
 - test mode data: one received sample is legacy, and one member traded you twice
 - test mode data: History holds every item kind, and a boss kill with an upgrade for you
-- window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row
 - test mode data: a key run and four bosses, every item a pool item that keeps its slot
 - test mode data: worn items are other pool items of the slot, nearest the level the change implies
 - test mode data: the trade reason's two levels are the drop's and the looter's worn item's
 - test mode data: an empty pool gives no sample, and a pool short of a slot borrows a real item
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
-- feed: AddTest puts a sample in the test feed as given, never in the live one
-- feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
-- test mode: on fills the test feed from the item pool, off empties it; the live feed is never touched
-- test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready
-- test mode: turned off while the pool loads, nothing arrives later
-- test mode: with no journal and no gear of your own there is no sample, and it says so
-- test mode: combat and the stand-down both empty the test feed
-- test mode: the Drops tab shows View: All while on, and the player's View comes back
-- history: test mode shows its sample groups, every outcome, and never writes the account's history
-- history: the account's kept groups come back when test mode ends
-- window: test mode draws every sample, under the two key runs and the six bosses, with real icons
-- window: every cell of every sample row says something and has a reason
-- window: the rows show every ask state, every Them gear state and every trade chip
-- window: test mode's Can't use samples read Can't use on Trade, a No stays No, an off-spec keeps Yes
-- window: test mode's looter who left keeps their spec on the detail card, and says they are gone
-- window: a sample's You is its own worn gear in both layouts, the item its card replaces, never yours (fb18)
-- window: a sample's Them shows its own worn item, and its detail card its own inspect
-- window: Drops lists your samples with the others, and its footer counts the tradeable ones
-- window: the empty state comes back once test mode ends with nothing in the live feed
-- labels: your own rows on Drops say Offer, and no cell of theirs ends in an ellipsis
-- labels: no button the addon builds is labeled with a trailing ellipsis
-- sends: Ask on a sample prints the text and sends nothing; its state is the edge's from then on
-- sends: Post my tradeables in test mode prints its lines and sends nothing
-- hooks: AskState shows a sample's own state only while the edge holds none
-- window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
-- window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
-- test mode: shows one open roll and a History drop with rolls
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
 ### test_sample_names.lua (4)
@@ -3065,7 +3068,8 @@ Total.
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 20 |
 | test_tooltip_placement.lua | 5 |
-| test_test_mode.lua | 55 |
+| test_test_mode.lua | 28 |
+| test_test_mode_data.lua | 27 |
 | test_sample_names.lua | 4 |
 | test_compat.lua | 59 |
 | test_compat_client.lua | 8 |

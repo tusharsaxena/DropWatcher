@@ -486,7 +486,7 @@ inside `Not asked: …` and never `The addon is disabled.`. Then enter and leave
 dummy and travel to another zone without reloading → no `[DW]` chat line and no window, and nothing
 in the feed changes (review C-01's in-client half). `/dw enable` after. Result: passed in the client, 2026-10-23 (the owner).
 
-**STATE-6. Test mode's data looks like real play (feedback-17).** Client: Retail. The headless `test_test_mode`,
+**STATE-6. Test mode's data looks like real play (feedback-17).** Client: Retail. The headless `test_test_mode_data`,
 `test_sim_pool` and `test_group_place` cover the shape. Solo, outside an instance and out of combat, close
 the Adventure Guide and `/dw test` → Drops shows four groups: a key run named for one of the season's
 dungeons at `Mythic+ 10`, and three Heroic raid bosses, each named for a real boss of a current raid (never
@@ -561,7 +561,7 @@ feed still lists → it waits in Rolling now and the window does not open (RX-20
 No Lua error throughout. Result:
 
 **STATE-11. Test mode's people are the collection's sample characters (AD-87-DW, LibKa0s#87).** Client:
-both. The headless `test_test_mode` covers the data (its `sample` cases). `/dw test` → every looter on
+both. The headless `test_test_mode_data` covers the data (its `sample` cases). `/dw test` → every looter on
 Drops and History, every name in a roster tooltip, the Offer panel's candidates, the Rolls box and the
 toast is a `Sample…` or `Mock…` name: on Retail one word (`Samplemender`, `Sampleblade`, `Mockflame`,
 `Samplehunter`, `Mockshield`, then the others such as `Mockaxe` or `Mockstorm`), on WoW Forever
@@ -579,7 +579,7 @@ the detail card say so. Fail: an old or real-looking name, a name with a realm o
 Result: passed in the client, 2026-11-19 (the owner).
 
 **STATE-12. Test mode's others and the alt are the library's sample crowd (FB2-DW-01, LibKa0s#104).**
-Client: both. The headless `test_test_mode` and `test_sample_names` cover the data. The five
+Client: both. The headless `test_test_mode_data` and `test_sample_names` cover the data. The five
 protagonists are unchanged (STATE-11); every other name is now the library's seeded crowd
 (`Sim.SampleCrowd`), so the same people turn up in the other Ka0s addons' test and sim modes. `/dw test`
 → the five as before; the others read, on Retail, `Mockrune`, `Mockcopper`, `Samplefrost`, `Mockbloom`,
@@ -1646,7 +1646,7 @@ feedback-21, 2026-10-18: a bulleted `From` row reading `the history, kept across
 same tooltip on the compact headers, with no one-line `Instance · Boss · … · 10 drops · …` summary. Result: passed in the client, 2026-10-16 (the owner).
 
 **FEED-80. An off-spec upgrade shows cyan with the spec's name (feedback-19, DW-O1, DW-O4).** Client: Retail. The
-headless `test_offspec_cells` and `test_test_mode` cover it. `/dw test`, expand every group. The last
+headless `test_offspec_cells`, `test_test_mode_data` and `test_test_mode` cover it. `/dw test`, expand every group. The last
 raid boss is the off-spec showcase (the samples' spec is Protection, its off-spec Holy). Brightmane's
 one-hander: Me reads `empty ▲ Holy` with the glyph and `Holy` in cyan, a cyan unlike Offer's; hover →
 `For you: Off-spec upgrade for Holy`, `Protection can't use it: …` and `Compared with your best Holy
@@ -1663,7 +1663,7 @@ same, `▲11 Holy` and `▲16 Holy`, and their cards carry the chip and the Spec
 off-spec drop in the client, the Me tooltip's spec names are the client's own. Result: passed in the client, 2026-10-23 (the owner).
 
 **FEED-81. An off-spec groupmate ranks below main-spec upgrades in the Offer panel (feedback-19,
-DW-O3, DW-O4).** Client: Retail. The headless `test_offspec_offer` and `test_test_mode` cover it. `/dw test`, then open
+DW-O3, DW-O4).** Client: Retail. The headless `test_offspec_offer` and `test_test_mode_data` cover it. `/dw test`, then open
 the Offer panel of your one-hander under the last raid boss → Seta (upgrade) is first, Kaelith second
 with Their eq `… ▲14 Holy` in cyan beside the item the off-spec was judged against, and Mistveil
 (downgrade) last; Kaelith's Offer is pressable and its whisper's gain reads 14. Hover Kaelith's status

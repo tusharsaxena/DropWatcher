@@ -363,28 +363,33 @@ classified body or chrome by the file that built it, each hover calling its clas
 cursor or corner anchor),
 `test_sample_names` (FB2-DW-01, LibKa0s#104: no `Sample`/`Mock` name word in the addon's own
 code, a planted one caught, the simulator's group and raiders the seed's `SampleCrowd`),
-`test_test_mode` (test mode's samples: every Me and Them verdict, trade estimate, inspect state, ask
-state, countdown and candidate status covered by the data, over pool items that keep their slot and
-level, the worn items the nearest of their slot, an empty pool giving none; feedback-17's realism:
-each group the size its content brings (five, twenty, twenty-five), the session's eight groups and
-thirty-five drops, the sixth boss's six the item kinds of issue #13 with their collection verdicts,
-no inspect and the pool's item of each kind before a stand-in, and History's world boss with a mount
-and a pet (feedback-22: the unique ring on both sides, every short trade reason, an upgrade that
-glows and ones that cannot), History's twenty-plus groups across every content within 30 days, each
-group one real place whose loot is that boss's or dungeon's at the group's difficulty, the keys'
-loot read at Mythic+ 10 with the journal's preview put back; feedback-18's Me: with your real gear
-all at 999, every sample's You in both layouts is its own worn gear, the first slot the item its
-detail card replaces; feedback-19's off-spec samples: every off-spec verdict, an empty slot, a bag
-item and a worn one, askable only for an upgrade or a sidegrade (each tradeable, so a downgrade's No
-action says it is not an upgrade), a wrong armor type left Can't use, an Offer candidate's off-spec
-ranked below main-spec upgrades and above a downgrade, History's asked and received off-spec entries
-(none in the alt's group), and the drawn Me cell cyan with the spec's name and its detail card's
-Spec row; the History sample with every outcome; `AddTest` and the test feed filled from the mock
-journal's pool (`seedGearJournal`) and emptied with test mode, while the pool loads, with no pool at
-all, by combat and by the stand-down; the History tab's samples never written to `global.history`;
-the window built headless with every sample drawn with a real icon, a reason on every cell, the TEST
-MODE text and banner, your own samples on Drops; no button label or Trade window cell ending in an
-ellipsis; Ask and Post my tradeables printed, never sent), `test_compat` (the compat seam: the
+`test_test_mode_data` (test mode's sample data, pure: every Me and Them verdict, trade estimate,
+inspect state, ask state, countdown and candidate status covered by the data, over pool items that
+keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
+feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
+session's eight groups and thirty-five drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, and
+History's world boss with a mount and a pet, History's twenty-plus groups across every content
+within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
+difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample
+characters, LibKa0s-Sim-1.0's per client, the others and the alt its seeded crowd, numbered
+placeholders without the library, Forever's nine classes and places; feedback-19's off-spec
+samples: every off-spec verdict, an empty slot, a bag item and a worn one, askable only for an
+upgrade or a sidegrade (each tradeable, so a downgrade's No action says it is not an upgrade), a
+wrong armor type left Can't use, an Offer candidate's
+off-spec ranked below main-spec upgrades and above a downgrade, History's asked and received
+off-spec entries (none in the alt's group); the History sample with every outcome and the stamps a
+live entry carries; each member's class, spec and GUID, DW#20), `test_test_mode` (test mode live:
+`AddTest` and the test feed filled from the mock journal's pool (`seedGearJournal`) and emptied with
+test mode, while the pool loads, with no pool at all, by combat and by the stand-down; the History
+tab's samples never written to `global.history`; the window built headless with every sample drawn
+with a real icon, a reason on every cell, the TEST MODE text and banner, your own samples on Drops;
+feedback-18's Me: with your real gear all at 999, every sample's You in both layouts is its own worn
+gear, the first slot the item its detail card replaces; feedback-19's drawn Me cell cyan with the
+spec's name and its detail card's Spec row; feedback-22: the unique ring on both sides, every short trade reason, an upgrade that glows and
+ones that cannot; the item kinds' collection words; no button label or Trade window cell ending in
+an ellipsis; Ask and Post my tradeables printed, never sent; the sample roll in Rolling now and a
+History drop with rolls), `test_compat` (the compat seam: the
 secret guards on both load paths, the localized duration decoder in three client languages, the
 tooltip line reader, the trade window's items and partner, the row menu, the optional-addon probe
 `IsAddOnLoaded` (DW-P20), the Pawn seam against a fake shaped like Pawn 2.13.6 (its `PawnIsReady()`,
@@ -575,7 +580,7 @@ when not yours) and `TipRows` (the tooltip's `Group (n)` rows, five names a row,
 feedback-17); a feed group taking the party with its first drop and a mid-run joiner on the roster
 event or with the next drop, its History group keeping it; the Drops and History headers naming only
 the recorder (feedback-3 spec §4), and an older History group with no `Group` rows; test mode's
-sample rosters are `test_test_mode`'s and a simulated run's `test_sim_e2e`'s), `test_group_place`
+sample rosters are `test_test_mode_data`'s and a simulated run's `test_sim_e2e`'s), `test_group_place`
 (feedback-3 spec §4, DW-B4: `GroupPlace`'s pure `DifficultyName`, `Parts` (with its roles and
 `ShortNames`' LFR, feedback-15) and `Who`; Compat's `DifficultyName` and `KeystoneLevel`; the
 owner's Timewalking drop through the real feed, its header `Gate of the Setting Sun · Commander
@@ -590,7 +595,7 @@ entry stamped with who saw it; the dropdown after Content on every tab, multi-se
 default on Drops and All on History (feedback-13 spec §0), the session tabs listing you alone and
 History every recorder; History filtered by it, unknown only under All, a group it leaves empty with
 no `0 shown` header in either layout (feedback-12 spec §1); `HiddenBy`'s `char` reason and its
-label; test mode's alt group is `test_test_mode`'s and a simulated run's recorder `test_sim_e2e`'s),
+label; test mode's alt group is `test_test_mode_data`'s and a simulated run's recorder `test_sim_e2e`'s),
 `test_trade_timer` (your own drops' trade timer: the `TradeTimeRemaining` line read by its type and
 keyed by item GUID, a line of another type ignored, the localized sentence decoded from deDE-shaped
 globals without the line type, no line read as `no expired`; the match by exact link then item id,
