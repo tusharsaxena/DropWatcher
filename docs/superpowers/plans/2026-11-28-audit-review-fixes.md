@@ -16,7 +16,7 @@ that moves the count. Push after B5 and after D1; no merge without the owner's g
 | A1 | Docs and metadata: TOC comments, README keybinding sentence, compat count, §17 re-check note, README-H1 register row, `.pkgmeta`, v1.120.0 re-vendor bundle | DRW-12, -14, -07, -11, -13, -17, -16 | done | 30ffc3a |
 | A2 | Hub split: Event Subscriptions -> data-flow.md, Skins + Tooltip placement -> docs/skins.md, map registered, anchors fixed | DRW-03 | done | 9ad5a2f |
 | B1 | Skin notice: no timer, held flag, two tests | F-001 | todo | |
-| B2 | `NS.Rethrowable` at the seven rethrow sites, test names the handler | F-003 | todo | |
+| B2 | `NS.Rethrowable` at the seven rethrow sites, test names the handler | F-003 | done | ea292a9 |
 | B3 | Refusal wording, localized fallback, Preview refuses collectibles, two tests | F-004 | todo | |
 | B4 | Disabled suite step 5 captures F_on; stand-in popup SetToplevel + test | DRW-04, DRW-15 | todo | |
 | B5 | Golden suite: kernel half and fixture table dropped, view tests added | F-002 | todo | |
