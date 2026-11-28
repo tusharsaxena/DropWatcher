@@ -375,7 +375,7 @@ Total.
 - section header bands: a Rolls panel item header paints list.header.bg and repaints on a skin switch
 - section header bands: the compact layout's headers are WindowGroup.NewHeader's
 
-### test_skin_picker.lua (24)
+### test_skin_picker.lua (26)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row of General's Skin tab
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
@@ -384,6 +384,8 @@ Total.
 - Skin picker: the stand-down puts the fuse out; the stand-up lights it again
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: a held start is dropped by HideSkinPicker
+- Skin notice: refused in combat, it shows at PLAYER_REGEN_ENABLED and arms no timer
+- Skin notice: refused in combat, then /dw disable: no SavedVariables write, nothing shows
 - Skin picker: never while the addon is switched off or a perf capture holds it down
 - Skin picker: a new profile and a reset profile show it again
 - Skin picker: the player's close marks it seen; this addon's own hide does not
@@ -3037,7 +3039,7 @@ Total.
 | test_title_bar_controls.lua | 9 |
 | test_header_marks.lua | 14 |
 | test_section_header_bands.lua | 4 |
-| test_skin_picker.lua | 24 |
+| test_skin_picker.lua | 26 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 10 |
 | test_slash.lua | 28 |
@@ -3151,4 +3153,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2604** |
+| **Total** | **2606** |
