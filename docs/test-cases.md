@@ -920,7 +920,7 @@ Total.
 - collect surfaces: the View menu, its tooltip and History both carry New to my collection
 - collect surfaces: the feed.view.newCollect row seeds a fresh tab and defaults off
 
-### test_detail_card.lua (35)
+### test_detail_card.lua (37)
 
 - cells: the header's chips name slot, armor, bind, track and rank, primary stat, socket and tertiary
 - tracks: no Track row or {track} token on Forever
@@ -955,6 +955,8 @@ Total.
 - card: with Edit before sending on, the row's Ask opens the box; its Send asks; a queued ask still cancels
 - card: the Edit message box's text takes the skin's face and input text color, and follows a switch
 - card: the Edit message box says why when the ask would be refused, and Cancel closes it
+- card: with Edit before sending on, a direct Ask on a feed-only collectible opens the box with a worded refusal
+- card: the Edit message box words a refusal it has no line for, the raw key in the debug log only
 - card: RetryInspect and TradeWithLooter say why they did nothing
 - card: RetryInspect refuses a collectible: it is judged for you alone, so the looter is not inspected
 
@@ -3063,7 +3065,7 @@ Total.
 | test_side_cells.lua | 27 |
 | test_collect_cells.lua | 12 |
 | test_collect_surfaces.lua | 15 |
-| test_detail_card.lua | 35 |
+| test_detail_card.lua | 37 |
 | test_own_drops.lua | 16 |
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
@@ -3156,4 +3158,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2609** |
+| **Total** | **2611** |
