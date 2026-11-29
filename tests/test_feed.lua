@@ -360,6 +360,19 @@ test("history: your own won drop is yours", function()
     assertTrue(only(LF).isMine)
 end)
 
+-- A trash roll's loot history entry names encounter 0 (owner's Forever smoke, 2026-11-29): no
+-- encounter, so it joins the area's group, never an "Encounter 0" one made by the run's first roll.
+test("history: a trash roll (encounter 0) joins the area's group", function()
+    local _, m, LF = party()
+    m.addItem(link(300), ring(620))
+    m.lootHistory["0:4"] = { itemHyperlink = link(300), winner = { playerName = "Lyra-Mock52",
+        playerGUID = LYRA, playerClass = "PRIEST" } }
+    m.__fire("LOOT_HISTORY_UPDATE_DROP", 0, 4)
+    local rec = only(LF)
+    assertNil(rec.encounterID)
+    assertEqual(LF.Groups()[1].kind .. ":" .. LF.Groups()[1].label, "area:The Rookery")
+end)
+
 -- ---------------------------------------------------------------------------------------------
 -- Grouping by encounter and run
 -- ---------------------------------------------------------------------------------------------

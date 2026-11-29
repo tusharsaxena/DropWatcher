@@ -661,7 +661,9 @@ function LF.OnEncounterLoot(encounterID, _, link, qty, playerName, classFile)
 end
 
 --- A group-loot drop (LOOT_HISTORY_UPDATE_DROP through modules/Pending.lua), taken once it has a
---- winner, with its final roll table and the pending item's id when one was open.
+--- winner, with its final roll table and the pending item's id when one was open. A trash roll's
+--- entry names encounter 0 (owner's Forever smoke, 2026-11-29): that is no encounter, so the drop
+--- is grouped as any unnamed receipt is (the active encounter, else the area), never as "Encounter 0".
 function LF.OnLootHistoryDrop(encounterID, lootListID, roll, pendingKey)
     local drop = NS.Compat.LootHistoryDrop(encounterID, lootListID)
     if not drop then return refuse("noWinner", lootListID) end
@@ -672,7 +674,8 @@ function LF.OnLootHistoryDrop(encounterID, lootListID, roll, pendingKey)
     local who = resolveLooter(drop.name, drop.guid, drop.classFile)
     if drop.isSelf then who.isSelf = true end
     return LF.Receive({ link = drop.link, qty = 1, kind = "loot", source = "history", looter = who,
-        encounterID = encounterID, roll = roll, pendingKey = pendingKey })
+        encounterID = (plainNumber(encounterID) or 0) > 0 and encounterID or nil, roll = roll,
+        pendingKey = pendingKey })
 end
 
 -- ── events, messages and the lifecycle ──────────────────────────────────────────────────────
