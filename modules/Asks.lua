@@ -398,7 +398,7 @@ end
 --- What a request would send (the detail card's Edit message box): the template for `kind`,
 --- filled in from the drop record for `target`, as NS.Messaging.Preview answers it ({ text,
 --- length, tooLong, unknown, missing }). Sends nothing and files nothing. Nil and the refusal
---- reason for a recipient Request would refuse, or while stood down.
+--- reason for a recipient or a feed-only collectible Request would refuse, or while stood down.
 --- @return table|nil preview
 --- @return string|nil reason
 function A.Preview(kind, target, dropID, opts)
@@ -407,6 +407,7 @@ function A.Preview(kind, target, dropID, opts)
     local rec = recordOf(kind, dropID)
     local mlWhy = kind == "askML" and mlRefusal(rec)
     if mlWhy then return nil, mlWhy end
+    if NS.Collectibles.IsFeedOnly(rec) then return nil, "collectible" end   -- as A.Request (F-004)
     local who, why = recipient(kind, target, isTest(rec))
     if not who then return nil, why end
     return M.Preview(M.Template(A.TemplateFor(kind, rec), A.Settings().templates), context(kind, rec, who, opts.ctx))

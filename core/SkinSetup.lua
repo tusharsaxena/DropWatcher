@@ -68,7 +68,7 @@ local addonName, NS = ...
 --                           while the profile's `skin.pickerSeen` is false and the addon stands up,
 --                           held through combat. NS.HideSkinPicker() takes it down unmarked;
 --   NS.SkinPickerSpec()     the spec it hands O.SkinPicker; NS.ArmSkinPicker(on) the login fuse;
---                           NS.SkinPickerCombatEnd() the held start's combat edge.
+--                           NS.SkinPickerCombatEnd() the combat edge of a held start or notice.
 --   NS.RunSkinVerb()        the reserved `/dw skin` verb's act (LibKa0s v1.82.0, O.SkinVerb): the
 --                           picker on demand, whatever `skin.pickerSeen` says.
 --
@@ -507,6 +507,7 @@ end
 local PICKER_PATH = "skin.pickerSeen"
 local LOGIN_DELAY = 2
 local pickerHeld = false   -- a start made in combat waits for the PLAYER_REGEN_ENABLED edge
+local noticeHeld = false   -- so does a skin notice O.SkinNotice refused in combat (no timer)
 local pickerFuse           -- the login fuse while it is lit
 local pickerLoginDone = false
 local quietClose = false   -- true while NS.HideSkinPicker takes the picker down
@@ -559,16 +560,22 @@ local function pickerDue()
     return stored(PICKER_PATH) == false
 end
 
---- Take the picker down, unmarked, with any start held for combat: the stand-down and a profile
---- event. A queued picker leaves the queue.
-function NS.HideSkinPicker()
+-- The picker down, unmarked, with a start held for combat. A queued picker leaves the queue.
+local function dropPicker()
     pickerHeld = false
     local O = options()
     if not (O and type(O.HideSkinPicker) == "function") then return end
     quietClose = true
-    local ok, err = pcall(O.HideSkinPicker)
+    local ok, err = NS.Rethrowable(O.HideSkinPicker)
     quietClose = false
     if not ok then error(err, 0) end
+end
+
+--- Take the picker down, unmarked, with any start or notice held for combat: the stand-down and a
+--- profile event. A queued picker leaves the queue.
+function NS.HideSkinPicker()
+    noticeHeld = false
+    dropPicker()
 end
 
 --- Show the picker when this profile has not seen it: answers O.SkinPicker's frame, or nil,
@@ -578,7 +585,8 @@ function NS.MaybeShowSkinPicker()
     local O = options()
     if not (O and type(O.SkinPicker) == "function") then return nil end
     if not pickerDue() then
-        NS.HideSkinPicker()
+        -- A seen profile's picker goes down; a notice held a moment ago by the same ask stays held.
+        dropPicker()
         return nil
     end
     if NS.Compat and NS.Compat.InCombatLockdown() then
@@ -593,9 +601,10 @@ end
 -- A release that wants every account to learn skins exist raises lib.SKIN_NOTICE_VERSION. The first
 -- addon to ask in a session claims the notice and shows the picker; every other addon records the
 -- version and stays quiet. The record is `db.global.skinNotice`, a number: account-wide, so a profile
--- switch never shows it twice. In combat nothing is claimed; it asks again every NOTICE_RETRY seconds until combat ends.
-local NOTICE_RETRY = 5   -- seconds between asks while the player is in combat
-local noticeWaiting = false
+-- switch never shows it twice. In combat nothing is claimed; noticeHeld waits for the
+-- PLAYER_REGEN_ENABLED edge (NS.SkinPickerCombatEnd, a feature event), which asks again. No timer:
+-- the stand-down (NS.HideSkinPicker) drops the hold, so a disabled addon has nothing armed
+-- (slash-commands-§7, the library's O.SkinNotice contract).
 
 local function noticeGlobal()
     local d = NS.db or (NS.addon and NS.addon.db)
@@ -612,18 +621,13 @@ function NS.MaybeShowSkinNotice()
     if not (O and type(O.SkinNotice) == "function" and noticeGlobal()) then return nil, "unavailable" end
     if NS.IsStoodDown and NS.IsStoodDown() then
         -- A stood-down addon shows nothing, but a seen record still silences the rest (SG-L3).
+        noticeHeld = false
         O.SkinNotice(nil, noticeStore, true)
         return nil, "standdown"
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    if why == "combat" and not noticeWaiting and type(_G.C_Timer) == "table" and _G.C_Timer.After then
-        noticeWaiting = true
-        _G.C_Timer.After(NOTICE_RETRY, function()
-            noticeWaiting = false
-            NS.MaybeShowSkinNotice()
-        end)
-    end
+    noticeHeld = (why == "combat")
     return frame, why
 end
 
@@ -653,10 +657,11 @@ function NS.RunSkinVerb()
     return win, why
 end
 
---- The PLAYER_REGEN_ENABLED edge (DW.OnCombatEnd): a start held through combat shows now.
+--- The PLAYER_REGEN_ENABLED edge (DW.OnCombatEnd): a start or a notice held through combat asks
+--- again now (the notice first, then the picker).
 function NS.SkinPickerCombatEnd()
-    if not pickerHeld then return nil end
-    pickerHeld = false
+    if not (pickerHeld or noticeHeld) then return nil end
+    pickerHeld, noticeHeld = false, false
     return NS.MaybeShowSkinPicker()
 end
 

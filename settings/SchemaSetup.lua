@@ -186,7 +186,7 @@ local function addBracket(S, d)
     function S.BulkEnd() if depth > 0 then depth = depth - 1 end end
     function S.BulkRun(act, scope, fn)
         S.BulkBegin(act, scope)
-        local ok, err = pcall(fn, { profileReset = false })
+        local ok, err = NS.Rethrowable(fn, { profileReset = false })
         S.BulkEnd(act, scope)
         if not ok then error(err, 0) end
     end

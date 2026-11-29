@@ -1,12 +1,14 @@
 -- tests/test_verdict_setup.lua — core/VerdictSetup.lua and core/VerdictViews.lua (Item Search split
 -- plan, task C1): this addon on LibKa0s-Verdict-1.0. What is pinned is the host, not the engine
--- (the library's own suites, and the golden suite, pin the verdicts): the one instance and its
+-- (the library's own suites pin the verdicts, the golden suite this addon's read of them): the one instance and its
 -- client and the vendored minors it is built on; PlayerRole the one host read, every other the
 -- library's at call time (tests/test_sim_e2e.lua pins the seam's cover of them); the instance's
 -- events as NS.FEATURE_EVENTS rows read from the library's EventsFor that the simulator's replay
 -- reaches; the gear change as GearChanged and the collection change as the feed's pass; the lazy
--- stand-up and the quiet first read; the stand-down; the client named on every kernel view; the scorer from the settings; the
--- Comparison rows; and the library-absent stand-in's surface.
+-- stand-up and the quiet first read; the stand-down; the client named on every kernel view (a
+-- client the caller names kept) and the off-spec gate, C.FEATURE.offSpec, that alone decides whether
+-- a candidate's offSpecGear reaches the kernel (audit-review fixes plan, task B5); the scorer from the
+-- settings; the Comparison rows; and the library-absent stand-in's surface.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -265,6 +267,79 @@ test("verdict views: every kernel call names the client in force, and the caller
     NS.ClassData.Install(NS.ClassData.LISTS.forever)
     NS.Evaluate.Evaluate({}, {}, {})
     assertEqual(got.eval, "forever", "the installed list's client")
+end)
+
+-- Runs `fn` with each of `stubs` ({ table, key, function }) standing in, every one put back after.
+local function withStubs(stubs, fn)
+    local was = {}
+    for i, s in ipairs(stubs) do was[i] = s[1][s[2]]; s[1][s[2]] = s[3] end
+    local ok, err = pcall(fn)
+    for i, s in ipairs(stubs) do s[1][s[2]] = was[i] end
+    if not ok then error(err, 0) end
+end
+
+test("verdict views: a client the caller names is kept; the off-spec and tier-token views name the one in force", function()
+    local NS = T.newAddon()
+    local V, got = NS.Verdict, {}
+    local here = NS.Compat.ClientKey()
+    local other = here == "forever" and "retail" or "forever"
+    withStubs({
+        { V, "Evaluate", function(_, _, o) got.eval = o.client end },
+        { V.OffSpec, "Who", function(_, _, client) got.who = client end },
+        { V.OffSpec, "WornGear", function(_, _, client) got.worn = client end },
+        { V.TierTokens, "Fold", function(_, _, o) got.fold = o.client end },
+    }, function()
+        NS.Evaluate.Evaluate({}, {}, { client = other })
+        NS.OffSpec.Who("WARRIOR", 71)
+        NS.OffSpec.WornGear({}, {})
+        NS.TierTokens.Fold({}, {}, nil, function() end)
+    end)
+    -- red under: withClient overwriting a named client, or an off-spec / tier-token view that names none
+    assertEqual(got.eval, other, "the caller's client is kept")
+    assertEqual(got.who, here, "OffSpec.Who names the client in force")
+    assertEqual(got.worn, here, "OffSpec.WornGear names the client in force")
+    assertEqual(got.fold, here, "TierTokens.Fold names the client in force, from no opts")
+end)
+
+test("verdict views: the off-spec gate is C.FEATURE.offSpec; offSpecGear reaches the kernel on Retail alone", function()
+    local NS = T.newAddon()
+    local open = NS.Constants.FEATURE.offSpec == true
+    assertEqual(open, NS.Compat.ClientKey() == "retail", "the feature is Retail's (clients-§4)")
+    local gear = function() return nil end
+    local cand = { classFile = "PALADIN", specID = 66, gear = {}, offSpecGear = gear }
+    local seen = {}
+    withStubs({ { NS.Verdict, "Evaluate", function(_, c) seen[#seen + 1] = c end } }, function()
+        for _, key in ipairs({ "retail", "forever" }) do
+            NS.ClassData.Install(NS.ClassData.LISTS[key])
+            NS.Evaluate.Evaluate({}, cand, {})
+        end
+    end)
+    -- red under: a gate read from the class list in force (Retail's spec model on the forever
+    -- profile would judge off-spec), a gate that strips on Retail, or one that writes the caller's
+    -- candidate
+    for i, key in ipairs({ "retail", "forever" }) do
+        local label = "with " .. key .. "'s list in force"
+        if open then
+            assertTrue(seen[i] == cand, label .. ": the candidate handed on as given")
+        else
+            assertTrue(seen[i] ~= cand, label .. ": a copy handed on")
+            assertNil(seen[i].offSpecGear, label .. ": no off-spec gear reaches the kernel")
+            assertEqual(seen[i].specID, 66, label .. ": every other field kept")
+        end
+    end
+    assertTrue(cand.offSpecGear == gear, "the caller's candidate is unwritten")
+end)
+
+test("verdict views: the gate hands on a candidate with no offSpecGear, or none at all, as given", function()
+    local NS = T.newAddon()
+    local cand, seen = { classFile = "WARRIOR", specID = 71, gear = {} }, {}
+    withStubs({ { NS.Verdict, "Evaluate", function(_, c) seen[#seen + 1] = { c } end } }, function()
+        NS.Evaluate.Evaluate({}, cand, {})
+        NS.Evaluate.Evaluate({}, nil, {})
+    end)
+    -- red under: a gate that copies every candidate, or indexes a missing one
+    assertTrue(seen[1][1] == cand, "no off-spec gear: the same table")
+    assertNil(seen[2][1], "no candidate: none")
 end)
 
 -- ── the scorer from the settings (moved from test_scoring) ──────────────────────────────────

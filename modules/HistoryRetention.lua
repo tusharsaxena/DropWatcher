@@ -232,7 +232,7 @@ end
 --- Write `days` through the seam without asking again (the confirmation's own write).
 local function writeQuietly(days)
     restoring = true
-    local ok, err = pcall(NS.SchemaRuntime.Set, R.PATH, days)
+    local ok, err = NS.Rethrowable(NS.SchemaRuntime.Set, R.PATH, days)
     restoring = false
     if not ok then error(err, 0) end
     local helpers = NS.addon.Settings and NS.addon.Settings.Helpers

@@ -721,6 +721,29 @@ test("card: the Edit message box says why when the ask would be refused, and Can
     assertFalse(e:IsShown())
 end)
 
+test("card: with Edit before sending on, a direct Ask on a feed-only collectible opens the box with a worded refusal", function()
+    local NS = shownTable()
+    NS.Collectibles.IsFeedOnly = function() return true end
+    NS.SchemaRuntime.Set("messages.editFirst", true)
+    -- red under: drop `collectible` from DetailCard's EDIT_REFUSAL (the box reads the raw key)
+    assertEqual(NS.PressAsk(1), "editing")
+    local e = NS.DetailCard.Editor()
+    assertTrue(e:IsShown())
+    assertEqual(textOf(e.counter), "Can't ask: collectibles are judged for you alone.")
+    assertFalse(e.send:IsEnabled())
+end)
+
+test("card: the Edit message box words a refusal it has no line for, the raw key in the debug log only", function()
+    local NS = shownTable()
+    NS.Asks.Preview = function() return nil, "someNewReason" end
+    local logged = {}
+    NS.Debug = function(_, fmt, ...) logged[#logged + 1] = fmt:format(...) end
+    local e = NS.DetailCard.OpenEditor(1)
+    -- red under: put `tostring(why)` back as DetailCard.OpenEditor's last fallback
+    assertEqual(textOf(e.counter), "Can't ask: it could not be sent.")
+    assertTrue(logged[#logged]:find("someNewReason", 1, true) ~= nil, "the raw key is in the debug log")
+end)
+
 -- ── the host handlers ───────────────────────────────────────────────────────────────────────
 
 test("card: RetryInspect and TradeWithLooter say why they did nothing", function()

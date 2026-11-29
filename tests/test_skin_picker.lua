@@ -162,6 +162,69 @@ test("Skin picker: a held start is dropped by HideSkinPicker", function()
     end)
 end)
 
+-- ── the one-time skin notice in combat (F-001) ───────────────────────────────────────────────
+
+-- A profile that has seen the picker, on an account with no notice record and a session in which no
+-- addon has claimed the notice: only the notice can show the picker. Answers the Options library
+-- table (the claim lives on it) and its SKIN_NOTICE_VERSION.
+local function noticeDue(NS, m)
+    set(NS, PATH, true)
+    NS.addon.db.global.skinNotice = nil
+    local lib = m.LibStub("LibKa0s-Options-1.0", true)
+    lib.__noticeClaimed = nil
+    return lib, lib.SKIN_NOTICE_VERSION
+end
+
+test("Skin notice: refused in combat, it shows at PLAYER_REGEN_ENABLED and arms no timer", function()
+    -- red under: restoring the NOTICE_RETRY C_Timer.After poll, or a SkinPickerCombatEnd that only
+    -- reads pickerHeld (the notice would never come back after combat), or a seen profile's picker
+    -- step that drops the notice the same ask just held (NS.HideSkinPicker for dropPicker).
+    local NS, m = enabled()
+    local _, v = noticeDue(NS, m)
+    spying(NS, function(calls)
+        m.inCombat = true
+        local timers = #m.__timers
+        -- The fuse's own ask: the notice, refused in combat, then the seen profile's picker step.
+        assertEqual(NS.MaybeShowSkinPicker(), nil)
+        assertEqual(#m.__timers, timers, "no timer is armed for the retry")
+        assertEqual(#calls, 0, "nothing shows in combat")
+        assertEqual(NS.addon.db.global.skinNotice, nil, "nothing is recorded in combat")
+        m.inCombat = false
+        m.__fire("PLAYER_REGEN_ENABLED")
+        assertEqual(#calls, 1, "the combat edge shows the notice's picker")
+        assertEqual(calls[1].owner, OWNER)
+        assertEqual(NS.addon.db.global.skinNotice, v, "the notice is recorded once shown")
+        m.__fire("PLAYER_REGEN_ENABLED")
+        assertEqual(#calls, 1, "the held notice is spent")
+    end)
+end)
+
+test("Skin notice: refused in combat, then /dw disable: no SavedVariables write, nothing shows", function()
+    -- Another addon claims the notice mid-combat, so any ask this addon makes stood down takes the
+    -- library's record-only "claimed" answer, a db.global.skinNotice write. red under: restoring
+    -- the NOTICE_RETRY poll (its timer fires stood down), or dropping noticeHeld = false from
+    -- NS.HideSkinPicker (the combat edge asks again stood down).
+    local NS, m = enabled()
+    local lib, v = noticeDue(NS, m)
+    spying(NS, function(calls)
+        m.inCombat = true
+        NS.MaybeShowSkinPicker()
+        assertEqual(NS.addon.db.global.skinNotice, nil, "refused in combat: nothing recorded")
+        lib.__noticeClaimed = v
+        quietly(m, function()
+            set(NS, "enabled", false)
+            assertTrue(NS.IsStoodDown(), "the switch stood the addon down")
+            m.__fireTimers()
+            m.inCombat = false
+            m.__fire("PLAYER_REGEN_ENABLED")
+            -- The edge is a feature event, down while stood down; the hold itself must be gone too.
+            assertEqual(NS.SkinPickerCombatEnd(), nil, "the stand-down dropped the held notice")
+        end)
+        assertEqual(NS.addon.db.global.skinNotice, nil, "a stood-down addon writes no notice record")
+        assertEqual(#calls, 0, "a stood-down addon shows nothing")
+    end)
+end)
+
 test("Skin picker: never while the addon is switched off or a perf capture holds it down", function()
     local NS, m = enabled()
     spying(NS, function(calls)

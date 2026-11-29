@@ -186,7 +186,7 @@ local host = {
 -- The perf harness (core/PerfSetup.lua, loaded before this file; its stand-in when the library is
 -- absent) times the instance's gear rebuild (`gear.rebuild`) while a capture is on: the host's perf
 -- is NS.Perf itself, so the dormant bracket reads its plain `on` field. The feed times its own
--- verdicts (modules/LootFeed.lua's `evaluate`, inside `feed.add`): it judges through the kernel
+-- verdicts (modules/FeedJudge.lua's `evaluate`, inside `feed.add`): it judges through the kernel
 -- views, never v:JudgeFacts.
 host.perf = NS.Perf
 

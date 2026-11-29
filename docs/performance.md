@@ -23,8 +23,8 @@ through `NS.StoodDownRefusal()`, never the disabled line's `enable it with /dw e
 | `parse` | `modules/LootParser.lua` `LootParser.Parse` | one `CHAT_MSG_LOOT` line read |
 | `inspect.read` | `modules/Inspect.lua` `readSlots` | one read of a member's 17 slots (the fast path, or after `INSPECT_READY`) |
 | `feed.add` | `modules/LootFeed.lua` `LootFeed.Receive` | one receipt taken into the feed: the dedupe, the gates and the judging done at once (a drop whose item is still loading is judged later, outside the bracket) |
-| `evaluate` (within `feed.add`) | `modules/LootFeed.lua` `evaluate` | one verdict for one candidate (you, the looter, or a member for your own drop) |
-| `quality.gate` (within `feed.add`) | `modules/LootFeed.lua` `qualityGate` | one minimum-quality decision |
+| `evaluate` (within `feed.add`) | `modules/FeedJudge.lua` `evaluate` | one verdict for one candidate (you, the looter, or a member for your own drop) |
+| `quality.gate` (within `feed.add`) | `modules/FeedJudge.lua` `timedGate` | one minimum-quality decision |
 | `tradeTimer.scan` | `modules/TradeTimer.lua` `TradeTimer.Scan` | one read of your own drops' bag items and their trade-time lines (at most one per 2 seconds) |
 | `gear.rebuild` | `libs/LibKa0s/VerdictGear.lua` `RefreshGear` (the engine's instance, timed through `core/VerdictSetup.lua`'s `host.perf`) | one read of your worn and bag items into the gear snapshot (deferred out of combat for bag events; a bag-only rebuild reads no worn tooltip) |
 | `window.refresh` | `modules/Window.lua` `Window.Refresh` | one repaint pass of the window |

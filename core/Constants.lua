@@ -193,7 +193,7 @@ C.TONE_TOKEN = {
 C.TONE = {}
 for key in pairs(C.TONE_TOKEN) do C.TONE[key] = {} end
 
--- NOT SKIN COLORS (docs/ARCHITECTURE.md, Skins > Intentional exceptions): the four secondary stats'
+-- NOT SKIN COLORS (docs/skins.md, Skins > Intentional exceptions): the four secondary stats'
 -- names tell one stat from another by hue (E5), and the upgrade glows' two defaults tell the main
 -- spec from an off-spec (E6, and they are the player's stored swatches). Kept as values.
 local FIXED_TONE = {

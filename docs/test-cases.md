@@ -375,7 +375,7 @@ Total.
 - section header bands: a Rolls panel item header paints list.header.bg and repaints on a skin switch
 - section header bands: the compact layout's headers are WindowGroup.NewHeader's
 
-### test_skin_picker.lua (24)
+### test_skin_picker.lua (26)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row of General's Skin tab
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
@@ -384,6 +384,8 @@ Total.
 - Skin picker: the stand-down puts the fuse out; the stand-up lights it again
 - Skin picker: in combat a start waits for PLAYER_REGEN_ENABLED, once
 - Skin picker: a held start is dropped by HideSkinPicker
+- Skin notice: refused in combat, it shows at PLAYER_REGEN_ENABLED and arms no timer
+- Skin notice: refused in combat, then /dw disable: no SavedVariables write, nothing shows
 - Skin picker: never while the addon is switched off or a perf capture holds it down
 - Skin picker: a new profile and a reset profile show it again
 - Skin picker: the player's close marks it seen; this addon's own hide does not
@@ -918,7 +920,7 @@ Total.
 - collect surfaces: the View menu, its tooltip and History both carry New to my collection
 - collect surfaces: the feed.view.newCollect row seeds a fresh tab and defaults off
 
-### test_detail_card.lua (35)
+### test_detail_card.lua (37)
 
 - cells: the header's chips name slot, armor, bind, track and rank, primary stat, socket and tertiary
 - tracks: no Track row or {track} token on Forever
@@ -953,6 +955,8 @@ Total.
 - card: with Edit before sending on, the row's Ask opens the box; its Send asks; a queued ask still cancels
 - card: the Edit message box's text takes the skin's face and input text color, and follows a switch
 - card: the Edit message box says why when the ask would be refused, and Cancel closes it
+- card: with Edit before sending on, a direct Ask on a feed-only collectible opens the box with a worded refusal
+- card: the Edit message box words a refusal it has no line for, the raw key in the debug log only
 - card: RetryInspect and TradeWithLooter say why they did nothing
 - card: RetryInspect refuses a collectible: it is judged for you alone, so the looter is not inspected
 
@@ -1136,7 +1140,38 @@ Total.
 - tooltip placement: the Insights charts' marks open beside the window group (host.group)
 - tooltip placement: the addon's own code names no cursor or corner anchor (anti-pattern #119)
 
-### test_test_mode.lua (55)
+### test_test_mode.lua (28)
+
+- feed: AddTest puts a sample in the test feed as given, never in the live one
+- feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
+- test mode: on fills the test feed from the item pool, off empties it; the live feed is never touched
+- test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready
+- test mode: turned off while the pool loads, nothing arrives later
+- test mode: with no journal and no gear of your own there is no sample, and it says so
+- test mode: combat and the stand-down both empty the test feed
+- test mode: the Drops tab shows View: All while on, and the player's View comes back
+- history: test mode shows its sample groups, every outcome, and never writes the account's history
+- history: the account's kept groups come back when test mode ends
+- window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row
+- window: test mode draws every sample, under the two key runs and the six bosses, with real icons
+- window: every cell of every sample row says something and has a reason
+- window: the rows show every ask state, every Them gear state and every trade chip
+- window: test mode's Can't use samples read Can't use on Trade, a No stays No, an off-spec keeps Yes
+- window: test mode's looter who left keeps their spec on the detail card, and says they are gone
+- window: a sample's You is its own worn gear in both layouts, the item its card replaces, never yours (fb18)
+- window: a sample's Them shows its own worn item, and its detail card its own inspect
+- window: Drops lists your samples with the others, and its footer counts the tradeable ones
+- window: the empty state comes back once test mode ends with nothing in the live feed
+- labels: your own rows on Drops say Offer, and no cell of theirs ends in an ellipsis
+- labels: no button the addon builds is labeled with a trailing ellipsis
+- sends: Ask on a sample prints the text and sends nothing; its state is the edge's from then on
+- sends: Post my tradeables in test mode prints its lines and sends nothing
+- hooks: AskState shows a sample's own state only while the edge holds none
+- window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
+- window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
+- test mode: shows one open roll and a History drop with rolls
+
+### test_test_mode_data.lua (27)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1159,39 +1194,11 @@ Total.
 - test mode data: History's sent and settled entries carry the stamps a live one does
 - test mode data: one received sample is legacy, and one member traded you twice
 - test mode data: History holds every item kind, and a boss kill with an upgrade for you
-- window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row
 - test mode data: a key run and four bosses, every item a pool item that keeps its slot
 - test mode data: worn items are other pool items of the slot, nearest the level the change implies
 - test mode data: the trade reason's two levels are the drop's and the looter's worn item's
 - test mode data: an empty pool gives no sample, and a pool short of a slot borrows a real item
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
-- feed: AddTest puts a sample in the test feed as given, never in the live one
-- feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
-- test mode: on fills the test feed from the item pool, off empties it; the live feed is never touched
-- test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready
-- test mode: turned off while the pool loads, nothing arrives later
-- test mode: with no journal and no gear of your own there is no sample, and it says so
-- test mode: combat and the stand-down both empty the test feed
-- test mode: the Drops tab shows View: All while on, and the player's View comes back
-- history: test mode shows its sample groups, every outcome, and never writes the account's history
-- history: the account's kept groups come back when test mode ends
-- window: test mode draws every sample, under the two key runs and the six bosses, with real icons
-- window: every cell of every sample row says something and has a reason
-- window: the rows show every ask state, every Them gear state and every trade chip
-- window: test mode's Can't use samples read Can't use on Trade, a No stays No, an off-spec keeps Yes
-- window: test mode's looter who left keeps their spec on the detail card, and says they are gone
-- window: a sample's You is its own worn gear in both layouts, the item its card replaces, never yours (fb18)
-- window: a sample's Them shows its own worn item, and its detail card its own inspect
-- window: Drops lists your samples with the others, and its footer counts the tradeable ones
-- window: the empty state comes back once test mode ends with nothing in the live feed
-- labels: your own rows on Drops say Offer, and no cell of theirs ends in an ellipsis
-- labels: no button the addon builds is labeled with a trailing ellipsis
-- sends: Ask on a sample prints the text and sends nothing; its state is the edge's from then on
-- sends: Post my tradeables in test mode prints its lines and sends nothing
-- hooks: AskState shows a sample's own state only while the edge holds none
-- window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
-- window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
-- test mode: shows one open roll and a History drop with rolls
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
 ### test_sample_names.lua (4)
@@ -1349,7 +1356,7 @@ Total.
 - offspec: Enabled(client) answers per client; the module's gate is C.FEATURE.offSpec (clients-§4)
 - offspec: not initialized, no rows, no askOffSpec on Forever
 
-### test_verdict_setup.lua (19)
+### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
 - verdict setup: the vendored minors this host is built on: Verdict 3, Sim 6
@@ -1366,6 +1373,9 @@ Total.
 - verdict setup: the gear rebuild is timed while a capture is on, through the harness itself
 - verdict setup: the engine's collection change runs the feed's pass
 - verdict views: every kernel call names the client in force, and the caller's opts stay unwritten
+- verdict views: a client the caller names is kept; the off-spec and tier-token views name the one in force
+- verdict views: the off-spec gate is C.FEATURE.offSpec; offSpecGear reaches the kernel on Retail alone
+- verdict views: the gate hands on a candidate with no offSpecGear, or none at all, as given
 - verdict setup: InUse and Scorer follow the settings and whether Pawn is initialized
 - verdict setup: the feed judges your drop with your weights once they are set
 - verdict setup: the Comparison rows are the library's six, their defaults the profile's
@@ -1666,56 +1676,8 @@ Total.
 - gear: an item still loading leaves its slot unknown, and its arrival rebuilds
 - gear: the stand-down cancels the rebuild and drops the snapshot; the stand-up rebuilds
 
-### test_verdict_golden.lua (64)
+### test_verdict_golden.lua (16)
 
-- golden kernel: upgrade: a plate helm 10 levels over the worn one
-- golden kernel: downgrade: a plate helm 10 levels under
-- golden kernel: sidegrade: equal item level
-- golden kernel: sidegrade: at the band's edge (+10, band 10)
-- golden kernel: upgrade: one past the band's edge (+11, band 10)
-- golden kernel: downgrade: one past the band's lower edge (-11, band 10)
-- golden kernel: upgrade: an empty slot
-- golden kernel: upgrade: a ring against the lower of two worn rings
-- golden kernel: cantUse: plate for a mage
-- golden kernel: cantUse: an intellect plate helm for Arms (primary stat)
-- golden kernel: cantUse: the item's class list leaves the warrior out
-- golden kernel: doesntWant: plate is on Arms' undesired list
-- golden kernel: unknown: the slot was never read
-- golden kernel: unknown: a tabard is not gear
-- golden kernel: unknown: no item level
-- golden kernel: unknown: facts that are not a table
-- golden kernel: ilvlFirst: item level and score agree
-- golden kernel: ilvlFirst: the score disagrees, a sidegrade
-- golden kernel: ilvlFirst: Pawn pending, item level alone with scorePending
-- golden kernel: ilvlFirst: the weights scorer values strength
-- golden kernel: scoreFirst: the score decides over a lower item level
-- golden kernel: scoreFirst: a tie within 1% falls to item level
-- golden kernel: scoreFirst: no score, item level with noScore
-- golden kernel: scoreFirst: Pawn pending, scorePending and noScore
-- golden kernel: scoreFirst: the weights scorer by talent tree
-- golden kernel: forever: an intellect plate helm passes the soft stat gate
-- golden kernel: forever: plate below level 40 is cantUse (armorLevel)
-- golden kernel: compareOwned on: a better helm in the bags is the baseline
-- golden kernel: compareOwned off: the bags are not read
-- golden kernel: heirloomProtect on: an upgrade over an heirloom reads as a sidegrade
-- golden kernel: heirloomProtect off: the upgrade stands
-- golden kernel: tier token: an omni token folds to its best tier slot
-- golden kernel: tier token: another class's token is cantUse
-- golden kernel: group: a looter's upgrade over their inspected chest
-- golden kernel: group: the item's spec list leaves the looter's spec out
-- golden kernel: off-spec: a shield Fury cannot use is an upgrade for Protection
-- golden kernel: collect: a mount not yet learned is newCollect
-- golden kernel: collect: a known mount is collected
-- golden kernel: collect: a pet with no answer yet is collectUnknown
-- golden kernel: collect: a pet held 1 of 3 is collected, petPartial
-- golden kernel: collect: a recipe of a profession you lack is cantUse
-- golden kernel: collect: an appearance not learned is newCollect
-- golden kernel: collect: a whitelisted known mount adds whitelisted
-- golden kernel: collect: a lockbox answers its kind word
-- golden kernel: collect: a whitelisted lockbox adds whitelisted
-- golden kernel: collect: an item of no kind is item, category other
-- golden kernel: collect: gear has no collection verdict
-- golden kernel: collect: a forced item whose class is not read is unknown
 - golden me: retail: a leather helm over the worn one is an upgrade
 - golden me: retail: a plate helm is cantUse for a rogue
 - golden me: retail: the weights scorer disagrees, a sidegrade
@@ -1802,7 +1764,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (58)
+### test_feed.lua (59)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1862,6 +1824,7 @@ Total.
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
+- feed: the judge and the re-judge path are their own modules, and the feed stays under its split point
 
 ### test_pending.lua (18)
 
@@ -2054,7 +2017,7 @@ Total.
 - header: your own drop is listed in Drops with the others, never counted as hidden
 - header: History names its hidden drops too, and a long list is cut with a count
 
-### test_collect_feed.lua (16)
+### test_collect_feed.lua (18)
 
 - collect feed: someone else's mount reads its collection verdict, asks no inspect and has no Them
 - collect feed: your own mount is judged for nobody, none inspected, also when its trade leaves no
@@ -2068,6 +2031,8 @@ Total.
 - collect feed: the stand-down cancels a waiting re-read
 - collect feed: RereadCollections is the cache's one writer and reads the collectibles alone
 - collect feed: Asks refuses an ask, an offer and an announce for a collectible
+- collect feed: Asks.Preview refuses a collectible as Asks.Request does
+- collect feed: PressAsk on a collectible says why in words; an unworded refusal never prints its key
 - collect feed: the Offer panel never opens for your collectible, and /dw offer says why
 - collect feed: /dw offer refuses a bag collectible the feed never saw, and adds no drop
 - collect feed: an Always watch drop of no kind stays feed-only after the list changes
@@ -2526,7 +2491,7 @@ Total.
 - icon style: the compact card's icon and the toast's icon wear it too
 - icon style: the glow starts over the border, and a profile switch re-reads the look
 
-### test_layers.lua (9)
+### test_layers.lua (10)
 
 - layers: one table names the addon's strata by the standard's tier keys
 - layers: the level bands keep border < glow, content < grip < popovers < modal
@@ -2535,6 +2500,7 @@ Total.
 - layers: the compact Filters menu is the library's shared menu at FULLSCREEN_DIALOG, no dropdown moved
 - layers: the Edit message box is DIALOG at W+40 and toplevel
 - layers: the toast is HIGH, above the window and under the modal
+- layers: the simulator's stand-in popup is HIGH, toplevel and clamped, a movable window
 - layers: an item button's border is button + 1, explicit, and the glow button + 2
 - layers: no strata literal and no absolute level in the addon's own source
 
@@ -3078,7 +3044,7 @@ Total.
 | test_title_bar_controls.lua | 9 |
 | test_header_marks.lua | 14 |
 | test_section_header_bands.lua | 4 |
-| test_skin_picker.lua | 24 |
+| test_skin_picker.lua | 26 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 10 |
 | test_slash.lua | 28 |
@@ -3099,7 +3065,7 @@ Total.
 | test_side_cells.lua | 27 |
 | test_collect_cells.lua | 12 |
 | test_collect_surfaces.lua | 15 |
-| test_detail_card.lua | 35 |
+| test_detail_card.lua | 37 |
 | test_own_drops.lua | 16 |
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
@@ -3109,7 +3075,8 @@ Total.
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 20 |
 | test_tooltip_placement.lua | 5 |
-| test_test_mode.lua | 55 |
+| test_test_mode.lua | 28 |
+| test_test_mode_data.lua | 27 |
 | test_sample_names.lua | 4 |
 | test_compat.lua | 59 |
 | test_compat_client.lua | 8 |
@@ -3119,7 +3086,7 @@ Total.
 | test_text_parse.lua | 10 |
 | test_constants.lua | 14 |
 | test_offspec.lua | 2 |
-| test_verdict_setup.lua | 19 |
+| test_verdict_setup.lua | 22 |
 | test_tier_token.lua | 30 |
 | test_offspec_cells.lua | 23 |
 | test_offspec_ask.lua | 15 |
@@ -3132,10 +3099,10 @@ Total.
 | test_roster.lua | 14 |
 | test_item_read.lua | 25 |
 | test_gear.lua | 30 |
-| test_verdict_golden.lua | 59 |
+| test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 34 |
-| test_feed.lua | 58 |
+| test_feed.lua | 59 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3144,7 +3111,7 @@ Total.
 | test_roll_popup.lua | 24 |
 | test_rolls_panel.lua | 66 |
 | test_feed_counts.lua | 10 |
-| test_collect_feed.lua | 16 |
+| test_collect_feed.lua | 18 |
 | test_item_lists.lua | 12 |
 | test_group_roster.lua | 13 |
 | test_group_place.lua | 15 |
@@ -3166,7 +3133,7 @@ Total.
 | test_toast_stack.lua | 16 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 14 |
-| test_layers.lua | 9 |
+| test_layers.lua | 10 |
 | test_auto_ask.lua | 24 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
@@ -3191,4 +3158,4 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2648** |
+| **Total** | **2611** |

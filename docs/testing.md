@@ -310,7 +310,9 @@ fuse, the stand-down and stand-up, the combat hold, the off and perf holds, a ne
 who marks it seen, preview, Apply, the close's put-back, the gear, the preview (R6-PV: test mode
 entered at show with the window hidden, the eye's toggle, every close's restore, a shown window left
 alone, the player's own test mode kept, the combat refusal, no window the stand-down's close leaves
-for the stand-up), a pending preview on a stand-down or a profile switch, and the degraded load),
+for the stand-up), a pending preview on a stand-down or a profile switch, the one-time skin notice
+refused in combat held on a flag for the combat edge with no timer and dropped by the stand-down
+(F-001), and the degraded load),
 `test_skin_settings` (the pages' own AceGUI widgets painted past the proxy and restored on release,
 the Situations placeholder's undo and its cells following a switch and Ignore settings panel, the
 Profiles tree, the degraded load, and the tool windows owned by this addon), `test_skin_outline`
@@ -363,28 +365,33 @@ classified body or chrome by the file that built it, each hover calling its clas
 cursor or corner anchor),
 `test_sample_names` (FB2-DW-01, LibKa0s#104: no `Sample`/`Mock` name word in the addon's own
 code, a planted one caught, the simulator's group and raiders the seed's `SampleCrowd`),
-`test_test_mode` (test mode's samples: every Me and Them verdict, trade estimate, inspect state, ask
-state, countdown and candidate status covered by the data, over pool items that keep their slot and
-level, the worn items the nearest of their slot, an empty pool giving none; feedback-17's realism:
-each group the size its content brings (five, twenty, twenty-five), the session's eight groups and
-thirty-five drops, the sixth boss's six the item kinds of issue #13 with their collection verdicts,
-no inspect and the pool's item of each kind before a stand-in, and History's world boss with a mount
-and a pet (feedback-22: the unique ring on both sides, every short trade reason, an upgrade that
-glows and ones that cannot), History's twenty-plus groups across every content within 30 days, each
-group one real place whose loot is that boss's or dungeon's at the group's difficulty, the keys'
-loot read at Mythic+ 10 with the journal's preview put back; feedback-18's Me: with your real gear
-all at 999, every sample's You in both layouts is its own worn gear, the first slot the item its
-detail card replaces; feedback-19's off-spec samples: every off-spec verdict, an empty slot, a bag
-item and a worn one, askable only for an upgrade or a sidegrade (each tradeable, so a downgrade's No
-action says it is not an upgrade), a wrong armor type left Can't use, an Offer candidate's off-spec
-ranked below main-spec upgrades and above a downgrade, History's asked and received off-spec entries
-(none in the alt's group), and the drawn Me cell cyan with the spec's name and its detail card's
-Spec row; the History sample with every outcome; `AddTest` and the test feed filled from the mock
-journal's pool (`seedGearJournal`) and emptied with test mode, while the pool loads, with no pool at
-all, by combat and by the stand-down; the History tab's samples never written to `global.history`;
-the window built headless with every sample drawn with a real icon, a reason on every cell, the TEST
-MODE text and banner, your own samples on Drops; no button label or Trade window cell ending in an
-ellipsis; Ask and Post my tradeables printed, never sent), `test_compat` (the compat seam: the
+`test_test_mode_data` (test mode's sample data, pure: every Me and Them verdict, trade estimate,
+inspect state, ask state, countdown and candidate status covered by the data, over pool items that
+keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
+feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
+session's eight groups and thirty-five drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, and
+History's world boss with a mount and a pet, History's twenty-plus groups across every content
+within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
+difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample
+characters, LibKa0s-Sim-1.0's per client, the others and the alt its seeded crowd, numbered
+placeholders without the library, Forever's nine classes and places; feedback-19's off-spec
+samples: every off-spec verdict, an empty slot, a bag item and a worn one, askable only for an
+upgrade or a sidegrade (each tradeable, so a downgrade's No action says it is not an upgrade), a
+wrong armor type left Can't use, an Offer candidate's
+off-spec ranked below main-spec upgrades and above a downgrade, History's asked and received
+off-spec entries (none in the alt's group); the History sample with every outcome and the stamps a
+live entry carries; each member's class, spec and GUID, DW#20), `test_test_mode` (test mode live:
+`AddTest` and the test feed filled from the mock journal's pool (`seedGearJournal`) and emptied with
+test mode, while the pool loads, with no pool at all, by combat and by the stand-down; the History
+tab's samples never written to `global.history`; the window built headless with every sample drawn
+with a real icon, a reason on every cell, the TEST MODE text and banner, your own samples on Drops;
+feedback-18's Me: with your real gear all at 999, every sample's You in both layouts is its own worn
+gear, the first slot the item its detail card replaces; feedback-19's drawn Me cell cyan with the
+spec's name and its detail card's Spec row; feedback-22: the unique ring on both sides, every short trade reason, an upgrade that glows and
+ones that cannot; the item kinds' collection words; no button label or Trade window cell ending in
+an ellipsis; Ask and Post my tradeables printed, never sent; the sample roll in Rolling now and a
+History drop with rolls), `test_compat` (the compat seam: the
 secret guards on both load paths, the localized duration decoder in three client languages, the
 tooltip line reader, the trade window's items and partner, the row menu, the optional-addon probe
 `IsAddOnLoaded` (DW-P20), the Pawn seam against a fake shaped like Pawn 2.13.6 (its `PawnIsReady()`,
@@ -405,8 +412,8 @@ bind on pickup flag, the seam wrapping every member, and no other file naming th
 `test_text_parse` (the pure text parsers of `core/TextParse.lua`, the localized strings passed in,
 and that the module reads no global), `test_constants` (the game-data tables; the class lists, the
 verdict kernel, the off-spec pass, the scorers, the item facts and the collection verdict are
-LibKa0s-Verdict-1.0's since the Item Search split, pinned by the library's own suites and by the
-golden suite below), `test_offspec` (feedback-19 spec §0: the off-spec pass's gate in this addon,
+LibKa0s-Verdict-1.0's since the Item Search split, pinned by the library's own suites; the golden
+suite below pins this addon's read of them), `test_offspec` (feedback-19 spec §0: the off-spec pass's gate in this addon,
 Retail's alone through `C.FEATURE.offSpec`, with its rows, template and words),
 `test_verdict_setup` (`core/VerdictSetup.lua` and `core/VerdictViews.lua`: the one instance and its
 client, the vendored Verdict 3 and Sim 6 minors, `PlayerRole` the one host read and every other the
@@ -414,7 +421,9 @@ library's at the call, the events as `NS.FEATURE_EVENTS` rows read from `EventsF
 that the replay reaches (each event the instance registers has its row on the client, no row is dead,
 and the stand-in has none), the lazy stand-up at OnEnable, the quiet first gear read, a gear event
 before it announcing, and `GearChanged` after it, the stand-down, the
-collection change, the client named on every kernel view, the scorer from the settings, the
+collection change, the client named on every kernel view (a client the caller names kept), the off-spec
+gate (`offSpecGear` handed to the kernel where `C.FEATURE.offSpec` is true alone, the class list in
+force never deciding), the scorer from the settings, the
 Comparison rows and the stand-in's surface), `test_offspec_cells` (DW-O1: how
 off-spec looks: the `offspec` cyan, the verdict cell through `WindowCells.Verdict`, the Me cell from
 the off-spec baseline, the compact line, the marks' tone override, the detail card and the History
@@ -442,8 +451,10 @@ re-estimate; the trade estimate's `collectible`; the trade sweep dropping someon
 your own; `newCollect` through the quality gate's override; the collection events coalesced into one
 re-read that re-judges only a moved verdict, the regen pass for `collectUnknown` alone, a learned
 appearance, the stand-down's cancel and `RereadCollections` the cache's one writer; and the refusals
-at the edges: Asks, the Offer panel and `/dw offer` (a bag collectible refused before it is adopted,
-so no drop is added), auto-ask; and an Always watch drop of no kind staying feed-only once the lists
+at the edges: Asks (`Asks.Preview` refusing as `Asks.Request` does, F-004), the Offer panel and
+`/dw offer` (a bag collectible refused before it is adopted, so no drop is added), auto-ask;
+`NS.PressAsk`'s refusal in words, and a refusal with no words printed as one localized line with its
+raw key in the debug log only (F-004); and an Always watch drop of no kind staying feed-only once the lists
 change, with no looter inspect), `test_item_lists` (DW-CAT5: `NS.ItemLists`' `ParseId`, Add, Remove
 and List, the refusal of an ID on the other list both ways, every write a whole copy through the
 seam, `/dw whitelist|blacklist` and their refusal while disabled, `/dw get` and a named reset; Never
@@ -510,7 +521,10 @@ inspect, the upgrade override, the stored quality settings and a situation's mod
 row by row and the relative item level; an item still loading and one that never loads; your own
 drop with its trade by your verdict and every member a candidate, no inspects for an untradeable
 one, pushed items; `GearChanged`; the score retry and its limit; `Add`, the test feed and `Clear`;
-the cap; secret payloads; and the stand-down), `test_pending` (`modules/Pending.lua`, DW-FP14, on
+the cap; secret payloads; the stand-down; and the DRW-19 split: the judge (`modules/FeedJudge.lua`)
+and the re-judge path (`modules/FeedRejudge.lua`) their own modules, FeedJudge before the feed and
+FeedRejudge directly after it in the TOC, each file under the feed's 1100-line split point),
+`test_pending` (`modules/Pending.lua`, DW-FP14, on
 both kit profiles: an open group-loot roll opening one item, a changed table sending
 `PendingChanged` once, a winner handing its final table to the feed (`rec.roll`) and closing the
 item, a chat receipt that came first taking the roll by merge, two identical items on one encounter
@@ -573,7 +587,7 @@ when not yours) and `TipRows` (the tooltip's `Group (n)` rows, five names a row,
 feedback-17); a feed group taking the party with its first drop and a mid-run joiner on the roster
 event or with the next drop, its History group keeping it; the Drops and History headers naming only
 the recorder (feedback-3 spec §4), and an older History group with no `Group` rows; test mode's
-sample rosters are `test_test_mode`'s and a simulated run's `test_sim_e2e`'s), `test_group_place`
+sample rosters are `test_test_mode_data`'s and a simulated run's `test_sim_e2e`'s), `test_group_place`
 (feedback-3 spec §4, DW-B4: `GroupPlace`'s pure `DifficultyName`, `Parts` (with its roles and
 `ShortNames`' LFR, feedback-15) and `Who`; Compat's `DifficultyName` and `KeystoneLevel`; the
 owner's Timewalking drop through the real feed, its header `Gate of the Setting Sun · Commander
@@ -588,7 +602,7 @@ entry stamped with who saw it; the dropdown after Content on every tab, multi-se
 default on Drops and All on History (feedback-13 spec §0), the session tabs listing you alone and
 History every recorder; History filtered by it, unknown only under All, a group it leaves empty with
 no `0 shown` header in either layout (feedback-12 spec §1); `HiddenBy`'s `char` reason and its
-label; test mode's alt group is `test_test_mode`'s and a simulated run's recorder `test_sim_e2e`'s),
+label; test mode's alt group is `test_test_mode_data`'s and a simulated run's recorder `test_sim_e2e`'s),
 `test_trade_timer` (your own drops' trade timer: the `TradeTimeRemaining` line read by its type and
 keyed by item GUID, a line of another type ignored, the localized sentence decoded from deDE-shaped
 globals without the line type, no line read as `no expired`; the match by exact link then item id,
@@ -824,7 +838,7 @@ providers), `test_sim_pool` (the item pool and group), `test_sim_report` (the lo
 library case asserts the same line, the DW-02, DW-03 and DW-04 commit bodies record each mapping,
 DropWatcher case to library case.
 
-The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1), pins today's "my verdict on this item" engine over a plain-data table, `tests/fixtures/verdict_golden.lua`: its kernel half drives `NS.Evaluate.Evaluate` and `NS.Collectibles.Verdict` on both kit profiles with the case's class list installed, and its read half seeds the mock and judges a link through `NS.ItemFacts.Get` and `NS.LootFeed.JudgeMe`, each case on its own client's profile (a declared skip on the other). LibKa0s-Verdict-1.0's own golden suite ports the same table unchanged, so the move into the library keeps every verdict; since task C1 the seams it drives are `core/VerdictViews.lua`'s views over the library, and the suite and its fixture are byte-unchanged since A1 (`5dafd4e`). An expected value there is what the engine answers, never what it ought to: a surprise is recorded, not fixed.
+The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1), pins "my verdict on this item" end to end through Drop Watcher's own seams over a plain-data table, `tests/fixtures/verdict_golden.lua`: each case seeds the mock and judges a link through `NS.ItemFacts.Get` and `NS.LootFeed.JudgeMe`, your gear from `NS.Gear.Snapshot`, on its own client's profile (a declared skip on the other). Its kernel half, plain facts judged for a plain candidate, was a byte copy of LibKa0s-Verdict-1.0's own golden fixture and was dropped with the fixture's `cases` table (audit-review fixes plan, task B5, review F-002, testing-§8): the library's golden suite owns those verdicts. What `core/VerdictViews.lua` adds over the kernel is pinned in `test_verdict_setup` instead: the client in force named on every view (a client the caller names kept) and the off-spec gate, `C.FEATURE.offSpec`, that hands a candidate's `offSpecGear` to the kernel on Retail alone, whatever class list is in force. An expected value there is what the engine answers, never what it ought to: a surprise is recorded, not fixed.
 
 Write tests first for pure logic. Extend `tests/wow_mock.lua` for a new client API (a collection
 read in `tests/wow_mock_collect.lua`), never `tests/_kit/`.

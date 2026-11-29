@@ -66,10 +66,12 @@ local ACTION_W = { ask = 92, edit = 100, link = 92, retry = 96, trade = 124 }
 
 local editor   -- the Edit message box, built on its first use
 
--- Why the box has nothing to send (NS.Asks.Preview's refusal reasons).
+-- Why the box has nothing to send (NS.Asks.Preview's refusal reasons). The offer and master-loot
+-- tables below fall back to this one, so `collectible` (F-004) is worded here for all of them.
 local EDIT_REFUSAL = {
     notInGroup = L["the looter is not in your group"], offline = L["the looter is offline"],
     self = L["that is your own drop"], noTarget = L["the looter is not known"], disabled = L["%s is disabled"]:format(NS.BRAND),
+    collectible = L["collectibles are judged for you alone"],
 }
 
 -- A master-loot ask's refusals name the master looter and the item (plan DW-FP19).
@@ -791,7 +793,11 @@ function DCard.OpenEditor(dropID, kind, target)
     refreshEditor(editor)
     if not preview then
         local words = (kind == "offer" and OFFER_REFUSAL[why]) or (kind == "askML" and ML_REFUSAL[why])
-            or EDIT_REFUSAL[why] or tostring(why)
+            or EDIT_REFUSAL[why]
+        if not words then   -- an unworded refusal: a localized line, the raw key in the debug log only
+            NS.Debug("MSG", "editor refusal without words: %s", tostring(why))
+            words = L["it could not be sent"]
+        end
         editor.counter:SetText(REFUSAL_LINE[kind]:format(words))
     end
     editor:Show()

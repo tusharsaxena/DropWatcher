@@ -1168,3 +1168,40 @@ test("own: each candidate's verdict takes the client's verdict mode and the scor
     assertEqual(only(LF).candidates[BRAKK].status, "ready")
     assertOpts(LF, made, seen, "a candidate")
 end)
+
+-- DRW-19: the judge is modules/FeedJudge.lua's and the re-judge path modules/FeedRejudge.lua's, so
+-- the feed orchestrator (modules/LootFeed.lua) stays under the 1100-line split point its
+-- complexity-watch entry set. FeedJudge loads before the feed (the feed and the re-judge path take
+-- it at load), and FeedRejudge directly after it (it extends NS.LootFeed at load, and its stand-down
+-- step runs right after the feed's).
+-- red under: the judge or the re-judge path folded back into modules/LootFeed.lua (the file past
+-- 1100 lines, or NS.FeedJudge or the re-judge surface gone), LF.FoldTimer kept beside
+-- FeedJudge.FoldTimer, or either peeled module moved in the TOC
+test("feed: the judge and the re-judge path are their own modules, and the feed stays under its split point", function()
+    local NS, _, LF = party()
+    local FJ = NS.FeedJudge
+    assertTrue(type(FJ) == "table", "NS.FeedJudge")
+    for _, k in ipairs({ "JudgeMe", "GateCtx", "FoldTimer", "Estimate", "JudgeCandidates", "JudgeLooter",
+        "VerdictOf", "IlvlOf", "TradeOf" }) do
+        assertTrue(type(FJ[k]) == "function", "FeedJudge." .. k)
+    end
+    assertEqual(FJ.VerdictOf(nil), "-")
+    assertEqual(FJ.VerdictOf({ verdict = "upgrade" }), "upgrade")
+    assertNil(LF.FoldTimer, "FoldTimer is the judge's alone")
+    for _, k in ipairs({ "NotePending", "ScoreRetries", "SweepTrade", "ArmTradeSweep", "OnInspectDone",
+        "Refresh", "ApplyBagItem", "ReadBagItems", "OnGearChanged" }) do
+        assertTrue(type(LF[k]) == "function", "the re-judge path's LootFeed." .. k)
+    end
+    local Loader = dofile("tests/_kit/loader.lua")
+    local at = {}
+    for i, rel in ipairs(Loader.tocFiles("DropWatcher.toc")) do at[rel] = i end
+    local judge, feed, rejudge = at["modules/FeedJudge.lua"], at["modules/LootFeed.lua"], at["modules/FeedRejudge.lua"]
+    assertTrue(judge ~= nil and feed ~= nil and rejudge ~= nil, "all three in the TOC")
+    assertTrue(judge < feed, "FeedJudge loads before the feed")
+    assertEqual(rejudge, feed + 1, "FeedRejudge loads directly after the feed")
+    for _, path in ipairs({ "modules/LootFeed.lua", "modules/FeedJudge.lua", "modules/FeedRejudge.lua" }) do
+        local lines = 0
+        for _ in io.lines(path) do lines = lines + 1 end
+        assertTrue(lines < 1100, path .. " is " .. lines .. " lines")
+    end
+end)

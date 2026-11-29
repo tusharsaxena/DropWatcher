@@ -61,7 +61,7 @@ end
 -- AceEvent keeps one handler per event per object, so an event two modules declare
 -- (GROUP_ROSTER_UPDATE: the situation edge and the roster) is registered once, on this dispatcher,
 -- which calls every declared handler in row order. Built at each registration. Each handler is
--- isolated under pcall, so one that raises costs only itself: the rest still run, its error is a
+-- isolated under NS.Rethrowable (pcall that keeps the raise's stack), so one that raises costs only itself: the rest still run, its error is a
 -- debug line, and the first error is raised once the loop is done (the shape of the client's own
 -- registrant dispatch and of AceAddon's errorCollector).
 local sharedHandlers = {}
@@ -69,7 +69,7 @@ local sharedHandlers = {}
 function DW:OnSharedFeatureEvent(event, ...)
     local first
     for _, method in ipairs(sharedHandlers[event] or {}) do
-        local ok, err = pcall(self[method], self, event, ...)
+        local ok, err = NS.Rethrowable(self[method], self, event, ...)
         if not ok then
             NS.Debug("Init", "%s: %s raised: %s", tostring(event), tostring(method), NS.SafeToString(err))
             if first == nil then first = err end
@@ -318,7 +318,16 @@ local ASK_REFUSAL = {
     alreadyAsked = NS.L["You already asked %s for it."],
     tooLong = NS.L["The message is longer than chat allows; shorten the ask template."],
     noDrop = NS.L["That drop is gone."],
+    collectible = NS.L["Collectibles are judged for you alone."],
+    badRequest = NS.L["That request could not be made."],
 }
+
+-- A refusal with no words in the tables (F-004): one localized line in chat, the raw key in the
+-- debug log only, so chat never prints an internal token.
+local function unworded(reason)
+    NS.Debug("MSG", "refusal without words: %s", tostring(reason))
+    return NS.L["It could not be sent."]
+end
 
 --- The name an ask for `drop` is filed under (NS.Asks.Request's and StateOf's `target`): the
 --- looter's name, else their GUID; nil for your own drop or a looter with neither.
@@ -368,7 +377,7 @@ function NS.PressAsk(dropID, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         local why = ASK_REFUSAL[reason]
-        why = why and why:format(target or "?") or tostring(reason)
+        why = why and why:format(target or "?") or unworded(reason)
         NS.Print(L["Not asked: %s"]:format(why))
     end
     return state, reason
@@ -428,7 +437,7 @@ function NS.PressAskML(pendingID, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         local why = ASK_ML_REFUSAL[reason] or ASK_REFUSAL[reason]
-        why = why and why:format(target or "?") or tostring(reason)
+        why = why and why:format(target or "?") or unworded(reason)
         NS.Print(NS.L["Not asked: %s"]:format(why))
     end
     return state, reason
@@ -504,7 +513,7 @@ local SEND_REFUSAL = {
 
 local function sendRefusal(kind, reason, who)
     local why = SEND_REFUSAL[kind][reason] or ASK_REFUSAL[reason]
-    return why and why:format(who or "?") or tostring(reason)
+    return why and why:format(who or "?") or unworded(reason)
 end
 
 -- One of your drops by id, or nil.

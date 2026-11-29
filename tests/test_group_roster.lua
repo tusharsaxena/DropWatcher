@@ -4,7 +4,7 @@
 -- between drops or with the next one; the History group keeping the roster across the log; the
 -- headers on Drops and History naming everyone class-colored, you first, a raid's cut to
 -- `+n`, and an older History group with no roster naming none. Test mode's sample rosters are
--- test_test_mode's; a simulated run's, test_sim_e2e's.
+-- test_test_mode_data's; a simulated run's, test_sim_e2e's.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
