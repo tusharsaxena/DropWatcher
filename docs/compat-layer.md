@@ -128,7 +128,6 @@ there is no second copy to keep in step. Their contracts are LibKa0s's
 | | `TradePartnerName()` (`core/CompatClient.lua`) | `UnitCharacterName("NPC")`, the trade window's partner: the whole name on WoW Forever, else `Name-Realm` when a realm is named, else `Name`; a secret or empty name is nil | `nil` |
 | | `IsTradeCompleteMessage(messageType, message)` | whether a `UI_INFO_MESSAGE` is the client's "Trade complete.": its type is `LE_GAME_ERR_TRADE_COMPLETE`, or, without that constant, its text is `ERR_TRADE_COMPLETE`; a secret value is no match | `false` |
 | Row menu | `ContextMenu(owner, entries)` | `MenuUtil.CreateContextMenu(owner, generator)`, one `CreateButton(text, fn)` per entry; `true` when built. The History row menu's fallback only: with LibKa0s-Widgets it opens the library's menu instead (`NS.ContextMenu`, V89A-DWH) | `false` (the caller acts at once) |
-| Pixels | `PixelFactor()` | `PixelUtil.GetPixelToUIUnitFactor`: one physical pixel in UI units at scale 1; the item icons' edge divides it by the button's effective scale (R5-ICON) | `nil` (the edge draws its size in UI units) |
 | Drop tables | `ItemIcon(item)` | `C_Item.GetItemIconByID` (an id or a link; needs no item cache); a secret or non-texture answer is nil | `nil` |
 | | `ClassColor(classFile)` | `C_ClassColor.GetClassColor` → the `RAID_CLASS_COLORS` table; answers `r, g, b`; a secret answer is nil | `nil` |
 | | `InsertChatLink(link)` | `ChatFrameUtil.InsertLink`, the newer spelling → the `ChatEdit_InsertLink` global (an item button's shift-click); `true` when called | `false` |
@@ -318,7 +317,6 @@ delimiter; `test_text_parse` drives the pure walk with the templates passed in.
 | `modules/CompactGroup.lua` | `ClassColor`, `NameRealm` |
 | `modules/CompactHistory.lua` | `NameRealm` |
 | `modules/WindowHistory.lua` | `ContextMenu`, `ClassColor` |
-| `modules/IconStyle.lua` | `PixelFactor` (the item icons' 1 px edge, R5-ICON) |
 | `modules/WindowFooter.lua` | `PawnIsReady` |
 | `modules/TipGrid.lua` | `IsSecret` (a grid cell's width and the tooltip's line count, read in combat; feedback-14 spec §0); `TooltipLeftLine` (`core/CompatItem.lua`) |
 | `modules/Toast.lua` | `InCombatLockdown` (`core/CompatWorld.lua`; the alert sound is LibKa0s-Toast-1.0's since AT-A2, `Compat.PlayAlertSound` retired) |

@@ -161,17 +161,6 @@ local function keybindRows(m, ctx)
     return rows
 end
 
--- Kit.keybindThroughTab resolves the Options library through the global LibStub; each case here
--- has its own mock, so the case's LibStub stands in for the duration of the press.
-local function bindThroughTab(m, row, slot, key)
-    local saved = rawget(_G, "LibStub")
-    rawset(_G, "LibStub", m.LibStub)
-    local ok, out = pcall(T.keybindThroughTab, row, slot, key)
-    rawset(_G, "LibStub", saved)
-    if not ok then error(out, 0) end
-    return out
-end
-
 test("keybindings: the General page's strip ends with Keybindings", function()
     local NS = T.enableAddon()
     local strip = stripOf(openGeneral(NS))
@@ -196,7 +185,7 @@ test("keybindings: a key bound through the tab is the binding's key, saved to th
     local NS, _, m = T.enableAddon()
     local rows = keybindRows(m, openGeneral(NS))
     -- red under: an empty `bindings` list in settings/Panel.lua
-    local line = bindThroughTab(m, rows[1], 1, "F7")
+    local line = T.keybindThroughTab(rows[1], 1, "F7", nil, m)
     assertEqual(line, m.KEY_BOUND)
     assertEqual(m.GetBindingKey(BINDING), "F7")
     assertEqual(m.GetBindingAction("F7"), BINDING)
@@ -221,9 +210,9 @@ test("keybindings: a row is one key button and Clear, a second key counted on it
     -- red under: OptionsKeybinds minor 3 (two key slots per row, Key 1 and Key 2)
     assertEqual(#rows[1].slots, 1, "one key button")
     assertTrue(rows[1].clear ~= nil, "and Clear")
-    assertEqual(bindThroughTab(m, rows[1], 1, "F7"), m.KEY_BOUND)
+    assertEqual(T.keybindThroughTab(rows[1], 1, "F7", nil, m), m.KEY_BOUND)
     -- Slot 2 is the second key a player sets on Options -> Keybindings; the kit writes it there.
-    assertEqual(bindThroughTab(m, rows[1], 2, "F8"), m.KEY_BOUND)
+    assertEqual(T.keybindThroughTab(rows[1], 2, "F8", nil, m), m.KEY_BOUND)
     assertEqual(rows[1].slots[1].text, "F7 +1", "the first key, the second counted")
     rows[1].clear:__fire("OnClick", "LeftButton")
     assertEqual(m.GetBindingKey(BINDING), nil, "Clear removes every key")

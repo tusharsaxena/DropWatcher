@@ -1023,8 +1023,8 @@ WindowGroup.SetItem(button, link) ─> IconStyle.Apply(button, link)
                  skin's "None" ─> no edge); off, or no string token (degraded) ─> the stored picks
              SetBackdrop{ edgeFile = LSM:Fetch("border", style), else WHITE8X8 for
                                      Solid (the default), else the tooltip's edge,
-                          edgeSize = size physical pixels: size × NS.Compat.PixelFactor()
-                                     over the button's effective scale (R5-ICON) }
+                          edgeSize = size physical pixels: Core.PixelSize(button, size),
+                                     the pixel factor over the button's scale (R5-ICON) }
              SetBackdropBorderColor: NS.ResolveColor(icons.borderColor, icons.useClassColorBorder)
                (the player's class), or the skin's icon.outline (the toast's icon.border, a HUD
                icon; R5-ICON) while icons.borderColorFromSkin

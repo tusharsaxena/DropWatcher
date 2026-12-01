@@ -18,7 +18,17 @@
 - **Gate:** `ka0s-bounded luacheck .` reports 0/0 in 266 files. `ka0s-bounded lua tests/run.lua` gives 2614
   passed, 0 failed, 6 skipped. `KA0S_KIT_CLIENT=forever` gives 2502 passed, 0 failed, 113 skipped.
   `python3 -m pytest -q tools/seeds` gives 14 passed.
-- **Candidates and decisions:** milestone M2 of the collection run
-  (`Ka0sAddonsCommonTasks/docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`) adds `02_CANDIDATES.md`, `03_DECISIONS.md`
-  and `04_EXECUTION_PLAN.md` to this bundle. The owner decided upfront, on 2026-12-01, to decline the TooltipBlock
-  port of Drop Watcher's tip grid and refill hook.
+- **Candidates and decisions (M2, RV124A-DW):** five candidates (`02_CANDIDATES.md`), decided by the owner's upfront
+  rulings of 2026-12-01 and the lead's clear-win rule (`03_DECISIONS.md`); the plan is `04_EXECUTION_PLAN.md`.
+  - **Adopted:** `tooltip2-placeor-follow` (`RowTooltip` places through Tooltip minor 2's `PlaceOr`, its own
+    attach-above kept only for the library-absent install; the item buttons' and the Rolls panel headers' item
+    tooltips follow their growth through `FollowGrowth`), `pixelsize` (`IconStyle`'s edge reads `Core.PixelSize`;
+    `Compat.PixelFactor` and its case are gone) and `keybind-mock` (`tests/test_bindings.lua` passes its mock to
+    `Kit.keybindThroughTab`; the global `LibStub` swap is gone).
+  - **Declined (owner ruling, no issue):** `itemtip-refill-rows` and `tipgrid-tooltipblock`, the TooltipBlock port of
+    the refill hook and the tip grid.
+  - **Gate at RV124A-DW:** `ka0s-bounded luacheck .` 0/0 in 266 files; `ka0s-bounded lua tests/run.lua` 2618 passed,
+    0 failed, 6 skipped; `KA0S_KIT_CLIENT=forever` 2506 passed, 0 failed, 113 skipped; `pytest tools/seeds` 14 passed;
+    no Lua file over 1500 lines. `docs/test-cases.md` regenerated and the README badge set to 2618.
+  - **Smoke owed:** FEED-116 (late-growing item tooltips) and ICON-6 (the icon edge on `PixelSize`), in
+    `docs/smoke-tests.md`.

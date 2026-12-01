@@ -440,3 +440,79 @@ test("row tooltip: FlushOverlaps reads each case the same (DW#20 characterizatio
     -- An unmeasurable panel takes no room.
     assertTrue(RT.FlushOverlaps(tip, row, { main = win, panels = { {} } }) == false, "an unmeasured panel")
 end)
+
+-- ── the item tooltips that grow after Show (RV124A-DW, LibKa0s-Tooltip-1.0 minor 2) ─────────
+
+-- RV124A-DW characterization, green before and after the PlaceOr adoption: a row's item button
+-- shows the game's item tooltip, owned by the button at ANCHOR_NONE and placed by the body rule on
+-- the row (TOPLEFT a gap past the window, level with the row's top); a frame no geometry can be
+-- read for is attached above its row, and a chrome control with none above itself.
+test("row tooltip: a row's item button opens its item tooltip beside the window, level with the row", function()
+    local NS, m = testWindow()
+    local win = placeWindow(NS, m)
+    local spy = T.tipSpy(m)
+    local row = NS.WindowGroup.Drawn().rows[1]
+    expectRowTop(m, spy, win, row, row.cells.item.button, "item button")
+    assertTrue(m.GameTooltip.__owner == row.cells.item.button, "owned by the button")
+    local lines = T.tipJoined(m.GameTooltip.__lines)
+    assertTrue(lines:find("Shift-click to link it in chat", 1, true) ~= nil, "the click hint: " .. lines)
+end)
+
+-- The game tooltip's owner, as the client answers it (the library's FollowGrowth ends a follow when
+-- another frame owns the tooltip).
+local function owned(m)
+    m.GameTooltip.GetOwner = function(self) return self.__owner end
+    return m.GameTooltip
+end
+
+-- red under: RowTooltip's PlaceBeside, measured once at Show (no FollowGrowth)
+test("row tooltip: an item tooltip that grows after Show is placed again beside the window", function()
+    local NS, m = testWindow()
+    placeWindow(NS, m, 1600)   -- 1202 + 320 fits on 1600; 500 fits on neither side of 200..1200
+    local tip = owned(m)
+    local row = NS.WindowGroup.Drawn().rows[1]
+    hover(m, row, row.cells.item.button)
+    local pts, _, x = T.tipPoint(m)
+    assertEqual(pts, "TOPLEFT>BOTTOMLEFT"); assertEqual(x, 1200 + GAP, "right of the window at Show")
+    tip.GetWidth = function() return 500 end   -- the client fills the item's lines in late
+    tip:__fire("OnSizeChanged")
+    local y
+    pts, _, x, y = T.tipPoint(m)
+    assertEqual(pts, "BOTTOM>BOTTOMLEFT", "re-placed above the row once it fits beside the window no more")
+    assertEqual(x, 700, "centered on the row"); assertEqual(y, 600 + GAP)
+    -- Another owner ends the follow: a later growth moves nothing.
+    tip:SetOwner(NS.Window.Frame(), "ANCHOR_NONE")
+    tip.__points = { { "KEEP" } }
+    tip:__fire("OnSizeChanged")
+    assertEqual(tip.__points[1][1], "KEEP", "another owner's tooltip is left alone")
+end)
+
+test("row tooltip: a grown item tooltip is placed again on the next frame, and a hidden one is not", function()
+    local NS, m = testWindow()
+    placeWindow(NS, m, 1600)
+    local tip = owned(m)
+    local row = NS.WindowGroup.Drawn().rows[1]
+    hover(m, row, row.cells.item.button)
+    tip.GetWidth = function() return 500 end   -- the refill landed before any size event
+    m.advance(0.05)
+    assertEqual((T.tipPoint(m)), "BOTTOM>BOTTOMLEFT", "the next-frame pass re-placed it")
+    tip:Hide()
+    tip.__points = { { "KEEP" } }
+    tip:__fire("OnSizeChanged")
+    assertEqual(tip.__points[1][1], "KEEP", "a hidden tooltip ends the follow")
+end)
+
+-- red under: RollsPanel's headerEnter placing once, with no follow
+test("row tooltip: a Rolls panel header's item tooltip follows its growth too", function()
+    local NS, m = testWindow()
+    placeWindow(NS, m)
+    local tip = owned(m)
+    local Tip = m.LibStub("LibKa0s-Tooltip-1.0")
+    local d = NS.RollsPanel.Drawn()
+    local h = d and d.headers[1]
+    assertTrue(h ~= nil, "test mode's sample roll header")
+    h:__fire("OnEnter")
+    assertTrue(tip.__owner == h, "owned by the header")
+    assertTrue(#tip.__points > 0, "placed")
+    assertTrue(Tip.__follow[tip] == h, "it follows the header")
+end)
