@@ -11,14 +11,20 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.120.0 payload (twenty-seven majors; media/icons pruned to the declared subset,
+LibKa0s v1.124.0 payload (twenty-nine majors; media/icons pruned to the declared subset,
 media/sounds to none), twenty-one wired with one setup file each, two reached directly by the
 files that use them (`LibKa0s-Role-1.0` from `core/Compat.lua` and `core/CompatClient.lua`, and
-`LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`) and four deliberately unwired:
-`LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`, since it
-draws no callout, and `LibKa0s-ForeverDB-1.0` and `LibKa0s-WaypointArrow-1.0`, which only Item
-Search read and which went with it to Ka0s Item Search (DropWatcher#19); each loads and creates
-nothing until a host calls it (`DEPENDENCIES.md` lists the toolchain):
+`LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`, whose minor 2 `PlaceOr` and `FollowGrowth`
+place every tooltip and follow the item tooltips' late growth, RV124A-DW) and six deliberately
+unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
+since it draws no callout, `LibKa0s-ForeverDB-1.0` and `LibKa0s-WaypointArrow-1.0`, which only Item
+Search read and which went with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since
+the addon hosts no feed widget, and `LibKa0s-TooltipBlock-1.0`, whose port of the tip grid and the
+item-tooltip refill hook the owner declined (v1.124.0 re-vendor,
+[`revendor/2026-12-01-v1.124.0/03_DECISIONS.md`](revendor/2026-12-01-v1.124.0/03_DECISIONS.md));
+each loads and creates nothing until a host calls it. `modules/IconStyle.lua` also reads Core's
+`PixelSize` (CorePixel minor 2, RV124A-DW) directly for the icon edge (`DEPENDENCIES.md` lists the
+toolchain):
 
 | Major | Setup file | Gives |
 |---|---|---|
@@ -536,7 +542,7 @@ checkpointed plan) and `docs/investigations/`.
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored Retail catalog block (client-quirks-§1), then the addon's own Retail client-version workarounds; `core/Compat.lua` carries the addon's own client-version workarounds (secret guards on tooltip and gate answers, the deprecated-global fallbacks, enums by name, the trade-time decode) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own Forever workarounds (the WoW Forever table: spec, Pawn, ranged slot, `lootListKey`) |
-| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 100 on 2026-11-28 (`core/Compat.lua` 43, `core/CompatClient.lua` 10, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out) |
+| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 99 on 2026-12-02 (`core/Compat.lua` 42, `core/CompatClient.lua` 10, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW) |
 | `message-bus.md` | Present | 11 messages are defined, more than ten (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
 | `known-limitations.md` | Present | Known Limitations passed roughly 60 lines in this hub and spilled there |
 | `taint.md` | Not applicable | Taint Notes is under roughly 60 lines |
