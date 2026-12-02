@@ -447,5 +447,6 @@ Kit.run{
         { name = "test_skin_values",          dir = "tests/_kit/" },   -- skinning-§1
         { name = "test_skin_switch",          dir = "tests/_kit/" },   -- skinning-§1
         { name = "test_client_globals", dir = "tests/_kit/" },   -- clients-§6
+        { name = "test_toc_paths",            dir = "tests/_kit/" },   -- toc-file-§5
     },
 }

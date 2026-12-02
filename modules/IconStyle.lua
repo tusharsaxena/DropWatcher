@@ -49,8 +49,8 @@ local _, NS = ...
 -- rule). A class or quality color comes first, each at the swatch's alpha.
 --
 -- PHYSICAL PIXELS. The thickness, the skin's or the stored one, is pixels: drawn at the client's
--- pixel factor over the button's effective scale (NS.Compat.PixelFactor, as LibKa0s's S.IconBorder
--- draws its edge), so 1 is one pixel at any UI scale and window Scale. A button whose scale moved is
+-- pixel factor over the button's effective scale (LibKa0s-Core-1.0's PixelSize, as LibKa0s's
+-- S.IconBorder draws its edge), so 1 is one pixel at any UI scale and window Scale. A button whose scale moved is
 -- re-snapped at its next paint, and a skin switch or a row's write re-snaps every one.
 -- Show border and the zoom stay the player's. A style of "None" draws no edge. A skin switch is a
 -- Refresh (the OnLooksChanged listener at the end of this file). The degraded facade answers no
@@ -143,14 +143,23 @@ local function read()
     return c
 end
 
--- The thickness in physical pixels as the button's UI units (LibKa0s's P.px): the client's pixel
+-- LibKa0s-Core-1.0's PixelSize (CorePixel minor 2, LibKa0s#117; RV124A-DW), or nil without it.
+local function pixelSize()
+    local core = LibStub and LibStub("LibKa0s-Core-1.0", true)
+    local fn = type(core) == "table" and core.PixelSize
+    return type(fn) == "function" and fn or nil
+end
+
+-- The thickness in physical pixels as the button's UI units (Core.PixelSize): the client's pixel
 -- factor over the button's effective scale, so a 1 px edge is one pixel at any UI scale or window
--- Scale; the pixel count itself where the client or the button answers no scale.
+-- Scale; the pixel count itself where the button answers no scale or the library is absent. The
+-- second answer, the scale, is IS.Apply's re-snap key.
 local function edgeSize(b, c)
     local scale = type(b.GetEffectiveScale) == "function" and b:GetEffectiveScale() or nil
-    local factor = NS.Compat.PixelFactor()
-    if type(scale) ~= "number" or scale <= 0 or factor == nil then return c.px, nil end
-    return c.px * factor / scale, scale
+    if type(scale) ~= "number" or scale <= 0 then return c.px, nil end
+    local px = pixelSize()
+    if not px then return c.px, scale end
+    return px(b, c.px), scale
 end
 
 local function backdropFor(c, size)

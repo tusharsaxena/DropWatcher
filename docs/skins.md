@@ -29,7 +29,7 @@ and the window, the Offer panel and every toast on screen repaint on `NS.Skin.On
   border** (`icons.borderStyleFromSkin`, the composer's `fromSkin = "icon"`, on by default) is on,
   the border's style and thickness are the skin's icon border family (`icon.borderStyle`,
   `icon.borderSize`); every skin's is Solid 1px since LibKa0s v1.85.0's R3-FIX. The thickness is
-  physical pixels at the button's effective scale (`NS.Compat.PixelFactor`, as the library's
+  physical pixels at the button's effective scale (LibKa0s-Core-1.0's `PixelSize`, as the library's
   `S.IconBorder`), re-snapped on a Scale row's write and on `UI_SCALE_CHANGED` and `DISPLAY_SIZE_CHANGED` (`NS.IconStyle.Resnap`), and its color is a window's `icon.outline` (Ka0s Default's #4D4D57), the toast's
   icon alone keeping the HUD's `icon.border` (`WG.ItemButton`'s `hud`; R5-ICON, the library's icon
   rule in its docs/api). Show border and the zoom stay the player's. Migration step 10 (`NS.ResetIconBorderToSkin`) turned the companion on once per stored

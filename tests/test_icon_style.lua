@@ -21,8 +21,10 @@ local QUALITY_COLORS = { [3] = { r = 0, g = 0x70 / 255, b = 0xdd / 255 }, [4] = 
 local function fakeButton()
     local art = { crops = 0 }
     function art:SetTexCoord(...) self.crops = self.crops + 1; self.tc = { ... } end
-    -- An item button's level, which the border frame is set relative to (frame-layering-§3).
-    return { art = art, GetFrameLevel = function() return 5 end }
+    -- An item button's level, which the border frame is set relative to (frame-layering-§3), and its
+    -- object type, as every client frame answers (LibKa0s-Core-1.0's PixelSize reads a frame's scale
+    -- only from a frame).
+    return { art = art, GetFrameLevel = function() return 5 end, GetObjectType = function() return "Button" end }
 end
 
 local function near(a, b) return math.abs(a - b) < 1e-6 end
@@ -121,6 +123,31 @@ test("icon style: the edge is physical pixels, snapped at the button's scale, an
     assertTrue(NS.SchemaRuntime.Set("icons.borderStyleFromSkin", false))
     assertTrue(NS.SchemaRuntime.Set("icons.borderSize", 3))
     assertTrue(near(frames[1].drawn.edgeSize, 1.2), "a stored thickness is pixels too")
+end)
+
+-- red under: IconStyle's own pixel read (NS.Compat.PixelFactor) in place of LibKa0s-Core-1.0's
+-- PixelSize (CorePixel minor 2, RV124A-DW)
+test("icon style: the edge's pixel size is LibKa0s-Core-1.0's PixelSize, and its count without the library", function()
+    local NS, _, m = T.enableAddon()
+    local frames = borderFrames(m)
+    m.PixelUtil = { GetPixelToUIUnitFactor = function() return 0.5 end }
+    local core = m.LibStub("LibKa0s-Core-1.0")
+    local real, asked = core.PixelSize, {}
+    core.PixelSize = function(frame, n)
+        asked[#asked + 1] = { frame = frame, n = n }
+        return real(frame, n)
+    end
+    local b = fakeButton()
+    b.GetEffectiveScale = function() return 0.8 end
+    NS.IconStyle.Apply(b, EPIC)
+    assertTrue(#asked >= 1 and asked[1].frame == b and asked[1].n == 1, "asked for 1 px on the button")
+    assertTrue(near(frames[1].drawn.edgeSize, 0.625), "0.5 / 0.8: " .. tostring(frames[1].drawn.edgeSize))
+    core.PixelSize = nil   -- an install whose Core has no PixelSize: the count in UI units
+    assertTrue(NS.SchemaRuntime.Set("icons.borderStyleFromSkin", false))
+    assertTrue(NS.SchemaRuntime.Set("icons.borderSize", 2))
+    assertEqual(frames[1].drawn.edgeSize, 2, "the pixel count itself")
+    core.PixelSize = real
+    assertTrue(NS.Compat.PixelFactor == nil, "the Compat shim is retired")
 end)
 
 test("icon style: a scale change re-snaps every icon on screen with no row repaint", function()

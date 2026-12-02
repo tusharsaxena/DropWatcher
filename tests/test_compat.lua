@@ -805,16 +805,6 @@ test("compat: ContextMenu builds one button per entry through MenuUtil, else ans
     assertEqual(hit, 1)
 end)
 
-test("compat: PixelFactor answers PixelUtil's factor, else nil", function()
-    local Compat, m = fresh()
-    m.PixelUtil = nil
-    assertNil(Compat.PixelFactor(), "no PixelUtil")
-    m.PixelUtil = { GetPixelToUIUnitFactor = function() return 0.71 end }
-    assertEqual(Compat.PixelFactor(), 0.71)
-    m.PixelUtil = { GetPixelToUIUnitFactor = function() return 0 end }
-    assertNil(Compat.PixelFactor(), "no usable factor")
-end)
-
 -- ---------------------------------------------------------------------------------------------
 -- The seam is the only caller
 -- ---------------------------------------------------------------------------------------------

@@ -1109,7 +1109,7 @@ Total.
 - drops strip: the compact layout's summary is shortened
 - mine cells: an upgrade's For them reads in the client's verdict terms (Forever port design §4.5)
 
-### test_row_tooltip.lua (20)
+### test_row_tooltip.lua (24)
 
 - row tooltip: it opens beside the window, TOPLEFT a TIP_GAP right of its edge, level with the row
 - row tooltip: with no room on the right it opens left of the window, TOPRIGHT a TIP_GAP left
@@ -1131,6 +1131,10 @@ Total.
 - row tooltip: History rows and headers open beside the window
 - row tooltip: a column label opens beside the window; a tab is attached above itself
 - row tooltip: FlushOverlaps reads each case the same (DW#20 characterization)
+- row tooltip: a row's item button opens its item tooltip beside the window, level with the row
+- row tooltip: an item tooltip that grows after Show is placed again beside the window
+- row tooltip: a grown item tooltip is placed again on the next frame, and a hidden one is not
+- row tooltip: a Rolls panel header's item tooltip follows its growth too
 
 ### test_tooltip_placement.lua (5)
 
@@ -1208,7 +1212,7 @@ Total.
 - sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed
 - sample names: a running simulation's group is its seed's crowd, kept on the session
 
-### test_compat.lua (59)
+### test_compat.lua (58)
 
 - compat: the secret guards are the library's members on a live load
 - compat: the guards answer the library's answers under the same fixture, on both load paths
@@ -1266,7 +1270,6 @@ Total.
 - compat: TradePartnerName names the trade window's partner, with a realm when given
 - compat: IsTradeCompleteMessage knows the client's "Trade complete.", by type, else by text
 - compat: ContextMenu builds one button per entry through MenuUtil, else answers false
-- compat: PixelFactor answers PixelUtil's factor, else nil
 - compat: UnitLevel answers a plain level, nil for a secret, a skull, 0 or no API
 - compat: no other shipped file names a seam-only client API in code
 
@@ -1764,7 +1767,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (59)
+### test_feed.lua (60)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1782,6 +1785,7 @@ Total.
 - dedupe: a report after the window is a new drop
 - history: a drop is taken once it has a winner, and only once
 - history: your own won drop is yours
+- history: a trash roll (encounter 0) joins the area's group
 - groups: trash, a boss kill's loot window, then trash again
 - groups: a wipe opens no loot window
 - groups: clear on boss kill empties the live feed at a kill, not at a wipe
@@ -2474,12 +2478,13 @@ Total.
 - glow: a glow row's write re-applies every drawn icon at once
 - glow: a profile switch re-reads the glow settings
 
-### test_icon_style.lua (14)
+### test_icon_style.lua (15)
 
 - icon style: by default an item icon is cropped 0.1 a side in a Solid icon.outline border 1 pixel thick
 - icon style: a window's item icon is edged in icon.outline, a HUD one (the toast's) in icon.border
 - icon style: a skin with no icon.outline edges a window icon in its icon.border
 - icon style: the edge is physical pixels, snapped at the button's scale, and re-snapped when it moves
+- icon style: the edge's pixel size is LibKa0s-Core-1.0's PixelSize, and its count without the library
 - icon style: a scale change re-snaps every icon on screen with no row repaint
 - icon style: zoom 0 and no border draw an item icon as it was before G11
 - icon style: Solid is registered with LibSharedMedia as the flat white texture, so the dropdown offers it
@@ -3021,6 +3026,11 @@ Total.
 - client globals: every allowlist row has a reason and a finding to excuse
 - client globals: the check is falsifiable, a planted bare call is flagged for both clients
 
+### test_toc_paths.lua (2)
+
+- toc paths: every core/modules/settings path a TOC comment names exists
+- toc paths: the check is falsifiable, a planted stale path fails and a live one passes
+
 ## Totals
 
 | Suite | Cases |
@@ -3073,12 +3083,12 @@ Total.
 | test_offer_panel.lua | 24 |
 | test_offer_alone.lua | 16 |
 | test_mine_cells.lua | 16 |
-| test_row_tooltip.lua | 20 |
+| test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 28 |
 | test_test_mode_data.lua | 27 |
 | test_sample_names.lua | 4 |
-| test_compat.lua | 59 |
+| test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
 | test_role_override.lua | 4 |
 | test_compat_collect.lua | 6 |
@@ -3102,7 +3112,7 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 34 |
-| test_feed.lua | 59 |
+| test_feed.lua | 60 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3132,7 +3142,7 @@ Total.
 | test_toast.lua | 51 |
 | test_toast_stack.lua | 16 |
 | test_glow.lua | 18 |
-| test_icon_style.lua | 14 |
+| test_icon_style.lua | 15 |
 | test_layers.lua | 10 |
 | test_auto_ask.lua | 24 |
 | test_sim_core.lua | 27 |
@@ -3157,5 +3167,6 @@ Total.
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
+| test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2611** |
+| **Total** | **2618** |

@@ -91,6 +91,13 @@ if not lib then
     H.SkinVerb             = function() return nil, "absent" end
     H.SkinNotice = function() return nil, "unavailable" end
     H.PatchAlwaysShowScrollbar = function() end
+    -- The icon chooser row and its lease (LibKa0s v1.123.0, OptionsIconChooser minor 1, attached by
+    -- Options minor 39): no row, no lease and nothing to stand down without the library.
+    H.IconChooser          = function() end
+    H.IconChooserLease     = function() return nil end
+    H.IconChooserStandDown = function() end
+    H.IconChooserStandUp   = function() end
+    H.IconChooserIsStoodDown = function() return false end
     H.__pages              = function() return {} end
     H.__panels             = function() return {} end
     H.__panelFor           = function() return nil end

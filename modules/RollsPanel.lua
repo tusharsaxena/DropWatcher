@@ -341,6 +341,7 @@ local function headerEnter(h)
     for i = 2, #lines do GameTooltip:AddLine(lines[i], r, g, bl, true) end
     GameTooltip:Show()
     NS.RowTooltip.PlaceOrFallback(GameTooltip, h)
+    NS.RowTooltip.FollowGrowth(GameTooltip, h)   -- an uncached link fills in later
 end
 
 local function headerLeave()

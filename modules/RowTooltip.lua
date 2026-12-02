@@ -33,7 +33,8 @@ local _, NS = ...
 -- has no room above.
 --
 -- NEVER THE CURSOR. Every placement is applied after Show (so the tooltip's real size is measured)
--- and the tooltip is owned at ANCHOR_NONE. When the library is absent or a geometry read is not a
+-- and the tooltip is owned at ANCHOR_NONE; an item tooltip the client fills in later is placed again
+-- as it grows (RT.FollowGrowth). When the library is absent or a geometry read is not a
 -- plain number, the fallback attaches the tooltip centered above the element (BOTTOM on its TOP,
 -- TIP_GAP up), as the library's own sites do; never at the pointer, never at a corner.
 --
@@ -236,24 +237,29 @@ function RT.Place(tip, owner)
     return Tip.PlaceBeside(tip, row, group)
 end
 
--- The fallback of both rules: centered above `element`, TIP_GAP up, by a relative point.
-local function attachAbove(tip, element)
+-- Place `tip` for `element` by `kind` through the library's PlaceOr (minor 2, RV124A-DW), which
+-- falls back itself to centered above `element`, TIP_GAP up, and is remembered as one call, so a
+-- Replace (FollowGrowth) runs the whole rule again. Without it (no library installed), that same
+-- attach-above here, by a relative point.
+local function placeOr(tip, element, kind)
+    local Tip = tipLib()
+    if Tip and type(Tip.PlaceOr) == "function" then return Tip.PlaceOr(tip, element, kind) end
     tip:ClearAllPoints()
     tip:SetPoint("BOTTOM", element, "TOP", 0, K.TIP_GAP)
     return "attached"
 end
 
+-- The body rule as PlaceOr's host placer: one function, so a hover allocates nothing.
+local function bodyRule(tip, row) return RT.Place(tip, row) end
+
 --- The chrome rule on a shown tooltip: centered on `owner`, above it, below only when the screen
---- has no room above (LibKa0s-Tooltip-1.0's PlaceAttached); else (no library, unreadable
---- geometry) attached above it. Answers `above`, `below` or `attached`.
+--- has no room above (LibKa0s-Tooltip-1.0's PlaceOr "chrome", its PlaceAttached); else (no
+--- library, unreadable geometry) attached above it. Answers `above`, `below` or `attached`.
 --- @param tip table a GameTooltip, shown
 --- @param owner table the hovered control
 --- @return string
 function RT.PlaceChrome(tip, owner)
-    local Tip = tipLib()
-    local side = Tip and Tip.PlaceAttached(tip, owner)
-    if side then return side end
-    return attachAbove(tip, owner)
+    return placeOr(tip, owner, "chrome")
 end
 
 --- Add the item's Kind row and its collection row under the game's lines (the item tooltip, before
@@ -290,12 +296,24 @@ function RT.AddRollRow(tip, button)
 end
 
 --- Place a shown body tooltip: RT.Place, else (no library, unreadable geometry) attached above the
---- row the hovered frame sits in. Answers what RT.Place did, or `attached`.
+--- row the hovered frame sits in, through the library's PlaceOr with RT.Place as its placer, so a
+--- Replace re-runs the flush-first rule. Answers what RT.Place did, or `attached`.
 --- @param tip table a GameTooltip, shown
 --- @param owner table the hovered frame
 --- @return string
 function RT.PlaceOrFallback(tip, owner)
-    local side = RT.Place(tip, owner)
-    if side then return side end
-    return attachAbove(tip, RT.RowOf(owner))
+    return placeOr(tip, RT.RowOf(owner), bodyRule)
+end
+
+--- Keep a placed item tooltip placed as the client fills it in after Show (LibKa0s-Tooltip-1.0's
+--- FollowGrowth, minor 2, RV124A-DW): placed again on each size change, and once on the next frame,
+--- while `owner` still owns the shown tooltip. Answers whether it follows; false without the
+--- library.
+--- @param tip table a GameTooltip, shown and placed
+--- @param owner table the frame that owns it
+--- @return boolean
+function RT.FollowGrowth(tip, owner)
+    local Tip = tipLib()
+    if not (Tip and type(Tip.FollowGrowth) == "function") then return false end
+    return Tip.FollowGrowth(tip, owner) == true
 end

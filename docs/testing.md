@@ -34,7 +34,7 @@ provenance line names, so a run before the tag is cut reads two fewer passes tha
 
 ## The harness
 
-`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 67, never edited).
+`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 68, never edited).
 `tests/loader.lua` builds a fresh, isolated addon per case from the TOC's own file list and the
 library files `libs/LibKa0s/LibKa0s.xml` names; `tests/wow_mock.lua` extends the kit's base mock with
 what this addon reads (combat state, the client's addon list, the chat sink, the launcher's two
@@ -283,8 +283,9 @@ showing nothing too), the border's child frame made on first use with LibSharedM
 Solid's flat edge or the tooltip's edge, its size and swatch, Use class color (the player's class,
 the swatch's alpha), Color by item quality (the cached item's quality color, an uncached link's own
 color, the swatch's mode for no quality), the Drops row, its Me icons, the detail card's header, the
-compact card and the toast styled live, the glow's frame level over the border, and a profile copy
-re-reading it), the ten skin suites (the skinning rollout, DW-01 to DW-04, the skin fonts run's two,
+compact card and the toast styled live, the glow's frame level over the border, a profile copy
+re-reading it, and the edge's pixel size from LibKa0s-Core-1.0's `PixelSize`, with its count in UI units
+without the library, RV124A-DW), the ten skin suites (the skinning rollout, DW-01 to DW-04, the skin fonts run's two,
 the full skinning run's `test_skin_flip` and `test_skin_host`, and round 5's `test_header_band`):
 `test_skin_setup` (the seam: the owner and its facade, the twenty-three `dw.*` owner tokens at Ka0s
 Default's pixels and their follow tokens elsewhere, `C.TONE` refilled in place, the eight `skin.*`
@@ -359,7 +360,9 @@ sits in, the docked Offer and Rolls panels in the group and a panel's own rows o
 the window, a window row flush beside the window when that clears a short Rolls panel and beyond the
 panel only where it would overlap it, on either side (AF-DW-TIP), the fallback above the row on unreadable geometry or no room; the chrome rule centered
 above a control, below without room; then every cell, button and header of both tabs, a column
-label and a tab), `test_tooltip_placement` (AD-92-DW: every widget `Window.AttachTooltip` hooks,
+label and a tab; through the library's `PlaceOr`, a row's item button opening its item tooltip beside the
+window, and an item tooltip that grows after Show placed again at once and on the next frame (a hidden one
+not), the Rolls panel headers' too, `FollowGrowth`, RV124A-DW), `test_tooltip_placement` (AD-92-DW: every widget `Window.AttachTooltip` hooks,
 classified body or chrome by the file that built it, each hover calling its class's placer owned at
 `ANCHOR_NONE`; the Insights charts' `host.group`; a source guard holding the addon's code to no
 cursor or corner anchor),
@@ -822,7 +825,10 @@ dynamically; review F07, decision D8. Both read the union of the enUS files, lis
 loaded in its order (localization-§6), and it fails on a key written in two of them, on a folder
 topic file's key read outside its folder, and on a topic file misnamed, out of the block after
 `enUS.lua`, or keeping its own table). Kit suites, declared by directory: `test_eol`, `test_prose`,
-`test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`.
+`test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, the two skin gates
+(`test_skin_values`, `test_skin_switch`, below), `test_client_globals` (clients-§6) and
+`test_toc_paths` (kit revision 68, LibKa0s#112, toc-file-§5: every `core/`, `modules/` and
+`settings/` path a TOC comment names exists, and the check is falsifiable).
 
 **Simulator suites on LibKa0s-Sim-1.0.** Since DW-02..DW-04 the simulator's seam, session, two-phase
 stop, step machine, verb grammar and step panel are LibKa0s-Sim-1.0's, and their generic behavior

@@ -464,6 +464,7 @@ local function itemEnter(self, owner)
     GameTooltip:AddLine(L["Shift-click to link it in chat; ctrl-click to try it on."], r, g, b)
     GameTooltip:Show()
     NS.RowTooltip.PlaceOrFallback(GameTooltip, owner)
+    NS.RowTooltip.FollowGrowth(GameTooltip, owner)   -- a bag slot or uncached link fills in later
 end
 
 --- An item button's click: shift links the item in chat, ctrl tries it on (design spec §11.1); a

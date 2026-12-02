@@ -683,19 +683,6 @@ function Compat.ContextMenu(owner, entries)
     return true
 end
 
---- The client's physical-pixel-to-UI-unit factor (PixelUtil.GetPixelToUIUnitFactor: 768 over the
---- screen's pixel height), or nil with no PixelUtil. Over a frame's effective scale it is one pixel
---- in that frame's units (the item icons' edge, R5-ICON).
---- @return number|nil
-function Compat.PixelFactor()
-    local pu = PixelUtil
-    local fn = type(pu) == "table" and pu.GetPixelToUIUnitFactor
-    if type(fn) ~= "function" then return nil end
-    local v = fn()
-    if type(v) ~= "number" or Compat.IsSecret(v) or v <= 0 then return nil end
-    return v
-end
-
 -- ── The drop tables' item buttons and class colors (design spec §11.1) ──────────────────────
 
 --- An item's icon texture (C_Item.GetItemIconByID, which takes an id or a link and needs no item
