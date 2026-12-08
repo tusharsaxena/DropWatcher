@@ -2350,7 +2350,7 @@ Total.
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
-### test_window_insights.lua (22)
+### test_window_insights.lua (25)
 
 - insights tab: built once on its first show, with its chart context and eight cards
 - insights tab: the shared bar hides and the pane starts under the tabs, then both come back on History
@@ -2361,6 +2361,9 @@ Total.
 - insights tab: a pick redraws the cards and the strip; Reset puts every filter back
 - insights tab: a date range with nothing in it says no drop matches, and the cards hide
 - insights tab: an unrelated repaint computes nothing; HistoryChanged and test mode off do
+- insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)
+- insights tab: a filter pick recomputes at once while a settle is armed (DW-4)
+- insights tab: a hide drops the settle, and the show computes at once (DW-4)
 - insights tab: no work while the window is hidden; the show draws the tab afresh
 - insights tab: a skin switch recomputes the Quality rows' colors
 - insights tab: a resize lays out again without computing
@@ -3148,7 +3151,7 @@ Total.
 | test_feed_restore.lua | 15 |
 | test_content_tabs.lua | 6 |
 | test_insights_rows.lua | 20 |
-| test_window_insights.lua | 22 |
+| test_window_insights.lua | 25 |
 | test_insights_sections.lua | 9 |
 | test_toast.lua | 51 |
 | test_toast_stack.lua | 16 |
@@ -3181,4 +3184,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2626** |
+| **Total** | **2629** |

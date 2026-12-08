@@ -1164,7 +1164,12 @@ window repaint ─> Window.Refresh ─> WindowInsights refresh(pane): the cache 
                      ─> InsightsRows builders (cards, sections, PeriodText, the empty lines)
                      ─> InsightsSections.Layout ─> the Charts context (NS.Charts:New(content,
                           NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips
-HistoryChanged ─> WindowInsights' receiver ─> revision + 1 ─> Window.ScheduleRepaint
+HistoryChanged ─> WindowInsights' receiver ─> revision + 1, then
+                    on screen: (re)arm one C_Timer of C.INSIGHTS_SETTLE (1.5s, DW-4); while armed a
+                      pass whose key moved only by the revision keeps the last pass; its end
+                      ─> Window.ScheduleRepaint (one recompute per burst of recorded drops)
+                    off screen: Window.ScheduleRepaint (the show's pass recomputes at once)
+                  a hide and the stand-down drop the timer; a pick or Reset computes at once
 dropdown pick ─> WindowInsights.SetFilter: State.insightsFilters[key] = v (keep = key) ─> Window.OnFilterChanged
 Reset filters (the strip) ─> WindowInsights.ResetFilters: DEFAULTS ─> Window.OnFilterChanged
 the skin's OnLooksChanged ─> ctx:Reskin ─> onReskin ─> WindowInsights.MarkLayout ─> recompute (the Quality rows' colors) and the rows bound again

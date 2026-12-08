@@ -677,7 +677,9 @@ by side and stacked in compact, the hover numbers, a second pass building no new
 state hiding every section, a skin switch re-laying them out) and `test_window_insights` (the tab in
 the window, DW-N2 to DW-N4: the `ownBar` plumbing that hides the shared bar and the footer's Sort
 and moves the mode strips; the seven dropdowns, a pick and Reset; the cache, where an unrelated
-repaint computes nothing, HistoryChanged and test mode off recompute, a resize lays out alone, a
+repaint computes nothing, HistoryChanged and test mode off recompute, a HistoryChanged burst on
+screen settling into one recompute 1.5s after the last, a pick at once and a hide dropping the
+settle (DW-4), a resize lays out alone, a
 hidden window computes nothing (combat start ending test mode) and the show draws it afresh, and a
 skin switch recomputes the Quality rows' colors; the period strip and the retention; test mode
 filling every card and section; the degraded loads without Charts and without Widgets; compact's

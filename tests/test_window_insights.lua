@@ -158,8 +158,8 @@ test("insights tab: an unrelated repaint computes nothing; HistoryChanged and te
     NS.Window.Refresh()
     assertEqual(NS.WindowInsights.Drawn().computes, n, "nothing changed: the cache holds")
     NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
-    m.advance(0.1)
-    assertEqual(NS.WindowInsights.Drawn().computes, n + 1, "HistoryChanged recomputes")
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(NS.WindowInsights.Drawn().computes, n + 1, "HistoryChanged recomputes, once it settles (DW-4)")
     local shown = #NS.WindowInsights.Drawn().data.rows
     assertTrue(shown > 0, "the samples")
     NS.SetTestMode(false)
@@ -168,6 +168,56 @@ test("insights tab: an unrelated repaint computes nothing; HistoryChanged and te
     assertTrue(d.computes > n + 1, "the account's log again, with no message")
     assertEqual(#d.data.rows, 0)
     assertTrue(d.empty:IsShown())
+end)
+
+test("insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)", function()
+    local NS, _, m, d = insights({ samples = true })
+    local WI, n = NS.WindowInsights, d.computes
+    assertEqual(NS.Constants.INSIGHTS_SETTLE, 1.5)
+    for _ = 1, 5 do
+        NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+        m.advance(0.2)
+    end
+    -- red under: HistoryChanged repainting on the next frame (a full pass per recorded drop)
+    assertEqual(WI.Drawn().computes, n, "the last pass is kept while drops keep arriving")
+    NS.Window.Refresh()
+    assertEqual(WI.Drawn().computes, n, "an unrelated repaint keeps it too")
+    m.advance(1.0)
+    assertEqual(WI.Drawn().computes, n, "1.2s after the last message: still settling")
+    m.advance(0.4)
+    assertEqual(WI.Drawn().computes, n + 1, "one recompute once it settled")
+    m.advance(5)
+    assertEqual(WI.Drawn().computes, n + 1, "and no more")
+end)
+
+test("insights tab: a filter pick recomputes at once while a settle is armed (DW-4)", function()
+    local NS, _, m, d = insights({ samples = true })
+    local WI, n = NS.WindowInsights, d.computes
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(0.1)
+    assertEqual(WI.Drawn().computes, n)
+    local pick
+    for _, o in ipairs(d.dropdowns.situation._options) do
+        if o.value ~= "all" then pick = o end
+    end
+    d.dropdowns.situation.onSelect(pick.value)
+    assertEqual(WI.Drawn().computes, n + 1, "a pick is the player's: no settle")
+    m.advance(3)
+    assertEqual(WI.Drawn().computes, n + 1, "the pick's pass already read the new revision")
+end)
+
+test("insights tab: a hide drops the settle, and the show computes at once (DW-4)", function()
+    local NS, f, m, d = insights({ samples = true })
+    local WI, n = NS.WindowInsights, d.computes
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(0.1)
+    NS.HideWindow()
+    f:__fire("OnHide")                  -- the client fires them on Hide and Show; the mock frame does not
+    NS.ShowWindow()
+    f:__fire("OnShow")
+    assertEqual(WI.Drawn().computes, n + 1, "the show does not wait for the settle")
+    m.advance(3)
+    assertEqual(WI.Drawn().computes, n + 1, "the dropped settle never fires")
 end)
 
 test("insights tab: no work while the window is hidden; the show draws the tab afresh", function()

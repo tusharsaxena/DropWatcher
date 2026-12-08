@@ -17,7 +17,10 @@ local _, NS = ...
 -- window does no Insights work; the frame's OnShow draws it), so it compares a cache key first: the
 -- log's identity and its groups' (test mode swaps the groups of one persistent table, and turning
 -- it off sends no message), this tab's HistoryChanged revision, the test-mode and simulation flags, the
--- filters, the retention, the day, the width and the layout. The data changed: Rows, Normalize,
+-- filters, the retention, the day, the width and the layout. A HistoryChanged while the tab is on
+-- screen settles first (DW-4): it (re)arms one C_Timer of C.INSIGHTS_SETTLE, and while it is armed a
+-- pass whose key moved only by the revision keeps the last pass; the timer's end repaints. A filter
+-- pick, Reset or any other key change computes at once; a hide and the stand-down drop the timer. The data changed: Rows, Normalize,
 -- Filter, Period and the one stats pass (NS.InsightsStats.Compute), then the layout. Only the width
 -- or the layout changed: the layout alone. Nothing changed: nothing. H.Log() already answers test
 -- mode's sample log and a running simulation's, so both fill the tab with no code of their own.
@@ -37,6 +40,7 @@ local TAG = "UI"
 local PAD = 8           -- the content's left and right margin
 local SCROLL_STEP = 40  -- one wheel notch
 local revision = 0      -- bumped by each HistoryChanged
+local settle            -- the C_Timer that ends a HistoryChanged burst on screen (DW-4), or nil
 
 -- ── the filters ─────────────────────────────────────────────────────────────────────────────
 
@@ -180,9 +184,19 @@ local function options()
         qualityColor = NS.QualityColor, days = NS.HistoryRetention.Days() }
 end
 
-local function dataKey(log, groups, f, now)
-    return table.concat({ tostring(log), tostring(groups), revision, tostring(NS.State.testMode == true),
+-- The cache key without the revision: what a HistoryChanged burst must not move to hold the pass.
+local function baseKey(log, groups, f, now)
+    return table.concat({ tostring(log), tostring(groups), tostring(NS.State.testMode == true),
         tostring(NS.Sim:IsActive()), signature(f), NS.HistoryRetention.Days(), IF.Midnight(now) }, "|")
+end
+
+local function dataKey(log, groups, f, now)
+    return baseKey(log, groups, f, now) .. "|" .. revision
+end
+
+local function dropSettle()
+    if settle then settle:Cancel() end
+    settle = nil
 end
 
 local function compute(p, log, groups, now)
@@ -195,7 +209,7 @@ local function compute(p, log, groups, now)
     local period = IF.Period(shown, opts.days, f.date, now)
     p.data = { rows = rows, shown = shown, options = opt, period = period, days = opts.days,
         stats = NS.InsightsStats.Compute(shown, period) }
-    p.dataKey = dataKey(log, groups, f, now)
+    p.dataKey, p.baseKey = dataKey(log, groups, f, now), baseKey(log, groups, f, now)
     p.computes = (p.computes or 0) + 1
     NS.Debug(TAG, "insights: %d drops, %d after filters", #rows, #shown)
     if t0 then Perf.Note("insights.compute", debugprofilestop() - t0, "window.refresh") end
@@ -306,7 +320,9 @@ local function refresh(p)
     local now = time()
     local log = NS.History.Log()
     local groups = log and log.groups or {}
-    if p.dataKey ~= dataKey(log, groups, filters(), now) or p.keep then
+    local f = filters()
+    local held = settle ~= nil and not p.keep and p.baseKey == baseKey(log, groups, f, now)
+    if (p.dataKey ~= dataKey(log, groups, f, now) or p.keep) and not held then
         compute(p, log, groups, now)
         p.layoutKey = nil
     end
@@ -333,6 +349,7 @@ NS.Window.RegisterTab("insights", { build = build, refresh = refresh, ownBar = t
 -- The window refreshes before it shows its frame (Window.UpdateVisibility), a pass refresh skips
 -- above; the show itself then draws the tab, so it never opens on a stale pass.
 NS.Window.AddVisibilityListener(function(shown)
+    if not shown then dropSettle() end   -- the show computes at once, never on a held pass (DW-4)
     if not shown or NS.IsStoodDown() or NS.Window.ActiveTab() ~= "insights" then return end
     local p = pane()
     if p and p.foot then refresh(p) end
@@ -340,20 +357,38 @@ end)
 
 -- ── the bus ─────────────────────────────────────────────────────────────────────────────────
 
--- HistoryChanged moves the revision, so the next pass recomputes, and asks for one repaint on the
--- next frame through the window's coalesced repaint.
+-- HistoryChanged moves the revision, so the next pass recomputes. On screen it settles (DW-4): one
+-- C_Timer of C.INSIGHTS_SETTLE, re-armed by each message, whose end asks for the repaint; the full
+-- pass (~44 ms at the history's ceiling) then runs once per burst of recorded drops, not per drop.
+-- Off screen nothing is armed: the show's pass reads the moved revision at once.
 local target = NS.Bus:NewTarget()
+
+local function settled()
+    settle = nil
+    NS.Window.ScheduleRepaint()
+end
+
+local function onScreen()
+    local p = pane()
+    return p ~= nil and NS.Window.IsShown() and NS.Window.ActiveTab() == "insights" and p:IsVisible()
+end
 
 local function listen()
     if not target then return end
     target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function()
         revision = revision + 1
-        NS.Window.ScheduleRepaint()
+        dropSettle()
+        if onScreen() then
+            settle = C_Timer.NewTimer(NS.Constants.INSIGHTS_SETTLE, settled)
+        else
+            NS.Window.ScheduleRepaint()
+        end
     end)
 end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    dropSettle()
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()

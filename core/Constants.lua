@@ -372,6 +372,10 @@ C.CATEGORIES = {
 -- its own Watched item, sorted after every category, not as equipment (the pre-#13 fallback).
 C.CATEGORY_WATCHED = "watched"
 
+-- Seconds the Insights tab waits after the last HistoryChanged, while it is on screen, before it
+-- runs its full pass again (DW-4): a burst of recorded drops costs one pass, not one per drop.
+C.INSIGHTS_SETTLE = 1.5
+
 -- The tier slots and the token override table are the verdict engine's (LibKa0s-Verdict-1.0:
 -- NS.Verdict.C.TIER_SLOTS, NS.Verdict.C.TIER_TOKENS, read by its TierTokens).
 
