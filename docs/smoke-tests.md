@@ -39,7 +39,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ITEM-1..7 | Item facts | The item readers' shapes and the track ids (ITEM-1..2, DW-23); a real drop read at its real level and quality, and the `drops` diagnostics line (ITEM-3, DW-80, BUG-1); the real game tooltip on every item (ITEM-4, DW-80, BUG-2); a multi-stat item judged for every primary stat (ITEM-5, the Fireproof Drape fix); a tier token's slot read from its own text: its Use text, a slot line or its name, the wait on a use spell not loaded yet, and an omni Curio by its name (ITEM-6, TT-1); a token judged against your worn piece, a Curio's best slot (ITEM-7; DW-CAT4, issue #13) |
 | COLL-1..10 | [Collectibles](#collectibles) | Issue #13 (DW-CAT1..DW-CAT7): the collection APIs' `/dump` shapes (COLL-1); a mount new to you that turns Collected once learned (COLL-2); a pet's count (COLL-3); a toy (COLL-4); a recipe known, and one for a profession you lack (COLL-5); a bound collectible's trade, yours and someone else's (COLL-6); Always watch and Never watch from the panel and the CLI, the refusals, Never watch hiding gear and the Drops Defaults keeping both lists (COLL-7); each `/dw sim drop <kind>` and test mode's item-kind samples (COLL-8); the View's New to my collection and a collectible's Slot, Type, detail card, History, item tooltip, Drops strip and diagnostics (COLL-9); crafting reagents, the owner's Jade report (COLL-10, DW-RG1) |
 | GEAR-1..2 | Gear | Your gear snapshot, the owned best and the rebuild events (DW-24) |
-| INSPECT-1..5 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2) |
+| INSPECT-1..6 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2); the queue resuming when the Combat restriction lifts after the combat (INSPECT-6, DW-14) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
 | ASK-1..16 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5); Post my tradeables paced (ASK-16, DW-6) |
 | SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
@@ -2425,6 +2425,16 @@ item. `/dw test`, the second raid boss → expand Kaelith's bracers: the Spec ro
 inspected <age> ago`, its tooltip ending `• Looter: not in your group`; expand Dawnfeather's boots → the
 Spec row reads `not in your group`. Result: passed in the client, 2026-10-23 (the owner).
 
+**INSPECT-6. The queue resumes when the Combat restriction lifts after the combat (DW-14).** Client:
+Retail. The headless `test_inspect` (`a Combat restriction that outlives the regen edge resumes the
+queue when it lifts`) covers the order where the client reports the Combat type's lift after
+`PLAYER_REGEN_ENABLED`; whether the client ever does is unmeasured. In a dungeon with `/dw debug on`,
+start a pull while members are still queued, and when it ends watch the `[RES] restrictions` lines
+(`reason/canSendChat/canInspect/canTrade/inCombat`) → record whether the line whose last field turns
+`false` comes before the one whose third field turns `true`, or is the same line. Either way the rest of the queue follows within a second or two of
+the later one: `[INSPECT]` lines resume, and `/dw diagnostics` shows `parked=false`. Fail: the queue
+stays parked (`queued=` above 0, no `[INSPECT]` line) until a roster change or `/dw scan`. Result:
+
 ## Trade
 
 The estimator's decision is headless-tested (`test_trade_rules`); TRADE-1..4 confirm it against the
@@ -4724,7 +4734,7 @@ Owed by the Item Search split run (2026-11-27; DropWatcher#19, plan task D1): FO
 Owed by the LibKa0s v1.124.0 re-vendor run (2026-12-01; Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-DW): FEED-116 and ICON-6, new. An agent never marks one passed.
 
 Owed by the collection sweep (2026-12-08; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`):
-ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6) and INSIGHT-9 (DW-4), new; ASK-8 and ASK-7, whose
+ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6), INSIGHT-9 (DW-4) and INSPECT-6 (DW-14), new; ASK-8 and ASK-7, whose
 expected results ASK-15 and ASK-16 move. An agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off

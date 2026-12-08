@@ -1733,7 +1733,7 @@ Total.
 - loot parser: the event's twelfth argument is the GUID it uses
 - loot parser: stood down, CHAT_MSG_LOOT reaches nothing; the counters survive
 
-### test_inspect.lua (34)
+### test_inspect.lua (36)
 
 - inspect: a request sends one NotifyInspect, and the ready read stores gear and spec
 - inspect: a slot's level comes from its tooltip, else from the link
@@ -1748,6 +1748,7 @@ Total.
 - inspect: still incomplete after three retries, the read is kept and says so
 - inspect: every link already readable completes at once, cached, with no inspect
 - inspect: a foreign inspect re-queues the job in flight, free, and resets the spacing
+- inspect: a NotifyInspect that raises re-raises, and a later foreign inspect still re-queues
 - inspect: a foreign inspect after the data arrived lets the read finish, and clears nothing
 - inspect: anyone's INSPECT_READY for a group member is read, completing its queued job
 - inspect: the fast path needs neck, rings and trinkets; visible slots alone send the inspect
@@ -1755,6 +1756,7 @@ Total.
 - inspect: the data arriving within the retries is read; a moved unit token is no data
 - inspect: an empty read nobody asked for is dropped, and the entry kept as it was
 - inspect: combat parks the queue, the job in flight still finishes, and its end resumes
+- inspect: a Combat restriction that outlives the regen edge resumes the queue when it lifts
 - inspect: the queue waits while the inspect window is open
 - inspect: with the old data still held, a request completes on the fast path
 - inspect: a read is good for 600s; after that a request inspects again
@@ -3131,7 +3133,7 @@ Total.
 | test_gear.lua | 30 |
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
-| test_inspect.lua | 34 |
+| test_inspect.lua | 36 |
 | test_feed.lua | 60 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
@@ -3190,4 +3192,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2635** |
+| **Total** | **2637** |
