@@ -179,7 +179,7 @@ test("sim checkbox R7: the window's show and hide refresh the open page", functi
     H.RefreshScalars = function(...) n = n + 1; return was(...) end
     local ok, err = pcall(function()
         NS.Sim:RunVerb("")
-        -- red under: no refresh from the window's show (modules/Sim.lua's ShowPanel hook)
+        -- red under: no refresh from the window's show (modules/Sim.lua's panel.onShown)
         assertTrue(n > 0, "the first show refreshed the page")
         local frame = m.DropWatcherSimPanel
         assertTrue(frame ~= nil, "the panel frame was built")
@@ -190,6 +190,36 @@ test("sim checkbox R7: the window's show and hide refresh the open page", functi
         before = n
         frame:Show(); frame:__fire("OnShow")
         assertTrue(n > before, "a later show refreshed the page")
+    end)
+    H.RefreshScalars = was
+    assert(ok, err)
+end)
+
+test("sim checkbox: the window's shown edge comes from the library's onShown, ShowPanel unwrapped", function()
+    -- LibKa0s v1.129.0 (Sim minor 7, LIB-ABT-13): d.panel.onShown(shown) hears every change of the
+    -- window's shown flag, so this host no longer wraps the instance's ShowPanel or hooks the frame
+    -- by its global name.
+    local NS, _, m = simAddon()
+    -- red under: modules/Sim.lua's wrap of NS.Sim.ShowPanel (the member's source is the host file)
+    local src = debug.getinfo(NS.Sim.ShowPanel, "S").source
+    assertTrue(src:find("SimPanel.lua", 1, true) ~= nil and src:find("modules/", 1, true) == nil,
+        "ShowPanel is the library's own: " .. src)
+    assertEqual(type(NS.SimPanel.FIELDS.onShown), "function", "the descriptor's panel carries onShown")
+    local H = NS.addon.Settings.Helpers
+    local was, n = H.RefreshScalars, 0
+    H.RefreshScalars = function(...) n = n + 1; return was(...) end
+    local ok, err = pcall(function()
+        NS.Sim:ShowPanel()
+        assertEqual(n, 1, "one refresh for the show")
+        NS.Sim:ShowPanel()
+        assertEqual(n, 1, "a show of a shown window is no edge")
+        local frame = m.DropWatcherSimPanel
+        frame:Hide(); frame:__fire("OnHide")
+        assertEqual(n, 2, "one refresh for the hide by the close mark")
+        frame:Show(); frame:__fire("OnShow")
+        assertEqual(n, 3, "one refresh for a later show")
+        NS.Sim:HidePanel()
+        assertEqual(n, 4, "one refresh for HidePanel")
     end)
     H.RefreshScalars = was
     assert(ok, err)

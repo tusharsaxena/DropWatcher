@@ -237,16 +237,6 @@ function NS.IsSimMode()
     return running or shown
 end
 
---- The library's Simulation panel frame, a named global it builds on its first ShowPanel, or nil
---- before then. Read here because no module reads _G (tests/test_sim_e2e.lua); modules/Sim.lua
---- hooks its OnShow / OnHide so the Sim mode box follows the panel (R7-SIM).
---- @return table|nil
-function NS.SimPanelFrame()
-    local f = _G.DropWatcherSimPanel
-    if type(f) == "table" then return f end
-    return nil
-end
-
 --- The bare verb's toggle, on IsSimMode's meaning: from off it runs the bare verb (the status, the
 --- usage and the Simulation panel opened), so a tick stays ticked; from on it stops a running sim
 --- and closes the panel, so one untick, or one click on the launcher's entry, leaves it unticked.

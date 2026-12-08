@@ -2740,7 +2740,7 @@ Total.
 
 ### test_sim_panel.lua (22)
 
-- sim panel: the descriptor carries DropWatcher's presentation fields and nothing else
+- sim panel: the descriptor carries DropWatcher's presentation fields, the shown notice, and nothing else
 - sim panel: a key's preview names every step with its boss, and every command, before a run
 - sim panel: a step names the boss it played, and a loot step its count or its detail
 - sim panel: every step kind's tooltip says what it injects; Start and Stop say what they do
@@ -2763,7 +2763,7 @@ Total.
 - sim panel: every start shows it: the bare `/dw sim` and the Master controls Sim box
 - sim panel: a refused start shows nothing
 
-### test_sim_checkbox.lua (11)
+### test_sim_checkbox.lua (12)
 
 - sim checkbox: Master controls draws a session-only Sim mode row straight after Test mode
 - sim checkbox: the launcher's pair is one NS pair the row reads
@@ -2776,6 +2776,7 @@ Total.
 - sim checkbox R7: unticking a running sim stops it and closes the window
 - sim checkbox R7: unticking with the window open and idle closes it, and ticking reopens it
 - sim checkbox R7: the window's show and hide refresh the open page
+- sim checkbox: the window's shown edge comes from the library's onShown, ShowPanel unwrapped
 
 ### test_bindings.lua (15)
 
@@ -3183,7 +3184,7 @@ Total.
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 22 |
-| test_sim_checkbox.lua | 11 |
+| test_sim_checkbox.lua | 12 |
 | test_bindings.lua | 15 |
 | test_disabled.lua | 14 |
 | test_run_isolated.lua | 5 |
@@ -3201,4 +3202,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2642** |
+| **Total** | **2643** |
