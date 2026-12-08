@@ -26,7 +26,7 @@ Total.
 - repo: every authored file opens with the bootstrap and a comment naming its path
 - repo: the .pkgmeta has no externals and ignores the dev-only entries
 
-### test_surface_parity.lua (24)
+### test_surface_parity.lua (25)
 
 - parity: the degraded load really is library-absent, and the live one is not
 - parity: the Core seam's namespace surface survives the library's absence
@@ -51,6 +51,7 @@ Total.
 - parity: the Compat seam carries every library member it wires
 - parity: the Compat seam publishes the same members on both load paths
 - parity: the degraded Skin facade answers every name the live facade carries
+- parity: the degraded facade's Escape writes the live facade's bytes on Ka0s Default
 - parity: each host-copy skin token is the live library's Ka0s Default value
 
 ### test_setup.lua (25)
@@ -1365,7 +1366,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 3, Sim 6
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 7
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -3058,7 +3059,7 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 15 |
-| test_surface_parity.lua | 24 |
+| test_surface_parity.lua | 25 |
 | test_setup.lua | 25 |
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
@@ -3192,4 +3193,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2637** |
+| **Total** | **2638** |

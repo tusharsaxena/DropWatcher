@@ -8,7 +8,7 @@
 -- with the grep that proves this addon has no call site for it.
 
 local T = _G.DW_TEST
-local test, assertTrue = T.test, T.assertTrue
+local test, assertTrue, assertEqual = T.test, T.assertTrue, T.assertEqual
 
 local NO_LIBKA0S = T.loadAddon.libFiles
 
@@ -43,7 +43,12 @@ test("parity: the DebugLog stub carries the whole live surface", function()
 end)
 
 test("parity: the Slash stub carries the whole live surface", function()
-    T.assertSurfaceParity(degraded.SlashCommands, "LibKa0s-Slash-1.0")
+    T.assertSurfaceParity(degraded.SlashCommands, "LibKa0s-Slash-1.0", {
+        -- Slash minor 24's perf-hold line answers only for a descriptor that sets isPerfHeld, and this
+        -- addon sets none: a perf capture is a reason to be inert, never to refuse a verb
+        -- (settings/Slash.lua, storedEnabled). `grep -rn "PerfHeldLine" core modules settings` is empty.
+        "PerfHeldLine",
+    })
 end)
 
 test("parity: the Slash stub's one library string is the library's, byte for byte", function()
@@ -64,6 +69,10 @@ test("parity: the Options helpers stub carries the whole live surface", function
         -- The composers' value tables and labels, read only inside the live composers.
         "FONT_FLAGS", "FONT_FLAGS_SORT", "VISIBILITY_VALUES", "VISIBILITY_SORT",
         "MASTER_GROUP", "CLASS_COLOR_NOTE",
+        -- OptionsSkinPickerQueue minor 2's timed combat retry. This addon arms no timer: a notice
+        -- refused in combat waits for PLAYER_REGEN_ENABLED (core/SkinSetup.lua, noticeHeld), so
+        -- `grep -rn "SkinNoticeArm" core modules settings` is empty.
+        "SkinNoticeArm",
     })
 end)
 
@@ -216,6 +225,23 @@ test("parity: the degraded Skin facade answers every name the live facade carrie
     -- two-table form, key for key, with nothing ignored: a vocabulary name the library adds fails
     -- here until the stub answers it.
     T.assertSurfaceParity(live.Skin, degraded.Skin, "Skin facade vs host stub")
+end)
+
+test("parity: the degraded facade's Escape writes the live facade's bytes on Ka0s Default", function()
+    -- LibKa0s v1.129.0 (Skin minor 19): the stub's S.Escape is held to the library's own.
+    -- red under: drop the clamp-and-round in core/SkinSetup.lua's degraded S.Escape
+    -- The expected bytes come from the library's resolved Ka0s Default, not the live facade, whose
+    -- skin in force can differ per client profile.
+    local want = T.LibStub("LibKa0s-Skin-1.0"):ResolveSkin("ka0s")
+    local function byte(v) return math.floor(v * 255 + 0.5) end
+    for _, token in ipairs({ "text.body", "text.accent", "title.text" }) do
+        local c = want[token]
+        assertTrue(type(c) == "table", token .. " is a Ka0s Default color token")
+        assertEqual(degraded.Skin.Escape(token, "x"),
+            ("|cff%02x%02x%02xx|r"):format(byte(c[1]), byte(c[2]), byte(c[3])), token)
+    end
+    assertEqual(degraded.Skin.Escape("no.such.token", "x"), live.Skin.Escape("no.such.token", "x"))
+    assertEqual(degraded.Skin.Escape("no.such.token", 7), "7")
 end)
 
 test("parity: each host-copy skin token is the live library's Ka0s Default value", function()
