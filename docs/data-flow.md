@@ -222,7 +222,10 @@ Ask ───────────> WindowOwn.PressAction ─> NS.PressAsk(id
 Offer ─────────> WindowOwn.PressAction ─> OfferPanel.Toggle(id): the panel showing this drop closes,
                  else OfferPanel.Open(id) ─> WindowOwn.Reveal(id) (your own drop; feedback-21 H4)
 Post my tradeables ─> NS.PostTradeables() ─> MineCells.PostLines(your tradeable links)
-                 ─> NS.Asks.Request("announce", nil, "post:<n>:<i>", { text }) per line
+                 ─> NS.Asks.Request("announce", nil, "post:<n>:<i>", { text, pace = i > 1 }) per
+                    line: the first sent now, the rest queued and sent one C.MESSAGE_FLUSH_INTERVAL
+                    (1.5s) apart by the flush timer (DW-6); the first failure stops the post and is
+                    one chat line, `Not announced: <why>` (or `Posted n of m lines; …`)
 item button ───> hover: GameTooltip:SetHyperlink; shift-click: Compat.InsertChatLink;
                  ctrl-click: Compat.DressUpItem; a plain click expands the row
 row hover ─────> a cell, button or header: Window.AttachTooltip (body) ─> GameTooltip:Show() ─>

@@ -352,7 +352,9 @@ host handlers and toned by whose move it is (Offer cyan, Offered yellow, Retry a
 member it is no upgrade or equal for showing the gray `No action` with its reason (feedback-11 spec
 §1), the Edit message box, closing, the Offer button's toggle from a row, a compact card and the
 detail card (feedback-21 H4), its body tooltips beside the window group and its footer's and the
-Edit box's attached above (AD-92-DW); then the host handlers Post my tradeables, Offer and Announce),
+Edit box's attached above (AD-92-DW); then the host handlers Post my tradeables (its lines paced, the
+first at once and one each 1.5 seconds, none after a stand-down, a mismatched stored channel said once:
+DW-6), Offer and Announce),
 `test_row_tooltip` (the seam onto LibKa0s-Tooltip-1.0, AD-92-DW, on the kit's fake screen,
 `tests/_kit/mock_screen.lua`: the body rule's TOPLEFT 2 px past the window group's right edge, else
 its TOPRIGHT past the left edge, level with the row's top, at each frame's scale, the row a cell

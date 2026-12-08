@@ -634,15 +634,23 @@ function NS.PostTradeables()
         return 0
     end
     postSeq = postSeq + 1
-    local posted = 0
+    local posted, why = 0, nil
     for i, text in ipairs(lines) do
-        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i), { text = text })
+        -- The first line now, the rest paced one C.MESSAGE_FLUSH_INTERVAL apart through the queue (DW-6).
+        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i),
+            { text = text, pace = i > 1 })
         if state == "sent" or state == "queued" then
             posted = posted + 1
-        elseif state == "failed" then
-            NS.Print(L["Not announced: %s"]:format(NS.Asks.FailureText(reason)))
         else
-            NS.Print(L["Not announced: %s"]:format(sendRefusal("announce", reason)))
+            why = state == "failed" and NS.Asks.FailureText(reason) or sendRefusal("announce", reason)
+            break   -- the first failure stands for the post: the rest would meet it too
+        end
+    end
+    if why then   -- one line for the post, never one per line (DW-6)
+        if posted == 0 then
+            NS.Print(L["Not announced: %s"]:format(why))
+        else
+            NS.Print(L["Posted %d of %d lines; the rest were not: %s"]:format(posted, #lines, why))
         end
     end
     NS.Debug("UI", "post my tradeables: %d of %d lines", posted, #lines)

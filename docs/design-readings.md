@@ -627,6 +627,9 @@ window's right half above its rows. **Announce** (a row's and the panel's Announ
 per drop, as the messaging edge files it. **Post my tradeables** lists the tradeable drops of yours in the
 feed on show, whatever the tab's filter, prefixed `Up for trade, whisper me:`, cut at 255 bytes without
 splitting a link; each line is its own announce, filed under `post:<n>:<i>`, so every press posts again.
+The first line goes at once and the rest one every 1.5 seconds through the messaging queue's flush timer
+(DW-6, events-frames-taint-§11's pacing), and the stand-down drops what has not gone; the first failure
+stops the post and is said once, the stored channel named when it is the cause.
 **Not yet:** a drop of yours traded away is `tradedAway` in the history (DW-51), but its row does not say so
 (board 04's `Traded to Séta`): once the item leaves your bags the trade timer drops its entry and the row
 reads as expired.

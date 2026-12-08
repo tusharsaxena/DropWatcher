@@ -473,6 +473,7 @@ L["Not sent: %s"] = "Not sent: %s"
 L["There is no other player in your group."] = "There is no other player in your group."
 L["Not offered: %s"] = "Not offered: %s"
 L["Not announced: %s"] = "Not announced: %s"
+L["Posted %d of %d lines; the rest were not: %s"] = "Posted %d of %d lines; the rest were not: %s"
 L["Nothing to post: none of your drops can be traded now."] = "Nothing to post: none of your drops can be traded now."
 
 -- modules/GroupPlace.lua

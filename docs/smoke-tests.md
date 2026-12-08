@@ -41,7 +41,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | GEAR-1..2 | Gear | Your gear snapshot, the owned best and the rebuild events (DW-24) |
 | INSPECT-1..5 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
-| ASK-1..15 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5) |
+| ASK-1..16 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5); Post my tradeables paced (ASK-16, DW-6) |
 | SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
@@ -2668,6 +2668,16 @@ seconds after the kill or the drop a toast titled `Auto-ask: click Ask to whispe
 Toast off → the prompt still shows; click its close mark → it goes and nothing is whispered. Fail: a
 whisper with no click, a prompt that closes itself, or a Lua error. Result:
 
+**ASK-16. Post my tradeables is paced, and says a failure once (DW-6).** Client: both. The headless
+`test_offer_panel` (`handlers: Post my tradeables sends its first line now`, `a stand-down mid-post`,
+`a mismatched stored channel`) covers it; it moves ASK-7's expected result. With enough tradeable drops
+of yours for two or more lines (a raid, or long names), click **Post my tradeables** → the first line
+posts at once and each next one about 1.5 seconds after the one before, every link intact. In a party
+(not a raid), set Settings › Messages › Announce channel = **Raid** and click it → exactly one chat line,
+`Not announced: Your announce channel, Raid, does not match your group.`, and nothing posted. Set it
+back to Automatic after. Fail: every line in the same instant, one failure line per post line, or a
+Lua error. Result:
+
 ## Situations
 
 The classifier's truth table is headless-tested (`test_situations`); these checks confirm that the
@@ -4714,7 +4724,8 @@ Owed by the Item Search split run (2026-11-27; DropWatcher#19, plan task D1): FO
 Owed by the LibKa0s v1.124.0 re-vendor run (2026-12-01; Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-DW): FEED-116 and ICON-6, new. An agent never marks one passed.
 
 Owed by the collection sweep (2026-12-08; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`):
-ASK-14 (DW-1), ASK-15 (DW-5) and INSIGHT-9 (DW-4), new; ASK-8, whose expected result ASK-15 moves. An agent never marks one passed.
+ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6) and INSIGHT-9 (DW-4), new; ASK-8 and ASK-7, whose
+expected results ASK-15 and ASK-16 move. An agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off
 

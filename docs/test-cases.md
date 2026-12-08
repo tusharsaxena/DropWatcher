@@ -1044,7 +1044,7 @@ Total.
 - footer row: the History toggle in both layouts, and each tab keeps its own collapsed state
 - footer row: the panes reach the footer, whose corner holds the grip; locked still hides it (RX-24)
 
-### test_offer_panel.lua (24)
+### test_offer_panel.lua (27)
 
 - offer panel: Offer opens it docked right, the candidates ranked with Their eq in the Them look
 - offer panel: no class bar; every second row striped as the main window's; the name in its class color
@@ -1063,6 +1063,9 @@ Total.
 - offer panel: Announce to group announces the drop
 - handlers: Post my tradeables announces every tradeable drop of yours, line by line
 - handlers: Post my tradeables to a stored PARTY while solo says not announced and sends nothing
+- handlers: Post my tradeables sends its first line now and one more every 1.5s (DW-6)
+- handlers: a stand-down mid-post sends nothing more (DW-6)
+- handlers: Post my tradeables to a mismatched stored channel says so once, naming it (DW-6)
 - handlers: Offer and Announce say why they did nothing
 - offer panel: it keeps its own least height beside the compact window
 - offer panel: Offer on a compact card opens it docked beside the compact window, its width unchanged
@@ -3095,7 +3098,7 @@ Total.
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
 | test_footer_row.lua | 17 |
-| test_offer_panel.lua | 24 |
+| test_offer_panel.lua | 27 |
 | test_offer_alone.lua | 16 |
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
@@ -3185,4 +3188,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2630** |
+| **Total** | **2633** |
