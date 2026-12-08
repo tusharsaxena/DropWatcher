@@ -10,7 +10,7 @@ trade countdown and the group members each one would help (design spec §1, in
 
 It serves Retail and WoW Forever from one codebase (the Forever port,
 [`superpowers/specs/2026-11-13-drop-watcher-forever-port-design.md`](superpowers/specs/2026-11-13-drop-watcher-forever-port-design.md)):
-each client's own rules, a feature the other lacks absent there (`ARCHITECTURE.md` → Per-client
+each client's own rules, a feature the other lacks absent there (`module-map.md` → Per-client
 features), and everyone's loot rolls on both.
 
 It respects Midnight's addon restrictions: asks queue while chat sending is restricted, and every

@@ -1,8 +1,9 @@
 # Module map — Ka0s Drop Watcher
 
-Every non-vendored file, its responsibility, and the TOC load order. `libs/` (Ace3, LibSharedMedia,
-LibDataBroker, LibDBIcon, LibCustomGlow, LibKa0s v1.124.1 (its media/icons pruned to the CLAUDE.md
-declaration)) and `tests/_kit/` are vendored and never edited.
+Every non-vendored file, its responsibility, and the TOC load order, then the folders read in turn
+and the per-client feature table (clients-§4), spilled whole from `ARCHITECTURE.md` → Module Map.
+`libs/` (Ace3, LibSharedMedia, LibDataBroker, LibDBIcon, LibCustomGlow, LibKa0s v1.124.1 (its
+media/icons pruned to the CLAUDE.md declaration)) and `tests/_kit/` are vendored and never edited.
 
 ## Load order (the TOC)
 
@@ -152,6 +153,223 @@ Why each position is load-bearing or conventional is written beside its line in 
 section publishes, appends a row on an event another file also handles to `NS.FEATURE_EVENTS`, or
 appends a `NS.STAND_DOWN` / `NS.STAND_UP` step (walked in TOC order); `test_harness` fails a
 `Conventional:` label on any of those, and on a `Conventional:` comment that states handler order.
+
+## The folders
+
+The load order above, read folder by folder:
+
+- `locales/` and `core/`: the strings, the identity, one setup file per LibKa0s major, the compat
+  family (`Compat.lua`, `CompatClient.lua`, `CompatWorld.lua`, `CompatItem.lua`, `CompatJournal.lua`, `CompatCollect.lua`, `CompatLoot.lua`, the only files that name the client
+  globals they wrap, with the pure parsers in `TextParse.lua`) and the simulator's answer seam over
+  it (`SimSetup.lua`, LibKa0s-Sim-1.0's `NewSeam`), the game-data tables, the session state, the
+  addon object with its lifecycle and shared host handlers, the verdict engine's seam
+  (`VerdictSetup.lua`: this addon's one instance of LibKa0s-Verdict-1.0, its host and its
+  stand-in; `VerdictViews.lua`: the names the readers reach it by), and the migration runner.
+- `defaults/Profile.lua`: every default value (`NS.C`).
+- `modules/`: the simulator's session (`Sim.lua`: LibKa0s-Sim-1.0 hosting DropWatcher's scenarios,
+  world providers, event drivers, restriction model and nine verbs); the login session
+  (`Session.lua`, the session start and This instance kept per character across a reload); the
+  verdict engine is LibKa0s-Verdict-1.0's since the Item Search split (DropWatcher#19): the kernel
+  and its off-spec pass (a drop your current spec can't use judged for the other specs of your
+  class), the class lists, the item kinds and the collection verdict (issue #13: a mount, pet,
+  toy, recipe or cosmetic is judged new or collected, feed-only; since RX-04 a lockbox (`lockbox`,
+  its own kind since RX-15), a bag, quiver or ammo pouch (`container`), a crafting reagent
+  (`reagent`, the Trade Goods class, DW-RG1) and an item of no kind rolled on under the catch-all
+  (`other`) read their kind word, Lockbox, Container, Reagent or Item, feed-only with no gain, on
+  the rows, the cards, Rolling now and the roll popup), the tier-token pass (the slot a token
+  makes, read from its Use text, else its name (TT-1), and the best tier slot of a token whose
+  slot it cannot read or an omni Curio, so a token is judged as gear), the scorers, the item
+  facts cache and your gear snapshot, all reached through `core/VerdictViews.lua`. This addon
+  keeps what is its own: the feed's re-read of the collectibles (`CollectFeed.lua`, run on the
+  engine's collection change, and its `IsFeedOnly`), the worn quality per slot the quality gate
+  reads (`GearQualities.lua`), the group-side judging (`Inspect.lua`, which calls the same kernel
+  with another player's candidate); the item lists' one writer (`ItemLists.lua`: Always watch and
+  Never watch, which the panel and the CLI share); the edges that read the client; the feed that orchestrates
+  them, with its judge and its re-judge path (`FeedJudge.lua`, `FeedRejudge.lua`, DRW-19), its
+  counts, rosters, places and recorders, and beside it the store of drops seen but
+  not yet assigned (`Pending.lua`: open group-loot rolls, and `PendingML.lua`'s master-loot drops
+  awaiting the master looter, drawn by the Drops tab's Rolling now section, `WindowPending.lua`,
+  over the pure `RollCells.lua`, with your verdict marked on Blizzard's own roll popup,
+  `RollPopup.lua`); the recorded and opt-in features (History, its retention and the feed rebuilt
+  from it after a reload, `FeedRestore.lua`; the Insights tab's pure filters and one stats pass over
+  the kept history, `InsightsFilters.lua` and `InsightsStats.lua`, issue #12; the toast, its content
+  on LibKa0s-Toast-1.0's shell, and auto-ask); the simulator's host half: its world providers
+  (`SimWorld.lua`), item pool and group (`SimPool.lua`, `SimRoster.lua`), event drivers
+  (`SimEvents.lua`), scenarios and timeline steps (`SimScenario.lua`), loot report (`SimReport.lua`)
+  and the step panel's fields (`SimPanel.lua`; the panel, the session, the step machine and the verb
+  grammar are LibKa0s-Sim-1.0's); then the window: its shell, chrome, its tab strip
+  (`WindowTabs.lua`, RX-27: the tabs, their panes and the tabs' registry), three tabs (Drops,
+  History and Insights, whose cards and chart sections draw through LibKa0s-Charts-1.0:
+  `InsightsRows.lua`, `InsightsSections.lua`, `WindowInsights.lua`), the footer's controls as the
+  library footer's marks and Expand all / Collapse all (`FooterRow.lua`), pure cell composers (an
+  off-spec verdict's look, `OffSpecCells.lua`, and a collectible's, `CollectCells.lua`, among them),
+  the two detail cards (the Drops card, and the History card drawn from a kept snapshot,
+  `HistoryCard.lua`), tooltip placement, the upgrade glow on a drop's icon (`Glow.lua`,
+  LibCustomGlow-1.0), every item icon's look (`IconStyle.lua`: Window › Icons' zoom and border),
+  compact mode's switch and bodies, auto-close (`WindowAutoClose.lua`, RX-10: a window an auto-open
+  showed closes once nothing is rolling and no drop has come for `window.autoClose.seconds`), the
+  Rolls panel (`RollsPanel.lua` and the pure `RollsPanelRows.lua`, RX-17: a read-only panel docked
+  beside the window listing every watched roll and every player's roll on it; finished rolls stay
+  until every roll is over, then the panel stays `rolls.panel.linger` seconds and closes (RX-21's
+  panel-level linger); auto-close waits while it holds a block its close button has not put away
+  (RX-28); RX-18's raid mode past five members (or a roll of more than five players) folds Pass and
+  Waiting, the body scrolling; RX-19: test mode's sample roll fills it and `/dw sim raid` shows raid
+  mode; RX-21: flush with the window, 290 wide (250 compact), the test or sim strip under its title
+  bar, item headers in the section-header look with a collapser, one Expand all / Collapse all
+  toggle (RX-25), every item open by default, no verdict line, alternate row shading, every roll
+  number, tooltips), test mode and the diagnostics.
+- `settings/`: the schema seam and its rows (the hand-written ones, then the composed blocks the
+  Options instance emits: Master controls in `Panel.lua`, Window › Icons' border in
+  `ComposedRows.lua`), the options pages and their editors (Drops › Item lists' in
+  `ListEditors.lua`), the slash table,
+  the slash-only and `/dw sim` verbs, and Profiles, last.
+
+## Per-client features (clients-§4)
+
+Drop Watcher serves Retail and WoW Forever. The table names each feature that serves one client,
+or that both clients have in a shape of their own (Forever port design §4.4); every feature it does
+not name serves both. The Client column takes the standard's tokens alone: `retail`, `forever` or
+`both`. A feature both clients have in their own shape is two rows, one `retail` and one `forever`,
+its two lists picked once by `ClientKey()` (clients-§5), never a filtered Retail list. A `both` row
+is a feature the port added that serves both clients in one shape, listed so the port's surface is
+in one place. A declaration is `clients = { ... }` on the row, the event row, the column or the
+seed list; `C.FEATURE_CLIENTS` (`core/Constants.lua`) names the Retail-only features DW-FP10 and
+DW-FP11 gate, and `C.FEATURE` holds each one's `ForClient` answer, read once. A default only a
+Retail-only feature reads is added on Retail alone (`defaults/Profile.lua`, DW-FP21). The table
+lives here, spilled whole from the hub's Module Map with the rest of that section's body
+(documentation-§3 since v2.124.0, which settled the conflict between the two rules that
+[WowAddonStandards#19](https://github.com/tusharsaxena/WowAddonStandards/issues/19) tracked).
+
+The two class lists are seed data, LibKa0s-Verdict-1.0's `VerdictClassData.lua` since the Item
+Search split (vendored at `libs/LibKa0s/`), and their seed contract is LibKa0s's since LibKa0s#109:
+its `tools/seeds/classseeds.py`, flavors `retail-classes` and `forever-classes` of its
+`docs/validate-seeds.md`. This repo's `tools/seeds/seeds.py` re-validates its own seeds against each
+client's DB2 on wago.tools (clients-§10, product `wow` for Retail and `wowf` for Forever):
+`core/Constants.lua`'s enum fallback literals and the recipe skill lines (`C.RECIPE_SKILL_LINE`,
+`modules/CollectCells.lua`'s `PROFESSION`). Every flag is ruled as data
+(`tools/seeds/<flavor>_rulings.json`) and each run is a frozen bundle under
+`docs/seed-research/`. The procedure is [`validate-seeds.md`](validate-seeds.md). The generated
+recipe-reagent table and the hand-curated gathering nodes went with Item Search to Ka0s Item
+Search (DropWatcher#19), with their generator `tools/seeds/recipes.py`.
+
+| Feature | Client | Gated in |
+|---|---|---|
+| The default skin: Ka0s Default (`NS.DEFAULT_SKIN = Skin:DefaultSkin()`, skinning-§2, DW-FP03) | `retail` | `core/SkinSetup.lua`, `defaults/Profile.lua` (`skin.skin`) |
+| The default skin: WoW Forever (the same read) | `forever` | `core/SkinSetup.lua`, `defaults/Profile.lua` (`skin.skin`) |
+| The open-world group's defaults, untracked and not auto-opening, and the feed's Fixed minimum quality, Rare (`feed.quality.fixed = 3`) | `retail` | `defaults/Profile.lua` (`SITUATIONS`, `FIXED_QUALITY`, picked by the client once at load) |
+| The open-world group's defaults, tracked and auto-opening, and the Fixed minimum quality, Uncommon (`2`; rolls UX ruling 7, RX-01) | `forever` | `defaults/Profile.lua` (`SITUATIONS`, `FIXED_QUALITY`) |
+| Character names: `Name-Realm` (`Compat.UnitCharacterName`, `Compat.CharacterKey`, forever-quirks-§4, DW-FP04) | `retail` | `core/CompatClient.lua`, `modules/Roster.lua`, `modules/SimRoster.lua` (sim names per client) |
+| Character names: the whole name, first name and surname, no realm (the same reads) | `forever` | `core/CompatClient.lua`, `modules/Roster.lua`, `modules/SimRoster.lua` |
+| The class data: Retail's classes and specs (DW-FP05) | `retail` | `libs/LibKa0s/VerdictClassData.lua` (LibKa0s-Verdict-1.0's lists), `core/VerdictViews.lua` (`NS.ClassData`, the client's list), `libs/LibKa0s/VerdictEvaluate.lua` |
+| The class data: Forever's nine classes keyed `"<classFile>:<tree>"` by talent tree, armor by level (`CD.ArmorFor`, plate or mail from 40, reason `armorLevel`) and the soft stat gate (`CD.STAT_GATE`, DW-FP05) | `forever` | `libs/LibKa0s/VerdictClassData.lua`, `core/VerdictViews.lua`, `libs/LibKa0s/VerdictEvaluate.lua` (the stat and armor gates) |
+| The ranged slot plan: a bow, gun, crossbow or wand fills both hands (DW-FP06) | `retail` | `core/Constants.lua` (`SLOT_PLAN_RANGED` per client, joined into `C.SLOT_PLAN`) |
+| The ranged slot plan: slot 18 (`C.SLOT.RANGED`) holds ranged and thrown weapons, wands and relics, and the snapshot and the inspect read it (DW-FP06) | `forever` | `core/Constants.lua`, `libs/LibKa0s/VerdictGear.lua` (the engine's snapshot), `modules/Inspect.lua` |
+| Pawn and your weights by spec (DW-FP07) | `retail` | `core/Compat.lua` (`PawnScaleForSpec`, `PawnVisibleScale`), `libs/LibKa0s/VerdictReads.lua` (`PawnClassScales`), `libs/LibKa0s/VerdictScore.lua`, `libs/LibKa0s/VerdictSettings.lua` (the weights editor) |
+| Pawn and your weights by talent tree: Pawn's Classic scale per tree, the best of the class's scales for a looter, weights keyed `"<classFile>:<tree>"`, the class list's `PAWN_BY_TREE` (DW-FP07) | `forever` | `core/Compat.lua`, `libs/LibKa0s/VerdictScore.lua`, `libs/LibKa0s/VerdictSettings.lua` (the weights strip's trees) |
+| Item-level-first verdicts: `opts.verdictMode` is `ilvlFirst` (DW-FP08) | `retail` | `modules/LootFeed.lua` (`LF.VERDICT_MODE`), `libs/LibKa0s/VerdictEvaluate.lua` (`decide`) |
+| Score-first verdicts: `opts.verdictMode` is `scoreFirst` (the score decides, item level breaks a tie within 1%, `noScore` falls back to item level; the verdict's `led` says which decided, and a score-led upgrade passes the toast's and auto-ask's least gain, DW-FP08) | `forever` | `modules/LootFeed.lua`, `libs/LibKa0s/VerdictEvaluate.lua`, `modules/Toast.lua`, `modules/AutoAsk.lua`, `modules/Asks.lua` (`{mygain}`), `modules/WindowCells.lua` (`VERDICT_MEANS`), `modules/MineCells.lua` (`EXPLAIN`: the Offer panel's For them on an upgrade reads a higher score, item level breaking a tie) |
+| Test mode's and the simulator's seeds: Retail's classes, places and history samples (DW-FP09) | `retail` | `modules/TestData.lua`, `modules/SimScenario.lua`, `modules/SimRoster.lua` (seed lists per client) |
+| Test mode's and the simulator's seeds: Forever's nine classes, its places and its history samples (DW-FP09) | `forever` | `modules/TestData.lua`, `modules/SimScenario.lua`, `modules/SimRoster.lua` |
+| Mythic+, delves, follower dungeons, Raid Finder, scenarios: their situations, rows and sim scenarios | `retail` | `core/Constants.lua` (`C.SITUATIONS`, `C.DIFFICULTY_KIND`), `defaults/Profile.lua`, `modules/SimScenario.lua` (seed lists per client) |
+| The words Mythic+, delve and follower in shared text: the Compact view in a run row's tooltip (a dungeon or raid on Forever), By boss's empty line (no whole-key runs on Forever), your own drop's solo No action hint (no followers or companions on Forever), the `/dw diagnostics` and `/dw situation` inputs `challengeMode`/keystone, `delve` and `follower` | `retail` | `settings/SchemaRows.lua`, `modules/InsightsSections.lua` (`SX.EMPTY`), `modules/MineCells.lua` (`ALONE_HINT`), `modules/Diagnostics.lua` and `settings/SlashVerbs.lua` (`INPUT_LINES` per client) |
+| `CHALLENGE_MODE_START`, `CHALLENGE_MODE_COMPLETED` and the keystone header | `retail` | `modules/Situations.lua`, `modules/LootFeed.lua`, `modules/Asks.lua`, `modules/WindowCompact.lua` (event rows) |
+| `PLAYER_SPECIALIZATION_CHANGED` | `retail` | `core/VerdictSetup.lua` (event row), `libs/LibKa0s/VerdictGear.lua` |
+| `TRAIT_CONFIG_UPDATED`, `CHARACTER_POINTS_CHANGED`, `PLAYER_LEVEL_UP` | `forever` | `core/VerdictSetup.lua` (event rows), `libs/LibKa0s/VerdictGear.lua` |
+| The Encounter Journal item pool and `EJ_LOOT_DATA_RECIEVED` | `retail` | `modules/SimPool.lua` (`BuildInto`, event row), `modules/SimPanel.lua` (Start's tooltip) |
+| The simulator's item pool from your own gear | `forever` | `modules/SimPool.lua` (`BuildInto`), `modules/SimPanel.lua` |
+| Transmog: the look read, `TRANSMOG_COLLECTION_UPDATED`, the look chip, the `transmog` template, `messages.transmogAsk` and `messages.templates.transmog` (rows and defaults), the CanIMogIt and transmog diagnostics lines | `retail` | `core/VerdictSetup.lua` (event row), `libs/LibKa0s/VerdictFacts.lua`, `modules/DetailCells.lua`, `modules/Messaging.lua`, `modules/Asks.lua`, `settings/SchemaRows.lua`, `defaults/Profile.lua`, `modules/Diagnostics.lua`, `core/DropWatcher.lua`, `modules/TestData.lua` |
+| Upgrade tracks: the Track row, the track in the item level chip and the Ilvl tooltip, the `{track}` token | `retail` | `modules/DetailCells.lua`, `modules/WindowCells.lua`, `core/Constants.lua` (`C.MESSAGE_TOKENS`) |
+| Off-spec: the off-spec pass (`OffSpec.Initialized`), the candidates' off-spec gear, the `askOffSpec` template (row and default), the off-spec glow (`Glow.KINDS`, its rows, its defaults, its skin companion), its legend and notes, the auto-ask diagnostics line's `offSpec=` | `retail` | `core/VerdictViews.lua` (`NS.OffSpec.Initialized`, the gate), `libs/LibKa0s/VerdictEvaluate.lua`, `libs/LibKa0s/VerdictGear.lua`, `modules/Inspect.lua`, `core/Constants.lua` (`C.MESSAGE_TEMPLATES`), `settings/SchemaRows.lua`, `defaults/Profile.lua`, `modules/Glow.lua`, `core/Database.lua` (`NS.FULL_SKIN_KEYS`), `modules/OffSpecCells.lua`, `modules/WindowGroup.lua`, `modules/OfferPanel.lua`, `modules/Diagnostics.lua`, `modules/TestData.lua` |
+| The simulator's bonus rolls | `retail` | `modules/SimEvents.lua` (`Plan`) |
+| The trade rules `personal`, `group` and `legacy` | `retail` | `core/Constants.lua` (`C.TRADE_RULE_NAMES` per client), `defaults/Profile.lua` (`trade.rules` per client), `modules/TradeRules.lua` |
+| The trade rule `soulbound` alone: a BoP drop is `no soulbound`, basis `bind`; only a BoE drop changes hands (design §4.6) | `forever` | `core/Constants.lua`, `defaults/Profile.lua`, `modules/TradeRules.lua` |
+| The trade timer's countdown and warning (`TradeTimer.Initialized`; on Forever the bag match runs and every entry is permanent), the Drops table's Trade window column and its Shown columns row (`window.columns.tradeWindow`), the `trade.warnAt` row and default, the card's bag-timer basis line, the words `Trade window` on the Offer panel's item line | `retail` | `modules/TradeTimer.lua`, `modules/WindowGroup.lua` (the column's `clients`), `settings/SchemaRows.lua`, `defaults/Profile.lua`, `modules/DetailCells.lua`, `modules/MineCells.lua` (`PanelHeader`), `modules/Diagnostics.lua` |
+| General › Role, the role override (`char.role`: Automatic, Tank, Healer or Damage, saved per character through LibKa0s `Role.SetOverride`; on a Druid it picks the Feral Pawn scale, design §11.4, DW-FP22) | `forever` | `settings/SchemaRows.lua` (`role`, `Settings.RefreshRoleTooltip`), `settings/Schema.lua` (the `CHAR` closure row), `core/CompatClient.lua` (`Compat.AutomaticRole`, `Compat.SetRoleOverride`), `settings/Panel.lua`, `defaults/Profile.lua` (`ROLE_DEFAULT`) |
+| The per-situation loot rule rows (`trade.rules.<situation>`) and the Situations table's Loot rule column | `retail` | `settings/SchemaRows.lua`, `settings/Editors.lua` (`SITUATION_FIELDS`), `settings/PageEditors.lua` |
+| Everyone's group-loot rolls: the pending store's roll kind, the Drops tab's Rolling now section, a rolled drop's Rolls box, the roll table kept in History, the Drops › Rolls rows, `/dw sim roll` and test mode's sample roll (design §5, §8; DW-FP13 to DW-FP17), and `/dw sim raid`'s 40-player roll on six items for the Rolls panel's raid mode (RX-19); since the rolls UX round the icon count line and the every-roll tooltip that Rolling now (full and compact), the Rolls box, History and the popup mark share (`RollCells.CountLine`, `RollCells.Tooltip`, RX-06), and the time left read from your own popup's timer (`Compat.LootRollTimeLeft`) or derived from the history and shown only up to 5 minutes (`RollCells.MAX_LEFT`, RX-02) | `both` | `core/CompatLoot.lua`, `modules/Pending.lua`, `modules/WindowPending.lua`, `modules/RollCells.lua`, `modules/History.lua`, `modules/SimEvents.lua`, `modules/SimRoster.lua` (`Raiders`), `modules/TestData.lua` |
+| Master-loot pending and Ask the master looter: an item at or above the group's loot threshold in the loot window you opened, held as awaiting the master looter until a receipt names who got it, the `askML` template and its row, `/dw sim ml` (design §6; DW-FP18, DW-FP19). On Retail the method is Guild Master Loot alone (design §11.2): a declared reach of the client, not a client gate | `both` | `core/CompatLoot.lua` (`LootMethod`, `LootThreshold`, `LootSlots`), `modules/PendingML.lua`, `modules/Asks.lua`, `modules/WindowPending.lua` (`AskAction`), `modules/SimEvents.lua` |
+| The roll popup mark: a side card beside each of Blizzard's `GroupLootFrame1..4` (flipped to its left near the screen's right edge), in the window's skin, under a small `Drop Watcher` header painted as the window's title bar with no window control (AF-DW-ROLLHDR), with your verdict (a non-gear item its kind), the RollCells count line, and every roll on hover (design §7, DW-FP20; rolls UX design §3.3, RX-07; not drawn in the gamepad UI) | `both` | `modules/RollPopup.lua`, `modules/RollCells.lua`, `core/CompatLoot.lua` (`HookRollPopup`, `RollPopupOpen`, `RollPopupRight`) |
+| Disenchant in the roll count line and the roll tooltip: its icon (the game's DE button art), its count and its group (`RollCells.DISENCHANT`, the addon's own key; RX-06). On Forever a table that named one would count it as Greed, and the word is never shown | `retail` | `modules/RollCells.lua` (`RETAIL`, the client read once at load) |
+| The roll popup mark's wording on any verdict: the verdict word | `retail` | `modules/RollPopup.lua` (`RP.Verdict`, the client read once at load) |
+| The roll popup mark's wording on a bound-on-pickup drop: an upgrade reads `Need: upgrade` and one you can't use `Greed / Pass: you can't use it` (a BoP drop is soulbound once looted, design §4.6, §7); any other verdict, the verdict word | `forever` | `modules/RollPopup.lua` (`RP.Verdict`) |
+
+The filter bar is shared by the tabs and never reflows between them: a control a tab does not use is
+grayed, not removed (Ka0s Loot History's pattern, `modules/WindowFilterBar.lua`). The one exception
+is a tab registered with `ownBar` (`Window.RegisterTab`, `Window.TabOwnsBar`): Insights, whose seven
+filters none of the shared controls apply to. While it is active the window hides the shared bar,
+its Sort included, starts the pane under the tabs, and never syncs the shared bar. This is a
+DropWatcher convention, not a rule of the standard (Insights design spec §4.1), so it owes no
+deviation row.
+
+The mode strips (test mode's amber, the simulation's cyan) sit directly under the title bar, full
+width, above the tabs, the filter bar and the body, on every tab (preview-mode, *Where the strip
+sits*; WowAddonStandards v2.110.0): the library docks them (`dock = "title"` on `f.titleBar`,
+LibKa0s Widgets minor 27, UC-DW) and the body's top moves down by the strip in force's
+`BodyOffset()` (`relayBody` in `modules/Window.lua`, on each strip's show and hide and on every
+layout pass, since the compact layout's two-line strip changes height with no show). The Rolls
+panel docks its two strips the same way under `p.titleBar`, a bare frame `NS.Skin.Header` lays on
+its title band's rect (`bars`), and its body starts `RP.TOP + BodyOffset()` down.
+
+The window has one footer line (RX-09, rolls-UX design §3.7), on the library's lines and marks
+(RX-24; standalone-windows' *The footer*, anti-pattern #118). The footer is `f.footerHost`, LibKa0s
+Widgets' `Footer` (Widgets minor 27, UC-DW: no fill, a hairline in the skin's `divider` along its
+top, `FOOTER.HEIGHT` 24 px tall across the body's foot, read through `NS.FooterMetric`). Its words
+are its own left line, set through `foot:SetLeft` in `text.muted`: the active tab's info (the
+tradeable count, next expiry and new count on Drops, the kept-history line on History, the period on
+Insights) and then the status line (inspect freshness, the last loot, the situation or the
+simulation, Pawn; `NS.WindowFooter`), ` · ` between (`WindowFooter.LineText`), one line the library
+cuts with an ellipsis where the marks start. One tooltip covers the line (`WindowFooter.LineTip`:
+the tab info's lines, then every status segment's words and reasons), on a mouse frame that draws
+nothing; the right line is unused. The tab's controls are the footer's `marks` slot, catalog icon
+buttons with tooltips, right to left from the corner (`NS.FooterRow`): Drops `Expand all` /
+`Collapse all`, `Scan group` and `Post my tradeables` (only while one of your listed drops can be
+traded), History the toggle, Insights `Reset filters`, the same in both layouts. The window builds
+`FooterRow.SLOTS` (3) marks and each tab binds its controls to them on its paint (its pane's `foot`
+model, `WindowFooter.PaintTab`); a mark no control takes is hidden and takes no slot (LibKa0s
+Widgets minor 30, LibKa0s#94, and `NS.BareFooter`'s own layout without the library; SD-DW-94), so the
+left line runs up to the leftmost shown mark. Nothing of the host's is laid over the footer. The resize grip is built in the footer's bottom-right corner (`MakeResizable`
+`gripParent`, the footer built with `grip = true` and told `SetGrip` as the grip shows and hides, so
+the marks clear the grip only while it shows), hidden while the window is locked or minimized
+(RX-08). The tab's Sort is on the filter bar's right edge (`modules/WindowFilterBar.lua`), in the
+compact Filters menu, and never on the footer. Until RX-24 the footer carried each tab's strip, laid
+over it, with 150 px labeled buttons (feedback-15 spec §2) and the Sort dropdown: the owner ruled on
+2026-11-15 to rework it rather than record a deviation or change the standard. The Offer panel's
+footer follows the same rule: the order note on its right line, Announce to group its one mark, and
+the announce state's word on its left line once it is not ready.
+
+Every window's title-bar marks are one strip of LibKa0s Widgets' `HeaderButtons` (WidgetsHeader
+minor 1, LibKa0s#86, AD-86-DW; standalone-windows, *Title-bar controls*, WowAddonStandards
+v2.113.0), built through `NS.WindowTitleBar.Marks` over the seam `NS.HeaderButtons`
+(`core/WidgetsSetup.lua`, the owner this addon's folder, which is the launcher's `name`, and the
+close through `NS.MakeCloseButton`): right-aligned, left to right extras · settings · close, each
+18 px, 6 px in from the corner and 6 px apart, and the window keeps the answer as `headerButtons`
+and the settings mark as `settingsButton`. The main window's strip is the lock, the layout toggle,
+minimize, settings and close (the restriction badge stays left of the lock). The settings mark opens
+Drop Watcher's settings through the opener the launcher registered; the window is in the window tier,
+under the settings panel, so it passes no `hideOnSettings`. Its three companions carry no settings
+mark (FB-DW-01; standard v2.119.0, standalone-windows' *Settings is on every window but a companion*),
+each passing `companion = true` through `NS.WindowTitleBar.Marks` and `NS.HeaderButtons`, which copy
+the spec whole, to `W.HeaderButtons` (WidgetsHeader 2, LibKa0s v1.112.0): the Rolls panel (Expand all
+/ Collapse all and close) and the Offer panel (close), both docked beside the window, showing only its
+drops and closed through it, and the Edit message box (close), the one modal, in the DIALOG strata
+over the window, closed by Send, Cancel or Escape. Each extra keeps its behavior and tooltip (`Window.AttachTooltip`'s `title` placement), its
+state (the lock dimmed and desaturated while unlocked, the minimize and layout marks following the
+state through `SetIconMark`) and the title-bar colors, `icon.tint` at rest and `text.link` under the
+pointer, the close `close.rest` and `close.hot`. An extra has two paint paths, on purpose: the
+library's own hover and skin-switch paint of its `icon` or `label`, and the host's of `art` and
+`glyph` (`TB.MARK_REST` / `TB.MARK_HOT`), which must stay because `SetIconMark` may show a texture or
+word the library never made; the two agree because the host's tokens are the library's, which
+`test_header_marks` pins. The settings mark's tooltip, `Open settings`, is this addon's `NS.L`
+string (`NS.HeaderButtons` passes it as `settingsTip`); its fallback glyph is the library's. The popovers' strips are laid on the title band by
+`S.Header` at the strip's own offsets (`right`). Without LibKa0s Widgets the window builds the
+host's strip (its own icon marks and the close) on the same pitch, with no settings mark.
+The settings mark widened the main window's cluster by a mark and a gap, so a centered compact title
+with its `TEST` or `SIM` word moves left as far as it must to end `TITLE_RESERVE` short of the lock
+(`NS.CompactChrome`, `centerShift`). Not on the strip: the detail card (an expanded row with no title
+bar), the upgrade toast (a notification, whose close is the toast shell's) and the library's own
+windows (the debug console, the copy window, the perf panel, the sim panel and the skin picker, which
+carry the library's strip from the re-vendor). The addon builds no LibKa0s `DragHandle` (it draws no
+HUD strip), so the drag strip's settings mark (DragHandle minor 14) has nothing to turn on.
 
 ## Tests
 

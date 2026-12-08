@@ -21,7 +21,7 @@ assigned: an open group-loot roll from the loot history, and on master loot an i
 group's loot threshold awaiting the master looter (`modules/PendingML.lua`). A pending item has no
 looter, so it never enters the feed; it hands over to it when the drop resolves (below, *Rolls and
 master-loot pending*). The pipeline is the same on Retail and WoW Forever; where a stage differs per
-client, its section says so, and `ARCHITECTURE.md` → Per-client features lists every difference.
+client, its section says so, and `module-map.md` → Per-client features lists every difference.
 
 Modules talk over the `NS.MSG` catalog in `core/Bus.lua`, one sender per message; the UI only
 listens. Each stage is drawn in its own section below. The README's `## How the loot watching works`
