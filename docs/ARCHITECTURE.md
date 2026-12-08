@@ -551,6 +551,7 @@ checkpointed plan) and `docs/investigations/`.
 | `message-bus.md` | Present | 11 messages are defined, more than ten (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
 | `known-limitations.md` | Present | Known Limitations passed roughly 60 lines in this hub and spilled there |
 | `taint.md` | Not applicable | Taint Notes is under roughly 60 lines |
+| `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): `grep -c 'Result:$' docs/forever-probes.md` answered 34 on 2026-12-08. The WoW Forever port's in-game probe sheet: each open read of the port's design and research, a line to type and what to read (linked from `smoke-tests.md` and `known-limitations.md`) |
 
 ### Verification and record (documentation-§3)
 
@@ -569,7 +570,6 @@ checkpointed plan) and `docs/investigations/`.
 |---|---|
 | `design-readings.md` | How the code reads every case the design spec leaves open, module by module (linked from `known-limitations.md`) |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the enum-literal and skill-line flavors (`retail` on `wow`, `forever` on `wowf`; the class lists' are LibKa0s's `retail-classes` and `forever-classes`), `tools/seeds/seeds.py`'s steps, the precedent a ruling follows and the gate |
-| `forever-probes.md` | The WoW Forever port's in-game probe sheet: each open read of the port's design and research, a line to type and what to read (linked from `smoke-tests.md` and `known-limitations.md`) |
 | `skins.md` | Skins and Tooltip placement, spilled from this hub (documentation-§3): every surface the skin paints, the Skin tab's rows, the HUD border, the companions, fonts, the intentional exceptions, and where every tooltip opens |
 
 ## Documented deviations
