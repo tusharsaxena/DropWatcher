@@ -174,7 +174,7 @@ row refuses a key that is not a specID, a weight that is not a number, or a type
 | `messages.editFirst` | `false` | Sending | open the Edit message box before an ask, offer or announce (the host handlers) |
 | `messages.oneAsk` | `true` | Sending | each (drop, target, kind) is sent once |
 | `messages.announceChannel` | `"auto"` | Sending | `auto`, `INSTANCE_CHAT`, `RAID` or `PARTY`; never say or yell |
-| `messages.autoAsk.enabled` | `false` | Auto-ask | ask on your behalf (`modules/AutoAsk.lua`, read at each drop and when an ask is due); its reaction says the one-time notice when it turns on and cancels the waiting asks when it turns off |
+| `messages.autoAsk.enabled` | `false` | Auto-ask | a one-click prompt to ask, the whisper on your click (`modules/AutoAsk.lua`, read at each drop and when an ask is due; DW-5); its reaction says the one-time notice when it turns on and cancels the waiting asks when it turns off |
 | `messages.autoAsk.delay` | `10` | Auto-ask | seconds after the boss kill or the drop, 3 to 30 |
 | `messages.autoAsk.minGain` | `5` | Auto-ask | the least item-level gain for you, 1 to 50 |
 

@@ -26,7 +26,7 @@ Total.
 - repo: every authored file opens with the bootstrap and a comment naming its path
 - repo: the .pkgmeta has no externals and ignores the dev-only entries
 
-### test_surface_parity.lua (24)
+### test_surface_parity.lua (25)
 
 - parity: the degraded load really is library-absent, and the live one is not
 - parity: the Core seam's namespace surface survives the library's absence
@@ -51,6 +51,7 @@ Total.
 - parity: the Compat seam carries every library member it wires
 - parity: the Compat seam publishes the same members on both load paths
 - parity: the degraded Skin facade answers every name the live facade carries
+- parity: the degraded facade's Escape writes the live facade's bytes on Ka0s Default
 - parity: each host-copy skin token is the live library's Ka0s Default value
 
 ### test_setup.lua (25)
@@ -212,6 +213,13 @@ Total.
 - item lists panel: the IdList's entries, candidates and writes go through NS.ItemLists
 - item lists panel: a refused add is raised as its sentence, and nothing is written
 - item lists panel: the Drops page's Defaults keeps both lists and resets the rest
+
+### test_flush_notes.lua (4)
+
+- flush notes: Messages > Templates has no note flush on a control
+- flush notes: Window > Columns' note takes the row gap, not a copied 6
+- flush notes: Drops > Item lists' description takes the row gap above its id list
+- flush notes: Drops > Situations' table sits the row gap under the rows above it
 
 ### test_skin_setup.lua (21)
 
@@ -1044,7 +1052,7 @@ Total.
 - footer row: the History toggle in both layouts, and each tab keeps its own collapsed state
 - footer row: the panes reach the footer, whose corner holds the grip; locked still hides it (RX-24)
 
-### test_offer_panel.lua (24)
+### test_offer_panel.lua (27)
 
 - offer panel: Offer opens it docked right, the candidates ranked with Their eq in the Them look
 - offer panel: no class bar; every second row striped as the main window's; the name in its class color
@@ -1063,6 +1071,9 @@ Total.
 - offer panel: Announce to group announces the drop
 - handlers: Post my tradeables announces every tradeable drop of yours, line by line
 - handlers: Post my tradeables to a stored PARTY while solo says not announced and sends nothing
+- handlers: Post my tradeables sends its first line now and one more every 1.5s (DW-6)
+- handlers: a stand-down mid-post sends nothing more (DW-6)
+- handlers: Post my tradeables to a mismatched stored channel says so once, naming it (DW-6)
 - handlers: Offer and Announce say why they did nothing
 - offer panel: it keeps its own least height beside the compact window
 - offer panel: Offer on a compact card opens it docked beside the compact window, its width unchanged
@@ -1362,7 +1373,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 3, Sim 6
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 7
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -1730,7 +1741,7 @@ Total.
 - loot parser: the event's twelfth argument is the GUID it uses
 - loot parser: stood down, CHAT_MSG_LOOT reaches nothing; the counters survive
 
-### test_inspect.lua (34)
+### test_inspect.lua (36)
 
 - inspect: a request sends one NotifyInspect, and the ready read stores gear and spec
 - inspect: a slot's level comes from its tooltip, else from the link
@@ -1745,6 +1756,7 @@ Total.
 - inspect: still incomplete after three retries, the read is kept and says so
 - inspect: every link already readable completes at once, cached, with no inspect
 - inspect: a foreign inspect re-queues the job in flight, free, and resets the spacing
+- inspect: a NotifyInspect that raises re-raises, and a later foreign inspect still re-queues
 - inspect: a foreign inspect after the data arrived lets the read finish, and clears nothing
 - inspect: anyone's INSPECT_READY for a group member is read, completing its queued job
 - inspect: the fast path needs neck, rings and trinkets; visible slots alone send the inspect
@@ -1752,6 +1764,7 @@ Total.
 - inspect: the data arriving within the retries is read; a moved unit token is no data
 - inspect: an empty read nobody asked for is dropped, and the entry kept as it was
 - inspect: combat parks the queue, the job in flight still finishes, and its end resumes
+- inspect: a Combat restriction that outlives the regen edge resumes the queue when it lifts
 - inspect: the queue waits while the inspect window is open
 - inspect: with the old data still held, a request completes on the fast path
 - inspect: a read is good for 600s; after that a request inspects again
@@ -2147,7 +2160,7 @@ Total.
 - open: InitiateTrade with the member's unit; noApi without it
 - diagnostics: the trade section reports the helper's counts once it has been used
 
-### test_asks.lua (29)
+### test_asks.lua (33)
 
 - send: an ask whispers the looter's Name-Realm with the expanded template, and confirms in chat
 - asks: on Forever the whisper goes to the whole name "Doom Dock"
@@ -2157,10 +2170,14 @@ Total.
 - send: the one-ask guard refuses a repeat; with messages.oneAsk off a sent ask goes again
 - send: an edited text over 255 bytes is refused tooLong and nothing is sent
 - send: a stranger, yourself, an offline member and a missing target are refused
+- send: a secret message text or token is refused secret, nothing is sent, and chat says why
 - preview: the template filled in for the drop, with its length; nothing sent or filed
 - send: an offer whispers the candidate, named in {player}
 - fail: a raising sender fails with its message, prints nothing, and may be retried
 - fail: a secret or empty error reads as error; no sender at all is noApi
+- fail words: noChannel names the case, noApi the client, and any raw error reads as the game's refusal (DW-1)
+- fail words: a failed announce press says why in one chat line naming the stored channel (DW-1)
+- fail words: a raising sender's press line is the game's refusal and carries no file path (DW-1)
 - fail: the deprecated global sender is the fallback
 - announce: auto picks INSTANCE_CHAT, then RAID, then PARTY, and never SAY or YELL
 - announce: outside a group it fails noChannel
@@ -2347,7 +2364,7 @@ Total.
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
-### test_window_insights.lua (22)
+### test_window_insights.lua (25)
 
 - insights tab: built once on its first show, with its chart context and eight cards
 - insights tab: the shared bar hides and the pane starts under the tabs, then both come back on History
@@ -2358,6 +2375,9 @@ Total.
 - insights tab: a pick redraws the cards and the strip; Reset puts every filter back
 - insights tab: a date range with nothing in it says no drop matches, and the cards hide
 - insights tab: an unrelated repaint computes nothing; HistoryChanged and test mode off do
+- insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)
+- insights tab: a filter pick recomputes at once while a settle is armed (DW-4)
+- insights tab: a hide drops the settle, and the show computes at once (DW-4)
 - insights tab: no work while the window is hidden; the show draws the tab afresh
 - insights tab: a skin switch recomputes the Quality rows' colors
 - insights tab: a resize lays out again without computing
@@ -2509,12 +2529,13 @@ Total.
 - layers: an item button's border is button + 1, explicit, and the glow button + 2
 - layers: no strata literal and no absolute level in the addon's own source
 
-### test_auto_ask.lua (24)
+### test_auto_ask.lua (25)
 
 - auto-ask: DueAt is the delay after the later of the drop and the encounter's end
 - auto-ask: ClampDelay keeps the delay inside 3..30 and defaults to 10
 - auto-ask edge: off by default; a qualifying drop is never asked for
-- auto-ask edge: a qualifying drop is whispered for after the delay, once, with the ask template
+- auto-ask edge: a qualifying drop is prompted for after the delay; only the click whispers, once (DW-5)
+- auto-ask edge: a prompt shows with the toast turned off, and its close mark declines it (DW-5)
 - auto-ask edge: the delay and the least gain are the settings'
 - auto-ask edge: an upgrade into an empty slot is asked for, whatever the least gain (DW-62)
 - auto-ask edge: a sidegrade, your own drop or an unknown trade is not asked for; a later likely is
@@ -2533,7 +2554,7 @@ Total.
 - auto-ask edge: a profile switch that turns it off cancels the waiting asks
 - auto-ask edge: the first time it is turned on, a one-time notice explains it
 - auto-ask edge: the stand-down cancels every waiting ask
-- auto-ask edge: in test mode a placeholder's ask is printed, never sent
+- auto-ask edge: in test mode a placeholder's prompt prints its ask on the click, never sends
 - auto-ask: the diagnostics' messaging section reports auto-ask
 
 ### test_sim_core.lua (27)
@@ -2719,7 +2740,7 @@ Total.
 
 ### test_sim_panel.lua (22)
 
-- sim panel: the descriptor carries DropWatcher's presentation fields and nothing else
+- sim panel: the descriptor carries DropWatcher's presentation fields, the shown notice, and nothing else
 - sim panel: a key's preview names every step with its boss, and every command, before a run
 - sim panel: a step names the boss it played, and a loot step its count or its detail
 - sim panel: every step kind's tooltip says what it injects; Start and Stop say what they do
@@ -2742,7 +2763,7 @@ Total.
 - sim panel: every start shows it: the bare `/dw sim` and the Master controls Sim box
 - sim panel: a refused start shows nothing
 
-### test_sim_checkbox.lua (11)
+### test_sim_checkbox.lua (12)
 
 - sim checkbox: Master controls draws a session-only Sim mode row straight after Test mode
 - sim checkbox: the launcher's pair is one NS pair the row reads
@@ -2755,6 +2776,7 @@ Total.
 - sim checkbox R7: unticking a running sim stops it and closes the window
 - sim checkbox R7: unticking with the window open and idle closes it, and ticking reopens it
 - sim checkbox R7: the window's show and hide refresh the open page
+- sim checkbox: the window's shown edge comes from the library's onShown, ShowPanel unwrapped
 
 ### test_bindings.lua (15)
 
@@ -2774,7 +2796,7 @@ Total.
 - keybindings: the General page's Defaults tooltip says the keys are not changed
 - keybindings: the General page's Defaults tooltip is Reset all settings' own, then the keys line (DRO-L-new4)
 
-### test_disabled.lua (13)
+### test_disabled.lua (14)
 
 - disabled 1: enabled, the addon registers exactly the events it declares
 - disabled 2: through /dw disable, nothing is registered, scheduled or shown
@@ -2783,12 +2805,21 @@ Total.
 - disabled 4: every reserved verb, and the bare command, keeps answering while disabled
 - disabled 5: every feature verb answers with the one refusal line and writes nothing
 - disabled 6: the stand-up re-registers from current state and the window comes back
+- disabled 6b: the stand-up marks a roll popup that opened while the addon was off
 - disabled 7: a disabled profile loads stood down, with nothing registered
 - disabled 8: the launcher and the key binding: left-click opens settings and writes nothing; the menu grays every entry but Enabled; a key press refuses
 - disabled 9: under the perf hold alone, each feature refusal names the capture, never 'is disabled'
 - disabled 10: while disabled, each feature refusal is the one refusal line, unwrapped
 - disabled 11: the latch holds in both orders, perf first and disabled first
 - disabled 12: disabling hides the simulation panel, idle or running, and it stays shut
+
+### test_run_isolated.lua (5)
+
+- run isolated: every handler runs, each with the arguments, and the first error is raised after
+- run isolated: a raising roster change sink is raised after the later sinks ran (DW-2)
+- run isolated: a raising removal sink is raised after the later sinks ran (DW-2)
+- stand-down: a raising first NS.STAND_DOWN step leaves every later step run and the addon down (DW-3)
+- stand-up: a raising first NS.STAND_UP step leaves every later step run (DW-3)
 
 ### test_diagnostics.lua (16)
 
@@ -3036,13 +3067,14 @@ Total.
 | Suite | Cases |
 |-------|------:|
 | test_harness.lua | 15 |
-| test_surface_parity.lua | 24 |
+| test_surface_parity.lua | 25 |
 | test_setup.lua | 25 |
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 31 |
 | test_settings_pages.lua | 51 |
 | test_item_lists_panel.lua | 5 |
+| test_flush_notes.lua | 4 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3080,7 +3112,7 @@ Total.
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
 | test_footer_row.lua | 17 |
-| test_offer_panel.lua | 24 |
+| test_offer_panel.lua | 27 |
 | test_offer_alone.lua | 16 |
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
@@ -3111,7 +3143,7 @@ Total.
 | test_gear.lua | 30 |
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
-| test_inspect.lua | 34 |
+| test_inspect.lua | 36 |
 | test_feed.lua | 60 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
@@ -3128,7 +3160,7 @@ Total.
 | test_char_filter.lua | 24 |
 | test_trade_timer.lua | 17 |
 | test_trade_helper.lua | 6 |
-| test_asks.lua | 29 |
+| test_asks.lua | 33 |
 | test_transmog.lua | 14 |
 | test_history.lua | 44 |
 | test_history_retention.lua | 16 |
@@ -3137,14 +3169,14 @@ Total.
 | test_feed_restore.lua | 15 |
 | test_content_tabs.lua | 6 |
 | test_insights_rows.lua | 20 |
-| test_window_insights.lua | 22 |
+| test_window_insights.lua | 25 |
 | test_insights_sections.lua | 9 |
 | test_toast.lua | 51 |
 | test_toast_stack.lua | 16 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 15 |
 | test_layers.lua | 10 |
-| test_auto_ask.lua | 24 |
+| test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
@@ -3152,9 +3184,10 @@ Total.
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 22 |
-| test_sim_checkbox.lua | 11 |
+| test_sim_checkbox.lua | 12 |
 | test_bindings.lua | 15 |
-| test_disabled.lua | 13 |
+| test_disabled.lua | 14 |
+| test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 16 |
 | test_debug_coverage.lua | 11 |
 | test_vendor_sync.lua | 3 |
@@ -3169,4 +3202,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2618** |
+| **Total** | **2643** |

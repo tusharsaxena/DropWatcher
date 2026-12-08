@@ -271,7 +271,11 @@ test("loot parser: CHAT_MSG_LOOT hands each receipt to every sink and counts the
     LP.AddSink(function(loot) got[#got + 1] = loot end)
     LP.AddSink(function() second = second + 1 end)
     m.__now = 100
-    assertEqual(fireLoot(m, LYRA_CHAT .. " receives bonus loot: " .. OTHER .. "."), 1)
+    local ok, err = pcall(fireLoot, m, LYRA_CHAT .. " receives bonus loot: " .. OTHER .. ".")
+    -- red under: drop error(first, 0) in NS.RunIsolated (DW-2)
+    assertFalse(ok, "a failing sink's raise reaches the dispatch, not only a debug line")
+    assertTrue(tostring(err):find("a broken sink", 1, true) ~= nil, "the broken sink's error is the one raised")
+    assertEqual(#got, 1, "raised after the later sinks ran")
     fireLoot(m, "Brakk has selected Greed for: " .. BAND)
     fireLoot(m, "Changed " .. OTHER .. " to " .. BAND .. ".")
     installSecrets(m)

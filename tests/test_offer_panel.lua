@@ -379,6 +379,60 @@ test("handlers: Post my tradeables to a stored PARTY while solo says not announc
     assertTrue(m.prints[#m.prints]:find("Not announced: You are not in a group", 1, true) ~= nil)
 end)
 
+-- Post my tradeables with three lines to send (NS.MineCells.PostLines' cut, stubbed).
+local function threeLines(NS)
+    NS.MineCells.PostLines = function() return { "line one", "line two", "line three" } end
+end
+
+local function printedCount(m, needle)
+    local n = 0
+    for _, line in ipairs(m.prints) do
+        if line:find(needle, 1, true) then n = n + 1 end
+    end
+    return n
+end
+
+test("handlers: Post my tradeables sends its first line now and one more every 1.5s (DW-6)", function()
+    local NS, _, m = shownMine()
+    threeLines(NS)
+    assertEqual(NS.PostTradeables(), 3, "every line sent or queued")
+    -- red under: the per-line loop sending every line in one frame
+    assertEqual(#m.chatSent, 1, "the first line at once")
+    assertEqual(m.chatSent[1].text, "line one")
+    m.advance(1.4)
+    assertEqual(#m.chatSent, 1)
+    m.advance(0.2)
+    assertEqual(#m.chatSent, 2); assertEqual(m.chatSent[2].text, "line two")
+    m.advance(1.5)
+    assertEqual(#m.chatSent, 3); assertEqual(m.chatSent[3].text, "line three")
+    m.advance(5)
+    assertEqual(#m.chatSent, 3)
+    assertEqual(printedCount(m, "Not announced"), 0)
+end)
+
+test("handlers: a stand-down mid-post sends nothing more (DW-6)", function()
+    local NS, _, m = shownMine()
+    threeLines(NS)
+    NS.PostTradeables()
+    m.advance(1.6)
+    assertEqual(#m.chatSent, 2)
+    NS.SchemaRuntime.Set("enabled", false)
+    m.advance(10)
+    assertEqual(#m.chatSent, 2, "the queued line went with the stand-down")
+end)
+
+test("handlers: Post my tradeables to a mismatched stored channel says so once, naming it (DW-6)", function()
+    local NS, _, m = shownMine()
+    threeLines(NS)
+    m.RAID = "Raid"
+    NS.db.profile.messages = { announceChannel = "RAID" }
+    assertEqual(NS.PostTradeables(), 0)
+    m.advance(10)
+    assertEqual(#m.chatSent, 0)
+    assertEqual(printedCount(m, "Not announced"), 1, "one line for the post, not one per line")
+    assertEqual(printedCount(m, "Your announce channel, Raid, does not match your group."), 1)
+end)
+
 test("handlers: Offer and Announce say why they did nothing", function()
     local NS, _, m = shownMine()
     NS.Asks.Press = function() return "refused", "alreadyAsked" end

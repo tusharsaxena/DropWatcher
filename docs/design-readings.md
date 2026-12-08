@@ -292,7 +292,10 @@ Name-Realm, and an announce under `group`, one per drop whatever the channel. A 
 sender is the failure's reason (a secret or empty one reads `error`); no sender is `noApi`, and an
 announce outside a group, or to a stored channel whose kind of group you are not in, `noChannel`
 (a stored PARTY, RAID or INSTANCE_CHAT is never sent blind; a queued one is canceled once that
-group is gone). The first queued ask goes at once when a flush starts and
+group is gone). A failed send is put into words once, by `NS.Asks.FailureText` (DW-1): the
+pressing button's chat line `Not sent: …` and the Retry tooltip both read it, `noChannel` naming the
+stored channel when you are in a group it does not post to, and any raw error reading `The game
+refused the message.`, its raw text kept for the MSG debug log. The first queued ask goes at once when a flush starts and
 the rest every 1.5 seconds; a restriction back mid-flush stops it until the next trigger. Test
 mode, and a test drop, print the text instead of sending, mark the ask sent and never queue it.
 The stand-down drops the queued asks, because no trigger reaches them while down; the sent
@@ -624,6 +627,9 @@ window's right half above its rows. **Announce** (a row's and the panel's Announ
 per drop, as the messaging edge files it. **Post my tradeables** lists the tradeable drops of yours in the
 feed on show, whatever the tab's filter, prefixed `Up for trade, whisper me:`, cut at 255 bytes without
 splitting a link; each line is its own announce, filed under `post:<n>:<i>`, so every press posts again.
+The first line goes at once and the rest one every 1.5 seconds through the messaging queue's flush timer
+(DW-6, events-frames-taint-§11's pacing), and the stand-down drops what has not gone; the first failure
+stops the post and is said once, the stored channel named when it is the cause.
 **Not yet:** a drop of yours traded away is `tradedAway` in the history (DW-51), but its row does not say so
 (board 04's `Traded to Séta`): once the item leaves your bags the trade timer drops its entry and the row
 reads as expired.

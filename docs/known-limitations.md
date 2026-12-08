@@ -171,7 +171,7 @@ the code reads every case the design leaves open, module by module, is in
   the same player.
 - **WoW Forever** (the Forever port, DW-FP01 to DW-FP21). Mythic+, delves, follower dungeons, Raid
   Finder, scenarios, transmog, upgrade tracks, off-spec, the Encounter Journal pool and the trade
-  countdown are absent there by design (`ARCHITECTURE.md` → Per-client features); a bound-on-pickup
+  countdown are absent there by design (`module-map.md` → Per-client features); a bound-on-pickup
   drop is soulbound once looted, so only a bind-on-equip drop is ever tradeable, and the Drops table
   has no Trade window column. Verdicts there are score-first. The class data, the armor level rule,
   the ranged slot, Pawn by talent tree and the names have no recorded client pass yet: the FOREVER

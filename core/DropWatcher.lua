@@ -123,8 +123,13 @@ local function registerFeatureEvents(self)
     end
 end
 
-local function runAll(list)
-    for _, fn in ipairs(list) do fn() end
+-- The stand-down's or stand-up's steps, each isolated (NS.RunIsolated, DW-3): a raising step costs
+-- only itself, every later teardown still runs, and the first error is answered for the caller to
+-- raise once the rest of its own work is done. Answers nil when every step ran clean.
+local function runAll(list, label)
+    local ok, err = NS.Rethrowable(NS.RunIsolated, list, "Init", label)
+    if not ok then return err end
+    return nil
 end
 
 local function storedEnabled(self)
@@ -142,7 +147,7 @@ function NS.StandDown()
     NS.Bus:StandDown()
     local wasTest = NS.State.testMode == true
     NS.State.testMode = false
-    runAll(NS.STAND_DOWN)
+    local failed = runAll(NS.STAND_DOWN, "stand-down step")
     -- The first-run skin picker is a frame this addon shows (core/SkinSetup.lua): it goes down
     -- unmarked, a start held for combat with it, and the login fuse is put out, so it comes back
     -- on the stand-up or the next login.
@@ -153,17 +158,19 @@ function NS.StandDown()
     if NS.Window then
         if wasTest then NS.Window.OnTestModeChanged(false) else NS.Window.UpdateVisibility() end
     end
+    if failed ~= nil then error(failed, 0) end
 end
 
 --- The latch's standUp: rebuilt from CURRENT state, because settings may change while off.
 function NS.StandUp()
     registerFeatureEvents(DW)
     NS.Bus:StandUp()
-    runAll(NS.STAND_UP)
+    local failed = runAll(NS.STAND_UP, "stand-up step")
     if NS.Window then NS.Window.ApplySettings() end
     -- A session whose login fuse never burned (it started stood down, or stood down before the
     -- fuse) lights it now.
     if NS.ArmSkinPicker then NS.ArmSkinPicker(true) end
+    if failed ~= nil then error(failed, 0) end
 end
 
 -- ── the shared host handlers ────────────────────────────────────────────────────────────────
@@ -228,16 +235,6 @@ function NS.IsSimMode()
     local running = type(s.IsActive) == "function" and s:IsActive() == true
     local shown = type(s.IsPanelShown) == "function" and s:IsPanelShown() == true
     return running or shown
-end
-
---- The library's Simulation panel frame, a named global it builds on its first ShowPanel, or nil
---- before then. Read here because no module reads _G (tests/test_sim_e2e.lua); modules/Sim.lua
---- hooks its OnShow / OnHide so the Sim mode box follows the panel (R7-SIM).
---- @return table|nil
-function NS.SimPanelFrame()
-    local f = _G.DropWatcherSimPanel
-    if type(f) == "table" then return f end
-    return nil
 end
 
 --- The bare verb's toggle, on IsSimMode's meaning: from off it runs the bare verb (the status, the
@@ -320,6 +317,7 @@ local ASK_REFUSAL = {
     noDrop = NS.L["That drop is gone."],
     collectible = NS.L["Collectibles are judged for you alone."],
     badRequest = NS.L["That request could not be made."],
+    secret = NS.L["The message carries a value the game keeps secret."],   -- events-frames-taint-§11 (DW-8)
 }
 
 -- A refusal with no words in the tables (F-004): one localized line in chat, the raw key in the
@@ -327,6 +325,12 @@ local ASK_REFUSAL = {
 local function unworded(reason)
     NS.Debug("MSG", "refusal without words: %s", tostring(reason))
     return NS.L["It could not be sent."]
+end
+
+-- A press whose send failed (NS.Asks.Request's `failed`): one chat line in words (DW-1), through
+-- NS.Asks.FailureText, so a raw reason key or Lua error never reaches chat.
+local function sayFailed(reason)
+    NS.Print(NS.L["Not sent: %s"]:format(NS.Asks.FailureText(reason)))
 end
 
 --- The name an ask for `drop` is filed under (NS.Asks.Request's and StateOf's `target`): the
@@ -379,6 +383,8 @@ function NS.PressAsk(dropID, opts)
         local why = ASK_REFUSAL[reason]
         why = why and why:format(target or "?") or unworded(reason)
         NS.Print(L["Not asked: %s"]:format(why))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -439,6 +445,8 @@ function NS.PressAskML(pendingID, opts)
         local why = ASK_ML_REFUSAL[reason] or ASK_REFUSAL[reason]
         why = why and why:format(target or "?") or unworded(reason)
         NS.Print(NS.L["Not asked: %s"]:format(why))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -500,15 +508,14 @@ function NS.TradeWithLooter(dropID)
     return ok, reason
 end
 
--- Why an offer or an announce was not sent, in words (modules/Asks.lua's refusal reasons).
+-- Why an offer or an announce was refused, in words (modules/Asks.lua's refusal reasons; a failed
+-- send is NS.Asks.FailureText's, DW-1).
 -- `alone` is this file's own (DW-07): no other player is in your group to take the drop.
 local ALONE = NS.L["There is no other player in your group."]
 local SEND_REFUSAL = {
     offer = { alreadyAsked = NS.L["You already offered it to %s."], self = NS.L["You cannot offer it to yourself."],
         noTarget = NS.L["That member is not known."], alone = ALONE },
-    announce = { alreadyAsked = NS.L["You already announced it."], noDrop = NS.L["That drop is gone."], alone = ALONE,
-        noChannel = NS.L["You are not in a group, so there is no channel to post in."],
-        noApi = NS.L["This client cannot send chat."] },
+    announce = { alreadyAsked = NS.L["You already announced it."], noDrop = NS.L["That drop is gone."], alone = ALONE },
 }
 
 local function sendRefusal(kind, reason, who)
@@ -549,6 +556,8 @@ function NS.PressOffer(dropID, target, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         NS.Print(NS.L["Not offered: %s"]:format(sendRefusal("offer", reason, target)))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -580,6 +589,8 @@ function NS.PressAnnounce(dropID, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         NS.Print(NS.L["Not announced: %s"]:format(sendRefusal("announce", reason)))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -614,13 +625,23 @@ function NS.PostTradeables()
         return 0
     end
     postSeq = postSeq + 1
-    local posted = 0
+    local posted, why = 0, nil
     for i, text in ipairs(lines) do
-        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i), { text = text })
+        -- The first line now, the rest paced one C.MESSAGE_FLUSH_INTERVAL apart through the queue (DW-6).
+        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i),
+            { text = text, pace = i > 1 })
         if state == "sent" or state == "queued" then
             posted = posted + 1
         else
-            NS.Print(L["Not announced: %s"]:format(sendRefusal("announce", reason)))
+            why = state == "failed" and NS.Asks.FailureText(reason) or sendRefusal("announce", reason)
+            break   -- the first failure stands for the post: the rest would meet it too
+        end
+    end
+    if why then   -- one line for the post, never one per line (DW-6)
+        if posted == 0 then
+            NS.Print(L["Not announced: %s"]:format(why))
+        else
+            NS.Print(L["Posted %d of %d lines; the rest were not: %s"]:format(posted, #lines, why))
         end
     end
     NS.Debug("UI", "post my tradeables: %d of %d lines", posted, #lines)

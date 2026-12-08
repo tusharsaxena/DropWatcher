@@ -990,11 +990,13 @@ test("removal: the sinks hear every clear and every trim, with the feed's name (
     brakkLoots(m, 300)
     assertEqual(table.concat(heard, ","), "", "nothing removed yet")
     -- red under: a trim that tells no sink (modules/LootFeed.lua add)
-    brakkLoots(m, 301)
+    local ok = pcall(brakkLoots, m, 301)
+    assertFalse(ok, "the broken sink's raise surfaces once every sink ran (DW-2)")
     LF.MAX_DROPS = 200
     assertEqual(table.concat(heard, ","), "live", "the cap's trim, past a broken sink")
-    LF.Clear("live")
-    LF.Clear("test")
+    assertEqual(#LF.Drops(), 1, "the drop was added whole before the sinks were told")
+    assertFalse((pcall(LF.Clear, "live")))
+    assertFalse((pcall(LF.Clear, "test")))
     assertEqual(table.concat(heard, ","), "live,live,test")
 end)
 

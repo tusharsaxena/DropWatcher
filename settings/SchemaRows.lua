@@ -442,12 +442,12 @@ local function messages()
     -- Turned on, the one-time notice and a fresh start; turned off, the waiting asks go (DW-54).
     -- Alone on its line, its two knobs paired under it (feedback-24).
     bool("messages.autoAsk.enabled", A.enabled, L["Ask automatically"],
-        L["Ask for a likely tradeable upgrade for you on your behalf, after a delay."],
+        L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."],
         with(auto, { solo = true, onChange = function(v) NS.AutoAsk.OnEnabledChanged(v) end }))
     slider("messages.autoAsk.delay", A.delay, 3, 30, 1, L["Delay (seconds)"],
-        L["How long after the boss kill, or the drop, the ask waits."], autoOff)
+        L["How long after the boss kill, or the drop, the prompt waits."], autoOff)
     slider("messages.autoAsk.minGain", A.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you an automatic ask needs."], autoOff)
+        L["The least item-level gain for you an auto-ask prompt needs."], autoOff)
 
     local templates = { page = "messages", group = L["Templates"], maxLetters = K.MESSAGE_MAX_LEN }
     text("messages.templates.ask", M.templates.ask, L["Ask"],

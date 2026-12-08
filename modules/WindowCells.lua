@@ -908,7 +908,7 @@ end
 -- who it goes to when known, then why it waits or failed, then what a click does.
 --- @param state string `queued` or `failed`
 --- @param who string|nil the whisper's target; nil for a post to the group
---- @param reason string|nil a failed send's reason
+--- @param reason string|nil a failed send's reason, worded by NS.Asks.FailureText (DW-1)
 --- @return string ... the tooltip's rows after its title
 function WC.WaitRows(state, who, reason)
     local to = who and row(L["To"], who)
@@ -918,7 +918,7 @@ function WC.WaitRows(state, who, reason)
         if to then table.insert(r, 1, to) end
         return unpack(r)
     end
-    local r = { row(L["Not sent"], tostring(reason or "?")), hint(L["Click to try again."]) }
+    local r = { row(L["Not sent"], NS.Asks.FailureText(reason)), hint(L["Click to try again."]) }
     if to then table.insert(r, 1, to) end
     return unpack(r)
 end

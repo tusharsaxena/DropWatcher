@@ -73,8 +73,9 @@ local _, NS = ...
 --
 -- REMOVAL. A drop leaves a feed only through Clear (`/dw clear`, clear on boss kill, the end of
 -- test mode), RemoveWhere (the simulator's stop takes its `sim` drops) or the cap's trim. Each tells the removal sinks (AddRemovalSink, the loot parser's
--- AddSink shape) with the feed's name, so a view of one drop (the toast) can let it go. A sink is
--- called under pcall: its error never stops the feed.
+-- AddSink shape) with the feed's name, so a view of one drop (the toast) can let it go. The sinks run
+-- through NS.RunIsolated: one that raises costs only itself, and its error is raised once every sink
+-- has run (DW-2), after the feed's own change is complete (the cap's trim tells them last).
 
 NS.LootFeed = NS.LootFeed or {}
 local LF = NS.LootFeed
@@ -293,10 +294,7 @@ function LF.AddRemovalSink(fn)
 end
 
 local function notifyRemoved(name)
-    for _, fn in ipairs(removalSinks) do
-        local ok, err = pcall(fn, name)
-        if not ok then NS.Debug(TAG, "removal sink failed: %s", NS.SafeToString(err)) end
-    end
+    NS.RunIsolated(removalSinks, TAG, "removal sink", name)
 end
 
 
@@ -310,12 +308,13 @@ local function add(rec)
     feed.byId[rec.id] = rec
     local trimmed = #feed.drops > LF.MAX_DROPS
     while #feed.drops > LF.MAX_DROPS do NS.FeedRecords.RemoveAt(feed, 1) end
-    if trimmed then notifyRemoved(rec.feed) end
     LF.NotePending(rec)
     if not rec.test then LF.ArmTradeSweep() end
     NS.Debug(TAG, "drop %s: %s ilvl %s by %s (%s) in %s: me=%s them=%s trade=%s", rec.id, rec.link, FJ.IlvlOf(rec),
         tostring(rec.looter.name), rec.source, g.label, FJ.VerdictOf(rec.me), FJ.VerdictOf(rec.them), FJ.TradeOf(rec))
     send(NS.MSG.DROP_ADDED, rec.id)
+    -- Last, so a raising removal sink (re-raised by NS.RunIsolated, DW-2) never leaves the drop half added.
+    if trimmed then notifyRemoved(rec.feed) end
     return rec.id, "added"
 end
 

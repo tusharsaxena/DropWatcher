@@ -225,8 +225,8 @@ L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To 
     "|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To reset everything: |cffFFFF00%s|r."
 
 -- Auto-ask's one-time notice (modules/AutoAsk.lua, design spec §9.4)
-L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, your ask template is whispered to them %d seconds after the boss kill or the drop."] =
-    "Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, your ask template is whispered to them %d seconds after the boss kill or the drop."
+L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."] =
+    "Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."
 L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."] =
     "It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."
 
@@ -456,6 +456,7 @@ L["The message is longer than chat allows; shorten the ask template."] =
     "The message is longer than chat allows; shorten the ask template."
 L["That drop is gone."] = "That drop is gone."
 L["That request could not be made."] = "That request could not be made."
+L["The message carries a value the game keeps secret."] = "The message carries a value the game keeps secret."
 L["It could not be sent."] = "It could not be sent."
 L["Not asked: %s"] = "Not asked: %s"
 L["Nobody to inspect for that drop."] = "Nobody to inspect for that drop."
@@ -467,9 +468,13 @@ L["You already announced it."] = "You already announced it."
 L["You are not in a group, so there is no channel to post in."] =
     "You are not in a group, so there is no channel to post in."
 L["This client cannot send chat."] = "This client cannot send chat."
+L["Your announce channel, %s, does not match your group."] = "Your announce channel, %s, does not match your group."
+L["The game refused the message."] = "The game refused the message."
+L["Not sent: %s"] = "Not sent: %s"
 L["There is no other player in your group."] = "There is no other player in your group."
 L["Not offered: %s"] = "Not offered: %s"
 L["Not announced: %s"] = "Not announced: %s"
+L["Posted %d of %d lines; the rest were not: %s"] = "Posted %d of %d lines; the rest were not: %s"
 L["Nothing to post: none of your drops can be traded now."] = "Nothing to post: none of your drops can be traded now."
 
 -- modules/GroupPlace.lua
@@ -953,6 +958,7 @@ L["group loot: four hours to trade"] = "group loot: four hours to trade"
 L["bind on equip"] = "bind on equip"
 L["bind on pickup"] = "bind on pickup"
 L["Big upgrade for you"] = "Big upgrade for you"
+L["Auto-ask: click Ask to whisper"] = "Auto-ask: click Ask to whisper"
 L["Off-spec upgrade for you (%s)"] = "Off-spec upgrade for you (%s)"
 L["Looted by %s · You"] = "Looted by %s · You"
 L["· Them"] = "· Them"

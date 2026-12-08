@@ -78,9 +78,9 @@ end
 function P.ColumnsNote(ctx)
     if ctx.activeTab ~= L["Columns"] then return end
     local h = H()
+    -- gapBelow: the row gap under the note, ROW_VSPACER, where a copied 6 stood (LibKa0s#127).
     h.TextRow(ctx, L["The full layout's Drops table. History shows every column; the compact cards show every fact."],
-        { fontObject = "GameFontHighlightSmall" })
-    h.AddSpacer(h.EnsureScroll(ctx), 6)
+        { fontObject = "GameFontHighlightSmall", gapBelow = true })
 end
 
 -- ── Drops › Retention: Clear history (feedback-15 spec §3, DW-Q3) ───────────────────────────
@@ -310,7 +310,7 @@ function P.SituationTable(ctx)
     local h = H()
     local scroll = h.EnsureScroll(ctx)
     if not scroll then return end
-    h.AddSpacer(scroll, 4)
+    h.AddSpacer(scroll, h.ROW_VSPACER)   -- the row gap, where a copied 4 stood (LibKa0s#127)
     local holder = acquire("SimpleGroup")
     holder:SetLayout(nil)
     holder:SetFullWidth(true)
@@ -426,7 +426,8 @@ local function previewBlock(ctx, st)
     st.preview = {
         header = h.TextRow(ctx, "", { fontObject = "GameFontNormal" }),
         body   = h.TextRow(ctx, "", { fontObject = "GameFontHighlight" }),
-        status = h.TextRow(ctx, "", { fontObject = "GameFontHighlightSmall" }),
+        -- gapBelow: the status line sits the row gap above Reset templates (LibKa0s#127).
+        status = h.TextRow(ctx, "", { fontObject = "GameFontHighlightSmall", gapBelow = true }),
     }
     if not (st.preview.header and st.preview.body and st.preview.status) then
         st.preview = nil
@@ -455,7 +456,7 @@ function P.TemplatesTab(ctx, rows)
     local st = { ctx = ctx, boxes = {} }
     h.Section(ctx, L["Tokens"])
     h.TextRow(ctx, L["Click a token to put it in the message you last edited. Each is filled in when the message is sent."],
-        { fontObject = "GameFontHighlightSmall" })
+        { fontObject = "GameFontHighlightSmall", gapBelow = true })
     h.RenderGrid(ctx, { chipsLine(st) })
     h.Section(ctx, L["Your messages"])
     local lines = {}

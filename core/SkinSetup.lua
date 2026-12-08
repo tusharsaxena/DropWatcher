@@ -720,6 +720,16 @@ if not Skin then
         return NS.SKIN_FALLBACK[name] or (NS.SKIN_TOKENS[name] and NS.SKIN_TOKENS[name].default)
     end
     S.Color = color
+    -- LibKa0s v1.129.0 (Skin minor 19, LIB-TC-35): `text` in the token's Ka0s Default color as an
+    -- inline escape, each channel clamped and rounded as the library's Escape does; tostring(text)
+    -- alone for a token with no color. Nothing in this addon calls it; the parity case holds the
+    -- facade to the live one key for key.
+    S.Escape = function(token, text)
+        local r, g, b = color(token)
+        if type(r) ~= "number" or type(g) ~= "number" or type(b) ~= "number" then return tostring(text) end
+        local function byte(v) return math.floor(math.min(math.max(v, 0), 1) * 255 + 0.5) end
+        return ("|cff%02x%02x%02x%s|r"):format(byte(r), byte(g), byte(b), tostring(text))
+    end
     -- A text role (or a color token's name) as its Ka0s Default color, the face left the template's:
     -- the strings the window colors once at build keep today's colors without the library.
     local ROLE = { body = "text.body", muted = "text.muted", heading = "text.heading",

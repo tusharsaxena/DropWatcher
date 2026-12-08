@@ -22,8 +22,9 @@ local _, NS = ...
 -- (IDENTITY_WAIT seconds, then `failed`), and the client must allow the inspect and the unit be in
 -- range (RANGE_WAIT seconds, then `outOfRange`; waiting for range costs no attempt). The whole queue
 -- waits while Blizzard's inspect window is open, and parks in combat: the job in flight finishes or
--- times out, and the PLAYER_REGEN_ENABLED edge resumes the rest. A job no gate lets through is
--- asked again every RECHECK seconds.
+-- times out, and the PLAYER_REGEN_ENABLED edge resumes the rest, or, when the client reports the
+-- Combat restriction type's lift after that edge, RESTRICTION_CHANGED does (DW-14). A job no gate
+-- lets through is asked again every RECHECK seconds.
 --
 -- READING. On the job's INSPECT_READY the slots 1-17 (1-18 on WoW Forever, whose ranged slot 18
 -- holds ranged and thrown weapons, wands and relics) are read READ_DELAY seconds later; a slot whose
@@ -374,9 +375,11 @@ local function send(job, unit)
     s.inFlight = { job = job, guid = job.guid, unit = unit, ours = true }
     s.lastNotifyAt = now()
     entryOf(job.guid).status = "pending"
+    -- Cleared before any raise goes on (DW-15): a flag left set would hide every later foreign call.
     notifying = true
-    NS.Compat.NotifyInspect(unit)
+    local ok, err = NS.Rethrowable(NS.Compat.NotifyInspect, unit)
     notifying = false
+    if not ok then error(err, 0) end
     timers.ready = after(I.READY_TIMEOUT, onReadyTimeout)
 end
 
@@ -602,6 +605,16 @@ function I.OnCombatEdge(fighting)
     if not fighting then schedulePump(0) end
 end
 
+--- RESTRICTION_CHANGED: the client can report the Combat type's lift after PLAYER_REGEN_ENABLED
+--- (DW-14), and while it holds inspect closed the regen edge's pump finds the queue parked and stops.
+--- The lift's own announcement re-labels the waiting jobs and moves the queue on.
+function I.OnRestrictionChanged()
+    if stoodDown() then return end
+    local s = store()
+    for _, job in ipairs(s.queue) do entryOf(job.guid).status = waitingStatus() end
+    if not isParked() then schedulePump(0) end
+end
+
 --- UNIT_INVENTORY_CHANGED(unit): a group member's read goes stale and is re-queued as a warm-up.
 --- @param unit any
 function I.OnInventoryChanged(unit)
@@ -694,7 +707,22 @@ end
 -- Installed once, at load: a hook cannot be removed, so it checks the latch itself.
 NS.Compat.HookNotifyInspect(function() I.OnNotifyInspect() end)
 
+-- Tracked, so the stand-down takes it down and the stand-up replays it. Without the bus library it
+-- is a bare target, unregistered here instead (NS.Bus.tracked says which).
+local target = NS.Bus:NewTarget()
+
+local function listen()
+    if not target then return end
+    target:RegisterMessage(NS.MSG.RESTRICTION_CHANGED, function() I.OnRestrictionChanged() end)
+end
+listen()
+
+NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    if not NS.Bus.tracked then listen() end
+end
+
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
     local s = State.inspect
     if s and s.inFlight then endFlight(s.inFlight) end
     cancel(timers.pump); cancel(timers.ready); cancel(timers.warmup)

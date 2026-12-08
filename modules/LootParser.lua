@@ -38,8 +38,9 @@ local _, NS = ...
 -- plain player GUID.
 --
 -- THE EDGE. CHAT_MSG_LOOT is declared in NS.FEATURE_EVENTS, so the stand-down unregisters it. Each
--- parsed line is handed to every sink (LP.AddSink; the feed of DW-27 is the consumer), each in
--- pcall so one failing sink costs that sink only. The counters of spec §13 (lines read, ignored,
+-- parsed line is handed to every sink (LP.AddSink; the feed of DW-27 is the consumer) through
+-- NS.RunIsolated, so one failing sink costs that sink only and its error is raised once every sink
+-- has run (DW-2). The counters of spec §13 (lines read, ignored,
 -- rejected, secret; the last loot seen) live in NS.State.lootParser for the session and survive a
 -- stand-down: they say what the parser has seen since login.
 
@@ -278,10 +279,7 @@ function LP.AddSink(fn)
 end
 
 local function deliver(loot)
-    for _, fn in ipairs(sinks) do
-        local ok, err = pcall(fn, loot)
-        if not ok then NS.Debug(TAG, "loot sink failed: %s", err) end
-    end
+    NS.RunIsolated(sinks, TAG, "loot sink", loot)
 end
 
 NS.FEATURE_EVENTS[#NS.FEATURE_EVENTS + 1] = { "CHAT_MSG_LOOT", "OnChatMsgLoot" }

@@ -18,7 +18,8 @@ local _, NS = ...
 --             ids are their own and may equal a feed drop's; Post my tradeables (DW-33,
 --             NS.PostTradeables) files each of its lines under a key of its own instead,
 --             `post:<n>:<i>`, which names no drop (no token context)
---     opts    { text = edited text (the edit-first popup), ctx = token overrides }
+--     opts    { text = edited text (the edit-first popup), ctx = token overrides, pace = true to
+--               queue it behind the flush's pacing (Post my tradeables' lines after the first, DW-6) }
 --     state   "sent" | "queued" | "failed" | "refused"; reason says why for the last two
 --
 -- THE PIPELINE (spec §9.2). The recipient is resolved through the roster to its Name-Realm (not in
@@ -39,6 +40,9 @@ local _, NS = ...
 -- drop it turns into carries to History; a queued one is canceled when its item closes
 -- (A.CancelFor). Auto-ask never sends it.
 --
+-- A SECRET MESSAGE (events-frames-taint-§11, DW-8): a request whose edited text or any token value
+-- is secret is refused `secret` before the core sees it, so no message is built from a secret.
+--
 -- A COLLECTIBLE (issue #13) is feed-only: a request of any kind for a drop whose verdict for you is a
 -- collection verdict (NS.Collectibles.IsFeedOnly) is refused `collectible`, Press included.
 --
@@ -51,7 +55,11 @@ local _, NS = ...
 -- CHALLENGE_MODE_COMPLETED (each refreshing the restriction tracker first, since a lockdown can
 -- lift with no event of its own) start a flush when something is queued: one ask at once, then one
 -- every C.MESSAGE_FLUSH_INTERVAL seconds on a C_Timer, first in first out. A restriction that comes
--- back mid-flush stops it, and the rest wait for the next trigger.
+-- back mid-flush stops it, and the rest wait for the next trigger. A request with `opts.pace` (Post
+-- my tradeables' lines after its first, DW-6; events-frames-taint-§11's about one line a second) is
+-- queued even when chat may be sent, and arms the same flush timer, so it goes
+-- C.MESSAGE_FLUSH_INTERVAL seconds after the one before it, through the same queue and the same
+-- stand-down; no timer of its own.
 --
 -- CANCEL. Press on a queued ask cancels it (its button clicked again); GROUP_ROSTER_UPDATE cancels
 -- every ask queued to a member who left, and every queued announce once it has no channel (out of
@@ -86,6 +94,7 @@ A.FLUSH_INTERVAL = C.MESSAGE_FLUSH_INTERVAL
 local CHANNELS = { INSTANCE_CHAT = true, RAID = true, PARTY = true }
 
 local flushTimer
+local scheduleNext   -- the flush's next step armed (defined with the flush, below)
 
 local function stoodDown()
     return NS.IsStoodDown ~= nil and NS.IsStoodDown()
@@ -308,6 +317,30 @@ local function send(a)
     return true, chatType
 end
 
+-- A failed send's reason in words (DW-1): the two the edge names itself, then everything else (a
+-- sender's raise, already reduced to its message by errorText) as the game's refusal.
+local FAILURE = { noApi = L["This client cannot send chat."] }
+
+--- A failed send's reason (NS.Asks.Request's `failed` reason, the book's `reason`) in words, for
+--- the press's chat line and the Retry tooltip. `noChannel` is worded per case: in a group whose
+--- kind the stored `messages.announceChannel` does not post to, it names that channel; else you
+--- are not in a group. `noApi` is the client's; any other reason, a raw Lua error included, reads
+--- as the game's refusal, so no internal key or file path reaches the player. The raw reason stays
+--- in the MSG debug log (fail()).
+--- @param reason string|nil
+--- @return string
+function A.FailureText(reason)
+    if reason == "noChannel" then
+        local want = A.Settings().announceChannel
+        if CHANNELS[want] and NS.Compat.InGroup() then
+            local label = plainString(NS.Compat.GlobalString(want)) or want
+            return L["Your announce channel, %s, does not match your group."]:format(label)
+        end
+        return L["You are not in a group, so there is no channel to post in."]
+    end
+    return FAILURE[reason] or L["The game refused the message."]
+end
+
 local function itemOf(a)
     local rec = recordOf(a.kind, a.dropID)
     return rec and plainString(rec.link) or a.text
@@ -356,21 +389,36 @@ local function refused(reason, length)
     return "refused", reason
 end
 
-local function coreOpts(test)
+-- Whether a message would be built from a secret value (events-frames-taint-§11, DW-8): the edited
+-- text, or any token value. The core reads neither as text (a secret text is not a plain string,
+-- so the template would go in its place; a secret token would expand to words), so it is refused
+-- here, before the core measures or files anything.
+local function carriesSecret(req)
+    if NS.Compat.IsSecret(req.text) then return true end
+    for _, v in pairs(req.ctx) do
+        if NS.Compat.IsSecret(v) then return true end
+    end
+    return false
+end
+
+local function coreOpts(test, pace)
     local cfg = A.Settings()
-    return { canSend = test or NS.Restrictions.CanSendChat(), oneAsk = cfg.oneAsk,
+    return { canSend = test or (not pace and NS.Restrictions.CanSendChat()), oneAsk = cfg.oneAsk,
         templates = cfg.templates, now = now() }
 end
 
 -- The core's answer acted on: a queued ask announced, a ready one sent.
-local function act(res, test)
+local function act(res, test, pace)
     if res.action == "refuse" then return refused(res.reason, res.length) end
     local a = res.ask
     a.test = test
     if res.action == "queue" then
         NS.Debug(TAG, "queued %s to %s, drop %s (%s)", a.kind, a.target, tostring(a.dropID),
-            tostring(NS.Restrictions.ActiveReason()))
+            pace and "paced" or tostring(NS.Restrictions.ActiveReason()))
         changed(a)
+        -- Paced (DW-6): the flush timer takes it one interval after the send before it; under a
+        -- restriction it waits for the lift's flush as any queued ask does.
+        if pace and not flushTimer and NS.Restrictions.CanSendChat() then scheduleNext() end
         return "queued"
     end
     deliver(a)
@@ -392,7 +440,8 @@ function A.Request(kind, target, dropID, opts)
     if not who then return refused(why) end
     local req = { kind = kind, target = who.key, dropID = dropID, text = opts.text,
         template = A.TemplateFor(kind, rec), ctx = context(kind, rec, who, opts.ctx) }
-    return act(M.Request(store().book, req, coreOpts(test)), test)
+    if carriesSecret(req) then return refused("secret") end
+    return act(M.Request(store().book, req, coreOpts(test, opts.pace == true)), test, opts.pace == true)
 end
 
 --- What a request would send (the detail card's Edit message box): the template for `kind`,
@@ -489,7 +538,7 @@ end
 
 local flushStep
 
-local function scheduleNext()
+scheduleNext = function()
     if queuedCount() > 0 then flushTimer = C_Timer.NewTimer(A.FLUSH_INTERVAL, flushStep) end
 end
 

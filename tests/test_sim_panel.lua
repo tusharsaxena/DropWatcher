@@ -80,14 +80,15 @@ end
 -- The fields: names and tooltips
 -- ---------------------------------------------------------------------------------------------
 
-test("sim panel: the descriptor carries DropWatcher's presentation fields and nothing else", function()
+test("sim panel: the descriptor carries DropWatcher's presentation fields, the shown notice, and nothing else", function()
     local NS = T.newAddon()
     local F = NS.SimPanel.FIELDS
     local keys = {}
     for k in pairs(F) do keys[#keys + 1] = k end
     table.sort(keys)
-    -- No button, no tooltip (OWNER_SCOPE C.7) and no store (C.11).
-    assertEqual(table.concat(keys, ","), "anchorTo,check,startTip,stepLabel,stepTip,stopTip,title")
+    -- No button, no tooltip (OWNER_SCOPE C.7) and no store (C.11). onShown is modules/Sim.lua's
+    -- (Sim minor 7): the window's shown edge re-reads an open settings page.
+    assertEqual(table.concat(keys, ","), "anchorTo,check,onShown,startTip,stepLabel,stepTip,stopTip,title")
     assertEqual(F.title(), "Ka0s Drop Watcher - SIM")
     assertEqual(F.check, NS.Icon("confirm"), "the done tick is the catalog's confirm icon")
     assertNil(F.anchorTo(), "no window shown: the panel floats")

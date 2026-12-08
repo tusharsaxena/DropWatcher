@@ -132,14 +132,14 @@ L["Automatic picks the instance channel, then raid, then party. Never say or yel
     "Automatic picks the instance channel, then raid, then party. Never say or yell."
 L["Auto-ask"] = "Auto-ask"
 L["Ask automatically"] = "Ask automatically"
-L["Ask for a likely tradeable upgrade for you on your behalf, after a delay."] =
-    "Ask for a likely tradeable upgrade for you on your behalf, after a delay."
+L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."] =
+    "After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."
 L["Delay (seconds)"] = "Delay (seconds)"
-L["How long after the boss kill, or the drop, the ask waits."] =
-    "How long after the boss kill, or the drop, the ask waits."
+L["How long after the boss kill, or the drop, the prompt waits."] =
+    "How long after the boss kill, or the drop, the prompt waits."
 L["Least gain (item levels)"] = "Least gain (item levels)"
-L["The least item-level gain for you an automatic ask needs."] =
-    "The least item-level gain for you an automatic ask needs."
+L["The least item-level gain for you an auto-ask prompt needs."] =
+    "The least item-level gain for you an auto-ask prompt needs."
 L["Columns"] = "Columns"
 L["Layout"] = "Layout"
 L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."] =

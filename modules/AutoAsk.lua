@@ -1,6 +1,8 @@
 local _, NS = ...
--- modules/AutoAsk.lua — auto-ask (design spec §9.4): an opt-in ask sent on your behalf, a few
--- seconds after the boss kill or the drop, for a likely tradeable upgrade someone else looted.
+-- modules/AutoAsk.lua — auto-ask (design spec §9.4): an opt-in one-click prompt to ask, a few
+-- seconds after the boss kill or the drop, for a likely tradeable upgrade someone else looted. The
+-- whisper goes only on the player's click (DW-5, events-frames-taint-§11: an opt-in automatic
+-- send is not a player's act).
 --
 -- OFF BY DEFAULT (`messages.autoAsk.enabled`). A drop qualifies by the toast's own test
 -- (NS.Toast.Qualifies, pure): someone else's drop, `upgrade` for you by at least
@@ -30,13 +32,14 @@ local _, NS = ...
 -- loading screen. A drop that qualifies after its time has
 -- passed is asked at once. A test drop is timed from when it is considered, since its age is made up.
 --
--- THE SEND. When it is due the drop is checked again (still on, still in the feed, still
--- qualifying, never asked, not received, its looter still in the group) and the ask goes through
--- the messaging edge's Request (modules/Asks.lua), which guards, queues under a restriction, sends
--- and confirms it in chat like a click would; the edit-first box is never opened for it. It fills
--- the plain `ask` template, or `askOffSpec` for an off-spec upgrade (the edge's pick,
--- NS.Messaging.AskTemplate; an upgrade never takes the transmog one). In test mode nothing is
--- sent: the messaging edge prints the text instead.
+-- THE PROMPT (DW-5). When it is due the drop is checked again (still on, still in the feed, still
+-- qualifying, never asked, not received, its looter still in the group) and its prompt is queued:
+-- the drop's toast, sticky, titled for auto-ask (NS.Toast.Prompt), whatever the toast's own switch
+-- and least gain say. Nothing is sent from here. The prompt's Ask is the toast's (NS.PressAsk, the
+-- row's own path), so the player's click guards, queues under a restriction, sends and confirms it
+-- in chat, and fills the plain `ask` template, or `askOffSpec` for an off-spec upgrade (the edge's
+-- pick, NS.Messaging.AskTemplate; an upgrade never takes the transmog one). In test mode the click
+-- prints the text instead of sending it.
 --
 -- CANCELED (spec §9.4) when you ask yourself (any AskStateChanged for the drop's ask), when the
 -- looter leaves the group (GROUP_ROSTER_UPDATE), when the item is received (HistoryChanged and
@@ -108,7 +111,7 @@ local wasOn              -- the last `enabled` seen (nil until first read)
 local inEncounter = false
 local movedWhileHeld = false -- a world event came while the Encounter restriction still held
 local endedAt            -- GetTime() of the last ENCOUNTER_END
-local counts = { scheduled = 0, sent = 0, canceled = 0 }
+local counts = { scheduled = 0, prompted = 0, canceled = 0 }
 
 local function stoodDown()
     return NS.IsStoodDown ~= nil and NS.IsStoodDown()
@@ -215,10 +218,11 @@ local function mainWaiting()
     return false
 end
 
---- A waiting ask is due: checked once more, then requested through the messaging edge (an off-spec
---- one is armed again instead while a main-spec ask still waits).
+--- A waiting ask is due: checked once more, then its one-click prompt queued (NS.Toast.Prompt,
+--- DW-5); nothing is sent until the player clicks its Ask. An off-spec one is armed again instead
+--- while a main-spec ask still waits.
 --- @param id any
---- @return string|nil state NS.Asks.Request's answer, nil when it was not sent
+--- @return string|nil `prompted`, nil when no prompt was queued
 function AA.Fire(id)
     local p = pending[id]
     if not p then return nil end
@@ -240,11 +244,14 @@ function AA.Fire(id)
         NS.Debug(TAG, "auto-ask off-spec held: drop %s waits for a main-spec ask", tostring(id))
         return nil
     end
-    local state, reason = NS.Asks.Request("ask", p.target, id)
-    if state == "sent" or state == "queued" then counts.sent = counts.sent + 1 end
-    NS.Debug(TAG, "auto-ask: drop %s to %s -> %s%s", tostring(id), p.target, tostring(state),
-        reason and (" (" .. tostring(reason) .. ")") or "")
-    return state
+    if not NS.Toast.Prompt(id) then
+        counts.canceled = counts.canceled + 1
+        NS.Debug(TAG, "auto-ask dropped when due: drop %s (gone)", tostring(id))
+        return nil
+    end
+    counts.prompted = counts.prompted + 1
+    NS.Debug(TAG, "auto-ask: drop %s to %s -> prompted, waiting for your click", tostring(id), p.target)
+    return "prompted"
 end
 
 -- ── the notice ──────────────────────────────────────────────────────────────────────────────
@@ -263,7 +270,7 @@ function AA.Notice()
     if not n or n.autoAsk == true then return false end
     n.autoAsk = true
     local cfg = AA.Config()
-    NS.Print(L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, your ask template is whispered to them %d seconds after the boss kill or the drop."]
+    NS.Print(L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."]
         :format(cfg.minGain, cfg.delay))
     NS.Print(L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."])
     return true
@@ -362,7 +369,7 @@ function AA.OnHistoryChanged()
     end
 end
 
---- The diagnostics' and the suites' read: { enabled, delay, minGain, waiting, scheduled, sent,
+--- The diagnostics' and the suites' read: { enabled, delay, minGain, waiting, scheduled, prompted,
 --- canceled, inEncounter, nextDue (seconds, or nil) }.
 --- @return table
 function AA.Stats()
@@ -373,7 +380,7 @@ function AA.Stats()
         if p.dueAt and (not nextDue or p.dueAt < nextDue) then nextDue = p.dueAt end
     end
     return { enabled = cfg.enabled, delay = cfg.delay, minGain = cfg.minGain, waiting = waiting,
-        scheduled = counts.scheduled, sent = counts.sent, canceled = counts.canceled,
+        scheduled = counts.scheduled, prompted = counts.prompted, canceled = counts.canceled,
         inEncounter = inEncounter, nextDue = nextDue and math.max(nextDue - now(), 0) or nil }
 end
 

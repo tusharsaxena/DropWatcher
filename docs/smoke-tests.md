@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels (LAYOUT-1); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..11 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2) |
+| PANEL-1..12 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..12 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -39,19 +39,19 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ITEM-1..7 | Item facts | The item readers' shapes and the track ids (ITEM-1..2, DW-23); a real drop read at its real level and quality, and the `drops` diagnostics line (ITEM-3, DW-80, BUG-1); the real game tooltip on every item (ITEM-4, DW-80, BUG-2); a multi-stat item judged for every primary stat (ITEM-5, the Fireproof Drape fix); a tier token's slot read from its own text: its Use text, a slot line or its name, the wait on a use spell not loaded yet, and an omni Curio by its name (ITEM-6, TT-1); a token judged against your worn piece, a Curio's best slot (ITEM-7; DW-CAT4, issue #13) |
 | COLL-1..10 | [Collectibles](#collectibles) | Issue #13 (DW-CAT1..DW-CAT7): the collection APIs' `/dump` shapes (COLL-1); a mount new to you that turns Collected once learned (COLL-2); a pet's count (COLL-3); a toy (COLL-4); a recipe known, and one for a profession you lack (COLL-5); a bound collectible's trade, yours and someone else's (COLL-6); Always watch and Never watch from the panel and the CLI, the refusals, Never watch hiding gear and the Drops Defaults keeping both lists (COLL-7); each `/dw sim drop <kind>` and test mode's item-kind samples (COLL-8); the View's New to my collection and a collectible's Slot, Type, detail card, History, item tooltip, Drops strip and diagnostics (COLL-9); crafting reagents, the owner's Jade report (COLL-10, DW-RG1) |
 | GEAR-1..2 | Gear | Your gear snapshot, the owned best and the rebuild events (DW-24) |
-| INSPECT-1..5 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2) |
+| INSPECT-1..6 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2); the queue resuming when the Combat restriction lifts after the combat (INSPECT-6, DW-14) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
-| ASK-1..13 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07) |
+| ASK-1..16 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5); Post my tradeables paced (ASK-16, DW-6) |
 | SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Clear history (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3; the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
-| INSIGHT-1..8 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8) |
+| INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
 | TOAST-1..9 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
 | TMOG-1 | [Transmog](#transmog) | The look chip and the opt-in For transmog ask, with and without CanIMogIt (TMOG-1), DW-53 |
-| SIM-1..26 | [Simulator](#simulator) | Start and stop, the refusals, the automatic stop, nothing sent and saved history untouched (SIM-1, DW-70); a full `key` run and a `raid` run with a large roster, with the `SIM` title text, the footer and the `sim` diagnostics section (SIM-2..3, DW-73), the inspect replies, the lockdown queue and its flush (SIM-4, DW-72), your own drops' trade windows and a simulated trade into History (SIM-5, DW-72), the item pool from the Encounter Journal and its own-gear fallback (SIM-6, DW-71), the verbs' refusals and the automatic stop end to end (SIM-7, DW-73), real loot during a simulation kept and saved (SIM-8), a sim run that fills the window under the default filters, every step in chat, Raid Finder's instance chat and you online in a raid (SIM-9, DW-90), the step panel: its highlight following the run, a click ahead running the steps in between, Pause and Resume, Restart and Stop, the picker (SIM-10, DW-91), the step delay (SIM-11, DW-A7), the loot step saying where its drops went and the window reconciling with it (SIM-12, DW-B0), the loot step honoring test mode's feed (SIM-13, DW-B5; `feed.showOwn` retired by DW-E2); the session on LibKa0s-Sim-1.0 and its Restart stop line (SIM-14, DW-02), `/dw sim` through the library's grammar and its unknown-scenario line (SIM-15, DW-03), the library's step panel and its session-only position (SIM-16, DW-04); SIM-1..13 owed again on the library (DW-05); a started simulation playing on its own, Run all gone (SIM-17, DW-01); Master controls' Sim mode box beside Test mode (SIM-19, R6-SIM); the box and the launcher entry ticked while the panel is open or a sim runs (SIM-20, R7-SIM); `/dw sim drop <kind>` and the item kinds in a burst (SIM-21, DW-CAT6); `/dw sim roll` (SIM-22, DW-FP17); `/dw sim ml` and the master-loot ask (SIM-23, DW-FP18, DW-FP19); `/dw sim raid` (SIM-24, RX-19); every start showing the step panel (SIM-25, FB2-DW-01); the group and raiders from the library's sample crowd (SIM-26, FB2-DW-01) |
+| SIM-1..27 | [Simulator](#simulator) | Start and stop, the refusals, the automatic stop, nothing sent and saved history untouched (SIM-1, DW-70); a full `key` run and a `raid` run with a large roster, with the `SIM` title text, the footer and the `sim` diagnostics section (SIM-2..3, DW-73), the inspect replies, the lockdown queue and its flush (SIM-4, DW-72), your own drops' trade windows and a simulated trade into History (SIM-5, DW-72), the item pool from the Encounter Journal and its own-gear fallback (SIM-6, DW-71), the verbs' refusals and the automatic stop end to end (SIM-7, DW-73), real loot during a simulation kept and saved (SIM-8), a sim run that fills the window under the default filters, every step in chat, Raid Finder's instance chat and you online in a raid (SIM-9, DW-90), the step panel: its highlight following the run, a click ahead running the steps in between, Pause and Resume, Restart and Stop, the picker (SIM-10, DW-91), the step delay (SIM-11, DW-A7), the loot step saying where its drops went and the window reconciling with it (SIM-12, DW-B0), the loot step honoring test mode's feed (SIM-13, DW-B5; `feed.showOwn` retired by DW-E2); the session on LibKa0s-Sim-1.0 and its Restart stop line (SIM-14, DW-02), `/dw sim` through the library's grammar and its unknown-scenario line (SIM-15, DW-03), the library's step panel and its session-only position (SIM-16, DW-04); SIM-1..13 owed again on the library (DW-05); a started simulation playing on its own, Run all gone (SIM-17, DW-01); Master controls' Sim mode box beside Test mode (SIM-19, R6-SIM); the box and the launcher entry ticked while the panel is open or a sim runs (SIM-20, R7-SIM); `/dw sim drop <kind>` and the item kinds in a burst (SIM-21, DW-CAT6); `/dw sim roll` (SIM-22, DW-FP17); `/dw sim ml` and the master-loot ask (SIM-23, DW-FP18, DW-FP19); `/dw sim raid` (SIM-24, RX-19); every start showing the step panel (SIM-25, FB2-DW-01); the group and raiders from the library's sample crowd (SIM-26, FB2-DW-01); the box hearing the panel through the library's onShown (SIM-27, RV-DropWatcher) |
 | COMPACT-1..11 | [Compact](#compact) | Compact mode (compact spec, M12): the title-bar toggle, `/dw compact` and `/dw full` swap the layouts, each remembering its own size and position, and the old preset migrates (COMPACT-1, DW-C0); the Drops cards in every state from test mode and `/dw sim`, the stacked detail card and the same drops in both layouts (COMPACT-2, DW-C2, DW-C5); your own cards, the countdown, Offer and the strip, the Offer panel docked beside (COMPACT-3, DW-C3, on Drops since DW-E3); History cards and their outcomes (COMPACT-4, DW-C3); the compact chrome and the Filters ▾ menu matching the full bar's choices (COMPACT-5, DW-C4); Open in compact view during a run opens an auto-open inside a key compact and the stored layout after it ends (COMPACT-6, DW-C0); the card tooltips at the card's top right, outside the window (COMPACT-7, DW-C2); the headers left aligned, LFR, each piece cut to its own limit (COMPACT-8, feedback-15); the strips as icons with Scan group, the chevron toggle and the bare empty state (COMPACT-9, feedback-16); the Filters menu closing on a press outside it (COMPACT-10, R5-DD); the Filters ▾ cascade of the full bar's own dropdowns (COMPACT-11, V89A-DW) |
 | LOC-1..2 | [Non-English client](#non-english-client) | What a deDE or frFR client changes: the loot lines, the trade-time decode, the track names (spec §15); the completed enUS catalog reading the same (LOC-2, DW-P19) |
 | SKIN-1..24 | [Skins](#skins) | The skinning rollout (DW-RV to DW-05, LibKa0s v1.80.0), re-vendored to LibKa0s v1.81.0 by the library follow-ups (DW-RV to DW-02, 2026-10-30): the load (SKIN-1); Ka0s Default's colors kept with its three visible changes, Oxanium, the title band and the scroll bars (SKIN-2); the icon border's one-time reset (SKIN-3, O2); the Skin tab (SKIN-4); each skin live on the window, the detail card, the Offer panel, History, compact, the toast, the tooltip lines, the verdict glyphs, the strips and the tool windows (SKIN-5..12); the settings panel and Ignore settings panel (SKIN-13); the icon border per skin (SKIN-14); fonts, overrides and Ignore fonts (SKIN-15..16); EllesmereUI on and off (SKIN-17..18); the first-run picker and its waits (SKIN-19..20); Copy to every Ka0s addon, profiles, combat, and what stays stock (SKIN-21..24) |
@@ -405,6 +405,15 @@ Result:
 (OptionsCompose minor 19). `/dw config` → General → Master controls draws its rows in their places, and
 every other page and tab opens as before; tick and untick Test mode → it writes as before. `/dw debug` → no
 Lua error at login or on any of those steps. Fail: a Lua error, or a row missing or out of place.
+Result:
+
+**PANEL-12. A note sits the row gap above what it explains (LibKa0s#127, v1.129.0, ISS-LK127).** Client: both.
+`/dw config` → Messages › Templates: the line "Click a token …" has a clear gap (about one row gap, 8 px) above the
+token chips, and the preview's status line (the `n / 255` count) the same gap above Reset templates, where both
+sat flush. Window › Columns: the note's gap above the first checkbox is 8 px, two more than before. Drops › Item
+lists: the list's description sits 8 px (was 6) above the add box. Drops › Situations: the situation table sits
+8 px (was 4) under the rows above it. Nothing else moves, and no Lua error. Fail: a note touching the control under
+it, a doubled gap, or a Lua error.
 Result:
 
 ## Profiles
@@ -2425,6 +2434,16 @@ item. `/dw test`, the second raid boss → expand Kaelith's bracers: the Spec ro
 inspected <age> ago`, its tooltip ending `• Looter: not in your group`; expand Dawnfeather's boots → the
 Spec row reads `not in your group`. Result: passed in the client, 2026-10-23 (the owner).
 
+**INSPECT-6. The queue resumes when the Combat restriction lifts after the combat (DW-14).** Client:
+Retail. The headless `test_inspect` (`a Combat restriction that outlives the regen edge resumes the
+queue when it lifts`) covers the order where the client reports the Combat type's lift after
+`PLAYER_REGEN_ENABLED`; whether the client ever does is unmeasured. In a dungeon with `/dw debug on`,
+start a pull while members are still queued, and when it ends watch the `[RES] restrictions` lines
+(`reason/canSendChat/canInspect/canTrade/inCombat`) → record whether the line whose last field turns
+`false` comes before the one whose third field turns `true`, or is the same line. Either way the rest of the queue follows within a second or two of
+the later one: `[INSPECT]` lines resume, and `/dw diagnostics` shows `parked=false`. Fail: the queue
+stays parked (`queued=` above 0, no `[INSPECT]` line) until a roster change or `/dw scan`. Result:
+
 ## Trade
 
 The estimator's decision is headless-tested (`test_trade_rules`); TRADE-1..4 confirm it against the
@@ -2645,6 +2664,38 @@ row reads **Offer** again without a click, Post my tradeables is back on the str
 panel opens from it; have that player leave with the panel open → the panel closes, Post goes and
 the row reads No action again. `/dw test` keeps
 its own drops' Offer while solo. Result: Owner reported pass, 2026-10-31.
+
+**ASK-14. A failed send is said in words (DW-1).** Client: both. The headless `test_asks` (`fail
+words`), `test_mine_cells` and `test_window_group` cover it. In a party (not a raid), with one of your
+own drops in the feed, set Settings › Messages › Announce channel = **Raid**, open its Offer panel and
+press **Announce to group** → chat prints exactly one line, `Not sent: Your announce channel, Raid,
+does not match your group.`, nothing is posted, and the button reads Retry; hover it → `• Not sent:`
+with the same words, never `noChannel`. Leave the party and press it again → `Not sent: You are not
+in a group, so there is no channel to post in.` (or the Offer refusal of ASK-13 first). Set it back to
+Automatic after. A raw key (`noChannel`, `noApi`) or a file path in chat or in the tooltip is the
+failure. Result:
+
+**ASK-15. Auto-ask prompts; the whisper is your click (DW-5).** Client: both. The headless
+`test_auto_ask`, `test_offspec_ask` and `test_sim_scenario` cover it; it moves ASK-8's expected result,
+whose pass recorded the old automatic whisper. Settings › Messages › Auto-ask › Ask automatically on →
+the one-time notice now reads `… a prompt shows 10 seconds after the boss kill or the drop; click its
+Ask to whisper your ask template.` (a profile that heard the old notice hears no new one). In a group,
+have a member loot a likely tradeable upgrade of 5+ item levels for you (or `/dw test`) → about 10
+seconds after the kill or the drop a toast titled `Auto-ask: click Ask to whisper` shows and stays
+(no countdown), and nothing is whispered. Click its Ask → one whisper with `Whispered <name>:
+[item]` (in test mode `Test mode, not sent: …`) and the prompt goes. Repeat with Settings › Alerts ›
+Toast off → the prompt still shows; click its close mark → it goes and nothing is whispered. Fail: a
+whisper with no click, a prompt that closes itself, or a Lua error. Result:
+
+**ASK-16. Post my tradeables is paced, and says a failure once (DW-6).** Client: both. The headless
+`test_offer_panel` (`handlers: Post my tradeables sends its first line now`, `a stand-down mid-post`,
+`a mismatched stored channel`) covers it; it moves ASK-7's expected result. With enough tradeable drops
+of yours for two or more lines (a raid, or long names), click **Post my tradeables** → the first line
+posts at once and each next one about 1.5 seconds after the one before, every link intact. In a party
+(not a raid), set Settings › Messages › Announce channel = **Raid** and click it → exactly one chat line,
+`Not announced: Your announce channel, Raid, does not match your group.`, and nothing posted. Set it
+back to Automatic after. Fail: every line in the same instant, one failure line per post line, or a
+Lua error. Result:
 
 ## Situations
 
@@ -2953,6 +3004,15 @@ watch (`/dw whitelist add <link>`), loot one (or `/dw sim` with it) and open Ins
 dropdown lists `Watched item (1)` last, and Drops by category counts it there, not under Equipment
 or Tier token. Fail: a different slot than the note says, the reagent under Equipment or Tier token,
 or a Lua error. Result: Passed (owner, 2026-11-05)
+
+**INSIGHT-9. Insights open during loot settles (DW-4).** Client: both. The headless
+`test_window_insights` (`settles`, `a filter pick`, `a hide`) covers the timer. In a dungeon, with the
+window open on the Insights tab, `/dw perf start`, then loot a boss whose drops land several at a time
+(or `/dw sim start dungeon` and play its loot steps) → the cards and charts update about 1.5 seconds
+after the last drop of a burst, not once per drop, and a filter pick during the burst updates at once.
+`/dw perf finish` and record the capture with `/dev-copilot:wow-perf-analysis` → its
+`insights.compute` bucket shows one call per burst, not one per drop. Fail: a stale tab after 3
+seconds, a pick that waits, or a Lua error. Result:
 
 ## Toast
 
@@ -3610,6 +3670,13 @@ none of the old invented ones (`Brakk`, `Seta`, `Kaelis`, `Tavi Frostvale`, …)
 share your realm while about one in three reads `Samplerealm` or `Mockrealm`. `/dw sim raid` → all
 forty in the Rolls panel are named apart, every one a `Sample…`/`Mock…` name, none numbered. Fail: an
 old name, a real-looking realm, a numbered name, or a Lua error. Result:
+
+**SIM-27. The Sim mode box hears the panel through the library (LibKa0s v1.129.0, Sim minor 7, RV-DropWatcher).**
+Client: both. SIM-20 again, now that the library says when its panel shows and hides (`panel.onShown`) and Drop
+Watcher no longer hooks the panel frame: with General › Master controls open, `/dw sim` → the box ticks at once;
+the panel's close mark → it unticks at once; `/dw sim` then Escape → ticks, then unticks; tick the box → the panel
+opens; untick it → it closes. No Lua error with `/dw debug` on. Fail: the box lagging the panel until the page is
+reopened, or a Lua error. Result:
 
 ## Compact
 
@@ -4681,6 +4748,11 @@ Owed by the seeds and ForeverDB run (2026-11-25; Ka0sAddonsCommonTasks `docs/202
 Owed by the Item Search split run (2026-11-27; DropWatcher#19, plan task D1): FOREVER-21, new. The ITEM-SEARCH checks went with Item Search; they live on as Ka0s Item Search's own smoke tests. An agent never marks one passed.
 
 Owed by the LibKa0s v1.124.0 re-vendor run (2026-12-01; Ka0sAddonsCommonTasks `docs/2026-12-01-REVENDOR_LIBKA0S_V1_124/`, RV124A-DW): FEED-116 and ICON-6, new. An agent never marks one passed.
+
+Owed by the collection sweep (2026-12-08; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`):
+ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6), INSIGHT-9 (DW-4) and INSPECT-6 (DW-14), new; ASK-8 and ASK-7, whose
+expected results ASK-15 and ASK-16 move; PANEL-12 (RV-DropWatcher, the LibKa0s v1.129.0 re-vendor's ISS-LK127
+sites) and SIM-27 (the same re-vendor's Sim panel.onShown), new. An agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off
 

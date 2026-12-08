@@ -57,7 +57,8 @@ end
 -- pending store hears GearChanged too, to judge your verdict on a pending item again; DW-FP20's roll
 -- popup mark hears PendingChanged and GearChanged, to repaint the marks on the shown popups; RX-10's
 -- auto-close hears DropAdded and PendingChanged, to start its count over; RX-17's Rolls panel hears
--- PendingChanged, to follow the rolls).
+-- PendingChanged, to follow the rolls; DW-14's inspect broker hears RestrictionChanged, to resume a
+-- queue the Combat type held parked past the regen edge).
 local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded",
@@ -72,7 +73,7 @@ local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_
     "Ka0s_DropWatcher_PendingChanged", "Ka0s_DropWatcher_PendingChanged", "Ka0s_DropWatcher_PendingChanged",
     "Ka0s_DropWatcher_PendingChanged",
     "Ka0s_DropWatcher_RestrictionChanged", "Ka0s_DropWatcher_RestrictionChanged",
-    "Ka0s_DropWatcher_RestrictionChanged",
+    "Ka0s_DropWatcher_RestrictionChanged", "Ka0s_DropWatcher_RestrictionChanged",
     "Ka0s_DropWatcher_SituationChanged", "Ka0s_DropWatcher_SituationChanged",
     "Ka0s_DropWatcher_TradeTimerExpiring",
     "Ka0s_DropWatcher_TradeTimerTick", "Ka0s_DropWatcher_TradeTimerTick" }
@@ -200,6 +201,37 @@ test("disabled 3: every feature event, fired anyway while disabled, reaches its 
     assertEqual(#m.__svWrites(), 0, "no SavedVariables write")
     assertEqual(#m.prints, 0, "no chat output")
     assertEqual(#m.__shownFrames(), shownBefore, "no frame shown")
+    -- The one-way registrations a stand-down cannot take back (DW-7): the NotifyInspect hook
+    -- (core/Compat.lua, hooksecurefunc) and the roll popups' OnShow / OnHide (core/CompatLoot.lua,
+    -- HookScript) fire too, with a roll open on GroupLootFrame1, and their bodies do nothing. The
+    -- NotifyInspect hook is fired ALONE through the kit's one-way record (kit 72, M.__fireHooks;
+    -- DW-18), so the case proves the hook ran, not merely that the original did.
+    m.lootRolls[21] = { link = "|cnIQ4:|Hitem:300::::::::90:::::|h[Item 300]|h|r", quality = 4,
+        bop = false, canNeed = true, canGreed = true }
+    m.activeLootRolls = { 21 }
+    -- (The forced fire above may leave the feature handlers' timers queued; the hooks add none.)
+    local timersBefore = #m.__timers()
+    -- red under: drop `stoodDown()` from I.OnNotifyInspect's guard (modules/Inspect.lua; the store
+    -- is built and its spacing stamped while the addon is off)
+    local stamped = NS.State.inspect and NS.State.inspect.lastNotifyAt
+    -- red under: drop the record call from tests/wow_mock.lua's hooksecurefunc (0 hooks fired)
+    assertEqual(m.__fireHooks("NotifyInspect", "party1"), 1, "the NotifyInspect hook ran")
+    assertEqual(NS.State.inspect and NS.State.inspect.lastNotifyAt, stamped,
+        "the NotifyInspect hook stamps no inspect spacing")
+    local popup = m.GroupLootFrame1
+    popup.rollID = 21
+    -- red under: drop the `stoodDown()` gate from modules/RollPopup.lua's onShow and allowed() (the
+    -- popup's card is judged and drawn while the addon is off)
+    -- The popup is tests/wow_mock_loot.lua's plain stand-in, not a kit frame, so the kit's record
+    -- cannot list its HookScript installs; its own Show / Hide run exactly its hooks.
+    assertEqual(#(popup.hooks.OnShow or {}), 1, "one OnShow hook on the popup")
+    popup:Show()
+    assertFalse(NS.RollPopup.Overlay(1):IsShown(), "the popup's OnShow hook draws no card")
+    popup:Hide()
+    assertEqual(#m.__svWrites(), 0, "the one-way hooks write no SavedVariables")
+    assertEqual(#m.prints, 0, "the one-way hooks print nothing")
+    assertEqual(#m.__shownFrames(), shownBefore, "the one-way hooks show no frame")
+    assertEqual(#m.__timers(), timersBefore, "the one-way hooks schedule nothing")
 end)
 
 -- Step 7. The live set is the library's reserved verbs plus `profile`, as settings/Slash.lua builds
@@ -280,6 +312,28 @@ test("disabled 6: the stand-up re-registers from current state and the window co
     assertEqual(registered(m, "message"), table.concat(PINNED_MESSAGES, ","), "the bus receivers replayed")
     assertTrue(NS.IsWindowShown(), "the player's open window is back")
     assertEqual(NS.Window.Frame():GetScale(), 1.5)
+end)
+
+-- Step 6's other half (DW-7): what the gated one-way hook skipped while off is re-applied on the
+-- stand-up. A roll popup Blizzard showed while the addon was off (its OnShow hook drew nothing) is
+-- marked once the addon stands up, without a second OnShow.
+test("disabled 6b: the stand-up marks a roll popup that opened while the addon was off", function()
+    local NS, _, m = T.enableAddon()
+    m.addItem("|cnIQ4:|Hitem:300::::::::90:::::|h[Item 300]|h|r", { name = "Item", quality = 4, ilvl = 620,
+        equipLoc = "INVTYPE_FINGER", classID = 4, subClassID = 0, bindType = 1, stats = {} })
+    NS.addon:OnSlashCommand("disable")
+    m.lootRolls[21] = { link = "|cnIQ4:|Hitem:300::::::::90:::::|h[Item 300]|h|r", quality = 4,
+        bop = false, canNeed = true, canGreed = true }
+    m.activeLootRolls = { 21 }
+    m.GroupLootFrame1.rollID = 21
+    m.GroupLootFrame1:Show()
+    assertFalse(NS.RollPopup.Overlay(1):IsShown(), "off: the hook drew nothing")
+    -- red under: drop `refresh()` from modules/RollPopup.lua's NS.STAND_UP step, RP.Refresh and
+    -- RP.OnGearChanged together (the step and the stand-up's PendingChanged and GearChanged each
+    -- repaint; with none, the card waits for an OnShow an already-open popup never sends)
+    NS.addon:OnSlashCommand("enable")
+    assertTrue(NS.RollPopup.Overlay(1):IsShown(), "the stand-up marks the popup already open")
+    assertEqual(NS.RollPopup.Overlay(1).rollID, 21)
 end)
 
 test("disabled 7: a disabled profile loads stood down, with nothing registered", function()

@@ -21,7 +21,7 @@ assigned: an open group-loot roll from the loot history, and on master loot an i
 group's loot threshold awaiting the master looter (`modules/PendingML.lua`). A pending item has no
 looter, so it never enters the feed; it hands over to it when the drop resolves (below, *Rolls and
 master-loot pending*). The pipeline is the same on Retail and WoW Forever; where a stage differs per
-client, its section says so, and `ARCHITECTURE.md` → Per-client features lists every difference.
+client, its section says so, and `module-map.md` → Per-client features lists every difference.
 
 Modules talk over the `NS.MSG` catalog in `core/Bus.lua`, one sender per message; the UI only
 listens. Each stage is drawn in its own section below. The README's `## How the loot watching works`
@@ -222,7 +222,10 @@ Ask ───────────> WindowOwn.PressAction ─> NS.PressAsk(id
 Offer ─────────> WindowOwn.PressAction ─> OfferPanel.Toggle(id): the panel showing this drop closes,
                  else OfferPanel.Open(id) ─> WindowOwn.Reveal(id) (your own drop; feedback-21 H4)
 Post my tradeables ─> NS.PostTradeables() ─> MineCells.PostLines(your tradeable links)
-                 ─> NS.Asks.Request("announce", nil, "post:<n>:<i>", { text }) per line
+                 ─> NS.Asks.Request("announce", nil, "post:<n>:<i>", { text, pace = i > 1 }) per
+                    line: the first sent now, the rest queued and sent one C.MESSAGE_FLUSH_INTERVAL
+                    (1.5s) apart by the flush timer (DW-6); the first failure stops the post and is
+                    one chat line, `Not announced: <why>` (or `Posted n of m lines; …`)
 item button ───> hover: GameTooltip:SetHyperlink; shift-click: Compat.InsertChatLink;
                  ctrl-click: Compat.DressUpItem; a plain click expands the row
 row hover ─────> a cell, button or header: Window.AttachTooltip (body) ─> GameTooltip:Show() ─>
@@ -423,7 +426,7 @@ the step panel (DW-04: LibKa0s-Sim-1.0's; `/dw sim` and `/dw sim panel` open it,
                    (dragged: held for the session; Reset position: NS.Sim:ResetPanelPosition), and
                    nothing reaches SavedVariables; a pool that opens the window later re-places a
                    shown panel beside it (SimScenario's ready: NS.Sim:ShowPanel); standing down hides it
-                   ─> its OnShow / OnHide (hooked by modules/Sim.lua's ShowPanel wrap, R7-SIM) and the
+                   ─> its shown edge (the descriptor's panel.onShown, Sim minor 7, R7-SIM) and the
                    sim's listener re-read Master controls' Sim mode box (NS.IsSimMode: shown or running)
 the SIM title text, the footer's "Simulating: …" and the `sim` diagnostics section read NS.SimHost.Status,
                    NS.SimRoster.Get, NS.SimPool.Status and NS.SimScenario.Status
@@ -667,7 +670,8 @@ CHAT_MSG_LOOT (text, ..., guid) ─> LootParser.Parse   [Perf bucket `parse`]
     other: bonus, pushed, loot (each *_MULTIPLE first) ─> looter = Roster.Resolve(name),
                                                           else the name and the event's GUID
     no match, or a link that is not an item ─> ignored
-  ─> { looterName, looterGUID, link, qty, kind, isSelf } ─> every sink (the feed), pcall'd
+  ─> { looterName, looterGUID, link, qty, kind, isSelf } ─> every sink (the feed), NS.RunIsolated:
+     each isolated, the first raise re-raised once every sink ran (DW-2)
   ─> State.lootParser: hits, ignored, rejected, secret, the last loot seen
 ```
 
@@ -1043,7 +1047,7 @@ Trade's Yes or Likely in its green.
 ## Asking, offering and announcing (design spec §9.2-§9.3)
 
 ```
-a click (row button, Offer panel, DW-33) or auto-ask (DW-54)
+a click (row button, Offer panel, DW-33, or auto-ask's prompt, DW-54/DW-5)
   ─> Asks.Request(kind, target, dropID, opts)       Asks.Press: a queued ask is canceled instead
       ─> stoodDown: refused disabled
       ─> recipient: an announce is "group"; a test drop or test mode takes the name as given;
@@ -1051,6 +1055,7 @@ a click (row button, Offer panel, DW-33) or auto-ask (DW-54)
       ─> tokens from the drop: item, ilvl, slot, track, gain (the looter's, or the candidate's
          for an offer), mygain (yours); into an empty slot a gain is the words `an empty-slot upgrade`;
          opts.ctx laid over them, opts.text replaces the template
+      ─> a secret edited text or token value: refused secret (events-frames-taint-§11, DW-8)
       ─> Messaging.Request (pure): alreadyAsked / tooLong / badRequest, or queue, or send
          canSend = test or Restrictions.CanSendChat()
   queue ─> AskStateChanged(dropID, "queued", kind, target)
@@ -1060,6 +1065,9 @@ a click (row button, Offer panel, DW-33) or auto-ask (DW-54)
            test: NS.Print("Test mode, not sent: ...") instead
         ─> Messaging.MarkSent, "Whispered Name: [item]"      or Messaging.MarkFailed(reason)
         ─> AskStateChanged(dropID, "sent" | "failed", kind, target, reason)
+        a press that failed prints `Not sent: <Asks.FailureText(reason)>` (DW-1): noChannel
+        names the stored channel or says you are not in a group, noApi the client, any other
+        reason (a raw Lua error) `The game refused the message.`; the Retry tooltip says the same
 
 RestrictionChanged(reason, canSendChat = true) ─┐
 ENCOUNTER_END ─> Restrictions.Refresh ──────────┼─> Asks.Flush(trigger)
@@ -1160,7 +1168,12 @@ window repaint ─> Window.Refresh ─> WindowInsights refresh(pane): the cache 
                      ─> InsightsRows builders (cards, sections, PeriodText, the empty lines)
                      ─> InsightsSections.Layout ─> the Charts context (NS.Charts:New(content,
                           NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips
-HistoryChanged ─> WindowInsights' receiver ─> revision + 1 ─> Window.ScheduleRepaint
+HistoryChanged ─> WindowInsights' receiver ─> revision + 1, then
+                    on screen: (re)arm one C_Timer of C.INSIGHTS_SETTLE (1.5s, DW-4); while armed a
+                      pass whose key moved only by the revision keeps the last pass; its end
+                      ─> Window.ScheduleRepaint (one recompute per burst of recorded drops)
+                    off screen: Window.ScheduleRepaint (the show's pass recomputes at once)
+                  a hide and the stand-down drop the timer; a pick or Reset computes at once
 dropdown pick ─> WindowInsights.SetFilter: State.insightsFilters[key] = v (keep = key) ─> Window.OnFilterChanged
 Reset filters (the strip) ─> WindowInsights.ResetFilters: DEFAULTS ─> Window.OnFilterChanged
 the skin's OnLooksChanged ─> ctx:Reskin ─> onReskin ─> WindowInsights.MarkLayout ─> recompute (the Quality rows' colors) and the rows bound again
@@ -1243,7 +1256,10 @@ DropAdded(id) / DropUpdated(id) ─> AutoAsk.Consider: messages.autoAsk.enabled?
 ENCOUNTER_START ─> timers stopped        ENCOUNTER_END ─> every waiting ask due delay after now
 PLAYER_ENTERING_WORLD / ZONE_CHANGED_NEW_AREA, held, no Encounter restriction ─> as ENCOUNTER_END
 due ─> AutoAsk.Fire: checked again (on, in the feed, qualifying, never asked, not received, looter in
-       the group) ─> Asks.Request("ask", looter, id)   (guard, queue under a restriction, send, confirm)
+       the group) ─> Toast.Prompt(id): the drop's toast, sticky, `Auto-ask: click Ask to whisper`,
+       whatever toast.enabled and toast.minGain say; nothing is sent (DW-5, events-frames-taint-§11)
+the prompt's Ask (the player's click) ─> Toast.Ask ─> NS.PressAsk ─> Asks.Press   (guard, queue under
+       a restriction, send, confirm); sent ─> the prompt goes; its close mark declines it
 cancel: AskStateChanged(id, _, "ask") (you asked)   GROUP_ROSTER_UPDATE (looter left)
         HistoryChanged + received                    the row turned off
         the stand-down
@@ -1273,7 +1289,7 @@ how many handlers it called.
 |---|---|---|
 | `PLAYER_REGEN_DISABLED` | `DW.OnCombatStart`, then `DW.OnInspectCombatEvent`, then `DW.OnToastCombatStart` (through `DW:OnSharedFeatureEvent`) | ends test mode; re-runs the window's show decision; hands the combat edge to `modules/Restrictions.lua`; then parks the inspect queue (`modules/Inspect.lua`); then, unless `toast.inCombat`, holds the toast: the shell's `Hold` takes every toast on screen down and puts them back at the head of its queue, in order (`modules/Toast.lua`) |
 | `PLAYER_REGEN_ENABLED` | `DW.OnCombatEnd`, then `DW.OnVerdictEvent`, then `DW.OnCollectRegenEvent`, then `DW.OnInspectCombatEvent`, then `DW.OnToastCombatEnd` (the same) | re-runs the window's show decision; hands the combat edge to `modules/Restrictions.lua`; then the verdict engine arms the gear rebuild a bag event deferred in combat (`core/VerdictSetup.lua`, LibKa0s-Verdict-1.0's gear); then (since DW-CAT3) arms the collection re-read for the live collectibles still at `collectUnknown`, whose protected answer may read now (`modules/CollectFeed.lua`); then resumes the inspect queue (`modules/Inspect.lua`); then shows the toast combat held, the shell's `Release` (`modules/Toast.lua`) |
-| `ADDON_RESTRICTION_STATE_CHANGED` | `DW.OnRestrictionEvent` | records the type's state as a hint and re-reads the restrictions (`modules/Restrictions.lua`); sends `RestrictionChanged` on a change |
+| `ADDON_RESTRICTION_STATE_CHANGED` | `DW.OnRestrictionEvent` | records the type's state as a hint and re-reads the restrictions (`modules/Restrictions.lua`); sends `RestrictionChanged` on a change, which (since DW-14) also resumes an inspect queue the Combat type held parked past `PLAYER_REGEN_ENABLED` (`modules/Inspect.lua`) |
 | `PLAYER_ENTERING_WORLD` | `DW.OnSimWorldEvent`, then `DW.OnSessionWorldEvent`, then `DW.OnSituationEvent`, then `DW.OnInspectWorldEvent`, then `DW.OnPendingWorldEvent`, then `DW.OnPendingWhere`, then `DW.OnRetentionWorldEvent`, then `DW.OnRestoreWorldEvent`, then `DW.OnAutoAskWorldEvent` (through `DW:OnSharedFeatureEvent`) | ends a running simulation when the real client is now inside an instance or in a group (`modules/Sim.lua`, read past the seam); then (since DW-Q0) an initial login starts the session now, a reload keeps it (`modules/Session.lua`, `char.session.start`); then re-classifies the situation (`modules/Situations.lua`); sends `SituationChanged` on a change; then, inside an instance, arms the inspect warm-up (`modules/Inspect.lua`); then (since DW-FP14) rebuilds the open group-loot rolls from the client, every encounter's open drops and your open roll popups, never opening a drop twice (`modules/Pending.lua`, Forever port design §5.2); then (since DW-FP18) expires each pending master-loot item seen in another instance (`modules/PendingML.lua`); then (since DW-A5) the first one of the session arms the History's prune by age five seconds later on a cancelable timer the stand-down takes back (`modules/HistoryRetention.lua`); then (since DW-Q0) the first one of a load that says `isReloadingUi` rebuilds the Drops tab from this session's History entries (`modules/FeedRestore.lua`); then (since DW-62) ends auto-ask's encounter hold when no Encounter restriction is left in force, so a player who left mid-fight is not held for good, or, while it is still in force, lets its later lifting (`RestrictionChanged`) end the hold (`modules/AutoAsk.lua`) |
 | `ZONE_CHANGED_NEW_AREA` | `DW.OnSimWorldEvent`, then `DW.OnSituationEvent`, then `DW.OnAutoAskWorldEvent` (through `DW:OnSharedFeatureEvent`) | the simulation's automatic stop and the situation, as above; then auto-ask's encounter hold, as above |
 | `CHALLENGE_MODE_START` | `DW.OnSituationEvent`, then `DW.OnFeedRunStart`, then `DW.OnCompactRunStart` (through `DW:OnSharedFeatureEvent`) | Retail only (`clients = { "retail" }`, DW-FP09: WoW Forever has no keystones): the same (a keystone started); then opens the run's drop group (`modules/LootFeed.lua`); then (since DW-C0) clears compact mode's completed-key latch and its grace timer (`modules/WindowCompact.lua`) |

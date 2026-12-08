@@ -315,6 +315,22 @@ test("inspect: a foreign inspect re-queues the job in flight, free, and resets t
     assertEqual(#m.inspect.notified, 4, "the foreign call cost no attempt: a second send of A follows")
 end)
 
+-- red under: `notifying = false` left after the call, so a raise skips it and the hook goes deaf
+test("inspect: a NotifyInspect that raises re-raises, and a later foreign inspect still re-queues", function()
+    local NS, m, I = party()
+    local real = NS.Compat.NotifyInspect
+    NS.Compat.NotifyInspect = function() error("boom", 0) end
+    I.Request(A)
+    local ok, err = pcall(I.Pump)
+    NS.Compat.NotifyInspect = real
+    assertFalse(ok, "the raise is not swallowed")
+    assertTrue(tostring(err):find("boom", 1, true) ~= nil, "the raise's own text")
+    assertEqual(I.QueueState().inFlight, A)
+    m.NotifyInspect("target")          -- another addon, or the player
+    assertNil(I.QueueState().inFlight, "the hook still tells a foreign inspect from the broker's own")
+    assertEqual(I.QueueState().queued, 1, "the flight is re-queued")
+end)
+
 test("inspect: a foreign inspect after the data arrived lets the read finish, and clears nothing", function()
     local _, m, I = party()
     I.Request(A)
@@ -448,6 +464,28 @@ test("inspect: combat parks the queue, the job in flight still finishes, and its
     assertEqual(I.Get(B).status, "pending")
     m.advance(0)
     assertEqual(notifiedUnits(m), "party1,party2")
+end)
+
+-- red under: Inspect.lua registering no RESTRICTION_CHANGED receiver (the regen edge the only resume)
+test("inspect: a Combat restriction that outlives the regen edge resumes the queue when it lifts", function()
+    local _, m, I = party()
+    local RT, RS = m.Enum.AddOnRestrictionType, m.Enum.AddOnRestrictionState
+    I.Request(A); I.Request(B)
+    m.advance(0)
+    arrive(m, A); ready(m, A)
+    m.advance(0.15)
+    m.inCombat = true
+    m.__fire("ADDON_RESTRICTION_STATE_CHANGED", RT.Combat, RS.Active)
+    m.__fire("PLAYER_REGEN_DISABLED")
+    m.inCombat = false
+    m.__fire("PLAYER_REGEN_ENABLED")       -- the client reports the Combat type's lift late
+    m.advance(5)
+    assertEqual(notifiedUnits(m), "party1", "still parked: the Combat type holds inspect closed")
+    assertEqual(I.Get(B).status, "combatParked")
+    m.__fire("ADDON_RESTRICTION_STATE_CHANGED", RT.Combat, RS.Inactive)
+    assertEqual(I.Get(B).status, "pending", "the waiting job is re-labeled on the lift")
+    m.advance(0)
+    assertEqual(notifiedUnits(m), "party1,party2", "and the queue moves on")
 end)
 
 test("inspect: the queue waits while the inspect window is open", function()

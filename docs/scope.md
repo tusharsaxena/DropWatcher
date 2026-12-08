@@ -10,7 +10,7 @@ trade countdown and the group members each one would help (design spec §1, in
 
 It serves Retail and WoW Forever from one codebase (the Forever port,
 [`superpowers/specs/2026-11-13-drop-watcher-forever-port-design.md`](superpowers/specs/2026-11-13-drop-watcher-forever-port-design.md)):
-each client's own rules, a feature the other lacks absent there (`ARCHITECTURE.md` → Per-client
+each client's own rules, a feature the other lacks absent there (`module-map.md` → Per-client
 features), and everyone's loot rolls on both.
 
 It respects Midnight's addon restrictions: asks queue while chat sending is restricted, and every
@@ -98,7 +98,7 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   off-spec, the Encounter Journal pool and the trade countdown are Retail's alone.
 - **The extras.** The upgrade toast (with its own scale, and up to five stacked at once, three by
   default: DW-T2), on for a new profile since 2026-10-25, and
-  auto-ask, off by default.
+  auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
 - **The standard surfaces.** The settings pages (General, Drops, Comparison, Messages, Window,
   Alerts and Profiles; feedback-24, with Situations a Drops tab since item 020), the `/dw` command with the feature verbs of design spec §12.3, the launcher, the
   debug console and the diagnostics report, the performance harness and the stand-down latch.

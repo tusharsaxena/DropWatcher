@@ -131,7 +131,7 @@ local function drawList(ctx, scroll, tab)
     blurb:SetFullWidth(true)
     blurb:SetText(tab.desc)
     scroll:AddChild(blurb)
-    h.AddSpacer(scroll, 6)
+    h.AddSpacer(scroll, h.ROW_VSPACER)   -- the row gap, where a copied 6 stood (LibKa0s#127)
     h.IdList(ctx, {
         kind = "item", columns = 2, removeStyle = "icon",
         label = L["Add an item by ID, link or name"],

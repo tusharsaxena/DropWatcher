@@ -59,6 +59,11 @@ local _, NS = ...
 -- builder answers false). The two rows' reactions apply a change live (ApplyStack, the shell's
 -- SetStack): a smaller stack sends its last toasts back to the head of the queue.
 --
+-- AUTO-ASK'S PROMPT (DW-5). Auto-ask never sends on its own (events-frames-taint-§11): when its ask
+-- comes due it calls Toast.Prompt, which queues the drop's toast sticky, titled `Auto-ask: click Ask
+-- to whisper`, whatever `toast.enabled` and `toast.minGain` say. The player's click on its Ask is
+-- the send; once that ask is sent the prompt goes, and its close mark declines it.
+--
 -- IT FOLLOWS ITS DROP AND ITS SWITCH. A drop that leaves the feed (a Clear or the cap's trim: the
 -- feed's removal sink, Prune) takes its toast and its place in the queue with it (the shell's
 -- Remove), and an Ask on a drop already gone only takes the toast down. Turning `toast.enabled` off
@@ -256,6 +261,7 @@ end
 -- ── the edge's state ────────────────────────────────────────────────────────────────────────
 
 local toasted = {}     -- drop ids already queued or shown this session: each toasts once
+local prompts = {}     -- drop ids queued as auto-ask's one-click prompt (Toast.Prompt, DW-5)
 local toast            -- the shell's instance (NS.NewToast, core/ToastSetup.lua), made below
 
 local function setting(key) return NS.Setting("toast." .. key) end
@@ -483,6 +489,7 @@ end
 local function paint(f, rec)
     local t = Toast.Compose(rec, gearOf(rec))
     paintRows(f, t)
+    if prompts[rec.id] then f.title:SetText(L["Auto-ask: click Ask to whisper"]) end
     f.tipLines = t.tip
     NS.WindowGroup.SetItem(f.icon, t.link, NS.WindowGroup.Where(rec))
     f.icon.dropId = nil
@@ -490,10 +497,11 @@ local function paint(f, rec)
     if f.testStrip then f.testStrip:SetShown(rec.test == true) end
 end
 
--- Still worth showing when its turn comes: in the feed, qualifying, and not asked for yet.
+-- Still worth showing when its turn comes: in the feed, qualifying (an auto-ask prompt passed
+-- auto-ask's own test, so the toast's least gain does not apply), and not asked for yet.
 local function wanted(id)
     local rec = NS.LootFeed.Get(id)
-    if not rec or not Toast.Qualifies(rec, setting("minGain")) then return nil end
+    if not rec or not (prompts[id] or Toast.Qualifies(rec, setting("minGain"))) then return nil end
     local s = askState(rec)
     if s == "sent" or s == "queued" then return nil end
     return rec
@@ -591,6 +599,28 @@ function Toast.Consider(id)
     return true
 end
 
+--- Auto-ask's one-click prompt (DW-5; events-frames-taint-§11: an opt-in automatic send is not a
+--- player's act): drop `id`'s toast, sticky, its title `Auto-ask: click Ask to whisper`, whatever
+--- `toast.enabled` and `toast.minGain` say (auto-ask's own test passed when it came due). Nothing is
+--- sent: its Ask is the toast's own, the click the player's. A toast of the drop already up or
+--- waiting is replaced. The combat hold applies, as to any toast. Answers true when queued.
+--- @param id any the drop's id
+--- @return boolean
+function Toast.Prompt(id)
+    if not NS.LootFeed.Get(id) then return false end
+    prompts[id], toasted[id] = true, true
+    toast:Remove(id)
+    syncHold()
+    NS.Debug(TAG, "toast queued: auto-ask prompt for drop %s", tostring(id))
+    toast:Show(id, { key = id, sticky = true })
+    return true
+end
+
+--- Whether drop `id`'s toast is auto-ask's prompt (Toast.Prompt). For the suites and the frame.
+--- @param id any
+--- @return boolean
+function Toast.IsPrompt(id) return prompts[id] == true end
+
 --- Take drop `id`'s toast off screen (with no id, the first one on screen); the rest close the gap
 --- and the next one waiting shows.
 --- @param id number|nil
@@ -613,7 +643,11 @@ function Toast.Ask(id)
     if id == nil then id = (toast:Current()) end
     if not frameOf(id) then return end
     if not NS.LootFeed.Get(id) then return Toast.Dismiss(id) end
-    NS.PressAsk(id)
+    local state = NS.PressAsk(id)
+    if prompts[id] and state == "sent" then   -- a prompt answered: it goes, the chat line confirms
+        prompts[id] = nil
+        return Toast.Dismiss(id)
+    end
     local rec, f = NS.LootFeed.Get(id), frameOf(id)
     if rec and f then paintAsk(f, rec) end
 end
@@ -628,6 +662,11 @@ local function repaintAsk(id)
 end
 
 local function onUpdated(id)
+    local rec = prompts[id] and frameOf(id) and NS.LootFeed.Get(id)
+    if rec and askState(rec) == "sent" then   -- a queued prompt's ask went out (the flush): it goes
+        prompts[id] = nil
+        return Toast.Dismiss(id)
+    end
     repaintAsk(id)
     Toast.Consider(id)
 end
@@ -750,15 +789,23 @@ end
 --- Forget the saved position: the toast goes back under the top of the screen.
 function Toast.ResetPosition() toast:ResetPosition() end
 
+local function promptIds()
+    local out = {}
+    for id in pairs(prompts) do out[#out + 1] = id end
+    table.sort(out, function(a, b) return tostring(a) < tostring(b) end)
+    return out
+end
+
 --- The toast's state, for the diagnostics report and the suites: { built, shown, dropId (the first
 --- on screen's), waiting, queue (the waiting drop ids, oldest first), visible (the drop ids on
---- screen, first first), stack, grow (in force), held, point }.
+--- screen, first first), stack, grow (in force), held, point, prompts (the drop ids queued as auto-ask
+--- prompts this session and not yet answered by a sent ask, DW-5) }.
 --- @return table
 function Toast.Stats()
     local s = toast:Stats()
     return { built = s.built, shown = s.shown, dropId = s.key, waiting = s.waiting, queue = s.keys or {},
         visible = s.visibleKeys or (s.key and { s.key } or {}), stack = s.stack or 1, grow = s.grow or "DOWN",
-        held = s.held, point = store().point }
+        held = s.held, point = store().point, prompts = promptIds() }
 end
 
 --- The first toast's frame (or the first built with none on screen), or nil before the first toast;
@@ -801,7 +848,7 @@ listen()
 -- The stand-down: the shell's Clear (nothing on screen, nothing waiting, no hold), and every drop
 -- may toast again after the stand-up.
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
-    toasted = {}
+    toasted, prompts = {}, {}
     toast:Clear()
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end

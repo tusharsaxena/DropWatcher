@@ -97,7 +97,13 @@ hold every stood-down refusal to `NS.StoodDownRefusal()`: the capture line under
 alone, the one refusal line, unwrapped, while disabled; review F01/F10, DW-P16. Case 3 is step 6: it
 fires every event in `NS.FeatureEventNames()` through the kit's `__fireUnconditional` and asserts
 each returned count is at least 1, so a fire that reaches no handler fails rather than passing on
-silence. Cases 4 and 5 are step 7 over every verb in `NS.COMMANDS` and the bare command, case 8 is
+silence; it then fires the one-way registrations a stand-down cannot take back, the
+`NotifyInspect` hook alone through the kit's hook record (kit 72's `m.__fireHooks`, which
+`tests/wow_mock.lua`'s calling-through `hooksecurefunc` feeds; DW-18) and a roll popup's `OnShow` /
+`OnHide` with a roll open (the popup is the mock's plain stand-in, so its own `Show` / `Hide` run
+its hooks), and holds them to no
+write, print, shown frame, timer or inspect stamp, and case 6b holds the stand-up to marking a popup
+that opened while the addon was off (DW-7). Cases 4 and 5 are step 7 over every verb in `NS.COMMANDS` and the bare command, case 8 is
 step 8 over both launcher buttons and the Show window key binding's press (one refusal line, no
 toggle, no write; case 9 holds the press to the capture line under the perf hold alone), and case 11
 is step 10 through `Kit.assertLatchHoldOrder`; review F04 F05 F18, DW-P25). The addon's own:
@@ -352,7 +358,9 @@ host handlers and toned by whose move it is (Offer cyan, Offered yellow, Retry a
 member it is no upgrade or equal for showing the gray `No action` with its reason (feedback-11 spec
 §1), the Edit message box, closing, the Offer button's toggle from a row, a compact card and the
 detail card (feedback-21 H4), its body tooltips beside the window group and its footer's and the
-Edit box's attached above (AD-92-DW); then the host handlers Post my tradeables, Offer and Announce),
+Edit box's attached above (AD-92-DW); then the host handlers Post my tradeables (its lines paced, the
+first at once and one each 1.5 seconds, none after a stand-down, a mismatched stored channel said once:
+DW-6), Offer and Announce),
 `test_row_tooltip` (the seam onto LibKa0s-Tooltip-1.0, AD-92-DW, on the kit's fake screen,
 `tests/_kit/mock_screen.lua`: the body rule's TOPLEFT 2 px past the window group's right edge, else
 its TOPRIGHT past the left edge, level with the row's top, at each frame's scale, the row a cell
@@ -465,7 +473,10 @@ watch hiding gear and winning an overlap, Always watch showing an item of no kin
 `unknown`, passing a kind turned off and the quality gate, never the situation gate),
 `test_item_lists_panel` (Drops › Item lists: the tab after Items, its secondary strip and healed
 pointer, the IdList's entries, candidates and writes, a refusal raised, and the page's Defaults
-keeping both lists), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
+keeping both lists), `test_flush_notes` (LibKa0s#127: no note on Messages › Templates sits
+flush on its control, through the kit's `T.flushNotes` asked with the build's own spacer record, and
+the Columns note, the Item lists description and the situation table each take `ROW_VSPACER`,
+where a copied 6, 6 and 4 stood), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
 template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),
@@ -501,7 +512,10 @@ single and multiple, bonus roll and pushed; same-realm, cross-realm, hyperlinked
 unknown looters; the upgrade and crafting echoes rejected; non-receipt lines and non-item links
 ignored; secret text, a secret GUID and secret, empty or absent globals; globals rewritten at
 runtime and rebuilt; a deDE client and positional arguments; the event's sinks, counters and twelfth
-argument; and the stand-down), `test_inspect` (the inspect broker on the mock's clock,
+argument, a failing sink's raise surfacing after the later sinks ran (DW-2); and the stand-down),
+`test_run_isolated` (`NS.RunIsolated`, DW-2 and DW-3: every handler runs and the first error is
+raised after; the roster's change sinks and the feed's removal sinks; a raising first stand-down or
+stand-up step leaving every later step run), `test_inspect` (the inspect broker on the mock's clock,
 `advance(seconds)`: one inspect in flight, the 2s spacing, the priority order and a raised job, the
 ready timeout and its one retry, the range and identity waits, `CanInspect` false and an offline
 member, incomplete and nameless links retried and kept, the tooltip level, the fast path and its
@@ -621,7 +635,9 @@ template expanded from the drop's tokens and one confirmation line; an empty slo
 empty-slot upgrade`, never the item level, its `+` dropped; the one-ask guard and `messages.oneAsk`;
 an edited text over 255 bytes; a stranger, yourself, an offline member and a missing or secret
 target refused; an offer to a candidate; a raising sender failed with its message and retried, a
-secret error, no sender, the deprecated global fallback; the announce channel (a stored Party, Raid
+secret error, no sender, the deprecated global fallback; a failure's words (`FailureText`, the
+pressing button's one `Not sent:` line naming a mismatched stored channel, a raw error never in
+chat; DW-1); the announce channel (a stored Party, Raid
 or Instance channel refused `noChannel` outside that kind of group, and retryable; Post my
 tradeables the same; DW-P17); queueing under a restriction and the flush on the lift,
 `ENCOUNTER_END` and `CHALLENGE_MODE_COMPLETED`, one send every 1.5 seconds first in first out,
@@ -672,7 +688,9 @@ by side and stacked in compact, the hover numbers, a second pass building no new
 state hiding every section, a skin switch re-laying them out) and `test_window_insights` (the tab in
 the window, DW-N2 to DW-N4: the `ownBar` plumbing that hides the shared bar and the footer's Sort
 and moves the mode strips; the seven dropdowns, a pick and Reset; the cache, where an unrelated
-repaint computes nothing, HistoryChanged and test mode off recompute, a resize lays out alone, a
+repaint computes nothing, HistoryChanged and test mode off recompute, a HistoryChanged burst on
+screen settling into one recompute 1.5s after the last, a pick at once and a hide dropping the
+settle (DW-4), a resize lays out alone, a
 hidden window computes nothing (combat start ending test mode) and the show draws it afresh, and a
 skin switch recomputes the Quality rows' colors; the period strip and the retention; test mode
 filling every card and section; the degraded loads without Charts and without Widgets; compact's
@@ -722,7 +740,9 @@ them all again, and `Hold(true)` keeping the stack up; the two rows applied live
 profile switch's incoming stack; `Prune`, Ask and the Ask repaint acting on a toast below the first;
 the skin repaint of every toast on screen; test mode's placeholders stacking; the diagnostics' stack
 lines), `test_auto_ask` (auto-ask: the pure `DueAt` and the delay's clamp; then the edge: off by
-default, a qualifying drop whispered after the delay once with the ask template, the delay and least
+default, a qualifying drop prompted for after the delay (the drop's toast, sticky, even with the
+toast off) and whispered once with the ask template only on the click, the close mark declining it
+(DW-5), the delay and least
 gain read from the rows, an upgrade into an empty slot asked for whatever the least gain, a
 sidegrade, your own drop or an unknown trade left alone and a later `likely` scheduled, held through
 an encounter and due after its end, a loading screen or a new zone ending a hold with no Encounter

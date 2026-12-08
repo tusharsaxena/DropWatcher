@@ -251,9 +251,10 @@ test("cells: Ask moves Ask -> Queued -> Asked, with Retry on a failure", functio
         .. " | Click to cancel it.")
     local sent = W.Ask(drop(), "sent")
     assertEqual(sent.text, "Asked"); assertEqual(sent.icon, "confirm"); assertFalse(sent.enabled)
-    local failed = W.Ask(drop(), "failed", "throttled")
+    local failed = W.Ask(drop(), "failed", "Interface/AddOns/X/x.lua:9: boom")
     assertEqual(failed.text, "Retry"); assertEqual(failed.icon, "reset")
-    assertEqual(P(failed.tip[3]), "• Not sent: throttled")
+    assertEqual(P(failed.tip[3]), "• Not sent: The game refused the message.", "a raw error is worded (DW-1)")
+    assertEqual(P(W.Ask(drop(), "failed", "noApi").tip[3]), "• Not sent: This client cannot send chat.")
 end)
 
 test("cells: no Ask is offered on your own drop, an untradeable one or one that is no use to you", function()

@@ -38,7 +38,7 @@ Drop Watcher serves Retail and WoW Forever (clients-§4 to §6).
 4. Add a per-client case: present where declared, absent where not, picking the expectation with
    `NS.Compat.ClientKey()`; a Retail-only feature's own cases take `T.RETAIL_ONLY`, and a case that
    mixes it with something both clients share is split so the shared half runs on both.
-5. Add its rows to `ARCHITECTURE.md` → Per-client features (`retail`, `forever` or `both`, and the
+5. Add its rows to `module-map.md` → Per-client features (`retail`, `forever` or `both`, and the
    file that gates it), and its checks to `smoke-tests.md` naming their client.
 
 ## Add a slash verb

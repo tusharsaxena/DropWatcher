@@ -1,9 +1,9 @@
 -- tests/test_auto_ask.lua — modules/AutoAsk.lua, auto-ask (design spec §9.4): the pure timing, then
--- the edge on the bus: off by default, a qualifying drop asked `delay` seconds after the later of
--- the drop and ENCOUNTER_END (held while an encounter is in progress), each drop once, only drops
--- from after it was turned on, the cancel rules (a manual ask, the looter leaving, the item
--- received, turned off, the stand-down), the one-time notice, test mode routed
--- to print, and the diagnostics line.
+-- the edge on the bus: off by default, a qualifying drop prompted for `delay` seconds after the later
+-- of the drop and ENCOUNTER_END (held while an encounter is in progress) and whispered only on the
+-- player's click on the prompt (DW-5), each drop once, only drops from after it was turned on, the
+-- cancel rules (a manual ask, the looter leaving, the item received, turned off, the stand-down),
+-- the one-time notice, test mode routed to print, and the diagnostics line.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -61,7 +61,21 @@ end
 
 local function added(NS, id) NS.addon:SendMessage(NS.MSG.DROP_ADDED, id) end
 
-local function whispers(m)
+-- Auto-ask's prompts on screen (DW-5): the drop ids whose toast is its one-click prompt.
+local function promptsShown(NS)
+    local out = {}
+    for _, id in ipairs(NS.Toast.Stats().visible) do
+        if NS.Toast.IsPrompt(id) then out[#out + 1] = id end
+    end
+    return out
+end
+
+-- The whispers sent; with `NS`, after the player clicks the Ask of every auto-ask prompt on screen
+-- (auto-ask itself never sends: DW-5).
+local function whispers(m, NS)
+    if NS then
+        for _, id in ipairs(promptsShown(NS)) do NS.Toast.Ask(id) end
+    end
     local n = 0
     for _, s in ipairs(m.chatSent) do
         if s.chatType == "WHISPER" then n = n + 1 end
@@ -82,24 +96,45 @@ test("auto-ask edge: off by default; a qualifying drop is never asked for", func
     assertEqual(NS.Setting("messages.autoAsk.enabled"), false)
     make(); added(NS, 1)
     m.advance(60)
-    assertEqual(whispers(m), 0); assertEqual(NS.AutoAsk.Stats().scheduled, 0)
+    assertEqual(whispers(m, NS), 0); assertEqual(NS.AutoAsk.Stats().scheduled, 0)
 end)
 
-test("auto-ask edge: a qualifying drop is whispered for after the delay, once, with the ask template", function()
+test("auto-ask edge: a qualifying drop is prompted for after the delay; only the click whispers, once (DW-5)", function()
     local NS, m, make = party()
     make(); added(NS, 1)
     assertEqual(NS.AutoAsk.Stats().waiting, 1)
     m.advance(9.9)
-    assertEqual(whispers(m), 0, "not before the delay")
+    assertEqual(#promptsShown(NS), 0, "not before the delay")
     m.advance(0.2)
-    assertEqual(whispers(m), 1)
+    -- red under: AA.Fire calling NS.Asks.Request (a whisper with no click; events-frames-taint-§11)
+    assertEqual(#promptsShown(NS), 1, "the drop's toast, as auto-ask's prompt")
+    assertEqual(whispers(m), 0, "nothing is sent until the player clicks")
+    assertEqual(NS.Toast.Frame(1).title:GetText(), "Auto-ask: click Ask to whisper")
+    m.advance(60)
+    assertEqual(#promptsShown(NS), 1, "the prompt is sticky: it waits for the click")
+    assertEqual(whispers(m), 0)
+    NS.Toast.Ask(1)
+    assertEqual(whispers(m), 1, "the click whispers")
     assertTrue(m.chatSent[1].text:find("could I have it", 1, true) ~= nil, m.chatSent[1].text)
     assertEqual(NS.Asks.StateOf("ask", "Brakk", 1), "sent")
+    assertEqual(#promptsShown(NS), 0, "an answered prompt goes")
     NS.addon:SendMessage(NS.MSG.DROP_UPDATED, 1, "inspect")
     m.advance(60)
-    assertEqual(whispers(m), 1, "each drop once")
+    assertEqual(whispers(m, NS), 1, "each drop once")
     local st = NS.AutoAsk.Stats()
-    assertEqual(st.scheduled, 1); assertEqual(st.sent, 1); assertEqual(st.waiting, 0)
+    assertEqual(st.scheduled, 1); assertEqual(st.prompted, 1); assertEqual(st.waiting, 0)
+end)
+
+test("auto-ask edge: a prompt shows with the toast turned off, and its close mark declines it (DW-5)", function()
+    local NS, m, make = party()
+    assertTrue(NS.SchemaRuntime.Set("toast.enabled", false))
+    make(); added(NS, 1)
+    assertEqual(#NS.Toast.Stats().visible, 0, "no upgrade toast with the toast off")
+    m.advance(10.1)
+    assertEqual(#promptsShown(NS), 1, "auto-ask's prompt is its own")
+    NS.Toast.Dismiss(1)
+    m.advance(60)
+    assertEqual(#promptsShown(NS), 0); assertEqual(whispers(m), 0, "declined: nothing is sent")
 end)
 
 test("auto-ask edge: the delay and the least gain are the settings'", function()
@@ -110,7 +145,7 @@ test("auto-ask edge: the delay and the least gain are the settings'", function()
     assertEqual(NS.AutoAsk.Stats().waiting, 0, "+12 is under 15")
     make({ id = 2, me = { verdict = "upgrade", ilvlDelta = 15 } }); added(NS, 2)
     m.advance(3)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: an upgrade into an empty slot is asked for, whatever the least gain (DW-62)", function()
@@ -119,7 +154,7 @@ test("auto-ask edge: an upgrade into an empty slot is asked for, whatever the le
     make({ me = { verdict = "upgrade", reasons = { { key = "emptySlot" } } } }); added(NS, 1)
     assertEqual(NS.AutoAsk.Stats().waiting, 1)
     m.advance(10)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: a sidegrade, your own drop or an unknown trade is not asked for; a later likely is", function()
@@ -132,7 +167,7 @@ test("auto-ask edge: a sidegrade, your own drop or an unknown trade is not asked
     NS.addon:SendMessage(NS.MSG.DROP_UPDATED, 3, "inspect")
     assertEqual(NS.AutoAsk.Stats().waiting, 1)
     m.advance(10)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: held while an encounter is in progress, then due the delay after its end", function()
@@ -141,12 +176,12 @@ test("auto-ask edge: held while an encounter is in progress, then due the delay 
     make(); added(NS, 1)
     assertTrue(NS.AutoAsk.Stats().inEncounter)
     m.advance(60)
-    assertEqual(whispers(m), 0, "held through the fight")
+    assertEqual(whispers(m, NS), 0, "held through the fight")
     m.__fire("ENCOUNTER_END", 2902, "Boss", 16, 20, 1)
     m.advance(9.9)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
     m.advance(0.2)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: a loading screen out of an encounter lets the held asks go (DW-62)", function()
@@ -165,9 +200,9 @@ test("auto-ask edge: a loading screen out of an encounter lets the held asks go 
     m.__fire("PLAYER_ENTERING_WORLD", false, false)
     assertFalse(NS.AutoAsk.Stats().inEncounter, "the encounter is over for us")
     m.advance(9.9)
-    assertEqual(whispers(m), 0, "due the delay after the loading screen")
+    assertEqual(whispers(m, NS), 0, "due the delay after the loading screen")
     m.advance(0.2)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: the restriction lifting after the loading screen ends the hold (M6 review)", function()
@@ -186,7 +221,7 @@ test("auto-ask edge: the restriction lifting after the loading screen ends the h
     m.__fire("ADDON_RESTRICTION_STATE_CHANGED", RT.Encounter, RS.Inactive)
     assertFalse(NS.AutoAsk.Stats().inEncounter, "the lifting ends the hold")
     m.advance(10.1)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: a restriction change with no world event never ends a held encounter", function()
@@ -200,7 +235,7 @@ test("auto-ask edge: a restriction change with no world event never ends a held 
     m.__fire("ADDON_RESTRICTION_STATE_CHANGED", RT.Encounter, RS.Inactive)
     assertTrue(NS.AutoAsk.Stats().inEncounter, "only ENCOUNTER_END or a world event ends it")
     m.advance(60)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
 end)
 
 test("auto-ask edge: a zone change with no encounter restriction ends a held encounter too", function()
@@ -210,7 +245,7 @@ test("auto-ask edge: a zone change with no encounter restriction ends a held enc
     m.__fire("ZONE_CHANGED_NEW_AREA")
     assertFalse(NS.AutoAsk.Stats().inEncounter)
     m.advance(10.1)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
     m.__fire("PLAYER_ENTERING_WORLD", false, true)
     assertFalse(NS.AutoAsk.Stats().inEncounter, "no encounter: nothing to end")
 end)
@@ -222,19 +257,19 @@ test("auto-ask edge: an encounter that ends after the drop pushes the ask back",
     m.__fire("ENCOUNTER_START", 2902, "Boss", 16, 20)
     m.__fire("ENCOUNTER_END", 2902, "Boss", 16, 20, 1)
     m.advance(9.9)
-    assertEqual(whispers(m), 0, "10s from the end, not from the drop")
+    assertEqual(whispers(m, NS), 0, "10s from the end, not from the drop")
     m.advance(0.2)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: asking yourself cancels it", function()
     local NS, m, make = party()
     make(); added(NS, 1)
     NS.PressAsk(1)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
     assertEqual(NS.AutoAsk.Stats().waiting, 0)
     m.advance(60)
-    assertEqual(whispers(m), 1, "no second ask")
+    assertEqual(whispers(m, NS), 1, "no second ask")
 end)
 
 test("auto-ask edge: the looter leaving the group cancels it", function()
@@ -244,7 +279,7 @@ test("auto-ask edge: the looter leaving the group cancels it", function()
     m.__fire("GROUP_ROSTER_UPDATE")
     assertEqual(NS.AutoAsk.Stats().waiting, 0); assertEqual(NS.AutoAsk.Stats().canceled, 1)
     m.advance(60)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
 end)
 
 test("auto-ask edge: receiving the item cancels it", function()
@@ -254,7 +289,7 @@ test("auto-ask edge: receiving the item cancels it", function()
     NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
     assertEqual(NS.AutoAsk.Stats().waiting, 0)
     m.advance(60)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
 end)
 
 test("auto-ask edge: a drop gone from the feed, or no longer qualifying, is dropped when due", function()
@@ -264,7 +299,7 @@ test("auto-ask edge: a drop gone from the feed, or no longer qualifying, is drop
     byId[1] = nil
     byId[2].trade = { state = "no" }
     m.advance(10)
-    assertEqual(whispers(m), 0); assertEqual(NS.AutoAsk.Stats().canceled, 2)
+    assertEqual(whispers(m, NS), 0); assertEqual(NS.AutoAsk.Stats().canceled, 2)
 end)
 
 test("auto-ask edge: turning it off cancels the waiting asks; turned on, older drops do not count", function()
@@ -280,7 +315,7 @@ test("auto-ask edge: turning it off cancels the waiting asks; turned on, older d
     make({ id = 3, at = m.GetTime() }); added(NS, 3)
     assertEqual(NS.AutoAsk.Stats().waiting, 1)
     m.advance(60)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 -- A profile `name` saved with auto-ask `on`, then switched to (no row reaction runs).
@@ -307,7 +342,7 @@ test("auto-ask edge: a profile switch that turns it on never asks for the drops 
     assertEqual(NS.AutoAsk.Stats().waiting, 1, "a drop after it counts")
     assertEqual(printed(m, "Auto-ask is on: "), 0, "the notice is the row's alone")
     m.advance(60)
-    assertEqual(whispers(m), 1)
+    assertEqual(whispers(m, NS), 1)
 end)
 
 test("auto-ask edge: a profile switch that turns it off cancels the waiting asks", function()
@@ -317,7 +352,7 @@ test("auto-ask edge: a profile switch that turns it off cancels the waiting asks
     switchProfile(NS, "AutoOff", false)
     assertEqual(NS.AutoAsk.Stats().waiting, 0)
     m.advance(60)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
 end)
 
 test("auto-ask edge: the first time it is turned on, a one-time notice explains it", function()
@@ -340,16 +375,19 @@ test("auto-ask edge: the stand-down cancels every waiting ask", function()
     assertEqual(NS.AutoAsk.Stats().waiting, 0)
     assertTrue(NS.SchemaRuntime.Set("enabled", true))
     m.advance(60)
-    assertEqual(whispers(m), 0)
+    assertEqual(whispers(m, NS), 0)
 end)
 
-test("auto-ask edge: in test mode a placeholder's ask is printed, never sent", function()
+test("auto-ask edge: in test mode a placeholder's prompt prints its ask on the click, never sends", function()
     local NS, m = T.enableAddon()
     assertTrue(NS.SchemaRuntime.Set("messages.autoAsk.enabled", true))
     m.seedGearJournal()
     NS.SetTestMode(true)
     assertTrue(NS.AutoAsk.Stats().waiting >= 1, "the +19 crown qualifies")
     m.advance(10)
+    assertTrue(#promptsShown(NS) >= 1, "prompted")
+    assertEqual(printed(m, "Test mode, not sent: "), 0, "nothing until the click")
+    whispers(m, NS)
     assertEqual(#m.chatSent, 0)
     assertTrue(printed(m, "Test mode, not sent: ") >= 1)
 end)
@@ -362,5 +400,5 @@ test("auto-ask: the diagnostics' messaging section reports auto-ask", function()
     local text = table.concat(NS.DebugLog.buffer, "\n")
     assertTrue(text:find("auto-ask: enabled=true delay=10 minGain=5 waiting=1 nextDue=10 inEncounter=false", 1, true)
         ~= nil, text)
-    assertTrue(text:find("auto-ask: scheduled=1 sent=0 canceled=0", 1, true) ~= nil)
+    assertTrue(text:find("auto-ask: scheduled=1 prompted=0 canceled=0", 1, true) ~= nil)
 end)
