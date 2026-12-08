@@ -126,18 +126,21 @@ test("mine cells: Offer and Announce follow the ask's lifecycle; the Trade butto
     local M = MC()
     local want = { ready = "Offer", queued = "Queued", sent = "Offered", failed = "Retry" }
     for state, text in pairs(want) do
-        local b = M.OfferButton(state, "throttled", "Seta")
+        local b = M.OfferButton(state, "error", "Seta")
         assertEqual(b.text, text, state); assertTrue(#b.tip >= 2, state)
     end
     assertFalse(M.OfferButton("sent", nil, "Seta").enabled)
     assertEqual(M.OfferButton("queued", nil, "Seta").icon, "ph:hourglass")
-    assertEqual(T.tipPlainJoined(M.OfferButton("failed", "throttled", "Seta").tip),
-        "Retry | • To: Seta | • Not sent: throttled | Click to try again.")
+    assertEqual(T.tipPlainJoined(M.OfferButton("failed", "Interface/AddOns/X/x.lua:9: boom", "Seta").tip),
+        "Retry | • To: Seta | • Not sent: The game refused the message. | Click to try again.",
+        "a raw error is worded, never shown (DW-1)")
+    assertEqual(T.tipPlainJoined(M.AnnounceButton("failed", "noChannel").tip),
+        "Retry | • Not sent: You are not in a group, so there is no channel to post in. | Click to try again.")
     assertEqual(M.AnnounceButton("sent").text, "Announced")
     assertEqual(M.AnnounceButton(nil).text, "Announce")
     assertEqual(M.OfferButton("ready", nil, "Seta").kind, "offer", "Offer is cyan (feedback-6 spec §2)")
     assertEqual(M.OfferButton("sent", nil, "Seta").kind, "offer")
-    assertTrue(M.OfferButton("failed", "throttled", "Seta").kind == nil, "Retry stays red")
+    assertTrue(M.OfferButton("failed", "error", "Seta").kind == nil, "Retry stays red")
     assertTrue(M.AnnounceButton(nil).kind == nil, "Announce is unchanged")
     assertTrue(M.TradeButton == nil, "the Offer panel's Trade button went with feedback-7 spec §0")
 end)

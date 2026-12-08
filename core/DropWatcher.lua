@@ -329,6 +329,12 @@ local function unworded(reason)
     return NS.L["It could not be sent."]
 end
 
+-- A press whose send failed (NS.Asks.Request's `failed`): one chat line in words (DW-1), through
+-- NS.Asks.FailureText, so a raw reason key or Lua error never reaches chat.
+local function sayFailed(reason)
+    NS.Print(NS.L["Not sent: %s"]:format(NS.Asks.FailureText(reason)))
+end
+
 --- The name an ask for `drop` is filed under (NS.Asks.Request's and StateOf's `target`): the
 --- looter's name, else their GUID; nil for your own drop or a looter with neither.
 --- @param drop table a feed record
@@ -379,6 +385,8 @@ function NS.PressAsk(dropID, opts)
         local why = ASK_REFUSAL[reason]
         why = why and why:format(target or "?") or unworded(reason)
         NS.Print(L["Not asked: %s"]:format(why))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -439,6 +447,8 @@ function NS.PressAskML(pendingID, opts)
         local why = ASK_ML_REFUSAL[reason] or ASK_REFUSAL[reason]
         why = why and why:format(target or "?") or unworded(reason)
         NS.Print(NS.L["Not asked: %s"]:format(why))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -500,15 +510,14 @@ function NS.TradeWithLooter(dropID)
     return ok, reason
 end
 
--- Why an offer or an announce was not sent, in words (modules/Asks.lua's refusal reasons).
+-- Why an offer or an announce was refused, in words (modules/Asks.lua's refusal reasons; a failed
+-- send is NS.Asks.FailureText's, DW-1).
 -- `alone` is this file's own (DW-07): no other player is in your group to take the drop.
 local ALONE = NS.L["There is no other player in your group."]
 local SEND_REFUSAL = {
     offer = { alreadyAsked = NS.L["You already offered it to %s."], self = NS.L["You cannot offer it to yourself."],
         noTarget = NS.L["That member is not known."], alone = ALONE },
-    announce = { alreadyAsked = NS.L["You already announced it."], noDrop = NS.L["That drop is gone."], alone = ALONE,
-        noChannel = NS.L["You are not in a group, so there is no channel to post in."],
-        noApi = NS.L["This client cannot send chat."] },
+    announce = { alreadyAsked = NS.L["You already announced it."], noDrop = NS.L["That drop is gone."], alone = ALONE },
 }
 
 local function sendRefusal(kind, reason, who)
@@ -549,6 +558,8 @@ function NS.PressOffer(dropID, target, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         NS.Print(NS.L["Not offered: %s"]:format(sendRefusal("offer", reason, target)))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -580,6 +591,8 @@ function NS.PressAnnounce(dropID, opts)
         NS.Print(stoodDown)
     elseif state == "refused" then
         NS.Print(NS.L["Not announced: %s"]:format(sendRefusal("announce", reason)))
+    elseif state == "failed" then
+        sayFailed(reason)
     end
     return state, reason
 end
@@ -619,6 +632,8 @@ function NS.PostTradeables()
         local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i), { text = text })
         if state == "sent" or state == "queued" then
             posted = posted + 1
+        elseif state == "failed" then
+            NS.Print(L["Not announced: %s"]:format(NS.Asks.FailureText(reason)))
         else
             NS.Print(L["Not announced: %s"]:format(sendRefusal("announce", reason)))
         end

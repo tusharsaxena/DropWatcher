@@ -292,7 +292,10 @@ Name-Realm, and an announce under `group`, one per drop whatever the channel. A 
 sender is the failure's reason (a secret or empty one reads `error`); no sender is `noApi`, and an
 announce outside a group, or to a stored channel whose kind of group you are not in, `noChannel`
 (a stored PARTY, RAID or INSTANCE_CHAT is never sent blind; a queued one is canceled once that
-group is gone). The first queued ask goes at once when a flush starts and
+group is gone). A failed send is put into words once, by `NS.Asks.FailureText` (DW-1): the
+pressing button's chat line `Not sent: …` and the Retry tooltip both read it, `noChannel` naming the
+stored channel when you are in a group it does not post to, and any raw error reading `The game
+refused the message.`, its raw text kept for the MSG debug log. The first queued ask goes at once when a flush starts and
 the rest every 1.5 seconds; a restriction back mid-flush stops it until the next trigger. Test
 mode, and a test drop, print the text instead of sending, mark the ask sent and never queue it.
 The stand-down drops the queued asks, because no trigger reaches them while down; the sent

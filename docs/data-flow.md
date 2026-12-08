@@ -1060,6 +1060,9 @@ a click (row button, Offer panel, DW-33) or auto-ask (DW-54)
            test: NS.Print("Test mode, not sent: ...") instead
         ─> Messaging.MarkSent, "Whispered Name: [item]"      or Messaging.MarkFailed(reason)
         ─> AskStateChanged(dropID, "sent" | "failed", kind, target, reason)
+        a press that failed prints `Not sent: <Asks.FailureText(reason)>` (DW-1): noChannel
+        names the stored channel or says you are not in a group, noApi the client, any other
+        reason (a raw Lua error) `The game refused the message.`; the Retry tooltip says the same
 
 RestrictionChanged(reason, canSendChat = true) ─┐
 ENCOUNTER_END ─> Restrictions.Refresh ──────────┼─> Asks.Flush(trigger)

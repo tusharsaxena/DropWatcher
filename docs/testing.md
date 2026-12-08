@@ -621,7 +621,9 @@ template expanded from the drop's tokens and one confirmation line; an empty slo
 empty-slot upgrade`, never the item level, its `+` dropped; the one-ask guard and `messages.oneAsk`;
 an edited text over 255 bytes; a stranger, yourself, an offline member and a missing or secret
 target refused; an offer to a candidate; a raising sender failed with its message and retried, a
-secret error, no sender, the deprecated global fallback; the announce channel (a stored Party, Raid
+secret error, no sender, the deprecated global fallback; a failure's words (`FailureText`, the
+pressing button's one `Not sent:` line naming a mismatched stored channel, a raw error never in
+chat; DW-1); the announce channel (a stored Party, Raid
 or Instance channel refused `noChannel` outside that kind of group, and retryable; Post my
 tradeables the same; DW-P17); queueing under a restriction and the flush on the lift,
 `ENCOUNTER_END` and `CHALLENGE_MODE_COMPLETED`, one send every 1.5 seconds first in first out,

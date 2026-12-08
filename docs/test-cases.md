@@ -2147,7 +2147,7 @@ Total.
 - open: InitiateTrade with the member's unit; noApi without it
 - diagnostics: the trade section reports the helper's counts once it has been used
 
-### test_asks.lua (29)
+### test_asks.lua (32)
 
 - send: an ask whispers the looter's Name-Realm with the expanded template, and confirms in chat
 - asks: on Forever the whisper goes to the whole name "Doom Dock"
@@ -2161,6 +2161,9 @@ Total.
 - send: an offer whispers the candidate, named in {player}
 - fail: a raising sender fails with its message, prints nothing, and may be retried
 - fail: a secret or empty error reads as error; no sender at all is noApi
+- fail words: noChannel names the case, noApi the client, and any raw error reads as the game's refusal (DW-1)
+- fail words: a failed announce press says why in one chat line naming the stored channel (DW-1)
+- fail words: a raising sender's press line is the game's refusal and carries no file path (DW-1)
 - fail: the deprecated global sender is the fallback
 - announce: auto picks INSTANCE_CHAT, then RAID, then PARTY, and never SAY or YELL
 - announce: outside a group it fails noChannel
@@ -3128,7 +3131,7 @@ Total.
 | test_char_filter.lua | 24 |
 | test_trade_timer.lua | 17 |
 | test_trade_helper.lua | 6 |
-| test_asks.lua | 29 |
+| test_asks.lua | 32 |
 | test_transmog.lua | 14 |
 | test_history.lua | 44 |
 | test_history_retention.lua | 16 |
@@ -3169,4 +3172,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2618** |
+| **Total** | **2621** |

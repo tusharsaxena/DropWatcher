@@ -308,6 +308,30 @@ local function send(a)
     return true, chatType
 end
 
+-- A failed send's reason in words (DW-1): the two the edge names itself, then everything else (a
+-- sender's raise, already reduced to its message by errorText) as the game's refusal.
+local FAILURE = { noApi = L["This client cannot send chat."] }
+
+--- A failed send's reason (NS.Asks.Request's `failed` reason, the book's `reason`) in words, for
+--- the press's chat line and the Retry tooltip. `noChannel` is worded per case: in a group whose
+--- kind the stored `messages.announceChannel` does not post to, it names that channel; else you
+--- are not in a group. `noApi` is the client's; any other reason, a raw Lua error included, reads
+--- as the game's refusal, so no internal key or file path reaches the player. The raw reason stays
+--- in the MSG debug log (fail()).
+--- @param reason string|nil
+--- @return string
+function A.FailureText(reason)
+    if reason == "noChannel" then
+        local want = A.Settings().announceChannel
+        if CHANNELS[want] and NS.Compat.InGroup() then
+            local label = plainString(NS.Compat.GlobalString(want)) or want
+            return L["Your announce channel, %s, does not match your group."]:format(label)
+        end
+        return L["You are not in a group, so there is no channel to post in."]
+    end
+    return FAILURE[reason] or L["The game refused the message."]
+end
+
 local function itemOf(a)
     local rec = recordOf(a.kind, a.dropID)
     return rec and plainString(rec.link) or a.text

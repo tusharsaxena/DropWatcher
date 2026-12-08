@@ -247,6 +247,43 @@ test("fail: a secret or empty error reads as error; no sender at all is noApi", 
     assertEqual(select(2, A.Request("ask", "Brakk", id)), "noApi")
 end)
 
+test("fail words: noChannel names the case, noApi the client, and any raw error reads as the game's refusal (DW-1)", function()
+    local NS, m, A = party()
+    m.RAID = "Raid"
+    NS.db.profile.messages = { announceChannel = "RAID" }
+    assertEqual(A.FailureText("noChannel"), "Your announce channel, Raid, does not match your group.")
+    m.setGroup({})
+    assertEqual(A.FailureText("noChannel"), "You are not in a group, so there is no channel to post in.")
+    NS.db.profile.messages = { announceChannel = "auto" }
+    assertEqual(A.FailureText("noChannel"), "You are not in a group, so there is no channel to post in.")
+    assertEqual(A.FailureText("noApi"), "This client cannot send chat.")
+    assertEqual(A.FailureText("error"), "The game refused the message.")
+    assertEqual(A.FailureText("Interface/AddOns/X/x.lua:12: boom"), "The game refused the message.")
+    assertEqual(A.FailureText(nil), "The game refused the message.")
+end)
+
+test("fail words: a failed announce press says why in one chat line naming the stored channel (DW-1)", function()
+    local NS, m = party()
+    local id = drop(NS, m, 300, nil)
+    m.RAID = "Raid"
+    NS.db.profile.messages = { announceChannel = "RAID" }
+    local state, reason = NS.PressAnnounce(id)
+    assertEqual(state, "failed"); assertEqual(reason, "noChannel")
+    assertEqual(#m.chatSent, 0)
+    assertEqual(printed(m, "Not sent: "), 1)
+    assertEqual(printed(m, "Not sent: Your announce channel, Raid, does not match your group."), 1)
+end)
+
+test("fail words: a raising sender's press line is the game's refusal and carries no file path (DW-1)", function()
+    local NS, m = party()
+    local id = drop(NS, m, 300, "Brakk")
+    m.C_ChatInfo.SendChatMessage = function() error("Interface/AddOns/X/x.lua:12: boom", 0) end
+    local state, reason = NS.PressAsk(id)
+    assertEqual(state, "failed"); assertEqual(reason, "Interface/AddOns/X/x.lua:12: boom", "the raw reason is kept")
+    assertEqual(printed(m, "Not sent: The game refused the message."), 1)
+    assertEqual(printed(m, "x.lua"), 0, "no file path reaches chat")
+end)
+
 test("fail: the deprecated global sender is the fallback", function()
     local NS, m, A = party()
     local id = drop(NS, m, 300, "Brakk")
