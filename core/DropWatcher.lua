@@ -327,6 +327,7 @@ local ASK_REFUSAL = {
     noDrop = NS.L["That drop is gone."],
     collectible = NS.L["Collectibles are judged for you alone."],
     badRequest = NS.L["That request could not be made."],
+    secret = NS.L["The message carries a value the game keeps secret."],   -- events-frames-taint-§11 (DW-8)
 }
 
 -- A refusal with no words in the tables (F-004): one localized line in chat, the raw key in the

@@ -456,6 +456,7 @@ L["The message is longer than chat allows; shorten the ask template."] =
     "The message is longer than chat allows; shorten the ask template."
 L["That drop is gone."] = "That drop is gone."
 L["That request could not be made."] = "That request could not be made."
+L["The message carries a value the game keeps secret."] = "The message carries a value the game keeps secret."
 L["It could not be sent."] = "It could not be sent."
 L["Not asked: %s"] = "Not asked: %s"
 L["Nobody to inspect for that drop."] = "Nobody to inspect for that drop."

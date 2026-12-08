@@ -1055,6 +1055,7 @@ a click (row button, Offer panel, DW-33, or auto-ask's prompt, DW-54/DW-5)
       ─> tokens from the drop: item, ilvl, slot, track, gain (the looter's, or the candidate's
          for an offer), mygain (yours); into an empty slot a gain is the words `an empty-slot upgrade`;
          opts.ctx laid over them, opts.text replaces the template
+      ─> a secret edited text or token value: refused secret (events-frames-taint-§11, DW-8)
       ─> Messaging.Request (pure): alreadyAsked / tooLong / badRequest, or queue, or send
          canSend = test or Restrictions.CanSendChat()
   queue ─> AskStateChanged(dropID, "queued", kind, target)

@@ -40,6 +40,9 @@ local _, NS = ...
 -- drop it turns into carries to History; a queued one is canceled when its item closes
 -- (A.CancelFor). Auto-ask never sends it.
 --
+-- A SECRET MESSAGE (events-frames-taint-§11, DW-8): a request whose edited text or any token value
+-- is secret is refused `secret` before the core sees it, so no message is built from a secret.
+--
 -- A COLLECTIBLE (issue #13) is feed-only: a request of any kind for a drop whose verdict for you is a
 -- collection verdict (NS.Collectibles.IsFeedOnly) is refused `collectible`, Press included.
 --
@@ -386,6 +389,18 @@ local function refused(reason, length)
     return "refused", reason
 end
 
+-- Whether a message would be built from a secret value (events-frames-taint-§11, DW-8): the edited
+-- text, or any token value. The core reads neither as text (a secret text is not a plain string,
+-- so the template would go in its place; a secret token would expand to words), so it is refused
+-- here, before the core measures or files anything.
+local function carriesSecret(req)
+    if NS.Compat.IsSecret(req.text) then return true end
+    for _, v in pairs(req.ctx) do
+        if NS.Compat.IsSecret(v) then return true end
+    end
+    return false
+end
+
 local function coreOpts(test, pace)
     local cfg = A.Settings()
     return { canSend = test or (not pace and NS.Restrictions.CanSendChat()), oneAsk = cfg.oneAsk,
@@ -425,6 +440,7 @@ function A.Request(kind, target, dropID, opts)
     if not who then return refused(why) end
     local req = { kind = kind, target = who.key, dropID = dropID, text = opts.text,
         template = A.TemplateFor(kind, rec), ctx = context(kind, rec, who, opts.ctx) }
+    if carriesSecret(req) then return refused("secret") end
     return act(M.Request(store().book, req, coreOpts(test, opts.pace == true)), test, opts.pace == true)
 end
 

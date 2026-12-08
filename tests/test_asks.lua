@@ -193,6 +193,33 @@ test("send: a stranger, yourself, an offline member and a missing target are ref
     assertEqual(A.Stats().refusals, 6)
 end)
 
+-- events-frames-taint-§11's conformance: a message built from a value the mock marks secret is
+-- refused with a printed reason (DW-8): an edited text that is secret, or a token value that is.
+test("send: a secret message text or token is refused secret, nothing is sent, and chat says why", function()
+    local NS, m, A = party()
+    m.issecretvalue = T.isSecret
+    NS.db.profile.messages = { templates = { ask = "{player}: {item} at {ilvl}?" } }
+    local id = drop(NS, m, 300, "Brakk", 613)
+    -- red under: drop the secret check from A.Request (modules/Asks.lua; the edited text is not a
+    -- plain string, so the template is sent in its place)
+    m.prints = {}
+    local state, reason = NS.PressAsk(id, { text = T.secret("Need it?") })
+    assertEqual(state, "refused"); assertEqual(reason, "secret")
+    assertEqual(#m.chatSent, 0)
+    assertEqual(printed(m, "Not asked: "), 1)
+    assertEqual(printed(m, NS.L["Not asked: %s"]:format(NS.L["The message carries a value the game keeps secret."])), 1)
+    -- red under: drop the token loop from modules/Asks.lua's carriesSecret (the secret token
+    -- expands to text and is whispered)
+    m.prints = {}
+    state, reason = NS.PressAsk(id, { ctx = { ilvl = T.secret(613) } })
+    assertEqual(state, "refused"); assertEqual(reason, "secret")
+    assertEqual(#m.chatSent, 0)
+    assertEqual(printed(m, "Not asked: "), 1)
+    assertEqual(A.StateOf("ask", "Brakk", id), "ready", "a refusal files no ask")
+    assertEqual((NS.PressAsk(id, { text = "Need it?" })), "sent", "a plain text still sends")
+    assertEqual(m.chatSent[1].text, "Need it?")
+end)
+
 test("preview: the template filled in for the drop, with its length; nothing sent or filed", function()
     local NS, m, A = party()
     NS.db.profile.messages = { templates = { ask = "{player}: {item} at {ilvl}?" } }

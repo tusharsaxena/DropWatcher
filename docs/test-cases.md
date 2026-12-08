@@ -2150,7 +2150,7 @@ Total.
 - open: InitiateTrade with the member's unit; noApi without it
 - diagnostics: the trade section reports the helper's counts once it has been used
 
-### test_asks.lua (32)
+### test_asks.lua (33)
 
 - send: an ask whispers the looter's Name-Realm with the expanded template, and confirms in chat
 - asks: on Forever the whisper goes to the whole name "Doom Dock"
@@ -2160,6 +2160,7 @@ Total.
 - send: the one-ask guard refuses a repeat; with messages.oneAsk off a sent ask goes again
 - send: an edited text over 255 bytes is refused tooLong and nothing is sent
 - send: a stranger, yourself, an offline member and a missing target are refused
+- send: a secret message text or token is refused secret, nothing is sent, and chat says why
 - preview: the template filled in for the drop, with its length; nothing sent or filed
 - send: an offer whispers the candidate, named in {player}
 - fail: a raising sender fails with its message, prints nothing, and may be retried
@@ -3147,7 +3148,7 @@ Total.
 | test_char_filter.lua | 24 |
 | test_trade_timer.lua | 17 |
 | test_trade_helper.lua | 6 |
-| test_asks.lua | 32 |
+| test_asks.lua | 33 |
 | test_transmog.lua | 14 |
 | test_history.lua | 44 |
 | test_history_retention.lua | 16 |
@@ -3189,4 +3190,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2634** |
+| **Total** | **2635** |

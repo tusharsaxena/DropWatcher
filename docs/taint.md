@@ -15,7 +15,9 @@ are wrapped in `core/Compat.lua` and guard nothing themselves: the trade helper
 or for a queued ask from the flush timer, and check combat, range and restriction state first
 (design spec §4, §9). The chat sender runs inside `pcall`, so a client refusal is a failed ask,
 never a Lua error; a whisper and a PARTY, RAID or INSTANCE_CHAT message need no hardware event, so
-the timer may send them, and SAY and YELL, which do, are never used. The trade helper reads
+the timer may send them, and SAY and YELL, which do, are never used. A request whose edited text
+or any token value is secret is refused `secret` before a message is built, with a `Not asked:`
+line in chat (events-frames-taint-§11, DW-8). The trade helper reads
 `NS.Restrictions.CanTrade()` before the trade range, because `CheckInteractDistance` is not to be
 called in combat. The inspect broker (`modules/Inspect.lua`) watches `NotifyInspect` through
 `hooksecurefunc` (in `core/Compat.lua`), never by replacing it; it never inspects in combat or while
