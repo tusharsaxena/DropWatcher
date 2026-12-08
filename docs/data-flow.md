@@ -667,7 +667,8 @@ CHAT_MSG_LOOT (text, ..., guid) ─> LootParser.Parse   [Perf bucket `parse`]
     other: bonus, pushed, loot (each *_MULTIPLE first) ─> looter = Roster.Resolve(name),
                                                           else the name and the event's GUID
     no match, or a link that is not an item ─> ignored
-  ─> { looterName, looterGUID, link, qty, kind, isSelf } ─> every sink (the feed), pcall'd
+  ─> { looterName, looterGUID, link, qty, kind, isSelf } ─> every sink (the feed), NS.RunIsolated:
+     each isolated, the first raise re-raised once every sink ran (DW-2)
   ─> State.lootParser: hits, ignored, rejected, secret, the last loot seen
 ```
 

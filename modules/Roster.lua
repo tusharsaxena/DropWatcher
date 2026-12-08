@@ -308,10 +308,7 @@ end
 
 function NS.addon.OnRosterEvent(_, event)
     if not Ro.Refresh(event) then return end
-    for _, fn in ipairs(changeSinks) do
-        local ok, err = pcall(fn)
-        if not ok then NS.Debug(TAG, "change sink failed: %s", NS.SafeToString(err)) end
-    end
+    NS.RunIsolated(changeSinks, TAG, "change sink")   -- a raise surfaces after every sink ran (DW-2)
 end
 
 -- Stood down, no event reaches the roster, so it goes stale and is dropped; the stand-up re-reads.

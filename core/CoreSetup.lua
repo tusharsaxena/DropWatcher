@@ -34,6 +34,27 @@ function NS.Rethrowable(fn, ...)
     return xpcall(function() return fn(unpack(args, 1, n)) end, withStack)
 end
 
+--- Run every function of `list` with `...`, each under NS.Rethrowable, so one that raises costs only
+--- itself (DW-2, DW-3): every later one still runs, each raise is a `tag` debug line naming
+--- `label`, and the first error is raised once the loop is done (DW:OnSharedFeatureEvent's shape,
+--- and the client's own registrant dispatch), never swallowed into a debug line that is off by
+--- default. The loot parser's, the roster's and the feed's sink fan-outs and the stand-down and
+--- stand-up's NS.STAND_DOWN / NS.STAND_UP steps run through it.
+--- @param list table an array of functions
+--- @param tag string the debug tag
+--- @param label string what the list is, for the debug line
+function NS.RunIsolated(list, tag, label, ...)
+    local first
+    for _, fn in ipairs(list) do
+        local ok, err = NS.Rethrowable(fn, ...)
+        if not ok then
+            NS.Debug(tag, "%s failed: %s", label, NS.SafeToString(err))
+            if first == nil then first = err end
+        end
+    end
+    if first ~= nil then error(first, 0) end
+end
+
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
 if not lib then

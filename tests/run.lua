@@ -435,6 +435,7 @@ Kit.run{
         "test_sim_checkbox",
         "test_bindings",
         "test_disabled",
+        "test_run_isolated",
         "test_diagnostics",
         "test_debug_coverage",
         "test_vendor_sync",

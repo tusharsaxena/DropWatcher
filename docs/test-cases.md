@@ -2793,6 +2793,14 @@ Total.
 - disabled 11: the latch holds in both orders, perf first and disabled first
 - disabled 12: disabling hides the simulation panel, idle or running, and it stays shut
 
+### test_run_isolated.lua (5)
+
+- run isolated: every handler runs, each with the arguments, and the first error is raised after
+- run isolated: a raising roster change sink is raised after the later sinks ran (DW-2)
+- run isolated: a raising removal sink is raised after the later sinks ran (DW-2)
+- stand-down: a raising first NS.STAND_DOWN step leaves every later step run and the addon down (DW-3)
+- stand-up: a raising first NS.STAND_UP step leaves every later step run (DW-3)
+
 ### test_diagnostics.lua (16)
 
 - diagnostics: the sections are the addon's, in report order
@@ -3158,6 +3166,7 @@ Total.
 | test_sim_checkbox.lua | 11 |
 | test_bindings.lua | 15 |
 | test_disabled.lua | 13 |
+| test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 16 |
 | test_debug_coverage.lua | 11 |
 | test_vendor_sync.lua | 3 |
@@ -3172,4 +3181,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2621** |
+| **Total** | **2626** |

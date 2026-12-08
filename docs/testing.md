@@ -501,7 +501,10 @@ single and multiple, bonus roll and pushed; same-realm, cross-realm, hyperlinked
 unknown looters; the upgrade and crafting echoes rejected; non-receipt lines and non-item links
 ignored; secret text, a secret GUID and secret, empty or absent globals; globals rewritten at
 runtime and rebuilt; a deDE client and positional arguments; the event's sinks, counters and twelfth
-argument; and the stand-down), `test_inspect` (the inspect broker on the mock's clock,
+argument, a failing sink's raise surfacing after the later sinks ran (DW-2); and the stand-down),
+`test_run_isolated` (`NS.RunIsolated`, DW-2 and DW-3: every handler runs and the first error is
+raised after; the roster's change sinks and the feed's removal sinks; a raising first stand-down or
+stand-up step leaving every later step run), `test_inspect` (the inspect broker on the mock's clock,
 `advance(seconds)`: one inspect in flight, the 2s spacing, the priority order and a raised job, the
 ready timeout and its one retry, the range and identity waits, `CanInspect` false and an offline
 member, incomplete and nameless links retried and kept, the tooltip level, the fast path and its

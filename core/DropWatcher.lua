@@ -123,8 +123,13 @@ local function registerFeatureEvents(self)
     end
 end
 
-local function runAll(list)
-    for _, fn in ipairs(list) do fn() end
+-- The stand-down's or stand-up's steps, each isolated (NS.RunIsolated, DW-3): a raising step costs
+-- only itself, every later teardown still runs, and the first error is answered for the caller to
+-- raise once the rest of its own work is done. Answers nil when every step ran clean.
+local function runAll(list, label)
+    local ok, err = NS.Rethrowable(NS.RunIsolated, list, "Init", label)
+    if not ok then return err end
+    return nil
 end
 
 local function storedEnabled(self)
@@ -142,7 +147,7 @@ function NS.StandDown()
     NS.Bus:StandDown()
     local wasTest = NS.State.testMode == true
     NS.State.testMode = false
-    runAll(NS.STAND_DOWN)
+    local failed = runAll(NS.STAND_DOWN, "stand-down step")
     -- The first-run skin picker is a frame this addon shows (core/SkinSetup.lua): it goes down
     -- unmarked, a start held for combat with it, and the login fuse is put out, so it comes back
     -- on the stand-up or the next login.
@@ -153,17 +158,19 @@ function NS.StandDown()
     if NS.Window then
         if wasTest then NS.Window.OnTestModeChanged(false) else NS.Window.UpdateVisibility() end
     end
+    if failed ~= nil then error(failed, 0) end
 end
 
 --- The latch's standUp: rebuilt from CURRENT state, because settings may change while off.
 function NS.StandUp()
     registerFeatureEvents(DW)
     NS.Bus:StandUp()
-    runAll(NS.STAND_UP)
+    local failed = runAll(NS.STAND_UP, "stand-up step")
     if NS.Window then NS.Window.ApplySettings() end
     -- A session whose login fuse never burned (it started stood down, or stood down before the
     -- fuse) lights it now.
     if NS.ArmSkinPicker then NS.ArmSkinPicker(true) end
+    if failed ~= nil then error(failed, 0) end
 end
 
 -- ── the shared host handlers ────────────────────────────────────────────────────────────────

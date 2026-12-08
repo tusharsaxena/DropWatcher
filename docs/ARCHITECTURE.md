@@ -448,7 +448,12 @@ restrictions (its `OnStopGuarded` step), so nothing it queued can reach the real
 `NS.Sim:Fire` calls each handler under `pcall` (through `NS.DeliverEvent`), as the client's event
 dispatch and the live shared dispatcher (`DW:OnSharedFeatureEvent`) isolate it, and the library's
 stop runs each `OnStop` step under `pcall`, so one that raises never skips the rest nor the later
-stand-down steps; the failure is a `SIM` debug line. While its combat edge is up, the simulator
+stand-down steps; the failure is a `SIM` debug line. The live stand-down and stand-up run their
+`NS.STAND_DOWN` / `NS.STAND_UP` steps, and the loot parser's, the roster's and the feed's removal sinks
+run, through `NS.RunIsolated` (`core/CoreSetup.lua`, DW-2, DW-3): each step or sink under
+`NS.Rethrowable`, so one that raises never skips a later one, and the first error is raised once
+they all ran (the stand-down's and stand-up's after the rest of their own work), never left in a
+debug line that is off by default. While its combat edge is up, the simulator
 answers `InCombatLockdown` and the player's combat flag `true` through the seam and never `false`,
 so a caller that must not act in combat is never told it may (DW-90). The roll popup mark
 (`modules/RollPopup.lua`, since DW-FP20) draws its own cards over Blizzard's roll popups,
