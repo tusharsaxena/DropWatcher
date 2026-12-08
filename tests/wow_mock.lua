@@ -60,7 +60,8 @@
 --                  CheckInteractDistance false; inspect.specs[unit] is GetInspectSpecialization's
 --                  answer (0 when unset); inventoryIDs[unit][slot] is GetInventoryItemID's answer
 --                  where no link is worn (an incomplete read); InspectFrame is nil until a case sets
---                  one. hooksecurefunc(name, fn) and hooksecurefunc(table, name, fn) really hook
+--                  one. hooksecurefunc(name, fn) and hooksecurefunc(table, name, fn) really hook, and are
+--                  recorded by the kit's own hook log too (M.__hooks, M.__fireHooks; kit 72)
 --   C_Timer.NewTicker  a repeating ticker on the same queue and clock (modules/TradeTimer.lua)
 --   advance        advance(seconds): the mocked clock. Moves GetTime() forward (and time(), which follows it
 --                  in whole seconds from the load's epoch unless a case sets `time`) and runs every
@@ -587,7 +588,10 @@ local function installInspect(M)
         local ids = M.inventoryIDs[unit]
         return ids and ids[slot]
     end
-    -- A real hook: the original runs first, then the hook, with the same arguments.
+    -- A real hook: the original runs first, then the hook, with the same arguments. The install is
+    -- also handed to the kit's own recorder (revision 72, which records and never calls through), so
+    -- M.__hooks() lists it and M.__fireHooks can fire the hook alone (DW-18).
+    local record = M.hooksecurefunc
     M.hooksecurefunc = function(a, b, c)
         local tbl, name, fn = M, a, b
         if type(a) == "table" then tbl, name, fn = a, b, c end
@@ -597,6 +601,7 @@ local function installInspect(M)
             orig(...)
             fn(...)
         end
+        if record then record(a, b, c) end
     end
 end
 

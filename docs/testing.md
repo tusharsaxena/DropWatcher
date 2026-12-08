@@ -98,7 +98,10 @@ alone, the one refusal line, unwrapped, while disabled; review F01/F10, DW-P16. 
 fires every event in `NS.FeatureEventNames()` through the kit's `__fireUnconditional` and asserts
 each returned count is at least 1, so a fire that reaches no handler fails rather than passing on
 silence; it then fires the one-way registrations a stand-down cannot take back, the
-`NotifyInspect` hook and a roll popup's `OnShow` / `OnHide` with a roll open, and holds them to no
+`NotifyInspect` hook alone through the kit's hook record (kit 72's `m.__fireHooks`, which
+`tests/wow_mock.lua`'s calling-through `hooksecurefunc` feeds; DW-18) and a roll popup's `OnShow` /
+`OnHide` with a roll open (the popup is the mock's plain stand-in, so its own `Show` / `Hide` run
+its hooks), and holds them to no
 write, print, shown frame, timer or inspect stamp, and case 6b holds the stand-up to marking a popup
 that opened while the addon was off (DW-7). Cases 4 and 5 are step 7 over every verb in `NS.COMMANDS` and the bare command, case 8 is
 step 8 over both launcher buttons and the Show window key binding's press (one refusal line, no

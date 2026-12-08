@@ -203,7 +203,9 @@ test("disabled 3: every feature event, fired anyway while disabled, reaches its 
     assertEqual(#m.__shownFrames(), shownBefore, "no frame shown")
     -- The one-way registrations a stand-down cannot take back (DW-7): the NotifyInspect hook
     -- (core/Compat.lua, hooksecurefunc) and the roll popups' OnShow / OnHide (core/CompatLoot.lua,
-    -- HookScript) fire too, with a roll open on GroupLootFrame1, and their bodies do nothing.
+    -- HookScript) fire too, with a roll open on GroupLootFrame1, and their bodies do nothing. The
+    -- NotifyInspect hook is fired ALONE through the kit's one-way record (kit 72, M.__fireHooks;
+    -- DW-18), so the case proves the hook ran, not merely that the original did.
     m.lootRolls[21] = { link = "|cnIQ4:|Hitem:300::::::::90:::::|h[Item 300]|h|r", quality = 4,
         bop = false, canNeed = true, canGreed = true }
     m.activeLootRolls = { 21 }
@@ -212,13 +214,17 @@ test("disabled 3: every feature event, fired anyway while disabled, reaches its 
     -- red under: drop `stoodDown()` from I.OnNotifyInspect's guard (modules/Inspect.lua; the store
     -- is built and its spacing stamped while the addon is off)
     local stamped = NS.State.inspect and NS.State.inspect.lastNotifyAt
-    m.NotifyInspect("party1")
+    -- red under: drop the record call from tests/wow_mock.lua's hooksecurefunc (0 hooks fired)
+    assertEqual(m.__fireHooks("NotifyInspect", "party1"), 1, "the NotifyInspect hook ran")
     assertEqual(NS.State.inspect and NS.State.inspect.lastNotifyAt, stamped,
         "the NotifyInspect hook stamps no inspect spacing")
     local popup = m.GroupLootFrame1
     popup.rollID = 21
     -- red under: drop the `stoodDown()` gate from modules/RollPopup.lua's onShow and allowed() (the
     -- popup's card is judged and drawn while the addon is off)
+    -- The popup is tests/wow_mock_loot.lua's plain stand-in, not a kit frame, so the kit's record
+    -- cannot list its HookScript installs; its own Show / Hide run exactly its hooks.
+    assertEqual(#(popup.hooks.OnShow or {}), 1, "one OnShow hook on the popup")
     popup:Show()
     assertFalse(NS.RollPopup.Overlay(1):IsShown(), "the popup's OnShow hook draws no card")
     popup:Hide()
