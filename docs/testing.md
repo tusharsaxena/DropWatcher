@@ -729,7 +729,9 @@ them all again, and `Hold(true)` keeping the stack up; the two rows applied live
 profile switch's incoming stack; `Prune`, Ask and the Ask repaint acting on a toast below the first;
 the skin repaint of every toast on screen; test mode's placeholders stacking; the diagnostics' stack
 lines), `test_auto_ask` (auto-ask: the pure `DueAt` and the delay's clamp; then the edge: off by
-default, a qualifying drop whispered after the delay once with the ask template, the delay and least
+default, a qualifying drop prompted for after the delay (the drop's toast, sticky, even with the
+toast off) and whispered once with the ask template only on the click, the close mark declining it
+(DW-5), the delay and least
 gain read from the rows, an upgrade into an empty slot asked for whatever the least gain, a
 sidegrade, your own drop or an unknown trade left alone and a later `likely` scheduled, held through
 an encounter and due after its end, a loading screen or a new zone ending a hold with no Encounter

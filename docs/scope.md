@@ -98,7 +98,7 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   off-spec, the Encounter Journal pool and the trade countdown are Retail's alone.
 - **The extras.** The upgrade toast (with its own scale, and up to five stacked at once, three by
   default: DW-T2), on for a new profile since 2026-10-25, and
-  auto-ask, off by default.
+  auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
 - **The standard surfaces.** The settings pages (General, Drops, Comparison, Messages, Window,
   Alerts and Profiles; feedback-24, with Situations a Drops tab since item 020), the `/dw` command with the feature verbs of design spec §12.3, the launcher, the
   debug console and the diagnostics report, the performance harness and the stand-down latch.

@@ -390,7 +390,7 @@ local function messaging(out)
     local aa = NS.AutoAsk.Stats()
     out:add(TAG, "auto-ask: enabled=%s delay=%s minGain=%s waiting=%s nextDue=%s inEncounter=%s", aa.enabled,
         aa.delay, aa.minGain, aa.waiting, aa.nextDue and math.floor(aa.nextDue) or "none", aa.inEncounter)
-    out:add(TAG, "auto-ask: scheduled=%s sent=%s canceled=%s", aa.scheduled, aa.sent, aa.canceled)
+    out:add(TAG, "auto-ask: scheduled=%s prompted=%s canceled=%s", aa.scheduled, aa.prompted, aa.canceled)
     -- The off-spec word is Retail's alone (Forever port design §4.4): no Forever ask is off-spec.
     local offSpec = NS.Constants.FEATURE.offSpec
     for _, w in ipairs(NS.AutoAsk.Waiting()) do

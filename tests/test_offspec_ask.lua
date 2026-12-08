@@ -213,6 +213,7 @@ local function party()
     local byId = {}
     NS.LootFeed.Get = function(id) return byId[id] end
     assertTrue(NS.SchemaRuntime.Set("messages.autoAsk.enabled", true))
+    m.__ns = NS
     local function make(over)
         local d = drop(over)
         d.at = m.GetTime()
@@ -224,7 +225,17 @@ end
 
 local function added(NS, id) NS.addon:SendMessage(NS.MSG.DROP_ADDED, id) end
 
+-- The whispers sent, after the player clicks the Ask of every auto-ask prompt on screen (auto-ask
+-- itself never sends: DW-5). Needs `m.__ns`, set by party().
 local function whispered(m)
+    local NS = m.__ns
+    if NS then
+        local ids = {}
+        for _, id in ipairs(NS.Toast.Stats().visible) do
+            if NS.Toast.IsPrompt(id) then ids[#ids + 1] = id end
+        end
+        for _, id in ipairs(ids) do NS.Toast.Ask(id) end
+    end
     local out = {}
     for _, s in ipairs(m.chatSent) do
         if s.chatType == "WHISPER" then out[#out + 1] = s.text end
@@ -264,7 +275,7 @@ test("off-spec auto-ask: main spec goes first; an off-spec ask due while a main 
     assertEqual(#w, 2, "then the off-spec one")
     assertTrue(w[2]:find("for my off-spec?", 1, true) ~= nil, w[2])
     local st = NS.AutoAsk.Stats()
-    assertEqual(st.scheduled, 2); assertEqual(st.sent, 2); assertEqual(st.waiting, 0)
+    assertEqual(st.scheduled, 2); assertEqual(st.prompted, 2); assertEqual(st.waiting, 0)
 end, T.RETAIL_ONLY)
 
 test("off-spec auto-ask: the least gain applies to the off-spec difference", function()

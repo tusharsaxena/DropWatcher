@@ -329,6 +329,9 @@ a drop that is no gain for you but whose look you have not collected). Item 020 
 order; until then it read Offer transmog asks | Ask once, then Edit before sending | Announce channel. **Auto-ask:** Ask automatically
 alone on its line, then its Delay | Least gain, live only while it is on. Turning Ask automatically
 on the first time prints auto-ask's one-time notice; turning it off cancels the asks waiting to go.
+Since DW-5 (events-frames-taint-§11) a due auto-ask never whispers by itself: it shows the drop's
+toast as a sticky prompt, `Auto-ask: click Ask to whisper`, even with Alerts › Toast off, and the
+whisper goes only when the player clicks its Ask; the row's tooltip and the two knobs' say so.
 
 **Templates** (board 08): the token chips (`{player}` … `{mygain}`, each with what it fills in);
 clicking one puts it at the cursor of the message you last edited and stores it. Then the five

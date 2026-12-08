@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1748054)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2629%2F2629_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2630%2F2630_passing-green)
 
 Supports Retail and WoW Forever. When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
@@ -90,7 +90,7 @@ The look is yours to pick: Settings → General → Skin offers nine skins (or E
 
 | Question | Answer |
 |---|---|
-| Does it whisper people on its own? | Only if you turn on auto-ask (Settings › Messages › Auto-ask). Otherwise every whisper is a click. |
+| Does it whisper people on its own? | No. Every whisper is a click. With auto-ask on (Settings › Messages › Auto-ask), a few seconds after the boss kill or the drop a prompt pops up for a likely tradeable upgrade, and the whisper goes when you click its Ask. |
 | Does it look at my other specs? | On Retail, yes, when your current spec can't use a drop. It compares the drop with the best item you own for each of your other specs, worn or in your bags, by item level only. For other players it can only see what they have on. |
 | Does it need Pawn? | No. With Pawn installed, its scale scores each drop next to the item level, with Pawn's own default settings and no setup. Without it you can enter your own stat weights, paste a Pawn scale string in Settings › Comparison, or go by item level alone. |
 | Does it work in raids? | Yes. Dungeons, raids and solo play are watched out of the box, and on Retail keys, follower dungeons, delves and scenarios too. PvP is off until you turn it on under Settings › Drops › Situations, and so are open-world groups on Retail; on WoW Forever open-world groups are watched out of the box too. |

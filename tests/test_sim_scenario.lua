@@ -743,8 +743,12 @@ test("sim e2e raid: a large roster, auto-ask after its delay, a trade received, 
         assertEqual(printed(m, "[sim] WHISPER to "), 0)
     else
         assertTrue(aa.scheduled >= 1, "auto-ask scheduled")
-        assertTrue(aa.sent >= 1, "auto-ask fired after its delay")
-        assertTrue(printed(m, "[sim] WHISPER to ") >= 1, "printed, not sent")
+        assertTrue(aa.prompted >= 1, "auto-ask prompted after its delay")
+        assertEqual(printed(m, "[sim] WHISPER to "), 0, "nothing whispered without a click (DW-5)")
+        for _, id in ipairs(NS.Toast.Stats().visible) do
+            if NS.Toast.IsPrompt(id) then NS.Toast.Ask(id) end
+        end
+        assertTrue(printed(m, "[sim] WHISPER to ") >= 1, "the click: printed, not sent")
     end
     -- The newest such drop: a trade settles the newest open drop of its item from its partner.
     local rec = lastWhere(drops(NS), function(r) return not r.isMine and r.them ~= nil end)

@@ -1044,7 +1044,7 @@ Trade's Yes or Likely in its green.
 ## Asking, offering and announcing (design spec §9.2-§9.3)
 
 ```
-a click (row button, Offer panel, DW-33) or auto-ask (DW-54)
+a click (row button, Offer panel, DW-33, or auto-ask's prompt, DW-54/DW-5)
   ─> Asks.Request(kind, target, dropID, opts)       Asks.Press: a queued ask is canceled instead
       ─> stoodDown: refused disabled
       ─> recipient: an announce is "group"; a test drop or test mode takes the name as given;
@@ -1252,7 +1252,10 @@ DropAdded(id) / DropUpdated(id) ─> AutoAsk.Consider: messages.autoAsk.enabled?
 ENCOUNTER_START ─> timers stopped        ENCOUNTER_END ─> every waiting ask due delay after now
 PLAYER_ENTERING_WORLD / ZONE_CHANGED_NEW_AREA, held, no Encounter restriction ─> as ENCOUNTER_END
 due ─> AutoAsk.Fire: checked again (on, in the feed, qualifying, never asked, not received, looter in
-       the group) ─> Asks.Request("ask", looter, id)   (guard, queue under a restriction, send, confirm)
+       the group) ─> Toast.Prompt(id): the drop's toast, sticky, `Auto-ask: click Ask to whisper`,
+       whatever toast.enabled and toast.minGain say; nothing is sent (DW-5, events-frames-taint-§11)
+the prompt's Ask (the player's click) ─> Toast.Ask ─> NS.PressAsk ─> Asks.Press   (guard, queue under
+       a restriction, send, confirm); sent ─> the prompt goes; its close mark declines it
 cancel: AskStateChanged(id, _, "ask") (you asked)   GROUP_ROSTER_UPDATE (looter left)
         HistoryChanged + received                    the row turned off
         the stand-down

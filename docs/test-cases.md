@@ -2515,12 +2515,13 @@ Total.
 - layers: an item button's border is button + 1, explicit, and the glow button + 2
 - layers: no strata literal and no absolute level in the addon's own source
 
-### test_auto_ask.lua (24)
+### test_auto_ask.lua (25)
 
 - auto-ask: DueAt is the delay after the later of the drop and the encounter's end
 - auto-ask: ClampDelay keeps the delay inside 3..30 and defaults to 10
 - auto-ask edge: off by default; a qualifying drop is never asked for
-- auto-ask edge: a qualifying drop is whispered for after the delay, once, with the ask template
+- auto-ask edge: a qualifying drop is prompted for after the delay; only the click whispers, once (DW-5)
+- auto-ask edge: a prompt shows with the toast turned off, and its close mark declines it (DW-5)
 - auto-ask edge: the delay and the least gain are the settings'
 - auto-ask edge: an upgrade into an empty slot is asked for, whatever the least gain (DW-62)
 - auto-ask edge: a sidegrade, your own drop or an unknown trade is not asked for; a later likely is
@@ -2539,7 +2540,7 @@ Total.
 - auto-ask edge: a profile switch that turns it off cancels the waiting asks
 - auto-ask edge: the first time it is turned on, a one-time notice explains it
 - auto-ask edge: the stand-down cancels every waiting ask
-- auto-ask edge: in test mode a placeholder's ask is printed, never sent
+- auto-ask edge: in test mode a placeholder's prompt prints its ask on the click, never sends
 - auto-ask: the diagnostics' messaging section reports auto-ask
 
 ### test_sim_core.lua (27)
@@ -3158,7 +3159,7 @@ Total.
 | test_glow.lua | 18 |
 | test_icon_style.lua | 15 |
 | test_layers.lua | 10 |
-| test_auto_ask.lua | 24 |
+| test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
@@ -3184,4 +3185,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2629** |
+| **Total** | **2630** |
