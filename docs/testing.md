@@ -473,7 +473,10 @@ watch hiding gear and winning an overlap, Always watch showing an item of no kin
 `unknown`, passing a kind turned off and the quality gate, never the situation gate),
 `test_item_lists_panel` (Drops › Item lists: the tab after Items, its secondary strip and healed
 pointer, the IdList's entries, candidates and writes, a refusal raised, and the page's Defaults
-keeping both lists), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
+keeping both lists), `test_flush_notes` (LibKa0s#127: no note on Messages › Templates sits
+flush on its control, through the kit's `T.flushNotes` asked with the build's own spacer record, and
+the Columns note, the Item lists description and the situation table each take `ROW_VSPACER`,
+where a copied 6, 6 and 4 stood), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
 template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),

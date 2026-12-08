@@ -214,6 +214,13 @@ Total.
 - item lists panel: a refused add is raised as its sentence, and nothing is written
 - item lists panel: the Drops page's Defaults keeps both lists and resets the rest
 
+### test_flush_notes.lua (4)
+
+- flush notes: Messages > Templates has no note flush on a control
+- flush notes: Window > Columns' note takes the row gap, not a copied 6
+- flush notes: Drops > Item lists' description takes the row gap above its id list
+- flush notes: Drops > Situations' table sits the row gap under the rows above it
+
 ### test_skin_setup.lua (21)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
@@ -3066,6 +3073,7 @@ Total.
 | test_schema_rows.lua | 31 |
 | test_settings_pages.lua | 51 |
 | test_item_lists_panel.lua | 5 |
+| test_flush_notes.lua | 4 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3193,4 +3201,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2638** |
+| **Total** | **2642** |

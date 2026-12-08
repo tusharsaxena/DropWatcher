@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels (LAYOUT-1); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..11 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2) |
+| PANEL-1..12 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..12 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -405,6 +405,15 @@ Result:
 (OptionsCompose minor 19). `/dw config` → General → Master controls draws its rows in their places, and
 every other page and tab opens as before; tick and untick Test mode → it writes as before. `/dw debug` → no
 Lua error at login or on any of those steps. Fail: a Lua error, or a row missing or out of place.
+Result:
+
+**PANEL-12. A note sits the row gap above what it explains (LibKa0s#127, v1.129.0, ISS-LK127).** Client: both.
+`/dw config` → Messages › Templates: the line "Click a token …" has a clear gap (about one row gap, 8 px) above the
+token chips, and the preview's status line (the `n / 255` count) the same gap above Reset templates, where both
+sat flush. Window › Columns: the note's gap above the first checkbox is 8 px, two more than before. Drops › Item
+lists: the list's description sits 8 px (was 6) above the add box. Drops › Situations: the situation table sits
+8 px (was 4) under the rows above it. Nothing else moves, and no Lua error. Fail: a note touching the control under
+it, a doubled gap, or a Lua error.
 Result:
 
 ## Profiles
@@ -4735,7 +4744,8 @@ Owed by the LibKa0s v1.124.0 re-vendor run (2026-12-01; Ka0sAddonsCommonTasks `d
 
 Owed by the collection sweep (2026-12-08; Ka0sAddonsCommonTasks `docs/2026-12-08-COLLECTION_SWEEP/`):
 ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6), INSIGHT-9 (DW-4) and INSPECT-6 (DW-14), new; ASK-8 and ASK-7, whose
-expected results ASK-15 and ASK-16 move. An agent never marks one passed.
+expected results ASK-15 and ASK-16 move; PANEL-12 (RV-DropWatcher, the LibKa0s v1.129.0 re-vendor's ISS-LK127
+sites), new. An agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off
 
