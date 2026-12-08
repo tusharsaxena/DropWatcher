@@ -2784,7 +2784,7 @@ Total.
 - keybindings: the General page's Defaults tooltip says the keys are not changed
 - keybindings: the General page's Defaults tooltip is Reset all settings' own, then the keys line (DRO-L-new4)
 
-### test_disabled.lua (13)
+### test_disabled.lua (14)
 
 - disabled 1: enabled, the addon registers exactly the events it declares
 - disabled 2: through /dw disable, nothing is registered, scheduled or shown
@@ -2793,6 +2793,7 @@ Total.
 - disabled 4: every reserved verb, and the bare command, keeps answering while disabled
 - disabled 5: every feature verb answers with the one refusal line and writes nothing
 - disabled 6: the stand-up re-registers from current state and the window comes back
+- disabled 6b: the stand-up marks a roll popup that opened while the addon was off
 - disabled 7: a disabled profile loads stood down, with nothing registered
 - disabled 8: the launcher and the key binding: left-click opens settings and writes nothing; the menu grays every entry but Enabled; a key press refuses
 - disabled 9: under the perf hold alone, each feature refusal names the capture, never 'is disabled'
@@ -3172,7 +3173,7 @@ Total.
 | test_sim_panel.lua | 22 |
 | test_sim_checkbox.lua | 11 |
 | test_bindings.lua | 15 |
-| test_disabled.lua | 13 |
+| test_disabled.lua | 14 |
 | test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 16 |
 | test_debug_coverage.lua | 11 |
@@ -3188,4 +3189,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2633** |
+| **Total** | **2634** |

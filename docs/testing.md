@@ -97,7 +97,10 @@ hold every stood-down refusal to `NS.StoodDownRefusal()`: the capture line under
 alone, the one refusal line, unwrapped, while disabled; review F01/F10, DW-P16. Case 3 is step 6: it
 fires every event in `NS.FeatureEventNames()` through the kit's `__fireUnconditional` and asserts
 each returned count is at least 1, so a fire that reaches no handler fails rather than passing on
-silence. Cases 4 and 5 are step 7 over every verb in `NS.COMMANDS` and the bare command, case 8 is
+silence; it then fires the one-way registrations a stand-down cannot take back, the
+`NotifyInspect` hook and a roll popup's `OnShow` / `OnHide` with a roll open, and holds them to no
+write, print, shown frame, timer or inspect stamp, and case 6b holds the stand-up to marking a popup
+that opened while the addon was off (DW-7). Cases 4 and 5 are step 7 over every verb in `NS.COMMANDS` and the bare command, case 8 is
 step 8 over both launcher buttons and the Show window key binding's press (one refusal line, no
 toggle, no write; case 9 holds the press to the capture line under the perf hold alone), and case 11
 is step 10 through `Kit.assertLatchHoldOrder`; review F04 F05 F18, DW-P25). The addon's own:
