@@ -290,13 +290,13 @@ checkpointed plan) and `docs/investigations/`.
 | Doc | Status | Trigger |
 |---|---|---|
 | `perf-analysis/README.md` | Present | The performance harness is wired (`core/PerfSetup.lua`) |
-| `slash-dispatch.md` | Present | 35 commands in `NS.COMMANDS` on both clients |
+| `slash-dispatch.md` | Present | The slash surface is non-trivial: `grep -cE '^    \{"[a-z]' settings/Slash.lua` (the rows of the static `NS.COMMANDS` table, the same on both clients) answered 35 on 2026-12-08 |
 | `profiles.md` | Present | The Profiles page ships in the options UI |
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored Retail catalog block (client-quirks-§1), then the addon's own Retail client-version workarounds; `core/Compat.lua` carries the addon's own client-version workarounds (secret guards on tooltip and gate answers, the deprecated-global fallbacks, enums by name, the trade-time decode) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own Forever workarounds (the WoW Forever table: spec, Pawn, ranged slot, `lootListKey`) |
 | `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 99 on 2026-12-02 (`core/Compat.lua` 42, `core/CompatClient.lua` 10, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW) |
-| `message-bus.md` | Present | 11 messages are defined, more than ten (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
+| `message-bus.md` | Present | More than ten messages are defined: `grep -cE '^    [A-Z_]+ += "Ka0s_DropWatcher_' core/Bus.lua` (the `NS.MSG` catalog) answered 11 on 2026-12-08 (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
 | `known-limitations.md` | Present | Known Limitations passed roughly 60 lines in this hub and spilled there |
 | `taint.md` | Present | Taint Notes passed roughly 60 lines in this hub (65 on 2026-12-08) and spilled there |
 | `forever-probes.md` | Present | Clients includes Forever and the port carries unanswered probes (documentation-§3, v2.127.0): `grep -c 'Result:$' docs/forever-probes.md` answered 34 on 2026-12-08. The WoW Forever port's in-game probe sheet: each open read of the port's design and research, a line to type and what to read (linked from `smoke-tests.md` and `known-limitations.md`) |
