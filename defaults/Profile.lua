@@ -95,7 +95,7 @@ NS.C = {
         enabled    = true,       -- master switch (the `disabled` hold reads it)
         visibility = "always",   -- General visibility: always | inCombat | outOfCombat | never
         scale      = 1.0,        -- Master scale, applied to the main window
-        alpha      = 1.0,        -- Master alpha
+        alpha      = 1.0,        -- Master opacity (the stored leaf stays `alpha`)
         locked     = false,      -- Lock frame: the window cannot be dragged or resized
         autoOpen   = true,       -- master auto-open: false keeps every situation from opening the window
 

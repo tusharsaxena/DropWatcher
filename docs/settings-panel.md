@@ -61,7 +61,7 @@ canonical order (options-ui-§15):
 | Left | Right |
 |---|---|
 | Enable Ka0s Drop Watcher (`enabled`) | General visibility (`visibility`) |
-| Master scale (`scale`) | Master alpha (`alpha`) |
+| Master scale (`scale`) | Master opacity (`alpha`) |
 | Lock frame (`locked`) | Debug console (`state.debugConsole`, session) |
 | Minimap button (`global.minimap.shown`) | Test mode (`state.testMode`, session) |
 | Sim mode (`state.sim`, session) | |

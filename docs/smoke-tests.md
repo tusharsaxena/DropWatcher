@@ -340,7 +340,7 @@ Result: passed in the client, 2026-10-24 (the owner).
 switching pages back and forth), the notes line, and the slash command list. Result: passed in the client, 2026-10-23 (the owner).
 
 **PANEL-2. Master controls.** Client: both. General → the `Master controls` tab: Enable, General visibility,
-Master scale, Master alpha, Lock frame, Debug console, Minimap button, Test mode, then Reset position
+Master scale, Master opacity (Master alpha before LibKa0s OptionsCompose minor 9), Lock frame, Debug console, Minimap button, Test mode, then Reset position
 and Reset all settings. Each control changes the window at once. Result: passed in the client, 2026-10-23 (the owner).
 
 **PANEL-3. Defaults and Reset all.** Client: both. Hide the minimap button, change the scale, press the header's
