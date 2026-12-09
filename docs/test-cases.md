@@ -2744,7 +2744,7 @@ Total.
 - sim report: the owner's step lists yours on Drops, and the tabs agree
 - sim report: counts rolls
 
-### test_sim_panel.lua (22)
+### test_sim_panel.lua (23)
 
 - sim panel: the descriptor carries DropWatcher's presentation fields, the shown notice, and nothing else
 - sim panel: a key's preview names every step with its boss, and every command, before a run
@@ -2759,6 +2759,7 @@ Total.
 - sim panel: opened before the window, it docks beside the window once a slow pool opens it
 - sim panel: dragging writes nothing to the profile; Reset position redocks
 - sim panel: standing down hides it, idle or running, and it does not open while stood down
+- sim panel: the step panel is pinned, so a running session is never unmarked
 - sim panel: every start shows it: `/dw sim start <scenario>`
 - sim panel: every start shows it: `/dw sim start raid <size>`
 - sim panel: every start shows it: NS.SimScenario.Start, Drop Watcher's own starter
@@ -3189,7 +3190,7 @@ Total.
 | test_sim_scenario.lua | 32 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
-| test_sim_panel.lua | 22 |
+| test_sim_panel.lua | 23 |
 | test_sim_checkbox.lua | 12 |
 | test_bindings.lua | 15 |
 | test_disabled.lua | 14 |
@@ -3208,4 +3209,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2649** |
+| **Total** | **2650** |

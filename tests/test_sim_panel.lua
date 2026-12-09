@@ -88,7 +88,8 @@ test("sim panel: the descriptor carries DropWatcher's presentation fields, the s
     table.sort(keys)
     -- No button, no tooltip (OWNER_SCOPE C.7) and no store (C.11). onShown is modules/Sim.lua's
     -- (Sim minor 7): the window's shown edge re-reads an open settings page.
-    assertEqual(table.concat(keys, ","), "anchorTo,check,onShown,startTip,stepLabel,stepTip,stopTip,title")
+    -- close = false (TS-2, test-sim 2026-12-09): the panel is pinned, see its own case below.
+    assertEqual(table.concat(keys, ","), "anchorTo,check,close,onShown,startTip,stepLabel,stepTip,stopTip,title")
     assertEqual(F.title(), "Ka0s Drop Watcher - SIM")
     assertEqual(F.check, NS.Icon("confirm"), "the done tick is the catalog's confirm icon")
     assertNil(F.anchorTo(), "no window shown: the panel floats")
@@ -285,6 +286,38 @@ test("sim panel: standing down hides it, idle or running, and it does not open w
     assertTrue(NS.Sim:ShowPanel())
     NS.SchemaRuntime.Set("enabled", false)
     assertFalse(NS.Sim:IsActive()); assertFalse(NS.Sim:IsPanelShown())
+end)
+
+-- red under: no `close` in NS.SimPanel.FIELDS (modules/SimPanel.lua), the library's default `true`,
+-- which gives the panel a close mark and puts it on UISpecialFrames, so a session run with the
+-- window hidden could be left with no marker at all (preview-mode, *The in-game simulator*, the
+-- marker bullet; anti-pattern #97; TS-2 of docs/test-sim/2026-12-09/)
+test("sim panel: the step panel is pinned, so a running session is never unmarked", function()
+    local NS, m = addon()
+    assertTrue(NS.SimPanel.FIELDS.close == false, "the descriptor pins the panel")
+    m.UISpecialFrames = m.UISpecialFrames or {}
+    local before = #m.UISpecialFrames
+    slash(NS, "sim start dungeon")
+    assertTrue(NS.Sim:IsPanelShown(), "the start shows the panel")
+    local f = m.simPanel
+    assertTrue(f ~= nil, "the panel frame was built")
+    assertTrue(f.closeButton == nil or f.closeButton == false, "no close mark on the panel")
+    for i = before + 1, #m.UISpecialFrames do
+        assertTrue(m.UISpecialFrames[i] ~= "DropWatcherSimPanel", "Escape does not close it")
+    end
+    -- The routes that still close it: `/dw sim panel`, the launcher's toggle and the Sim mode box.
+    slash(NS, "sim stop")
+    assertTrue(NS.Sim:IsPanelShown(), "a stop leaves the idle panel up")
+    slash(NS, "sim panel")
+    assertFalse(NS.Sim:IsPanelShown(), "`/dw sim panel` toggles it shut")
+    NS.ToggleSim()
+    assertTrue(NS.Sim:IsPanelShown(), "the launcher's toggle opens it")
+    NS.ToggleSim()
+    assertFalse(NS.Sim:IsPanelShown(), "and closes it")
+    NS.SchemaRuntime.Set("state.sim", true)
+    assertTrue(NS.Sim:IsPanelShown(), "the box opens it")
+    NS.SchemaRuntime.Set("state.sim", false)
+    assertFalse(NS.Sim:IsPanelShown(), "the box closes it")
 end)
 
 -- ---------------------------------------------------------------------------------------------

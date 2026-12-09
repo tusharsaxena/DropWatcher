@@ -1,0 +1,60 @@
+# Test and sim mode re-look 2026-12-09: plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data`. `01_INVENTORY.md`, `02_COVERAGE.md` and
+`03_FIX_LIST.md` are frozen from the approval below; only this file's ledger moves.
+
+## Approval
+
+The fix list in `03_FIX_LIST.md` was approved on 2026-12-09 by the run lead of the 2026-12-09 addon
+polish run, acting on the owner's behalf (Ka0sAddonsCommonTasks
+`docs/2026-12-09-ADDON_POLISH/`). The run lead also answered the open decisions by deferring them to
+Claude's best judgment; the answers are recorded below as Claude's calls.
+
+The work lands on `feat/2026-12-09-addon-polish`, the branch the run was started on, not a
+`feat/<date>-test-sim` branch (the command's branch step lets an existing run branch take precedence).
+
+## Approved rows
+
+TS-1, TS-2, TS-3, TS-4, TS-5 and TS-6, all six. None is dropped: each is either a MUST finding (TS-1,
+TS-2), a player-visible gap with a small data-only fix (TS-3), or a cheap case or doc line that
+backs a claim the addon already makes to the player (TS-4, TS-5, TS-6).
+
+## Answers to the open decisions (Claude's calls, on the run lead's delegation)
+
+1. **TS-2's shape: (a), pin the panel with `close = false`.** It is the shape the library's Sim minor 7
+   added for exactly this rule and the standard names; (b) would be host code the library does not
+   describe, and a click that ends a session silently. An idle panel still closes through `/dw sim`,
+   the Sim mode box and the launcher entry.
+2. **TS-3: now, as test-mode data only.** `/dw sim drop` keeps its seven words: COLL-8 (signed off)
+   expects `drop reagent` to print the usage, and the verb would have nothing of these kinds to draw
+   until carry-over C-1's curated ids exist.
+3. **TS-1's strip text: `SIM: a simulated drop. Nothing is sent; /dw sim stop ends it.`** The
+   toast's TEST text in the simulation's words, the shape the Rolls panel's and the window's SIM
+   lines already take.
+4. **The P3 rows: take TS-4, TS-5 and TS-6 now.** Each is small; TS-4 is the only proof behind the
+   started line's promise that saved history is not touched.
+
+## Further calls made while executing
+
+- **Smoke rows whose expectation TS-2 changes.** SIM-20 (signed off) closes the panel with its close
+  button and with Escape; both are gone, so its steps move and its Result is cleared. SIM-27 (unsigned)
+  is rewritten the same way. SKIN-37 (signed off) expects the Steps panel's close mark on its title
+  band; its expectation moves to the settings mark, and its Result is cleared. SKIN-47 (unsigned) is
+  amended to match. SIM-10 and SIM-16 press no close mark or Escape on the panel and keep their
+  sign-offs; SIM-19 closes the panel only by unticking the box and keeps its sign-off.
+
+## Rows left for later
+
+None of the six. Carry-over C-1 (the curated kind samples ship empty) stays deferred: it waits on
+in-game ids (COLL-8), not on this command.
+
+## Ledger
+
+| Row | Status | Commit |
+|---|---|---|
+| TS-1 | pending | |
+| TS-2 | done | this commit (TS-2) |
+| TS-3 | pending | |
+| TS-4 | pending | |
+| TS-5 | pending | |
+| TS-6 | pending | |

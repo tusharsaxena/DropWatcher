@@ -824,7 +824,8 @@ and placement order; here the descriptor's presentation fields and nothing else,
 their bosses and loot counts, each kind's tooltip and Start's and Stop's, the scenarios' names and a
 raid's sizes in the picker, the done tick's texture, `/dw sim` and `panel` opening or toggling it,
 the dock beside the window, also once a slow pool opens it, a drag writing nothing to the profile
-and Reset position redocking, and the stand-down hiding it, idle or running), `test_sim_checkbox`
+and Reset position redocking, the stand-down hiding it, idle or running, and the panel pinned, with
+no close mark and off UISpecialFrames, TS-2), `test_sim_checkbox`
 (Master controls' Sim mode box, R6-SIM: the session-only row beside Test mode, the launcher's one
 `NS.IsSimMode` / `NS.ToggleSim` pair as its get and set, ticking it running `/dw sim`'s bare verb
 and unticking it stopping the sim, Reset all settings stopping a running sim and never starting one,

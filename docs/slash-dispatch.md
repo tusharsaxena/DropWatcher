@@ -80,6 +80,10 @@ mode box (since LibKa0s v1.85.0; SG-RV, R6-SIM) are the two other doors, on one 
 `NS.IsSimMode` / `NS.ToggleSim` (`core/DropWatcher.lua`). Both read ticked while the step panel is
 shown or a sim runs (R7-SIM). From unticked either one runs the bare `sim` (the status and the step
 panel, where a scenario is picked); from ticked it runs `sim stop` if a sim runs and closes the panel.
+The step panel is pinned (`panel.close = false`, TS-2 of `docs/test-sim/2026-12-09/`): it has no close
+mark and Escape leaves it up, because a session can run with the window hidden and the panel is then
+its only marker (preview-mode, *The in-game simulator*). It closes through `/dw sim panel`, the Sim
+mode entry, the Sim mode box, and the stand-down.
 
 With the library absent, the stub in `settings/Slash.lua` dispatches the same table, keeps the
 same live list, and the schema CLI verbs say the library is missing.
