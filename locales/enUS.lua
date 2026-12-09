@@ -1009,8 +1009,9 @@ L["TEST: a sample roll. Nothing is rolled."] = "TEST: a sample roll. Nothing is 
 L["SIM: a simulated roll. Nothing is rolled."] = "SIM: a simulated roll. Nothing is rolled."
 L["TEST: a sample verdict."] = "TEST: a sample verdict."
 L["SIM: a simulated verdict."] = "SIM: a simulated verdict."
--- modules/Toast.lua: a placeholder toast's HUD strip (RX-23)
+-- modules/Toast.lua: a placeholder toast's HUD strip (RX-23) and a simulated drop's (TS-1)
 L["TEST: a sample drop. Nothing is whispered; combat ends it."] = "TEST: a sample drop. Nothing is whispered; combat ends it."
+L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."] = "SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."
 -- modules/OfferPanel.lua: the mode strips under its title band (RX-23)
 L["TEST: sample members. Nothing is whispered; combat ends it."] = "TEST: sample members. Nothing is whispered; combat ends it."
 L["SIM: simulated members. Nothing is sent. /dw sim stop ends it."] = "SIM: simulated members. Nothing is sent. /dw sim stop ends it."

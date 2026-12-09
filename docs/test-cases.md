@@ -2410,7 +2410,7 @@ Total.
 - insights sections: a skin switch marks a fresh layout, so the host's colors are bound again
 - insights sections: By boss's empty line names Mythic+ keys on Retail alone (clients-§4)
 
-### test_toast.lua (51)
+### test_toast.lua (52)
 
 - toast: Qualifies wants someone else's upgrade for you of minGain or more, likely or yes to trade
 - toast: on Forever a score-led upgrade passes the gain gate
@@ -2445,6 +2445,7 @@ Total.
 - toast edge: the first toast is built at toast.scale, and a profile switch takes the incoming scale
 - toast edge: test mode's placeholder toasts and stays until test mode ends
 - toast edge: test mode's placeholder toast carries the test strip on its top edge; a live one none
+- toast: a simulated drop's toast carries the cyan SIM strip, never the amber one
 - toast edge: a drop that leaves the feed takes its toast and its place in the queue
 - toast edge: the cap's trim takes the trimmed drop's toast, through the real feed
 - toast edge: Ask on a toast whose drop is gone takes the toast down and asks nothing
@@ -2464,7 +2465,7 @@ Total.
 - toast edge: with CreateFont, each scaled face is a named font object, so Ignore fonts keeps the scale (DW-05)
 - toast edge: a scaled face scales its client font object's own height, NS.FONT_SIZE only the fallback (DW-05 review)
 
-### test_toast_stack.lua (16)
+### test_toast_stack.lua (17)
 
 - toast stack: the default is 3; N drops give min(N, 3) toasts, each on its own painted frame
 - toast stack: past the stack the drops queue, and the queue still keeps the newest MAX_QUEUE
@@ -2481,6 +2482,7 @@ Total.
 - toast stack: Ask on a toast below the head whose drop is gone takes only that toast down
 - toast stack: a skin switch repaints every toast on screen, not only the head
 - toast stack: in test mode the sticky placeholders stack too
+- toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
 
 ### test_glow.lua (18)
@@ -3178,8 +3180,8 @@ Total.
 | test_insights_rows.lua | 20 |
 | test_window_insights.lua | 25 |
 | test_insights_sections.lua | 9 |
-| test_toast.lua | 51 |
-| test_toast_stack.lua | 16 |
+| test_toast.lua | 52 |
+| test_toast_stack.lua | 17 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 15 |
 | test_layers.lua | 10 |
@@ -3209,4 +3211,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2650** |
+| **Total** | **2652** |

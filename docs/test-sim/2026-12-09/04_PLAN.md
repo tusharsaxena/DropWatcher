@@ -52,8 +52,8 @@ in-game ids (COLL-8), not on this command.
 
 | Row | Status | Commit |
 |---|---|---|
-| TS-1 | pending | |
-| TS-2 | done | this commit (TS-2) |
+| TS-1 | done | this commit (TS-1) |
+| TS-2 | done | f3edb47 |
 | TS-3 | pending | |
 | TS-4 | pending | |
 | TS-5 | pending | |

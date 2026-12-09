@@ -47,7 +47,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3; the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
 | INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
-| TOAST-1..9 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14) |
+| TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
 | TMOG-1 | [Transmog](#transmog) | The look chip and the opt-in For transmog ask, with and without CanIMogIt (TMOG-1), DW-53 |
@@ -3165,6 +3165,17 @@ and stay until closed; drag any of them → the whole stack moves with the first
 the three drop ids. `/dw set toast.stack 2.5` and `/dw set toast.stackGrow left` are refused. Result: Passed (owner, 2026-11-05)
 not run
 
+**TOAST-10. A simulated drop's toast carries the cyan SIM strip (TS-1, docs/test-sim/2026-12-09/).** Client: both.
+The headless `test_toast` (`a simulated drop's toast carries the cyan SIM strip, never the amber one`) and
+`test_toast_stack` (`while a simulation runs the gap grows by the strip's height`) cover the shape. With Show a
+toast on and Least gain at `1`, `/dw sim start raid`, play to the first loot step (or `/dw sim pull`, `/dw sim
+kill`, `/dw sim loot 8`) → each simulated upgrade's toast carries the cyan SIM strip on its top edge, outside it,
+reading `SIM: a simulated drop. Nothing is sent; /dw sim stop ends it.`; near the screen's top it flips under the
+toast. With two or three toasts stacked, no toast covers the strip of the one beside it. No toast carries the
+amber TEST strip. `/dw sim stop` → the simulated toasts go. A live drop's toast afterwards carries no strip.
+Fail: a simulated toast with no strip or the amber one, a strip covered by the next toast, or a Lua error.
+Result:
+
 ## Upgrade glow
 
 The glow's decision, its settings and each surface's icon are headless-tested (`test_glow`,
@@ -4781,7 +4792,7 @@ ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6), INSIGHT-9 (DW-4) and INSPECT-6 (DW-
 expected results ASK-15 and ASK-16 move; PANEL-12 (RV-DropWatcher, the LibKa0s v1.129.0 re-vendor's ISS-LK127
 sites) and SIM-27 (the same re-vendor's Sim panel.onShown), new. An agent never marks one passed.
 
-Owed by the test and sim mode re-look (2026-12-09; `docs/test-sim/2026-12-09/`): SIM-28 (TS-2), new; SIM-20
+Owed by the test and sim mode re-look (2026-12-09; `docs/test-sim/2026-12-09/`): SIM-28 (TS-2) and TOAST-10 (TS-1), new; SIM-20
 and SKIN-37, whose steps or expected results the pinned step panel moves and whose pass marks went with
 them; SIM-27, amended the same way. An agent never marks one passed.
 

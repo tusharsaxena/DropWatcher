@@ -89,6 +89,11 @@ local _, NS = ...
 -- the strip's height (the shell's `stackGap`), so no toast covers the strip of the one beside it. A
 -- live drop's toast carries none.
 --
+-- SIMULATION. A simulated drop (`rec.sim`) is toasted like a live one, through the same qualifier, and
+-- its toast carries the cyan SIM strip in the same place (kind "sim"; preview-mode, *The in-game
+-- simulator*: a display showing simulated data is marked; TS-1 of docs/test-sim/2026-12-09/), never
+-- the amber one. While a session runs the stack's gap grows by the strip's height as in test mode.
+--
 -- SCALE. `toast.scale` (0.5 to 2, Alerts › Toast's Scale, feedback-21 G10) is the frame's own scale,
 -- read by the shell at each toast, by the row's reaction (ApplyScale, live on a toast on screen) and
 -- on a profile reload (both the shell's Refresh). The saved point is kept in UIParent's units, not
@@ -388,6 +393,8 @@ local function makeRows(f)
     buildTrade(f)
     -- The placeholder's strip (TEST MODE above), on the toast's top edge; nil with no library.
     f.testStrip = NS.MakeTestStrip(f, L["TEST: a sample drop. Nothing is whispered; combat ends it."], nil, { target = f })
+    -- A simulated drop's strip (SIMULATION above), cyan, in the same place; nil with no library.
+    f.simStrip = NS.MakeTestStrip(f, L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."], "sim", { target = f })
     -- The toast's tooltip is the Trade cell's: the full reason row 4 may cut (feedback-9 spec §0).
     NS.Window.AttachTooltip(f, function() return unpack(f.tipLines or {}) end)
     toast:Attach(f.icon)
@@ -495,6 +502,7 @@ local function paint(f, rec)
     f.icon.dropId = nil
     paintAsk(f, rec)
     if f.testStrip then f.testStrip:SetShown(rec.test == true) end
+    if f.simStrip then f.simStrip:SetShown(rec.sim == true and rec.test ~= true) end
 end
 
 -- Still worth showing when its turn comes: in the feed, qualifying (an auto-ask prompt passed
@@ -555,9 +563,13 @@ toast = NS.NewToast({
     -- and a profile reload's Refresh reads these again.
     stack           = function() return setting("stack") end,
     stackGrow       = Toast.Grow,
-    -- In test mode each toast's strip sits in the gap (TEST MODE above); nil is the shell's own.
+    -- In test mode, or while a simulation runs, each toast's strip sits in the gap (TEST MODE and
+    -- SIMULATION above); nil is the shell's own.
     stackGap        = function()
-        return NS.State.testMode == true and NS.ToastStackGap() + NS.TestStripHeight() or nil
+        local sim = NS.Sim
+        local marked = NS.State.testMode == true
+            or (type(sim) == "table" and type(sim.IsActive) == "function" and sim:IsActive() == true)
+        return marked and NS.ToastStackGap() + NS.TestStripHeight() or nil
     end,
     defaultPosition = Toast.POINT,
     duration        = function() return setting("duration") end,

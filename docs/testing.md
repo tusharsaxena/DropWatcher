@@ -725,7 +725,8 @@ duration, one at a time with each drop once, the queue's cap, a drop that turns 
 for or gone skipped, the Ask button through the host handler, the sound, the drag only in test mode
 with the point saved and Reset position, `toast.scale` applied live and at the build about the saved
 anchor, the point saved in UIParent's units and unchanged by a scale change, a profile switch taking
-the incoming scale (feedback-21 G10), test mode's placeholder toast, a drop leaving the feed (a
+the incoming scale (feedback-21 G10), test mode's placeholder toast, a simulated drop's toast
+carrying the cyan SIM strip and never the amber one (TS-1), a drop leaving the feed (a
 clear, the cap's trim) taking its toast and its place in the queue, an Ask on a gone drop, no typed
 `×` close mark when Core has no close mark (Ask in its corner, a right-click still closes; DW-P21),
 no toast at all without LibKa0s (the seam's stub), turning the toast off or switching to a profile
@@ -743,7 +744,8 @@ before from the saved point; a closed toast re-flows the rest and the next waiti
 its own countdown and hover pause; the combat hold sending every toast back in order and bringing
 them all again, and `Hold(true)` keeping the stack up; the two rows applied live (`SetStack`) and a
 profile switch's incoming stack; `Prune`, Ask and the Ask repaint acting on a toast below the first;
-the skin repaint of every toast on screen; test mode's placeholders stacking; the diagnostics' stack
+the skin repaint of every toast on screen; test mode's placeholders stacking; the gap growing by
+the strip's height while a simulation runs (TS-1); the diagnostics' stack
 lines), `test_auto_ask` (auto-ask: the pure `DueAt` and the delay's clamp; then the edge: off by
 default, a qualifying drop prompted for after the delay (the drop's toast, sticky, even with the
 toast off) and whispered once with the ask template only on the click, the close mark declining it
