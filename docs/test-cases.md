@@ -2776,7 +2776,7 @@ Total.
 - sim panel: opened before the window, it docks beside the window once a slow pool opens it
 - sim panel: dragging writes nothing to the profile; Reset position redocks
 - sim panel: standing down hides it, idle or running, and it does not open while stood down
-- sim panel: the step panel is pinned, so a running session is never unmarked
+- sim panel: pinned while a session runs, closable while idle (close = "session")
 - sim panel: every start shows it: `/dw sim start <scenario>`
 - sim panel: every start shows it: `/dw sim start raid <size>`
 - sim panel: every start shows it: NS.SimScenario.Start, Drop Watcher's own starter

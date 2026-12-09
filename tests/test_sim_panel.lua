@@ -88,7 +88,7 @@ test("sim panel: the descriptor carries DropWatcher's presentation fields, the s
     table.sort(keys)
     -- No button, no tooltip (OWNER_SCOPE C.7) and no store (C.11). onShown is modules/Sim.lua's
     -- (Sim minor 7): the window's shown edge re-reads an open settings page.
-    -- close = false (TS-2, test-sim 2026-12-09): the panel is pinned, see its own case below.
+    -- close = "session" (Sim minor 8): pinned while a session runs, see its own case below.
     assertEqual(table.concat(keys, ","), "anchorTo,check,close,onShown,startTip,stepLabel,stepTip,stopTip,title")
     assertEqual(F.title(), "Ka0s Drop Watcher - SIM")
     assertEqual(F.check, NS.Icon("confirm"), "the done tick is the catalog's confirm icon")
@@ -288,26 +288,37 @@ test("sim panel: standing down hides it, idle or running, and it does not open w
     assertFalse(NS.Sim:IsActive()); assertFalse(NS.Sim:IsPanelShown())
 end)
 
--- red under: no `close` in NS.SimPanel.FIELDS (modules/SimPanel.lua), the library's default `true`,
--- which gives the panel a close mark and puts it on UISpecialFrames, so a session run with the
--- window hidden could be left with no marker at all (preview-mode, *The in-game simulator*, the
--- marker bullet; anti-pattern #97; TS-2 of docs/test-sim/2026-12-09/)
-test("sim panel: the step panel is pinned, so a running session is never unmarked", function()
+-- red under: `close = false` (TS-2's instance pin, which also kept the idle panel pinned) or no `close`
+-- (the library's default `true`, a close mark and Escape mid-session, so a session run with the
+-- window hidden could be left with no marker at all: preview-mode, *The in-game simulator*, the
+-- marker bullet; anti-pattern #97). `"session"` (Sim minor 8, LibKa0s v1.130.0) pins the panel only
+-- while a session runs.
+local function onSpecial(m, name)
+    for _, v in ipairs(m.UISpecialFrames or {}) do if v == name then return true end end
+    return false
+end
+
+test("sim panel: pinned while a session runs, closable while idle (close = \"session\")", function()
     local NS, m = addon()
-    assertTrue(NS.SimPanel.FIELDS.close == false, "the descriptor pins the panel")
+    assertEqual(NS.SimPanel.FIELDS.close, "session", "the descriptor pins for the session")
     m.UISpecialFrames = m.UISpecialFrames or {}
-    local before = #m.UISpecialFrames
     slash(NS, "sim start dungeon")
     assertTrue(NS.Sim:IsPanelShown(), "the start shows the panel")
     local f = m.simPanel
     assertTrue(f ~= nil, "the panel frame was built")
-    assertTrue(f.closeButton == nil or f.closeButton == false, "no close mark on the panel")
-    for i = before + 1, #m.UISpecialFrames do
-        assertTrue(m.UISpecialFrames[i] ~= "DropWatcherSimPanel", "Escape does not close it")
-    end
-    -- The routes that still close it: `/dw sim panel`, the launcher's toggle and the Sim mode box.
+    local close = f.closeButton
+    assertTrue(close ~= nil, "a session-pinned panel is built closable")
+    assertFalse(close:IsShown(), "no close mark while the session runs")
+    assertFalse(onSpecial(m, "DropWatcherSimPanel"), "Escape does not close it mid-session")
     slash(NS, "sim stop")
     assertTrue(NS.Sim:IsPanelShown(), "a stop leaves the idle panel up")
+    assertTrue(close:IsShown(), "the idle panel gets its close mark back")
+    assertTrue(onSpecial(m, "DropWatcherSimPanel"), "and Escape closes it")
+    slash(NS, "sim start dungeon")
+    assertFalse(close:IsShown(), "a second session pins it again")
+    assertFalse(onSpecial(m, "DropWatcherSimPanel"))
+    slash(NS, "sim stop")
+    -- The routes that close it besides the mark: `/dw sim panel`, the launcher's toggle and the box.
     slash(NS, "sim panel")
     assertFalse(NS.Sim:IsPanelShown(), "`/dw sim panel` toggles it shut")
     NS.ToggleSim()

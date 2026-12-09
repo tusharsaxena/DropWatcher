@@ -3655,8 +3655,8 @@ Result: Passed (owner, 2026-11-04)
 ticked while the sim window is open and/or a sim runs, unticked when neither. With `/dw config` → General
 → Master controls open, type `/dw sim` → the Simulation panel opens idle and the box is ticked. Untick
 it → the panel closes and the box is unticked. Tick it → the panel opens and the box stays ticked.
-Type `/dw sim panel` → the panel closes and the box unticks (the panel has no close mark and Escape
-leaves it up since TS-2, SIM-28); `/dw sim` again → it ticks. Open
+Type `/dw sim panel` → the panel closes and the box unticks (the idle panel's close mark and Escape close it
+the same way since LibKa0s v1.130.0, SIM-28); `/dw sim` again → it ticks. Open
 the panel, start `key` from it, then `/dw sim panel` while it runs → the panel closes, the box
 stays ticked, and unticks when the run is stopped (`/dw sim stop`). With the panel open and idle, the
 launcher's right-click menu shows Sim mode ticked; click it → the panel closes, and the next menu shows
@@ -3733,19 +3733,22 @@ old name, a real-looking realm, a numbered name, or a Lua error. Result:
 **SIM-27. The Sim mode box hears the panel through the library (LibKa0s v1.129.0, Sim minor 7, RV-DropWatcher).**
 Client: both. SIM-20 again, now that the library says when its panel shows and hides (`panel.onShown`) and Drop
 Watcher no longer hooks the panel frame: with General › Master controls open, `/dw sim` → the box ticks at once;
-`/dw sim panel` → it unticks at once (the panel has no close mark and Escape leaves it up since TS-2,
+`/dw sim panel` → it unticks at once (and so does the idle panel's close mark or Escape since LibKa0s v1.130.0,
 SIM-28); `/dw sim` then `/dw sim panel` → ticks, then unticks; tick the box → the panel
 opens; untick it → it closes. No Lua error with `/dw debug` on. Fail: the box lagging the panel until the page is
 reopened, or a Lua error. Result:
 
-**SIM-28. The step panel is pinned: no close mark, no Escape (TS-2, docs/test-sim/2026-12-09/).** Client: both.
-The headless `test_sim_panel` (`the step panel is pinned, so a running session is never unmarked`) covers the
-descriptor and the routes. `/dw sim start dungeon` → the step panel opens with no close mark on its title band.
+**SIM-28. The step panel is pinned while a session runs: no close mark, no Escape (TS-2, docs/test-sim/2026-12-09/;
+amended by the LibKa0s v1.130.0 re-vendor, Sim minor 8 `close = "session"`).** Client: both. The headless
+`test_sim_panel` (`pinned while a session runs, closable while idle`) covers the descriptor and the routes.
+`/dw sim start dungeon` → the step panel opens with no close mark on its title band (settings takes the corner).
 Close the Drop Watcher window → the step panel stays, still playing, and press Escape → it stays. `/dw sim stop`
-→ the idle panel stays up. `/dw sim panel` → it closes; `/dw sim panel` again → it opens. Settings › General ›
-Master controls → untick Sim mode → the panel goes; tick it → it opens; with a run playing, untick it → the
-session stops and the panel goes. The launcher's right-click Sim mode entry closes and opens it the same way.
-Fail: a close mark on the panel, Escape closing it, a route above that leaves it up, or a Lua error. Result:
+→ the idle panel stays up and its close mark comes back: click it → the panel closes; `/dw sim` and press Escape
+→ it closes too. `/dw sim start dungeon` again → the mark goes again for the run. `/dw sim panel` → it closes;
+`/dw sim panel` again → it opens. Settings › General › Master controls → untick Sim mode → the panel goes; tick
+it → it opens; with a run playing, untick it → the session stops and the panel goes. The launcher's right-click
+Sim mode entry closes and opens it the same way. Fail: a close mark or Escape closing the panel while a run plays,
+no close mark on the idle panel, a route above that leaves it up, or a Lua error. Result:
 
 ## Compact
 
@@ -4205,7 +4208,7 @@ Looter cells, the title bar's buttons, the filter bar and the footer → every t
 in English sentences. A key showing where a sentence should be is impossible on enUS; the failure to
 look for is a Lua error at login or a blank tooltip row. Result:
 
-**SKIN-37. LibKa0s v1.85.0 loads, and the look changes it brings for free (FS-DW-RV).** Client: Retail. Fresh client start → no Lua error. `/dw sim` → the Steps panel's title band is 30 high with its title on the middle and no close mark (the panel is pinned since TS-2, SIM-28), a tooltip title on that panel takes the skin's tooltip title color, and the test and simulation strips' icons take the skin's icon tint. Result:
+**SKIN-37. LibKa0s v1.85.0 loads, and the look changes it brings for free (FS-DW-RV).** Client: Retail. Fresh client start → no Lua error. `/dw sim` → the Steps panel's title band is 30 high with its title on the middle and no close mark while a session runs (the panel is pinned for the session since LibKa0s v1.130.0, SIM-28; idle it has its close mark), a tooltip title on that panel takes the skin's tooltip title color, and the test and simulation strips' icons take the skin's icon tint. Result:
 
 **SKIN-38. Ka0s Default keeps the HUD's pixels (FS-DW-FLIP).** Client: both. On a new profile on Ka0s Default, `/dw test` → item icons wear the flat black border, a main-spec upgrade glows #19FF19, an off-spec one #3FC7EB, and the tables' text has its soft black shadow. Fail: any of those moved. Result: Passed (owner, 2026-11-05, provisional: not yet run in the client; #15)
 
@@ -4828,8 +4831,9 @@ STATE-13 (TS-3) and STATE-14 (TS-5), new; SIM-20
 and SKIN-37, whose steps or expected results the pinned step panel moves and whose pass marks went with
 them; SIM-27, amended the same way. An agent never marks one passed.
 
-Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new. An
-agent never marks one passed.
+Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
+SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step
+notes it moves. An agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off
 
