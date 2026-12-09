@@ -1,5 +1,5 @@
 -- tests/test_feed_counts.lua — the owner's two-Yoke run (feedback-2 spec §0): the exact chat lines of
--- research/2026-10-11-feedback-2/03-chat-loot-lines.png through the real parser and the real feed.
+-- docs/superpowers/research/2026-10-11-feedback-2/03-chat-loot-lines.png through the real parser and the real feed.
 -- Both Yokes are separate drops with the right looters; the reagent and the altar are in no watched
 -- item kind and are hidden (both Yokes by the kind rule once Equipment is off) and counted by reason;
 -- the currency and money lines never reach the feed. Every receipt the feed refuses is counted by
