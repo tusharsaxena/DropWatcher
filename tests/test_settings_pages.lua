@@ -1160,3 +1160,39 @@ test("glow sections: a glow turned off still opens its style's section, dimmed (
     assertEqual(NS.Setting("glow.main.buttonFrequency"), 0.5)
 end)
 
+-- ── the flow engine's stray-row report (LibKa0s v1.130.0, OptionsFlow minor 4) ──────────────
+
+-- Open every page and every tab of its strip with a collecting error handler on the mock table the
+-- library reads, and answer what it collected.
+local function flowReports(NS, m)
+    local reports = {}
+    m.geterrorhandler = function() return function(msg) reports[#reports + 1] = msg end end
+    local ok, err = pcall(function()
+        for _, p in ipairs(PAGES) do
+            local ctx = open(NS, m, p.key)
+            for _, label in ipairs(stripOf(ctx)) do tab(m, ctx, label) end
+        end
+    end)
+    m.geterrorhandler = nil
+    assert(ok, err)
+    return reports
+end
+
+-- options-ui-§7: once a group draws a subsection, every later row of that group carries one; from
+-- OptionsFlow minor 4 a row that does not is raised through geterrorhandler when its page opens.
+-- red under: a row with no `subgroup` appended after a subsection (the planted case below)
+test("flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)", function()
+    local NS, _, m = T.enableAddon()
+    local reports = flowReports(NS, m)
+    assertEqual(#reports, 0, reports[1])
+end)
+
+test("flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported", function()
+    local NS, _, m = T.enableAddon()
+    NS.SchemaRuntime.AddRows({ { path = "window.flowProbe", type = "bool", page = "window",
+        group = NS.L["Layout"], label = "Probe", default = false } })
+    local reports = flowReports(NS, m)
+    assertTrue(#reports >= 1, "the stray row is reported")
+    assertTrue(tostring(reports[1]):find("window.flowProbe", 1, true) ~= nil, tostring(reports[1]))
+    assertTrue(tostring(reports[1]):find("Tables", 1, true) ~= nil, "naming the subsection it follows")
+end)

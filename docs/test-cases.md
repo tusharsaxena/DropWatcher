@@ -155,7 +155,7 @@ Total.
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
 - rows: Compact view in a run names a Mythic+ key and a delve on Retail alone (clients-§4)
 
-### test_settings_pages.lua (51)
+### test_settings_pages.lua (53)
 
 - pages: General, Drops, Comparison, Messages, Window and Alerts are built, in that order, on both clients
 - pages: each page's strip is its own tabs, one per group, in declaration order
@@ -208,6 +208,8 @@ Total.
 - glow sections: only the styles a style dropdown selects are drawn, Proc alone by default (DW-04)
 - glow sections: two styles chosen draw both sections; a re-pick re-renders the tab (DW-04)
 - glow sections: a glow turned off still opens its style's section, dimmed (DW-04)
+- flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)
+- flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported
 
 ### test_item_lists_panel.lua (5)
 
@@ -1381,7 +1383,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 7
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 8
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -2887,7 +2889,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2903,6 +2905,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -3084,7 +3087,7 @@ Total.
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
-| test_settings_pages.lua | 51 |
+| test_settings_pages.lua | 53 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_skin_setup.lua | 21 |
@@ -3205,7 +3208,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -3214,4 +3217,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2655** |
+| **Total** | **2658** |
