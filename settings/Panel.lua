@@ -8,7 +8,8 @@ local addonName, NS = ...
 -- Minimap button and Test mode rows. The General page's second tab, `Simulator`, is the simulator's
 -- step delay (settings/SchemaRows.lua), and its last, `Keybindings`, is LibKa0s's key editor
 -- (options-ui-§20); When to show moved to the Situations page in feedback-24, and that page into Drops ›
--- Situations in item 020 (settings/Pages.lua).
+-- Situations in item 020 (settings/Pages.lua). WoW Forever's Role tab moved to Comparison › Scoring in
+-- the settings rework of 2026-12-09, so the strip is the same on both clients.
 -- The design spec's other pages (§12.2) are DW-41's.
 
 local DW       = NS.addon
@@ -93,8 +94,6 @@ end
 -- `before`, so it follows every schema tab. The stub's KeybindingsTab answers nil: no tab.
 local function renderGeneral(c)
     Helpers.ClearScroll(c)
-    -- WoW Forever's Role row names what Automatic answers now (settings/SchemaRows.lua).
-    if Settings.RefreshRoleTooltip then Settings.RefreshRoleTooltip() end
     local tabs = {}
     local function addTab(tab) if tab then tabs[#tabs + 1] = tab end end
     addTab(appearanceTab())

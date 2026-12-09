@@ -137,8 +137,10 @@ after the mandated four), the H6 defaults (zoom 0.1, a Solid black border 2 pixe
 pair player-scoped, starting its line and never dimmed, the refused values, style, thickness and
 quality dimmed with Show border off, `/dw set` on the color, and the degraded load keeping Zoom with
 the border's profile defaults), `test_settings_pages` (the settings pages built headless, as
-feedback-24 and item 020 regrouped them: the page list and each page's strip, a page's rows by its
-key, the Drops › Situations table (one line per situation, its Loot rule column, its gold headers
+feedback-24, item 020 and the settings rework of 2026-12-09 regrouped them: the page list and each
+page's strip, the General strip the same on both clients, a page's rows by its key, the headings of
+Situations (Opening and closing, Tracking), Items (Kinds, Item level), Columns (Drops table) and
+Starting view (Show only), the compact-run row's location tail, the Drops › Situations table (one line per situation, its Loot rule column, its gold headers
 and stripe, each cell's value, a toggle writing its path, the dimmed cells, Defaults and a profile
 switch repainting it, built once and re-hosted, parked by its placeholder's own `OnRelease` outside
 the renderer (options-ui-§19, DW-P21), the rows still schema rows and `skipRender`, stamped to the
@@ -146,9 +148,12 @@ Drops page), the Drops page's Defaults tooltip and reset reaching the situations
 "in force now" readout and its pairings, the switches alone on their line with their knobs paired
 under them, Messages opening on Sending, Window's Columns note and moved rows, the Comparison page's
 per-spec weights and unwanted types written whole through the seam, the Messages page's live
-counters, preview, token chips and Reset templates, Drops › Retention's Clear history beside Keep
-history for (asking first, clearing on Yes, test mode's samples only while it is on; feedback-15
-spec §3), each page's Defaults, and the editors' pure halves), `test_slash`, `test_window`,
+counters, preview, token chips and Reset templates, Drops › Retention's Purge history… beside Keep
+history for (asking first with the Purge wording, clearing on Yes, test mode's samples only while it is on; feedback-15
+spec §3), each page's Defaults, and the editors' pure halves), `test_role_override` (WoW Forever's
+`char.role` on Comparison › Scoring, last, on its closure row, the Comparison strip unchanged, the
+page's Defaults keeping it and saying so, `/dw reset char.role` reaching it, and the Automatic
+sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`,
 `test_window_shell` (the window's chrome built headless: the title bar (no Scan group since
 feedback-16: the Drops footer's mark, in both layouts, feedback-7 spec §4, RX-24), the restriction
 badge, the tabs and their lazy panes, the filter bar's per-tab state and its Loot History flat skin,
@@ -184,7 +189,7 @@ feedback-21 H7, feedback-25, and at a wider character measure give way to the on
 feedback-21 R5), `test_compact_history` (the History tab in the compact layout, DW-C3: the kept
 entries as cards under one-line headers, the outcome in its tone, the time, the row menu on a
 right-click, declined repainting, the collapsing headers, every tooltip beside the window (AD-92-DW), the
-strip without Clear history in both layouts, the text size and test mode's samples),
+strip without Purge history… in both layouts, the text size and test mode's samples),
 `test_history_card` (the History tab's detail card, feedback-15 spec §4, DW-Q4: the pure `Model`
 over a kept entry, the header's chips, For you at the time, For the group and your own drop's, the
 recorded trade estimate, when and where and the actions; then headless, a row click expanding it

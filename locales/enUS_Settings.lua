@@ -146,10 +146,10 @@ L["Full shows the drop tables with every column. Compact shows the same drops in
     "Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."
 L["Compact view when it auto-opens in a run"] = "Compact view when it auto-opens in a run"
 L["Tables"] = "Tables"
-L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
-    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
-L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
-    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
+L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
+    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
+L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
+    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
 L["Row height"] = "Row height"
 L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."] =
     "The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."
@@ -386,11 +386,15 @@ L["Put every message back to the shipped wording."] = "Put every message back to
 L["Comparison"] = "Comparison"
 L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."] =
     "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."
+L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."] =
+    "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."
 L["Messages"] = "Messages"
 L["Window"] = "Window"
 
 -- feedback-24: the pages regrouped (Situations, Drops, Comparison, Messages, Window, Alerts)
 L["Situations"] = "Situations"
+L["Opening and closing"] = "Opening and closing"
+L["Tracking"] = "Tracking"
 L["Loot rule"] = "Loot rule"
 L["Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."] =
     "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."
@@ -398,7 +402,7 @@ L["Quality floor"] = "Quality floor"
 L["A situation can set a quality of its own: the Quality column on the Situations tab."] =
     "A situation can set a quality of its own: the Quality column on the Situations tab."
 L["Items"] = "Items"
-L["Item kinds"] = "Item kinds"
+L["Kinds"] = "Kinds"
 
 -- settings/SchemaRows.lua and settings/ListEditors.lua: Drops › Item lists (issue #13)
 L["Item lists"] = "Item lists"
@@ -424,19 +428,20 @@ L["Also offer an ask on a drop that is no gain for you but whose look you have n
 L["Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."] =
     "Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."
 L["Window layout"] = "Window layout"
-L["Shown columns"] = "Shown columns"
+L["Drops table"] = "Drops table"
 L["The full layout's Drops table. History shows every column; the compact cards show every fact."] =
     "The full layout's Drops table. History shows every column; the compact cards show every fact."
 L["Mark a trade window ending within (seconds)"] = "Mark a trade window ending within (seconds)"
 L["Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."] =
     "Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."
 L["Starting view"] = "Starting view"
+L["Show only"] = "Show only"
 L["Content and sort"] = "Content and sort"
 L["Alerts"] = "Alerts"
 L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] =
     "Reset the Alerts page's settings (toast and upgrade glow) to their defaults."
 L["Simulator"] = "Simulator"
--- settings/SchemaRows.lua: General › Role (Forever port design §11.4)
+-- settings/SchemaRows.lua: Comparison › Scoring › Role (Forever port design §11.4)
 L["Tank"] = "Tank"
 L["Healer"] = "Healer"
 L["Damage"] = "Damage"

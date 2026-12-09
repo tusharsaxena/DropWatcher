@@ -48,11 +48,13 @@ Upgrade glow; Icons' composed Border block (`settings/ComposedRows.lua`) is appe
   repaint on the Columns, Layout and Quality rows. Paths `enabled` and `locked` are declared
   `writeThrough`, so the host verbs still land on a load where the composers are hollow
   (options-ui-§1 route (a)).
-- The per-character closure row is General › Role (`char.role`, WoW Forever alone, Forever port
+- The per-character closure row is Comparison › Scoring › Role (`char.role`, WoW Forever alone, Forever port
   design §11.4): `auto`, `tank`, `healer` or `damage`, onto `db.char.role.override` through
-  `Compat.SetRoleOverride` (`auto` clears it). No profile default and no profile reset reach it;
-  `/dw reset char.role` is Automatic. Its tooltip names what Automatic answers now
-  (`Compat.AutomaticRole`), rewritten each time the General page draws.
+  `Compat.SetRoleOverride` (`auto` clears it). No profile default, no profile reset and not the
+  Comparison page's Defaults (the seam's `resetExempt`) reach it; `/dw reset char.role` is
+  Automatic. Its tooltip names what Automatic answers now (`Compat.AutomaticRole`), rewritten on
+  each render of the Comparison page, a tab click's included. General › Role until the settings
+  rework of 2026-12-09, so `/dw list` shows it under `comparison`.
 - The global closure rows are the Minimap button (`global.minimap.shown`, onto LibDBIcon's `hide`)
   and Keep history for (onto `global.history.retentionDays`, whose change to a shorter window asks
   before it deletes anything, `modules/HistoryRetention.lua`; until the player answers, its
@@ -131,7 +133,7 @@ button and profiles reach them as any row.
 | `feed.quality.fixed` | `3` (Rare) on Retail, `2` (Uncommon) on WoW Forever (RX-01, rolls UX ruling 7) | Quality | the fixed mode's threshold, Uncommon to Legendary |
 | `feed.quality.floor` | `2` (Uncommon) | Quality | the dynamic modes' least threshold, Common to Epic |
 | `feed.quality.upgradeOverride` | `true` | Quality | an upgrade for you, or a collectible new to your collection, shows below the threshold (issue #13); an Always watch item passes whatever its quality (`whitelisted`) |
-| `feed.categories.equipment`, `.tierToken`, `.mount`, `.pet`, `.toy`, `.recipe`, `.cosmetic`, `.lockbox`, `.container`, `.reagent`, `.other` | `true` each, `cosmetic` and `other` `false` | Items › Item kinds | the item kinds the feed watches (issue #13, categories design spec §1, §5.1), in `C.CATEGORIES`' order: a drop in no watched kind is hidden as `notWatched`, one in a kind turned off as `category` (`NS.FeedFilter`); they replaced `feed.gearOnly` and `feed.includeTokens` (step 13). `lockbox` (RX-04, RX-15) is Miscellaneous Junk that opens; `container` (RX-15) is a bag, or on WoW Forever a quiver or ammo pouch (the Quiver class), never a lockbox; `reagent` (DW-RG1) is a crafting reagent, the Trade Goods class, on by default; `other` is the catch-all: an item of no kind is let in only when a group rolls on it (Pending's gate, or a drop with a roll table) and it is on. All four are additive stored paths, defaulted by AceDB: no schema step (`reagent` included: a stored profile without it reads the default, on) (RX-15 split `lockbox` from `container` before any release, so no stored profile carries the old meaning; a stored `container = false` still turns bags off alone) |
+| `feed.categories.equipment`, `.tierToken`, `.mount`, `.pet`, `.toy`, `.recipe`, `.cosmetic`, `.lockbox`, `.container`, `.reagent`, `.other` | `true` each, `cosmetic` and `other` `false` | Items › Kinds | the item kinds the feed watches (issue #13, categories design spec §1, §5.1), in `C.CATEGORIES`' order: a drop in no watched kind is hidden as `notWatched`, one in a kind turned off as `category` (`NS.FeedFilter`); they replaced `feed.gearOnly` and `feed.includeTokens` (step 13). `lockbox` (RX-04, RX-15) is Miscellaneous Junk that opens; `container` (RX-15) is a bag, or on WoW Forever a quiver or ammo pouch (the Quiver class), never a lockbox; `reagent` (DW-RG1) is a crafting reagent, the Trade Goods class, on by default; `other` is the catch-all: an item of no kind is let in only when a group rolls on it (Pending's gate, or a drop with a roll table) and it is on. All four are additive stored paths, defaulted by AceDB: no schema step (`reagent` included: a stored profile without it reads the default, on) (RX-15 split `lockbox` from `container` before any release, so no stored profile carries the old meaning; a stored `container = false` still turns bags off alone) |
 | `feed.whitelist` | `{}` | Item lists › Always watch (`map`) | `{ [itemID] = true }`: always watched, past the item kinds, the heirloom rule, the minimum item level and the quality gate, never past the situation gate; an item of no kind reads its kind word, `item` (rolls UX ruling 3, RX-12; `unknown` only while its class is not read), and is feed-only (categories design spec §4.2) |
 | `feed.blacklist` | `{}` | Item lists › Never watch (`map`) | `{ [itemID] = true }`: never watched, gear included, hidden as `blacklist` before every other filter; wins over `feed.whitelist` on an overlap |
 | `feed.minIlvlMode` | `"off"` | Items | `off`, `absolute` (`feed.minIlvl`, 0 to 1000, default 0) or `relative` (`feed.relativeIlvl` under your average, 0 to 100, default 10) |
@@ -428,7 +430,7 @@ it is named.
   per account.
 - `global.history.v` and `global.history.groups` are the history's own record. Owner
   `modules/History.lua`, which writes them on a recorded drop, an outcome, a completed trade, the
-  safety ceiling and Clear history (Settings › Drops › Retention); `modules/HistoryRetention.lua` deletes the groups older than
+  safety ceiling and Purge history… (Settings › Drops › Retention); `modules/HistoryRetention.lua` deletes the groups older than
   Keep history for (once per session, five seconds after the first `PLAYER_ENTERING_WORLD`, or
   after the stand-up when the addon started disabled, and on a confirmed shorter window). Neither
   replaces `global.history` whole, since the retention row's value lives in it.
@@ -444,7 +446,7 @@ it is named.
   (Forever port design §4.2, DW-FP02). Owner `core/CompatClient.lua` (`Compat.RoleStore`, made on
   first use); writers LibKa0s-Role-1.0's `Resolve` (`last`, on each answer from the group's
   assignment, the talent tree or the spec, read through `Compat.PlayerRole`) and `SetOverride`
-  (`override`, through `Compat.SetRoleOverride`, the General › Role row's write on WoW Forever).
+  (`override`, through `Compat.SetRoleOverride`, the Comparison › Scoring › Role row's write on WoW Forever).
 
 While a simulation runs, History writes a simulated drop (`sim = true`) and a simulated trade to
 the simulation's session-only log instead (`NS.SimHost.HistoryLog`, `modules/Sim.lua`), never

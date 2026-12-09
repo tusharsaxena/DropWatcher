@@ -12,7 +12,7 @@ local _, NS = ...
 --                                      their live counters, the live preview and Reset templates.
 --   Settings.PageEditors.QualityReadout  Drops › Quality's afterGroup: the threshold in force now,
 --                                      and where a situation's own setting overrides it.
---   Settings.PageEditors.ClearHistoryButton  Drops › Retention: Clear history, beside Keep history
+--   Settings.PageEditors.ClearHistoryButton  Drops › Retention: Purge history…, beside Keep history
 --                                      for (pairWith; feedback-15 spec §3, DW-Q3).
 --   Settings.PageEditors.ColumnsNote   Window's chrome: on the Columns tab, the table they change.
 --   Settings.PageEditors.SituationTable  Drops › Situations' afterGroup: one table line per situation
@@ -83,20 +83,22 @@ function P.ColumnsNote(ctx)
         { fontObject = "GameFontHighlightSmall", gapBelow = true })
 end
 
--- ── Drops › Retention: Clear history (feedback-15 spec §3, DW-Q3) ───────────────────────────
+-- ── Drops › Retention: Purge history… (feedback-15 spec §3, DW-Q3) ─────────────────────────
 
---- Keep history for's right half (the flow engine's pairWith seam, options-ui-§6): Clear history,
---- an action rather than a setting, so no schema row. A cell-filling button takes the library's
+--- Keep history for's right half (the flow engine's pairWith seam, options-ui-§6): Purge history…,
+--- an action rather than a setting, so no schema row. Its ellipsis is the confirmation it opens, and
+--- its name the data-lifetime family's (options-ui-§21; Clear history until the settings rework of
+--- 2026-12-09). A cell-filling button takes the library's
 --- inset width rather than a flush half. Its confirmation is the History module's (H.AskClear),
 --- which clears test mode's or a simulation's session-only log while one is on.
 --- @param line table the flow line Keep history for sits alone on
 function P.ClearHistoryButton(_, line)
     local h = H()
     local b = acquire("Button")
-    b:SetText(L["Clear history"])
+    b:SetText(L["Purge history…"])
     b:SetRelativeWidth(h.BUTTON_PAIR_REL)
     b:SetCallback("OnClick", function() NS.History.AskClear() end)
-    h.AttachTooltip(b, L["Clear history"], L["Empty the drop history on every character, after a confirmation."])
+    h.AttachTooltip(b, L["Purge history…"], L["Empty the drop history on every character, after a confirmation."])
     line:AddChild(b)
     return b
 end

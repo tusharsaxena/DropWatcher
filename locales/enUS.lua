@@ -938,9 +938,9 @@ L["1 day ago"] = "1 day ago"
 L["%d days ago"] = "%d days ago"
 L["Mark as declined"] = "Mark as declined"
 L["Clear declined"] = "Clear declined"
-L["Clear the drop history on every character? This cannot be undone."] =
-    "Clear the drop history on every character? This cannot be undone."
-L["Clear history"] = "Clear history"
+L["Purge the drop history on every character? This cannot be undone."] =
+    "Purge the drop history on every character? This cannot be undone."
+L["Purge history…"] = "Purge history…"
 L["Empty the drop history on every character, after a confirmation."] =
     "Empty the drop history on every character, after a confirmation."
 -- modules/HistoryCard.lua (feedback-15 spec §4)

@@ -297,10 +297,10 @@ test("rows: the feed, the situations and the messaging edge read the rows", func
     assertEqual(NS.TradeTimer.WarnAt(), T.forever and 0 or 120, "WoW Forever has no warning (Forever port design §4.4)")
 end)
 
--- DW-CAT2 (issue #13, categories design spec §5.1): one Item kinds switch per category, in
+-- DW-CAT2 (issue #13, categories design spec §5.1): one Kinds switch per category, in
 -- C.CATEGORIES' order, on Drops › Items; Gear only and Include tier tokens are gone.
 -- red under: a category with no row, the rows out of order, or a retired row left behind.
-test("rows: Drops › Items › Item kinds has one switch per category, in C.CATEGORIES' order", function()
+test("rows: Drops › Items › Kinds has one switch per category, in C.CATEGORIES' order", function()
     local NS = T.newAddon()
     local L = NS.L
     local order = {}
@@ -310,7 +310,7 @@ test("rows: Drops › Items › Item kinds has one switch per category, in C.CAT
             order[#order + 1] = key
             assertEqual(row.type, "bool", key)
             assertEqual(row.page, "feed", key); assertEqual(row.group, L["Items"], key)
-            assertEqual(row.subgroup, L["Item kinds"], key)
+            assertEqual(row.subgroup, L["Kinds"], key)
             assertEqual(row.default, NS.C.PROFILE.feed.categories[key], key .. ": the profile's default")
         end
     end
@@ -937,7 +937,8 @@ local PINNED_ROWS = {
     -- SD-RV-DW (LibKa0s v1.108.0, OptionsCompose minor 20; skinning-§9, the owner's R-2): the Font
     -- color swatch's Use the skin's color companion, emitted by the composer, on by default.
     { "window.tableFontColorFromSkin", "bool", "true" },
-    -- DW-FP22: General › Role, WoW Forever's alone (Forever port design §11.4), stored per character.
+    -- DW-FP22: Comparison › Scoring › Role (General › Role until the settings rework of 2026-12-09),
+    -- WoW Forever's alone (Forever port design §11.4), stored per character.
     { "char.role", "string", "\"auto\"" },
     -- The Item Search page's itemSearch.* rows went with Item Search (DropWatcher#19), their stored
     -- values deleted by schema step 19.

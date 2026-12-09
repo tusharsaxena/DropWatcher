@@ -1,7 +1,7 @@
 -- tests/test_compact_history.lua — the History tab in the compact layout (compact spec §3, DW-C3):
 -- the kept entries drawn headless under the mock as pooled three-line cards under one-line
 -- headers, each line what NS.CompactCards.History says (the outcome in its tone, the time, both
--- verdicts), the row menu on a right-click, the header's collapse, the strip without Clear history (it
+-- verdicts), the row menu on a right-click, the header's collapse, the strip without Purge history… (it
 -- lives in Settings) and every tooltip at the card's top right.
 
 local T = _G.DW_TEST
@@ -179,9 +179,9 @@ test("compact history: every tooltip opens beside the window, level with the car
     end
 end)
 
-test("compact history: the footer is the kept-history line and the toggle, no Clear history (feedback-15 spec §3)", function()
+test("compact history: the footer is the kept-history line and the toggle, no Purge history… (feedback-15 spec §3)", function()
     local NS, drawn = shownCompact()
-    -- red under: Clear history on the compact strip beside the toggle
+    -- red under: Purge history… (Clear history then) on the compact strip beside the toggle
     assertEqual(table.concat(NS.FooterRow.Shown(), ","), "fold", "the toggle alone, a mark (RX-24)")
     assertEqual(drawn.foot.info, "2 groups, 3 drops · kept for 30 days")
     assertTrue(NS.Window.Frame().footerHost.left:GetText():find("^2 groups, 3 drops · kept for 30 days · ") ~= nil)

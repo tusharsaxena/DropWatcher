@@ -26,7 +26,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SLASH-1..10 | Slash | `/dw` and `/dropwatcher`, help, the window verbs (SLASH-1..3); the feature verbs of design spec §12.3 (SLASH-4..6, DW-42); each root reaching its own addon with the collection loaded (SLASH-7, review 2026-10-14); the Show window key binding and its refusal by hold (SLASH-8, DW-09); `/dw whitelist` and `/dw blacklist` in help and refused while disabled (SLASH-9, DW-CAT5, issue #13); the reports in the debug console with one chat pointer (SLASH-10, AD-79-DW) |
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
-| LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels (LAYOUT-1); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
+| LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
 | PANEL-1..12 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..12 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01) |
@@ -45,7 +45,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
-| HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Clear history (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3; the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
+| HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3; the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
 | INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
 | TOAST-1..9 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
@@ -271,27 +271,42 @@ PANEL-4 and PANEL-8 above were run on the pre-020 shape (a Situations page of it
 here makes up SM-DW-LY; before starting, change a handful of settings on each page touched and note
 them, and after each check `/reload` and confirm they read the same.
 
-**LAYOUT-1. Drops (DRO-L01..L03, DRO-L10, DRO-L11, DRO-L-new3).** Client: Retail. The settings list
-reads General, Drops, Comparison, Messages, Window, Alerts, Profiles: no Situations page. Drops'
-strip reads Situations, Quality, Items, Item lists, Retention (Item lists since issue #13), and the
-page opens on Situations: Auto-open the window, then the per-situation table (Situation, Track,
-Auto-open, Quality, Loot rule) with every value you had set before the update. Click Quality → the
-table is gone and the In force now line is drawn, with `A situation can set a quality of its own:
-the Quality column on the Situations tab.` under it. Click Items, Retention, then Situations again →
-the table is there once, never on another tab. Hover the page's Defaults → `Reset the Drops page's
-settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to
-their defaults. The item lists are kept.` Tick Delve's Track, set Mythic+'s Loot rule to Group loot,
+**LAYOUT-1. Drops, and the 2026-12-09 settings rework (DRO-L01..L03, DRO-L10, DRO-L11, DRO-L-new3; the
+settings rework of 2026-12-09, `docs/settings-rework/2026-12-09/`).** Client: both. Rewritten by the settings
+rework, so its earlier pass (owner, 2026-11-05) no longer stands; it owes a new sign-off. The settings list
+reads General, Drops, Comparison, Messages, Window, Alerts, Profiles: no Situations page. General's strip
+reads Master controls, Simulator, Skin, Keybindings on both clients (no Role tab on WoW Forever). Drops'
+strip reads Situations, Quality, Items, Item lists, Retention, Rolls, and the page opens on Situations: an
+`Opening and closing` heading over Auto-open the window, then Auto-close the window | Close after
+(seconds); then a `Tracking` heading over the per-situation table (Situation, Track, Auto-open, Quality,
+and on Retail Loot rule) with every value you had set before the update. Click Quality → the table is
+gone and the In force now line is drawn, with `A situation can set a quality of its own: the Quality
+column on the Situations tab.` under it. Click Items, Retention, then Situations again → the table is
+there once, under Tracking, never on another tab. Hover the page's Defaults → `Reset the Drops page's
+settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their
+defaults. The item lists are kept.` Tick Delve's Track, set Mythic+'s Loot rule to Group loot (Retail),
 put an item on Always watch, press Defaults → both go back, with the Quality tab's rows; the Always
-watch entry and a Window value stay. `/dw list` → the situation rows are listed in the `feed`
-section, and there is no `situations` section. Untick Solo's Track, then, solo with the window open,
-hover the footer's situation segment (since RX-09 the status after the strip's words, one tooltip
-holding every segment's rows: FEED-105) → its Turned on in row reads `Settings > Drops >
-Situations`. Items: the seven item kinds two to a line, `Equipment` | `Tier tokens` first and
-`Cosmetics` alone last (`Gear only` | `Include tier tokens` before DW-CAT2). Retention: the tab is
-still Retention; hover Keep history for → its tooltip opens `Account-wide: shared by every
-profile.`; under Session the checkbox reads `Clear this session's drops on boss kill`, ticked or not
-as before. `/reload` → every value you set before the check (other than the ones Defaults reset) is
-unchanged. Result: Passed (owner, 2026-11-05)
+watch entry and a Window value stay. `/dw list` → the situation rows are listed in the `feed` section,
+and there is no `situations` section. Untick Solo's Track, then, solo with the window open, hover the
+footer's situation segment (since RX-09 the status after the strip's words, one tooltip holding every
+segment's rows: FEED-105) → its Turned on in row reads `Settings > Drops > Situations`. Items: a `Kinds`
+heading (not `Item kinds`) over the item kinds two to a line, `Equipment` | `Tier tokens` first, then an
+`Item level` heading. Retention: the tab is still Retention; hover Keep history for → its tooltip opens
+`Account-wide: shared by every profile.`; the button beside it reads `Purge history…` (not `Clear
+history`), and clicking it asks `Purge the drop history on every character? This cannot be undone.`
+(press No); under Session the checkbox reads `Clear this session's drops on boss kill`, ticked or not as
+before. Window › Layout: hover Compact view when it auto-opens in a run → its tooltip ends `Needs
+Auto-open the window (Drops > Situations).` Window › Columns: the checkboxes sit under a `Drops table`
+heading (not `Shown columns`). Window › Starting view: the five checkboxes sit under a `Show only`
+heading (not `View`). On WoW Forever, Comparison's strip still reads Scoring, Weights, Unwanted types,
+and Scoring ends with `Role`, at the value it had on General; its tooltip ends with what Automatic picks
+now. Change your group role (or leave the group), click Weights, then Scoring → the sentence follows.
+Pick Tank, press Comparison's Defaults (its tooltip ends `Your role is kept.`) → Scoring's other rows
+go back and Role stays Tank; `/dw list` shows `char.role` in the `comparison` section; `/dw reset
+char.role` → Automatic. On Retail, Comparison's Scoring has no Role row and its Defaults tooltip has no
+role sentence. `/reload` → every value you set before the check (other than the ones Defaults reset) is
+unchanged.
+Result:
 
 **LAYOUT-2. General (DRO-L05, DRO-L-new1, DRO-L-new4).** Client: both. General's strip still reads Master
 controls, Simulator, Keybindings. Hover the header's Defaults → `Reset the current profile to its
@@ -308,7 +323,7 @@ Starting view, Icons. Layout: a `Mode` heading over `Window layout` | `Compact v
 auto-opens in a run`, then a `Tables` heading over `Row height` | `Font size`; every value is
 what it was. With the checkbox ticked, enter a dungeon and loot so the window auto-opens → it opens
 compact; hover the title bar's layout toggle → the hold line reads `until this run ends (Compact
-view when it auto-opens in a run)`. Starting view: hover each of the four View checkboxes → each
+view when it auto-opens in a run)`. Starting view: hover each of the four Show only checkboxes (View until 2026-12-09) → each
 tooltip ends `With none ticked, a fresh tab lists every drop.` `/reload` → every Window value
 unchanged.
 Result: passed in the client, 2026-10-24 (the owner).
@@ -333,7 +348,8 @@ Defaults button and accept → the scale is back to 1.0 and the minimap button s
 
 **PANEL-4. Situations and Drops.** Client: Retail. The settings list shows General, Situations, Drops, Comparison,
 Messages, Window, Alerts and Profiles, in that order (feedback-24; FEED-99), and every page has a tab
-strip. Situations: Auto-open the window, then one table, a line per situation (Situation, Track,
+strip. Situations: Auto-open the window (under Opening and closing since the settings rework of 2026-12-09),
+then one table (under Tracking since then), a line per situation (Situation, Track,
 Auto-open, Quality, Loot rule; FEED-65); untick Delve's Track → its Auto-open, Quality and Loot rule
 dim, tick it → they light; untick the master row → every Auto-open dims. Drops › Quality: switch
 Minimum quality to `Match each slot` → the closing line reads `In force now: Quality: Match slot`, as the window's
@@ -1871,13 +1887,13 @@ the layout; no stored value moved (`/dw get` reads every path as before). `/dw c
 reads General, Situations, Drops, Comparison, Messages, Window, Alerts, Profiles. General: Master
 controls, Simulator. Situations: Auto-open the window, then the table with a Loot rule column (no
 Trade page). Drops: Quality (`Minimum quality | Always show upgrades for me`, then the mode's own value
-(PANEL-9), the In force now line and the pointer to the Situations page), Items (Item kinds; Item
+(PANEL-9), the In force now line and the pointer to the Situations page), Items (Kinds, Item kinds until 2026-12-09; Item
 level: Minimum item level alone, the mode's own value under it), Retention (Keep history for with
-Clear history beside it, then Clear on boss kill). Comparison: Scoring, Weights, Unwanted types.
+Purge history… beside it, Clear history until 2026-12-09, then Clear on boss kill). Comparison: Scoring, Weights, Unwanted types.
 Messages opens on Sending (`Offer transmog asks | Ask once`, `Edit before sending | Announce
 channel`), then Auto-ask (Ask automatically alone), then Templates. Window: Layout (Window layout),
-Columns (a note naming the full layout's Drops table, Shown columns, then Trade window's `Mark a trade
-window ending within`), Starting view (View: Interesting … Upgrade for me; Content and sort), Icons.
+Columns (a note naming the full layout's Drops table, Drops table (Shown columns until 2026-12-09), then Trade window's `Mark a trade
+window ending within`), Starting view (Show only, View until 2026-12-09: Interesting … Upgrade for me; Content and sort), Icons.
 Alerts: Toast (Show a toast alone, `Least gain | Duration`, `Show in combat | Play a sound`, Scale),
 Upgrade glow (Effect, Offset, then Pixel border, Auto cast sparkles, Button, Proc, the Style dropdown
 listing them in that order). Each page's Defaults resets only its own tabs. Result: passed in the client, 2026-10-23 (the owner).
@@ -2311,7 +2327,7 @@ first.*, the text kept in the box. Remove it from Always watch, add it to Never 
 piece of gear's ID to Never watch → `/dw add <that gear>` adds no row to Drops (the feed hides it as
 `blacklist`, which `/dw diagnostics` counts). `/dw whitelist add <id>`, `/dw whitelist remove <id>` and `/dw blacklist list` do the
 same from chat and the panel shows the change on its next render. Drops' Defaults button → the item
-kinds and quality reset, both lists kept (its tooltip says so). Turning Mounts off under Item kinds
+kinds and quality reset, both lists kept (its tooltip says so). Turning Mounts off under Kinds
 → a new mount drop is hidden, one already in the feed stays. Result: Passed (owner, 2026-11-05)
 
 **COLL-8. The simulator and test mode make every kind.** Client: Retail. `/dw sim start raid`, then `/dw sim drop
@@ -2347,7 +2363,7 @@ blacklist=n`, and each drop line names its `kind=`. Result: Passed (owner, 2026-
 
 **COLL-10. Crafting reagents (DW-RG1, owner report 2026-11-19: Jade never reached the feed).** Client:
 both (the report was WoW Forever). The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending` and
-`test_feed_counts` cover the rule. Settings › Drops › Items › Item kinds → Crafting reagents (ticked)
+`test_feed_counts` cover the rule. Settings › Drops › Items › Kinds → Crafting reagents (ticked)
 beside Containers, and Everything else that is rolled on alone on the last line. With the minimum
 quality at Uncommon (WoW Forever's default), a group member (or you) loots Jade (item 1529, Trade
 Goods, Uncommon) → it shows under its boss reading `Reagent` in the neutral color where gear shows a
@@ -2837,7 +2853,7 @@ All, Content: All and Character: All (feedback-13 spec §0), the drops are under
 with its Outcome; a header of an older day reads `n days ago`. Right-click a row → a menu with
 `Mark as declined`; choose it → the row reads `Declined`; right-click again → `Clear declined`
 puts the earlier outcome back. Content: This session → only this login's drops, a reload's included. Settings ›
-Drops › Retention › Clear history (since DW-Q3; HIST-6) → a confirmation; No keeps everything, Yes empties the tab on this and your other characters, and chat
+Drops › Retention › Purge history… (since DW-Q3, Clear history until 2026-12-09; HIST-6) → a confirmation; No keeps everything, Yes empties the tab on this and your other characters, and chat
 reads `History cleared.` Result: passed in the client, 2026-10-23 (the owner).
 
 **HIST-3. Keep history for (DW-A5, feedback-2 spec §5).** Client: both. On the first login on this build, `/dw
@@ -2876,12 +2892,12 @@ out stays `Expired`, and a row you marked `Declined` keeps that. In a dungeon wi
 first boss, Content: This instance, `/reload` → the same drops still show (This instance kept its
 start); leave and enter another instance, or log out and in → This instance starts again. Result: passed in the client, 2026-10-23 (the owner).
 
-**HIST-6. Clear history lives in Settings (DW-Q3, feedback-15 spec §3).** Client: both. The headless
+**HIST-6. Purge history… lives in Settings (DW-Q3, feedback-15 spec §3; Clear history until the settings rework of 2026-12-09).** Client: both. The headless
 `test_settings_pages`, `test_history`, `test_footer_row` and `test_compact_history` cover it. The
 History tab's strip reads, right to left, Sort and `Expand all` in the full layout and `Expand all`
-alone in compact: no `Clear history` on either. `/dw config` → Drops › Retention → `Clear history` sits
+alone in compact: no `Purge history…` on either. `/dw config` → Drops › Retention → `Purge history…` sits
 on the line of Keep history for, at its right; hover it → its tooltip. Click it → the confirmation
-`Clear the drop history on every character? This cannot be undone.`; No keeps everything; Yes
+`Purge the drop history on every character? This cannot be undone.`; No keeps everything; Yes
 empties the History tab on this and your other characters and chat reads `History cleared.`. With
 `/dw test` on, Yes empties only the sample groups: turn test mode off → the account's history is
 still there. Result: passed in the client, 2026-10-23 (the owner).
@@ -4033,7 +4049,7 @@ picker → the change is refused as every setting is in combat, with no Lua erro
 the window, the toast and the countdown keep updating. Result: passed in the client, 2026-10-30 (the owner).
 
 **SKIN-24. The minimap button, popups and other addons (X7).** Client: both. Under every skin → the minimap button
-and its tooltip, the reset and Clear history confirmations and the `[DW]` chat lines look as before the
+and its tooltip, the reset and Purge history… confirmations and the `[DW]` chat lines look as before the
 run. With Drop Watcher on a non-default skin, open two other Ka0s addons' windows and settings → each
 looks as it did before. Result: passed in the client, 2026-10-30 (the owner).
 
@@ -4325,7 +4341,7 @@ row read at the start and after your choice. Result:
 
 **ROLLS-11. Lockboxes, bags and the catch-all (RX-04, RX-15, rolls UX ruling 3; Review Focus 3).**
 Client: both. Probe P-BOX first. The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_pending` and `test_feed`
-cover the kinds. Settings › Drops › Items › Item kinds lists Lockboxes (ticked), Containers (ticked)
+cover the kinds. Settings › Drops › Items › Kinds lists Lockboxes (ticked), Containers (ticked)
 and Everything else that is rolled on (unticked). A group roll on a lockbox (a Junkbox, a Heavy or
 Ornate Bronze Lockbox) → Rolling now shows it with `Lockbox` where gear shows a verdict, in the
 neutral color, with no ▲ or ▼ gain; the popup's card reads `Lockbox` too. Once won it lands under
@@ -4538,7 +4554,7 @@ used (your own tree's, the one shown in Pawn, or the best of your class's for a 
 Comparison's weights strip lists your class's talent trees by the client's names, your current tree
 first; a weight set on one tree scores that tree's drops. The secondary stats the editor offers are
 probe P-STATS: record which of them Forever items carry. On a Feral Druid in a group with no
-assigned roles: Settings → General → Role's tooltip ends `Automatic now picks Damage: your talents
+assigned roles: Settings → Comparison → Scoring → Role's tooltip (General → Role until 2026-12-09) ends `Automatic now picks Damage: your talents
 (Feral Combat).`; pick Tank → a drop's card names the bear scale (Pawn 3), and `/dw reset char.role`
 goes back to the cat's (design §11.4). Result:
 

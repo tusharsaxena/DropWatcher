@@ -133,7 +133,7 @@ local VIEW_ROWS = {
     { key = "newCollect", label = L["New to my collection"],
       tip = L["A fresh tab lists only the drops new to your collection. With none ticked, a fresh tab lists every drop."] },
 }
--- Drops › Items › Item kinds (issue #13, categories design spec §5.1): one switch per category, in
+-- Drops › Items › Kinds (issue #13, categories design spec §5.1): one switch per category, in
 -- C.CATEGORIES' order (test_schema_rows pins the two lists to each other).
 local CATEGORY_ROWS = {
     { key = "equipment", label = L["Equipment"], tip = L["Armor, weapons, jewelry and trinkets."] },
@@ -264,9 +264,13 @@ end
 -- Everything set per situation, on one tab: the global Auto-open, then a table line per situation
 -- (Track, Auto-open, Quality and its loot rule). General › When to show and Trade › Rules until
 -- feedback-24; its own Situations page until item 020, which made it the Drops page's first tab (it
--- runs before feed(), so it lands first in the strip).
+-- runs before feed(), so it lands first in the strip). Two subjects, two headings (options-ui-§7,
+-- settings rework 2026-12-09 D2): Opening and closing, the window opening and closing by itself;
+-- then Tracking, the table's rows, whose heading the library draws for a skipRender row too, so the
+-- table (the group's afterGroup hook) lands under it. Not "Rules": on Retail that reads as the Loot
+-- rule column, and WoW Forever has no rule column at all; Track is the column every other one needs.
 local function situations()
-    local at = { page = "feed", group = L["Situations"] }
+    local at = { page = "feed", group = L["Situations"], subgroup = L["Opening and closing"] }
     bool("autoOpen", P.autoOpen, L["Auto-open the window"],
         L["Open the window whenever a drop is added to the feed, your own included, or a loot-roll popup comes up for an item it would show, in a situation set to auto-open. A minimized window stays minimized and counts each new drop. Off, no situation opens it."], at)
     -- Auto-close (rolls UX design §3.6, RX-10), on the line beneath Auto-open the window, which it
@@ -284,7 +288,7 @@ local function situations()
         local base = "situations." .. key .. "."
         -- Drawn by the Situations table (settings/PageEditors.lua SituationTable), one table row per
         -- situation: still schema rows, so the CLI, the resets and profiles reach them as before.
-        local sit = { page = "feed", group = L["Situations"], skipRender = true }
+        local sit = { page = "feed", group = L["Situations"], subgroup = L["Tracking"], skipRender = true }
         local untracked = unless(base .. "track", true)
         bool(base .. "track", d.track, L["Track"],
             L["Watch the loot in this situation. Off, drops here are ignored and nobody is inspected for them."], sit)
@@ -348,7 +352,9 @@ local function feed()
         L["The least quality the two matching modes ever ask for, and what an empty slot asks for."],
         with(quality, { shownWhen = qualityValueShown({ "dynamicSlot", "dynamicCharacter" }) }))
 
-    local kinds = { page = "feed", group = L["Items"], subgroup = L["Item kinds"] }
+    -- Kinds, not "Item kinds": a subsection never restates its tab's stem (options-ui-§7). Item level
+    -- stays the game's own term (settings rework 2026-12-09, D3).
+    local kinds = { page = "feed", group = L["Items"], subgroup = L["Kinds"] }
     for _, row in ipairs(CATEGORY_ROWS) do
         bool("feed.categories." .. row.key, F.categories[row.key], row.label, row.tip, kinds)
     end
@@ -371,7 +377,7 @@ local function feed()
     map("feed.blacklist", F.blacklist, validItemSet, L["Never watch"],
         L["The items never watched, gear included."], lists)
 
-    -- Keep history for first, so it is alone on its line and Clear history takes the right half
+    -- Keep history for first, so it is alone on its line and Purge history… takes the right half
     -- (settings/Pages.lua pairWith); Window › Layout's until feedback-24.
     local retention = { page = "feed", group = L["Retention"], subgroup = L["History"] }
     history(retention)
@@ -403,6 +409,7 @@ end
 -- The verdict engine's six rows (LibKa0s-Verdict-1.0's Settings.Rows, owner ruling R10 of the Item
 -- Search split): Scoring's four, then the two `map` rows its editors draw (settings/Pages.lua's
 -- Comparison tabs), at `comparison.*`, in this addon's words. None when the library is absent.
+-- WoW Forever's Role row (role(), below) is declared after them and joins Scoring last.
 
 local function comparison()
     local VS = NS.Verdict.Settings
@@ -480,11 +487,13 @@ local function window()
     pick("window.mode", W.mode, LAYOUTS, L["Window layout"],
         L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."],
         with(layout, { onChange = function() NS.WindowCompact.OnModeChanged() end }))
-    -- Per client (clients-§4): WoW Forever has no Mythic+ key or delve to name.
+    -- Per client (clients-§4): WoW Forever has no Mythic+ key or delve to name. It acts only after an
+    -- auto-open, a row on another page, so its tooltip ends with that row's location (options-ui-§21,
+    -- settings rework 2026-12-09 D5); wording only, no disabledIf.
     bool("window.compactInRuns", W.compactInRuns, L["Compact view when it auto-opens in a run"],
         NS.Compat.ClientKey() == "forever"
-            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."]
-            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."],
+            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."]
+            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."],
         layout)
     layout = with(layout, { subgroup = L["Tables"] })
     -- The countdown bar's sentence is Retail's alone, like the Trade window column (clients-§4).
@@ -499,7 +508,7 @@ local function window()
     -- The full layout's Drops table columns, then the Trade window column's ending-soon mark (Trade ›
     -- Timers until feedback-24: it tints that column's countdown on your own drops, nothing else). The
     -- mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
-    local columns = { page = "window", group = L["Columns"], subgroup = L["Shown columns"], onChange = repaintWindow }
+    local columns = { page = "window", group = L["Columns"], subgroup = L["Drops table"], onChange = repaintWindow }
     for _, col in ipairs(NS.WindowGroup.COLUMNS) do
         if col.key ~= "item" then
             -- A column's declaration is its row's (the Trade window column is Retail's alone).
@@ -514,7 +523,7 @@ local function window()
     -- What a fresh Drops tab opens on (Feed › Filters until feedback-24): the View, a set
     -- (feedback-2 spec §1: one row per value, all off is All, combined as AND, as the filter bar's
     -- multi-select View does), then Content and Sort.
-    local start = { page = "window", group = L["Starting view"], subgroup = L["View"] }
+    local start = { page = "window", group = L["Starting view"], subgroup = L["Show only"] }
     for _, v in ipairs(VIEW_ROWS) do
         bool("feed.view." .. v.key, F.view[v.key], v.label, v.tip, start)
     end
@@ -721,13 +730,17 @@ local function icons()
         { page = "window", group = L["Icons"], subgroup = L["Zoom"], onChange = refreshIcons })
 end
 
--- ── General › Role (Forever port design §11.4): the role you play, WoW Forever alone ─────────
+-- ── Comparison › Scoring › Role (Forever port design §11.4): the role you play, WoW Forever alone ─
 --
 -- Saved per character in `db.char.role` through LibKa0s Role.SetOverride (settings/Schema.lua's
 -- CHAR closure row); Automatic is Role.Resolve's ladder. On a Druid it decides the Feral scale
 -- (Pawn 2 or 3), which is what a Feral tank whose group role reads none needs to correct. Retail
 -- never reads the role, so the row is not registered there (clients-§4). Its tooltip names what
--- Automatic answers now: RefreshRoleTooltip rewrites it each time the General page draws.
+-- Automatic answers now: RefreshRoleTooltip rewrites it each time the Comparison page draws, a tab
+-- click included (settings/Pages.lua). General › Role until the settings rework of 2026-12-09, which
+-- put it beside the Feral scale it picks between. Its group is the library's Scoring string, the
+-- same L key VS.Rows reads, so it joins that tab rather than opening a second; the page's Defaults
+-- keeps it (settings/Schema.lua's resetExempt), as no reset reached it on General.
 
 local ROLE_CHOICES = choices{
     "auto", L["Automatic"], "tank", L["Tank"], "healer", L["Healer"], "damage", L["Damage"],
@@ -762,7 +775,7 @@ end
 
 local function role()
     local row = pick(Settings.ROLE_PATH, NS.C.ROLE_DEFAULT, ROLE_CHOICES, L["Role"], ROLE_TIP,
-        { page = "general", group = L["Role"], clients = { "forever" } })
+        { page = "comparison", group = L["Scoring"], clients = { "forever" } })
     Settings.StampClosureRows({ row })
 end
 
@@ -827,12 +840,12 @@ local function skin()
         L["Whether the first-run skin picker was closed on this profile."], at)
 end
 
-role()
 simulation()
 skin()
 situations()
 feed()
 comparison()
+role()   -- after comparison(): it joins the library's Scoring tab, last
 messages()
 window()
 icons()

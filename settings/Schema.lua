@@ -96,7 +96,7 @@ local GLOBAL = {
 }
 
 -- The per-character rows: AceDB's `db.char`, which no profile switch, copy or reset reaches.
--- General › Role (WoW Forever alone, Forever port design §11.4) is LibKa0s-Role's override in
+-- Comparison › Scoring › Role (WoW Forever alone, Forever port design §11.4) is LibKa0s-Role's override in
 -- `db.char.role`, through NS.Compat.SetRoleOverride. Its values are the CLI's lower-case words;
 -- `auto` is no override, so Role.Resolve's ladder answers.
 local ROLE_PATH = "char.role"
@@ -174,8 +174,11 @@ local S = Settings.SchemaLib:New{
     -- The minimap button is a per-installation display preference: neither reset may touch it. The
     -- two item lists are a hand-built record, not a default to throw away, so the Drops page's
     -- Defaults keeps them (plan #13, Q9); Reset all settings, a profile reset, still empties them,
-    -- and `/dw reset feed.whitelist` (a named single-row reset) still works.
-    resetExempt  = { [MINIMAP_PATH] = true, ["feed.whitelist"] = true, ["feed.blacklist"] = true },
+    -- and `/dw reset feed.whitelist` (a named single-row reset) still works. WoW Forever's Role row is
+    -- per character and drawn on Comparison › Scoring: that page's Defaults keeps it, as no reset
+    -- reached it while it was General's (settings rework 2026-12-09), and `/dw reset char.role` still works.
+    resetExempt  = { [MINIMAP_PATH] = true, ["feed.whitelist"] = true, ["feed.blacklist"] = true,
+                     [ROLE_PATH] = true },
 }
 NS.SchemaRuntime = S
 

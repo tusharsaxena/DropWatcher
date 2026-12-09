@@ -132,7 +132,7 @@ Total.
 - rows: the per-spec maps take keyed values whole, and refuse a malformed one
 - rows: the verdict's config is the six comparison values and the client's verdict mode
 - rows: the feed, the situations and the messaging edge read the rows
-- rows: Drops › Items › Item kinds has one switch per category, in C.CATEGORIES' order
+- rows: Drops › Items › Kinds has one switch per category, in C.CATEGORIES' order
 - rows: the filter bar seeds a fresh tab from the rows
 - rows: the Quality control and the window's layout write through the seam (handoff from M3)
 - rows: Keep history for is account-wide, and a profile reset leaves it
@@ -168,7 +168,7 @@ Total.
 - situations: a profile switch repaints the table and re-hosts it
 - situations: the table is built once, parked before each render, and re-hosted on the new placeholder
 - situations: releasing the placeholder outside the renderer parks the table (its OnRelease, options-ui-§19)
-- situations: the per-situation rows are still schema rows, skipRender, with no subsection
+- situations: the per-situation rows are still schema rows, skipRender, under Tracking
 - situations: the pure rows carry each situation's label, values and live cells
 - feed: the Quality tab closes with the threshold in force now, repainted on a write
 - feed: the Quality tab pairs the mode with Always show upgrades, then the mode's own value
@@ -191,8 +191,8 @@ Total.
 - messages: a token chip goes into the template last edited and is stored at once
 - messages: Reset templates puts the three back and repaints the boxes
 - rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; the panel switch alone, its knobs paired
-- feed: Retention draws Clear history beside Keep history for; it asks first and clears only on Yes
-- feed: with test mode on, Clear history clears the samples and leaves the account's log
+- feed: Retention draws Purge history… beside Keep history for; it asks first and clears only on Yes
+- feed: with test mode on, Purge history… clears the samples and leaves the account's log
 - pages: a switch is alone on its line and its knobs pair under it (Toast, Auto-ask)
 - pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template
 - pages: Window's Columns note shows on Columns only; its Trade window mark and Starting view moved in
@@ -712,7 +712,7 @@ Total.
 - compact history: marking an entry declined repaints its card
 - compact history: a header click opens a collapsed group
 - compact history: every tooltip opens beside the window, level with the card's top
-- compact history: the footer is the kept-history line and the toggle, no Clear history (feedback-15 spec §3)
+- compact history: the footer is the kept-history line and the toggle, no Purge history… (feedback-15 spec §3)
 - compact history: cards are pooled and follow the Font size row
 - compact history: test mode's kept samples fill a card each, no piece blank
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
@@ -1295,12 +1295,15 @@ Total.
 - compat client: InspectSpecID reads C_SpecializationInfo first, then the global
 - feature events: a retail-only row is not registered on forever
 
-### test_role_override.lua (4)
+### test_role_override.lua (7)
 
-- role override: the Role row is General's on WoW Forever alone
+- role override: the Role row is Comparison › Scoring's on WoW Forever alone
 - role override: a pick lands in db.char.role through SetOverride, and Automatic clears it
 - role override: the CLI reaches the row, and Reset all leaves a per-character pick
 - role override: the tooltip names what Automatic answers now, and its source
+- role override: General's strip is the same on both clients, and Comparison's is Scoring, Weights, Unwanted types
+- role override: Comparison's Defaults keeps the role and says so; /dw reset char.role still resets it
+- role override: the Comparison page rewrites the Automatic sentence on each render, a tab click's included
 
 ### test_compat_collect.lua (6)
 
@@ -2234,14 +2237,14 @@ Total.
 - history trade: a close after both accepted with no "Trade complete." completes nothing
 - history trade: an item you gave marks your drop `tradedAway`
 - history trade: a canceled trade completes nothing; the offer is the last one accepted
-- history: Clear history asks first, and empties the log only on Yes; the retention row stays
+- history: Purge history… asks first, and empties the log only on Yes; the retention row stays
 - history: the diagnostics' feed section reports the history and the trade
 - history tab: kept groups newest first, the first open, each row's outcome painted
 - history tab: rows take the Window page's row height and font size
 - history tab: a header click opens a collapsed group; the filter's Content cuts earlier sessions
 - history tab: a right-click opens the library's skinned menu at the pointer, one flat row that marks the row declined
 - history tab: without LibKa0s-Widgets the row menu is the client's, and without that it acts at once
-- history tab: with nothing kept it says what it will hold, and the footer has no Clear history
+- history tab: with nothing kept it says what it will hold, and the footer has no Purge history…
 - history tab: HistoryChanged repaints the shown window on the next frame
 - history tab: a DropUpdated that changes the history still repaints the window once
 - history tab: the pure Ago reads seconds, hours, then days
@@ -3122,7 +3125,7 @@ Total.
 | test_sample_names.lua | 4 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
-| test_role_override.lua | 4 |
+| test_role_override.lua | 7 |
 | test_compat_collect.lua | 6 |
 | test_compat_loot.lua | 21 |
 | test_text_parse.lua | 10 |
@@ -3202,4 +3205,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2643** |
+| **Total** | **2646** |

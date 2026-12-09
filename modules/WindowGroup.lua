@@ -116,7 +116,7 @@ WG.PART_SEP = "/"
 -- also on the row's detail card. Item and Actions never go. A column declaring `clients` (clients-§4)
 -- is a column only where NS.Compat.ForClient(clients) is true: the Trade window column is Retail's
 -- alone (Forever port design §4.4; WoW Forever has no countdown, and its Trade column says
--- Soulbound or No limit), and so is its Shown columns row, which settings/SchemaRows.lua makes per
+-- Soulbound or No limit), and so is its Drops table row, which settings/SchemaRows.lua makes per
 -- column here.
 local COLUMNS = {
     { key = "item", label = L["Item"], flex = true,

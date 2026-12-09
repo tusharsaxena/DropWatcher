@@ -108,7 +108,7 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
 The triage of [`superpowers/specs/2026-11-05-drop-watcher-categories-design.md`](superpowers/specs/2026-11-05-drop-watcher-categories-design.md)
 §1. Every item the client reads gets a category from `NS.Collectibles.CategoryOf`, first match in
 the order below, through the collection reads of `core/CompatCollect.lua`. The feed watches the
-kinds turned on under Drops › Items › Item kinds (the `feed.categories.<key>` rows, defaults below;
+kinds turned on under Drops › Items › Kinds (the `feed.categories.<key>` rows, defaults below;
 they replaced Gear only and Include tier tokens, DW-CAT2): an item in no category is not watched.
 Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|blacklist`): Always watch
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the

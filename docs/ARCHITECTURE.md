@@ -105,8 +105,9 @@ specID-keyed tables are whole-value `map` rows (architecture-§5's value route),
 item lists, `feed.whitelist` and `feed.blacklist` (issue #13): flat `{ [itemID] = true }` sets
 whose one writer, `NS.ItemLists` (`modules/ItemLists.lua`), the panel's Item lists tab and
 `/dw whitelist|blacklist` both call, so an ID on one list is refused by the other on both surfaces.
-The seam's `resetExempt` keeps them out of the Drops page's Defaults (plan #13, Q9). On WoW Forever, General › Role
-(`char.role`) is a per-character closure row over the role store, which no profile reset reaches.
+The seam's `resetExempt` keeps them out of the Drops page's Defaults (plan #13, Q9). On WoW Forever, Comparison ›
+Scoring › Role (`char.role`, General › Role until the settings rework of 2026-12-09) is a per-character closure row
+over the role store, which no profile reset reaches; `resetExempt` keeps it out of the Comparison page's Defaults too.
 
 State written outside the seam (architecture-§5) is named, each key with its one owner module and
 every writer, in one place: the window's per-layout geometry and its minimized flag, the toast's

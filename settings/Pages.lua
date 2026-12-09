@@ -8,7 +8,7 @@ local addonName, NS = ...
 -- (options-ui-§13). Where a tab has rows the flow engine cannot draw, a host tab keyed by that group
 -- takes its place in the strip (settings/PageEditors.lua); Drops › Situations closes with its
 -- per-situation table and Drops › Quality with its "in force now" readout through `afterGroup`
--- hooks, Drops › Retention's Keep history for has Clear history beside it through `pairWith`
+-- hooks, Drops › Retention's Keep history for has Purge history… beside it through `pairWith`
 -- (feedback-15 spec §3), and Window › Columns opens with a note through the page's `chrome`. Each
 -- page's Defaults button resets that page's rows only (options-ui-§13), so Drops' Defaults resets the
 -- situations table too, though not Drops › Item lists, whose two lists it keeps (plan #13, Q9). Registered here, in the order the settings list shows them: General
@@ -25,7 +25,8 @@ local LE       = Settings.ListEditors
 
 --- The pages after General, in list order: key, title, the Defaults tooltip, and the render's
 --- host tabs, afterGroup hooks, pairWith partners, `chrome` (drawn under the strip, before the
---- tab's rows) and `beforeClear` (run before each render's ClearScroll).
+--- tab's rows), `beforeClear` (run before each render's ClearScroll) and `beforeRender` (run first
+--- in each render, a tab click's included).
 -- The Comparison section's spec (LibKa0s-Verdict-1.0's Settings): this addon's paths, words, class
 -- list and reads, its schema seam for every write and its printer for the import's line.
 local VS = NS.Verdict.Settings
@@ -52,8 +53,14 @@ local PAGES = {
       -- AceGUI's pool. The placeholder's own OnRelease is the canonical undo (settings/PageEditors.lua);
       -- this park is belt-and-braces, and a click to another of the page's tabs runs it too.
       beforeClear = function(ctx) PE.ParkSituationTable(ctx) end },
+    -- WoW Forever's Role row sits on Scoring (settings/SchemaRows.lua), and the page's Defaults keeps
+    -- it (settings/Schema.lua's resetExempt), so the tooltip says so there (options-ui-§14). Each
+    -- render, a tab click's included, rewrites the row's "Automatic now picks …" sentence first.
     { key = "comparison", title = L["Comparison"],
-      tip = L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."],
+      tip = NS.Compat.ClientKey() == "forever"
+          and L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."]
+          or L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."],
+      beforeRender = function() if Settings.RefreshRoleTooltip then Settings.RefreshRoleTooltip() end end,
       -- The Weights and Unwanted types editors are the verdict engine's (LibKa0s-Verdict-1.0's
       -- Settings.Tabs), drawn on this addon's Options instance and written through the schema seam.
       tabs = VS and VS.Tabs(Helpers, COMPARISON) or nil },
@@ -75,12 +82,13 @@ local function builder(page)
         ctx.panel.defaultsOnClick = function() Helpers.RestoreDefaults(page.key, ctx) end
         local opts = { tabs = page.tabs, chrome = page.chrome }
         local function render(c)
+            if page.beforeRender then page.beforeRender(c) end
             if page.beforeClear then page.beforeClear(c) end
             Helpers.ClearScroll(c)
             Helpers.RenderTabbedSchema(c, page.key, page.afterGroup, page.pairWith, opts)
         end
-        -- A tab click renders the same way, its park included (`rerender`).
-        if page.beforeClear then opts.rerender = render end
+        -- A tab click renders the same way, its park and its refresh included (`rerender`).
+        if page.beforeClear or page.beforeRender then opts.rerender = render end
         Helpers.SetRenderer(ctx, render)
         return _G.Settings.RegisterCanvasLayoutSubcategory(parentCategory, ctx.panel, page.title)
     end
