@@ -274,8 +274,10 @@ window rather than indented (RX-10). Item Search's limitations went with it to K
 Every `.md` under `docs/` appears in exactly one table below. Out of scope and named once each as
 directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-tests/<run>/`,
 `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`
-(the seed-validation bundles), `docs/superpowers/` (the research bundle, the design spec and the
-checkpointed plan) and `docs/investigations/`.
+(the seed-validation bundles), `docs/test-sim/<date>/` (the test and sim mode re-looks of
+`/dev-copilot:wow-test-sim-mode-data`, frozen from approval but for their plan's ledger),
+`docs/superpowers/` (the research bundle, the design spec and the checkpointed plan) and
+`docs/investigations/`.
 
 ### Required (documentation-§3, Tier 1)
 

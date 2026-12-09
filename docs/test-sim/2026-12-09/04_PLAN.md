@@ -76,6 +76,24 @@ backs a claim the addon already makes to the player (TS-4, TS-5, TS-6).
 None of the six. Carry-over C-1 (the curated kind samples ship empty) stays deferred: it waits on
 in-game ids (COLL-8), not on this command.
 
+## Result
+
+- **Gate after the last fix:** `luacheck` 0 warnings / 0 errors in 268 files; `lua tests/run.lua`
+  2655 passed, 0 failed, 6 skipped on Retail and 2543 passed, 0 failed, 113 skipped under
+  `KA0S_KIT_CLIENT=forever` (2649 and 2537 at the baseline); `pytest tools/seeds` 14 passed.
+- **Matrix totals, 67 rows a client.** Retail before: 51 covered by test mode, a scenario or a preview,
+  9 by headless cases only, 4 gaps, 3 not applicable; after: 54, 10, 0, 3. WoW Forever before: 46, 2,
+  4, 15; after: 49, 3, 0, 15. F3 (TS-1) and E5 (TS-2) are now drawn by every scenario, A8 (TS-3) by
+  test mode, and M10 (TS-5) is a headless case plus STATE-14, as a lifetime rule can only be.
+- **Smoke rows owed (Results blank):** SIM-28, TOAST-10, STATE-13 and STATE-14, new; SIM-20 and SKIN-37,
+  whose sign-offs TS-2 cleared; SIM-27, amended.
+- **Upstream:** the Sim document's stale host contract (H7, H8), already in the run's gaps file. No new
+  library or standard gap.
+- **Side findings:** `docs/settings-rework/` is not named in `docs/ARCHITECTURE.md`'s Documentation
+  map (the settings rework run's store, left to it), filed in the run's side-findings file as DW-TS-1.
+- **Release:** the next `/dev-copilot:bump-version` asks Step 1b's preview and simulation question;
+  this bundle and its six commits are the evidence for a *Refreshed* answer.
+
 ## Ledger
 
 | Row | Status | Commit |
@@ -84,5 +102,5 @@ in-game ids (COLL-8), not on this command.
 | TS-2 | done | f3edb47 |
 | TS-3 | done | d98bc08 |
 | TS-4 | done | 89f0c7b |
-| TS-5 | done | this commit (TS-5) |
-| TS-6 | pending | |
+| TS-5 | done | c9e3046 |
+| TS-6 | done | this commit (TS-6) |

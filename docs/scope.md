@@ -99,6 +99,13 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
 - **The extras.** The upgrade toast (with its own scale, and up to five stacked at once, three by
   default: DW-T2), on for a new profile since 2026-10-25, and
   auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
+- **Test mode and the simulator.** `/dw test` fills every surface with sample drops of real items in
+  every state, a sample roll and four weeks of sample History (session-only, ended by its own switch,
+  combat or Reset all settings). `/dw sim` plays a made-up group through the real engine, nothing sent
+  and nothing saved: the scenarios `key`, `dungeon`, `raid`, `lfr`, `delve` and `world` on Retail,
+  `dungeon`, `raid` and `world` on WoW Forever, and the host verbs `trade`, `roll`, `raid`, `ml` and
+  `drop` for what a timeline does not play. Why each of those is a verb and not a step, and what no
+  scenario plays, is in `docs/slash-dispatch.md` (TS-6).
 - **The standard surfaces.** The settings pages (General, Drops, Comparison, Messages, Window,
   Alerts and Profiles; feedback-24, with Situations a Drops tab since item 020), the `/dw` command with the feature verbs of design spec §12.3, the launcher, the
   debug console and the diagnostics report, the performance harness and the stand-down latch.
