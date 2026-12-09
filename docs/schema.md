@@ -487,8 +487,9 @@ re-arms it until the situation moves or a key starts; `modules/WindowCompact.lua
 armed flag and its one timer (`modules/WindowAutoClose.lua`'s locals, RX-10: armed by an auto-open,
 let go by every Open and Close, a drag and a press inside the window). The Debug console
 and Test mode rows are `sessionOnly` and store through their own closures; both default to `false`
-(the composer's `defaults`, `settings/Panel.lua`), so Reset all settings closes the console and ends
-test mode (TS-5).
+(the console through the composer's `defaults` in `settings/Panel.lua`, Test mode as the library's
+composed row declares it from LibKa0s v1.130.0, OptionsComposeMaster minor 2), so Reset all settings
+closes the console and ends test mode (TS-5).
 
 The filter bar's View is a set (DW-A1): the multi-select View dropdown's values combine as AND, All
 is the empty set and the default, and each tab grays the values it does not use

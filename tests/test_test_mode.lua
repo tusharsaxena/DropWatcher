@@ -738,3 +738,32 @@ test("test mode: Reset all settings ends it; the picker's preview is the only te
     TM.Clear = clear
     assert(ok, err)
 end)
+
+-- LibKa0s v1.130.0 (OptionsComposeMaster minor 2, LG-03, G-11): the composed Test mode row declares
+-- `default = false` itself, so settings/Panel.lua passes no `defaults.testMode` of its own.
+-- red under: a payload older than minor 2 (the row's default nil, the reset's walk skipping it)
+test("test mode: the composed row's default false is the library's; the host passes none", function()
+    local NS = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local rows = H.MasterControls{ prefix = "", page = "general", addonName = "X", testModePath = "state.testMode" }
+    local found
+    for _, row in ipairs(rows) do if row.path == "state.testMode" then found = row end end
+    assertTrue(found ~= nil, "the composer emits the row")
+    assertEqual(found.default, false)
+    assertTrue(found.sessionOnly == true)
+    assertEqual(NS.SchemaRuntime.FindRow("state.testMode").default, false, "the addon's row carries it")
+    local src = io.open("settings/Panel.lua", "rb"):read("*a")
+    assertTrue(not src:find("testMode%s*=%s*false"), "no host default left in the MasterControls spec")
+end)
+
+-- options-ui-§15: the reset writes the row's default through its bound set, so that set takes a
+-- VALUE: set(false) while test mode is off changes nothing and prints nothing (never a toggle).
+test("test mode: the row's set(false) while off is no change and says nothing", function()
+    local NS, _, m = T.enableAddon()
+    local before = #m.prints
+    assertFalse(NS.State.testMode == true)
+    assertTrue(NS.SchemaRuntime.ApplyDefault(NS.SchemaRuntime.FindRow("state.testMode")) ~= nil)
+    assertFalse(NS.State.testMode == true, "still off")
+    assertEqual(#m.prints, before, "nothing printed")
+    assertFalse(NS.SetTestMode(false), "a false while off answers no change")
+end)
