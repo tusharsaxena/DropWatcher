@@ -344,6 +344,25 @@ end
 
 Settings.RESET_POPUP = "DROPWATCHER_RESET_ALL"
 
+--- A settings-page confirmation's combat refusal (options-ui-§2, LibKa0s v1.130.0, Options minor 41):
+--- the popup sits above the page's combat cover, so its accept can arrive mid-pull past the write
+--- seam. Asked on the press before StaticPopup_Show and again at the top of OnAccept; true when
+--- refused, and then the library has printed its gray notice (once per combat) and written the one
+--- `Cfg` line, so the caller returns having written nothing and says nothing of its own. False
+--- without the library (its stub refuses nothing: there is no page to press).
+--- @param kind string  the refused act's verb ("reset", "purge", "prune")
+--- @param subject string  its object
+--- @return boolean refused
+function Settings.RefusedInCombat(kind, subject)
+    local H = Settings.Helpers
+    return type(H) == "table" and type(H.RefuseInCombat) == "function" and H.RefuseInCombat(kind, subject) == true
+end
+
+-- The data Reset all settings' popup carries when a settings-page control opened it (the Master
+-- controls button, General's header Defaults): its Yes refuses in combat. `/dw resetall` opens the
+-- same popup without it, as the slash surface keeps the addon's own rule (options-ui-§2).
+Settings.RESET_FROM_PANEL = { panel = true }
+
 function Settings.EnsureResetPopup()
     if Settings._resetPopupRegistered then return end
     Settings._resetPopupRegistered = true
@@ -355,7 +374,10 @@ function Settings.EnsureResetPopup()
         whileDead    = true,
         hideOnEscape = true,
         preferredIndex = 3,   -- clear of the slots Blizzard's own popups take first
-        OnAccept     = function()
+        OnAccept     = function(_, data)
+            if data == Settings.RESET_FROM_PANEL and Settings.RefusedInCombat("reset", "all settings") then
+                return
+            end
             Helpers.RestoreAllDefaults()
             pout(L["all settings reset to defaults"])
         end,

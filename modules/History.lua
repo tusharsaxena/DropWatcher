@@ -834,6 +834,13 @@ end
 
 H.CLEAR_POPUP = "DROPWATCHER_CLEAR_HISTORY"
 
+-- The press and the Yes both refuse in combat through the library (options-ui-§2,
+-- settings/Schema.lua's Settings.RefusedInCombat): the popup can stay open into a pull.
+local function purgeRefused()
+    local S = NS.addon and NS.addon.Settings
+    return S ~= nil and S.RefusedInCombat ~= nil and S.RefusedInCombat("purge", "history")
+end
+
 local function ensureClearPopup()
     if StaticPopupDialogs[H.CLEAR_POPUP] then return end
     StaticPopupDialogs[H.CLEAR_POPUP] = {
@@ -841,12 +848,17 @@ local function ensureClearPopup()
         button1 = YES or "Yes", button2 = NO or "No",
         timeout = 0, whileDead = true, hideOnEscape = true,
         preferredIndex = 3,   -- clear of the slots Blizzard's own popups take first
-        OnAccept = function() H.Clear() end,
+        OnAccept = function()
+            if purgeRefused() then return end
+            H.Clear()
+        end,
     }
 end
 
---- Purge history…'s button: asks first (a StaticPopup); the history is emptied only on Yes.
+--- Purge history…'s button: asks first (a StaticPopup); the history is emptied only on Yes. In
+--- combat neither the press nor the Yes acts.
 function H.AskClear()
+    if purgeRefused() then return end
     ensureClearPopup()
     StaticPopup_Show(H.CLEAR_POPUP)
 end

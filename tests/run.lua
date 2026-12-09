@@ -324,6 +324,7 @@ Kit.run{
         "test_settings_pages",
         "test_item_lists_panel",
         "test_flush_notes",
+        "test_confirm_combat",
         "test_skin_setup",
         "test_launcher_skin_entry",
         "test_skin_outline",

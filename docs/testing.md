@@ -486,7 +486,10 @@ pointer, the IdList's entries, candidates and writes, a refusal raised, and the 
 keeping both lists), `test_flush_notes` (LibKa0s#127: no note on Messages › Templates sits
 flush on its control, through the kit's `T.flushNotes` asked with the build's own spacer record, and
 the Columns note, the Item lists description and the situation table each take `ROW_VSPACER`,
-where a copied 6, 6 and 4 stood), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
+where a copied 6, 6 and 4 stood), `test_confirm_combat` (options-ui-§2, LibKa0s v1.130.0: in combat Reset all
+settings' button and General's Defaults, Purge history… and each confirmation's Yes, Keep history for's
+included, show nothing and write nothing, with the library's gray notice once and each act's `Cfg` line;
+out of combat each acts as before; `/dw resetall`'s Yes is not refused), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
 template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),

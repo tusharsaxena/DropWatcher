@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..12 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127) |
+| PANEL-1..13 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..14 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -430,6 +430,19 @@ sat flush. Window › Columns: the note's gap above the first checkbox is 8 px, 
 lists: the list's description sits 8 px (was 6) above the add box. Drops › Situations: the situation table sits
 8 px (was 4) under the rows above it. Nothing else moves, and no Lua error. Fail: a note touching the control under
 it, a doubled gap, or a Lua error.
+Result:
+
+**PANEL-13. The settings confirmations refuse in combat (LibKa0s v1.130.0, Options minor 41, options-ui-§2).** Client:
+both. `/dw config` → General, then pull a target dummy and, in combat, press Reset all settings and the page's
+Defaults → no popup opens, and one gray line says settings are locked during combat. Out of combat open the Reset
+all settings question, leave it up and pull again; press Yes in combat → nothing resets (the scale you set stays) and
+no second gray line. Same on Drops › Retention: Purge history… in combat opens nothing, and a Purge question left open
+into combat purges nothing on Yes; with History older than 14 days, set Keep history for to 14 days, pull, press Yes
+→ nothing is deleted and the row reads the old window. Out of combat every one acts as before. `/dw resetall` in
+combat still resets on Yes (the slash surface's own rule). `/dw debug` → `reset all settings refused (in combat)`,
+`purge history refused (in combat)` and `prune history refused (in combat)` once each per combat. Fail: a popup in
+combat from a settings press, anything reset, purged or deleted by a Yes in combat, our own combat sentence, or a
+Lua error.
 Result:
 
 ## Profiles
@@ -4814,6 +4827,9 @@ Owed by the test and sim mode re-look (2026-12-09; `docs/test-sim/2026-12-09/`):
 STATE-13 (TS-3) and STATE-14 (TS-5), new; SIM-20
 and SKIN-37, whose steps or expected results the pinned step panel moves and whose pass marks went with
 them; SIM-27, amended the same way. An agent never marks one passed.
+
+Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new. An
+agent never marks one passed.
 
 ### Review 2026-10-14 (M24) sign-off
 

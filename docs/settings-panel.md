@@ -71,6 +71,11 @@ Every row writes through the one seam (`NS.SchemaRuntime.Set`), and its reaction
 the CLI, the launcher and the host verbs trigger (`Settings.REACTIONS` in `settings/Schema.lua`).
 The header's Defaults button and Reset all settings both open the confirmation popup; the global
 reset is a profile reset and never touches the minimap button (options-ui-§12, launcher-§3).
+Every confirmation a page opens refuses in combat through the library's `O.RefuseInCombat`, on the
+press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Purge history… and
+Keep history for's shorter-window question print the library's gray notice once per combat and do
+nothing (`Settings.RefusedInCombat`, `settings/Schema.lua`). `/dw resetall` opens the same reset
+question as the slash surface, and its Yes keeps the addon's own rule: no refusal.
 
 Sim mode (R6-SIM, LibKa0s OptionsCompose minor 19) is the library's row, drawn from the launcher's own
 pair, `NS.IsSimMode` and `NS.ToggleSim` (`core/DropWatcher.lua`). Its get is the owner's round 7

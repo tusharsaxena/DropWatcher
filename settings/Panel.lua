@@ -39,9 +39,13 @@ function Helpers.BuildMainContent(ctx)
     })
 end
 
+-- Reset all settings' press, from the Master controls button and General's header Defaults: refused
+-- in combat through the library (options-ui-§2), and its popup carries RESET_FROM_PANEL so the Yes
+-- refuses too (settings/Schema.lua).
 local function showResetPopup()
+    if Settings.RefusedInCombat("reset", "all settings") then return end
     Settings.EnsureResetPopup()
-    StaticPopup_Show(Settings.RESET_POPUP)
+    StaticPopup_Show(Settings.RESET_POPUP, nil, nil, Settings.RESET_FROM_PANEL)
 end
 
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{

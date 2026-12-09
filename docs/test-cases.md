@@ -226,6 +226,14 @@ Total.
 - flush notes: Drops > Item lists' description takes the row gap above its id list
 - flush notes: Drops > Situations' table sits the row gap under the rows above it
 
+### test_confirm_combat.lua (5)
+
+- confirm combat: Reset all settings and General's Defaults open no popup in combat
+- confirm combat: Reset all settings' Yes in combat resets nothing; out of combat it resets
+- confirm combat: /dw resetall is the slash surface and keeps the addon's own rule
+- confirm combat: Purge history… opens no popup in combat, and its Yes purges nothing
+- confirm combat: a shorter window's Yes in combat deletes nothing and keeps the agreed window
+
 ### test_skin_setup.lua (21)
 
 - Skin seam: the owner is the folder name, and NS.Skin is its facade
@@ -3090,6 +3098,7 @@ Total.
 | test_settings_pages.lua | 53 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
+| test_confirm_combat.lua | 5 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3217,4 +3226,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2658** |
+| **Total** | **2663** |
