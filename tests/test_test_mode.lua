@@ -712,3 +712,29 @@ test("test mode: shows one open roll and a History drop with rolls", function()
     assertEqual(#P.All("test"), 0)
     assertNil(P.Get(item.id))
 end)
+
+-- red under: `state.testMode` dropped from Reset all settings' walk (settings/Schema.lua's
+-- RestoreAllDefaults, Settings.VetoedFromResetAll), so test mode outlived the reset (preview-mode:
+-- test mode ends by its own switch, combat or Reset all settings; TS-5 of docs/test-sim/2026-12-09/)
+test("test mode: Reset all settings ends it; the picker's preview is the only test mode after", function()
+    local NS, _, m = T.enableAddon()
+    m.seedGearJournal()
+    assertTrue(NS.SetTestMode(true))
+    assertTrue(#NS.LootFeed.Drops("test") > 0, "the samples are in")
+    local TM, cleared = NS.TestMode, 0
+    local clear = TM.Clear
+    TM.Clear = function(...) cleared = cleared + 1; return clear(...) end
+    local ok, err = pcall(function()
+        NS.addon.Settings.Helpers.RestoreAllDefaults()
+        assertFalse(NS.State.testMode == true, "the reset ended test mode")
+        assertTrue(cleared >= 1, "through the one handler's clear (TM.Clear)")
+        assertEqual(#NS.LootFeed.Drops("test"), 0, "the samples went with it")
+        -- The reset makes the first-run picker due again; whatever its preview turns on, taking it
+        -- down puts back, so nothing is left in test mode.
+        m.advance(5)
+        if NS.HideSkinPicker then NS.HideSkinPicker() end
+        assertFalse(NS.State.testMode == true, "no test mode outlives the picker either")
+    end)
+    TM.Clear = clear
+    assert(ok, err)
+end)

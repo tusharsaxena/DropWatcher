@@ -486,7 +486,9 @@ came from; nil while stood down), and compact mode's run override (`NS.State.com
 re-arms it until the situation moves or a key starts; `modules/WindowCompact.lua`), and auto-close's
 armed flag and its one timer (`modules/WindowAutoClose.lua`'s locals, RX-10: armed by an auto-open,
 let go by every Open and Close, a drag and a press inside the window). The Debug console
-and Test mode rows are `sessionOnly` and store through their own closures.
+and Test mode rows are `sessionOnly` and store through their own closures; both default to `false`
+(the composer's `defaults`, `settings/Panel.lua`), so Reset all settings closes the console and ends
+test mode (TS-5).
 
 The filter bar's View is a set (DW-A1): the multi-select View dropdown's values combine as AND, All
 is the empty set and the default, and each tab grays the values it does not use

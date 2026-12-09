@@ -55,6 +55,16 @@ backs a claim the addon already makes to the player (TS-4, TS-5, TS-6).
   no simulated data, so the case fires the login's event and lets the prune run before its first
   read. With that, a planted write (`H.LogFor` answering `H.Store()` for a simulated record) turns it
   red, so it is not a case that cannot fail.
+- **TS-5 went red, and the defect is fixed under it.** `01_INVENTORY.md` read the reset as ending
+  test mode "through the row's default"; the composed Test mode row has none. LibKa0s's
+  `MasterControls` composer takes the row's default from the spec's `defaults` (the way it takes
+  `debugConsole`'s), and `settings/Panel.lua` passed no `testMode`, so Reset all settings' walk skipped
+  the row and test mode outlived the reset: options-ui's Test mode bullet ("ended by *Reset all
+  settings* (the row declares `default = false`)") and preview-mode's lifetime rule, a MUST. The fix
+  is one key, `testMode = false`, in that spec; the DW-LY guard's pinned default for `state.testMode`
+  moves from `nil` to `false` with it. Not a library gap: PremadeGroupsFilterExtension, BankLedger and
+  MultiMeters pass the same key. PANEL-3 never checked test mode, so the fix owes a new smoke row,
+  STATE-14, where the fix list had none.
 - **TS-3's stand-ins.** The sixth boss now draws ten items; a place with fewer unused items lends the
   last ones from the same content, else the pool, as THE ITEMS already allows for an item kind's
   stand-in. Two cases that pinned every sample to its boss's own loot (`each group is one real place`,
@@ -73,6 +83,6 @@ in-game ids (COLL-8), not on this command.
 | TS-1 | done | a401f23 |
 | TS-2 | done | f3edb47 |
 | TS-3 | done | d98bc08 |
-| TS-4 | done | this commit (TS-4) |
-| TS-5 | pending | |
+| TS-4 | done | 89f0c7b |
+| TS-5 | done | this commit (TS-5) |
 | TS-6 | pending | |

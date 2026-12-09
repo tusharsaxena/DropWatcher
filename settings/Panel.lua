@@ -59,6 +59,10 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     defaults         = {
         enabled = C.PROFILE.enabled, visibility = C.PROFILE.visibility, scale = C.PROFILE.scale,
         alpha = C.PROFILE.alpha, locked = C.PROFILE.locked, debugConsole = false,
+        -- The Test mode row's default, so Reset all settings ends test mode (options-ui's Test mode
+        -- bullet: "the row declares `default = false`"; preview-mode). Without it the composed row
+        -- has no default and the reset's walk skips it (TS-5 of docs/test-sim/2026-12-09/).
+        testMode = false,
     },
     onResetPosition  = function() if NS.Window then NS.Window.ResetPosition() end end,
     onResetAll       = showResetPopup,

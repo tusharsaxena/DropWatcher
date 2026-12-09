@@ -401,7 +401,8 @@ off-spec ranked below main-spec upgrades and above a downgrade, History's asked 
 off-spec entries (none in the alt's group); the History sample with every outcome and the stamps a
 live entry carries; each member's class, spec and GUID, DW#20), `test_test_mode` (test mode live:
 `AddTest` and the test feed filled from the mock journal's pool (`seedGearJournal`) and emptied with
-test mode, while the pool loads, with no pool at all, by combat and by the stand-down; the History
+test mode, while the pool loads, with no pool at all, by combat, by the stand-down and by Reset all
+settings, with nothing left on after the first-run picker's preview (TS-5); the History
 tab's samples never written to `global.history`; the window built headless with every sample drawn
 with a real icon, a reason on every cell, the TEST MODE text and banner, your own samples on Drops;
 feedback-18's Me: with your real gear all at 999, every sample's You in both layouts is its own worn

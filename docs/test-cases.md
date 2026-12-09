@@ -1158,7 +1158,7 @@ Total.
 - tooltip placement: the Insights charts' marks open beside the window group (host.group)
 - tooltip placement: the addon's own code names no cursor or corner anchor (anti-pattern #119)
 
-### test_test_mode.lua (28)
+### test_test_mode.lua (29)
 
 - feed: AddTest puts a sample in the test feed as given, never in the live one
 - feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
@@ -1188,6 +1188,7 @@ Total.
 - window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
 - window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
 - test mode: shows one open roll and a History drop with rolls
+- test mode: Reset all settings ends it; the picker's preview is the only test mode after
 
 ### test_test_mode_data.lua (28)
 
@@ -3128,7 +3129,7 @@ Total.
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
-| test_test_mode.lua | 28 |
+| test_test_mode.lua | 29 |
 | test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 4 |
 | test_compat.lua | 58 |
@@ -3213,4 +3214,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2654** |
+| **Total** | **2655** |

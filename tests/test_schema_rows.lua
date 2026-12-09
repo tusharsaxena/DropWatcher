@@ -942,7 +942,8 @@ local PINNED_ROWS = {
     { "state.debugConsole", "bool", "false" },
     -- R6-SIM: the Sim mode row (LibKa0s OptionsCompose minor 19), session-only, nothing stored.
     { "state.sim", "bool", "false" },
-    { "state.testMode", "bool", "nil" },
+    -- TS-5 (test-sim 2026-12-09): session-only, its default false so Reset all settings ends it.
+    { "state.testMode", "bool", "false" },
     { "toast.duration", "number", "8" },
     { "toast.enabled", "bool", "true" },   -- on for a new profile since 2026-10-25, no migration
     { "toast.inCombat", "bool", "false" },
