@@ -2,7 +2,7 @@
 -- feedback-24): the page list and each page's strip, the rows each page draws, the dimmed rows, the
 -- Drops › Situations' table, Drops › Quality's "in force now" readout, the Comparison page's per-spec
 -- editors, the Messages page's template editors (live counters, token chips, preview, Reset
--- templates), Drops › Retention's Clear history beside Keep history for (feedback-15 spec §3), the
+-- templates), Drops › Retention's storage readout and Purge history… under Keep history for (options-ui-§21), the
 -- Window › Columns note, each page's Defaults button, and
 -- the pure halves of the editors (settings/Editors.lua). Built headless under the kit's AceGUI
 -- recorder: a page's body is drawn on its first OnShow, and a tab is reached by clicking the
@@ -15,11 +15,9 @@ local test, assertEqual, assertTrue, assertFalse, assertNil = T.test, T.assertEq
 -- from the rows, so a tab that moves is a named failure.
 local PAGES = {
     -- "Appearance" is the Skin tab's key (the library labels it "Skin"; tests/test_skin_setup.lua).
-    -- WoW Forever's Role tab (Forever port design §11.4) follows Master controls; Retail has none.
-    { key = "general",    title = "General",
-      strip = (os.getenv("KA0S_KIT_CLIENT") == "forever")
-          and { "Master controls", "Role", "Simulator", "Appearance", "Keybindings" }
-          or  { "Master controls", "Simulator", "Appearance", "Keybindings" } },
+    -- The same on both clients since the settings rework of 2026-12-09 moved WoW Forever's Role tab
+    -- to Comparison › Scoring (tests/test_role_override.lua pins where it went).
+    { key = "general",    title = "General",    strip = { "Master controls", "Simulator", "Appearance", "Keybindings" } },
     -- item 020 folded the Situations page into Drops as its first tab (DRO-L01).
     { key = "feed",       title = "Drops",      strip = { "Situations", "Quality", "Items", "Item lists", "Retention", "Rolls" } },
     { key = "comparison", title = "Comparison", strip = { "Scoring", "Weights", "Unwanted types" } },
@@ -82,6 +80,13 @@ local function stripOf(ctx)
     end
     ctx.__tabLayout.buttons[1]:__fire("OnClick")
     return out
+end
+
+-- The drawn widgets' heading texts, in draw order, joined by "|".
+local function headingsOf(drawn)
+    local heads = {}
+    for _, w in ipairs(drawn) do if w.type == "Heading" then heads[#heads + 1] = w.labelText or w.text end end
+    return table.concat(heads, "|")
 end
 
 -- The flow line holding a widget, among the widgets a render drew.
@@ -159,9 +164,11 @@ test("situations: the global Auto-open row, then one table line per situation an
     local NS, _, m = T.enableAddon()
     local _, drawn, t = whenToShow(NS, m)
     assertTrue(find(drawn, "CheckBox", "Auto-open the window") ~= nil, "the master auto-open first")
+    -- Two subjects, two headings (options-ui-§7, settings rework 2026-12-09 D2), and none per situation.
+    -- red under: the rows still drawn by the flow engine, a heading and three widgets apiece; or the
+    -- tab back to no headings at all
+    assertEqual(headingsOf(drawn), "Opening and closing|Tracking", "the tab's two headings, in order")
     for _, w in ipairs(drawn) do
-        -- red under: the rows still drawn by the flow engine, a heading and three widgets apiece
-        assertFalse(w.type == "Heading", "no per-situation heading: " .. tostring(w.labelText or w.text))
         assertFalse(w.labelText == "Track" or w.labelText == "Quality", "no per-situation row")
         assertFalse(w.labelText == "Mythic+", "no loot rule row of its own")
     end
@@ -383,7 +390,7 @@ test("situations: releasing the placeholder outside the renderer parks the table
     assertTrue(t.host:IsShown() == true, "and shown")
 end)
 
-test("situations: the per-situation rows are still schema rows, skipRender, with no subsection", function()
+test("situations: the per-situation rows are still schema rows, skipRender, under Tracking", function()
     local NS = T.enableAddon()
     for _, s in ipairs(NS.Constants.SITUATIONS) do
         -- The loot rule's row is Retail's alone (Forever port design §4.4).
@@ -395,13 +402,18 @@ test("situations: the per-situation rows are still schema rows, skipRender, with
             local row = NS.SchemaRuntime.FindRow(path)
             assertTrue(row ~= nil, path)
             assertTrue(row.skipRender == true, path .. " is the table's")
-            assertTrue(row.subgroup == nil, "no heading of its own")
+            -- One heading for the whole table (settings rework 2026-12-09 D2), not one per row.
+            -- red under: the table's rows with no subgroup, so they run on under Opening and closing
+            assertEqual(row.subgroup, "Tracking", path .. ": under the table's one heading")
             -- red under: the rows still stamped to the retired Situations page (DRO-L01)
             assertEqual(row.page, "feed", path)
             assertEqual(row.group, "Situations", path)
         end
     end
     assertFalse(NS.SchemaRuntime.FindRow("autoOpen").skipRender == true, "the global row is drawn")
+    for _, path in ipairs({ "autoOpen", "window.autoClose.enabled", "window.autoClose.seconds" }) do
+        assertEqual(NS.SchemaRuntime.FindRow(path).subgroup, "Opening and closing", path)
+    end
 end)
 
 test("situations: the pure rows carry each situation's label, values and live cells", function()
@@ -487,6 +499,9 @@ test("feed: Items draws Minimum item level alone, over the item kinds", function
     local mode = find(drawn, "Dropdown", "Minimum item level")
     assertTrue(mode ~= nil, "the mode is drawn")
     assertEqual(#lineOf(drawn, mode).children, 1, "the mode alone")
+    -- red under: Item kinds, a subsection restating its tab's stem (settings rework 2026-12-09 D3);
+    -- Item level stays, the game's own term.
+    assertEqual(headingsOf(drawn), "Kinds|Item level", "Items' headings")
     -- DW-CAT2 (issue #13): the item kinds, two to a line in C.CATEGORIES' order; RX-04 adds the
     -- rolled-on catch-all and RX-15 splits Lockboxes from Containers: Lockboxes beside Cosmetics,
     -- Containers beside the catch-all; DW-RG1 adds Crafting reagents beside Containers, so the
@@ -829,18 +844,30 @@ test("rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; t
     assertTrue(lineOf(drawn, fold) ~= lineOf(drawn, linger), "Fold on the line under them")
 end)
 
--- ── Drops › Retention: Clear history (feedback-15 spec §3, DW-Q3; Window › Layout's until feedback-24)
+-- ── Drops › Retention: Purge history… (feedback-15 spec §3, DW-Q3; Window › Layout's until feedback-24;
+-- Clear history until the settings rework of 2026-12-09) ──────────────────────────────────────────
 
-test("feed: Retention draws Clear history beside Keep history for; it asks first and clears only on Yes", function()
+-- The position of a widget among the widgets a render drew.
+local function posOf(list, w)
+    for i, x in ipairs(list) do if x == w then return i end end
+end
+
+test("feed: Retention's History reads Keep history for, the storage readout, then Purge history…; it asks first and clears only on Yes", function()
     local NS, _, m = T.enableAddon()
     local ctx = open(NS, m, "feed")
     local drawn = tab(m, ctx, "Retention")
     local keep = find(drawn, "Dropdown", "Keep history for")
-    local clear = find(drawn, "Button", "Clear history")
-    -- red under: Keep history for after Clear on boss kill, which pairs with it and leaves no half
-    -- for the button
-    assertTrue(keep ~= nil and clear ~= nil, "both are drawn")
-    assertTrue(lineOf(drawn, keep) ~= nil and lineOf(drawn, keep) == lineOf(drawn, clear), "on one line")
+    -- red under: Clear history, a button that opens a confirmation with no ellipsis (options-ui-§21)
+    local clear = find(drawn, "Button", "Purge history…")
+    -- red under: no readout between them (GAPS G-24, options-ui-§21's data-lifetime order)
+    local readout = findPrefix(drawn, "Label", "0 groups, 0 drops")
+    assertTrue(keep ~= nil and clear ~= nil and readout ~= nil, "all three are drawn")
+    assertTrue(posOf(drawn, keep) < posOf(drawn, readout) and posOf(drawn, readout) < posOf(drawn, clear),
+        "Keep history for, then the readout, then Purge history…")
+    assertTrue(lineOf(drawn, keep) ~= lineOf(drawn, clear), "Purge history… on a line of its own")
+    -- red under: the tail hooked after Session, or Session's heading drawn first
+    local session = find(drawn, "Heading", "Session")
+    assertTrue(session ~= nil and posOf(drawn, clear) < posOf(drawn, session), "History closes before Session")
     -- red under: the pre-020 label, which did not say it clears the session's list (DRO-L11)
     assertTrue(find(drawn, "CheckBox", "Clear this session's drops on boss kill") ~= nil, "and the session's clear under them")
     local H = NS.History
@@ -848,12 +875,34 @@ test("feed: Retention draws Clear history beside Keep history for; it asks first
     hist.groups = { { key = "enc:1@1", label = "Boss A", kind = "encounter", at = 1, drops = {} } }
     clear:__fire("OnClick")
     assertEqual(m.popupsShown[#m.popupsShown][1], H.CLEAR_POPUP)
+    -- One act, one verb: the confirmation says Purge too.
+    assertEqual(m.StaticPopupDialogs[H.CLEAR_POPUP].text, "Purge the drop history on every character? This cannot be undone.")
     assertEqual(#H.Store().groups, 1, "nothing cleared before the answer")
     m.StaticPopupDialogs[H.CLEAR_POPUP].OnAccept()
     assertEqual(#H.Store().groups, 0)
 end)
 
-test("feed: with test mode on, Clear history clears the samples and leaves the account's log", function()
+test("feed: the storage readout reads the History footer's line and follows the log", function()
+    local NS, _, m = T.enableAddon()
+    local H = NS.History
+    H.Store().groups = { { key = "enc:1@1", label = "Boss A", kind = "encounter", at = 1,
+        drops = { { itemLink = "x", at = 1 }, { itemLink = "y", at = 1 } } } }
+    local ctx = open(NS, m, "feed")
+    local readout = findPrefix(tab(m, ctx, "Retention"), "Label", "1 groups, 2 drops")
+    assertTrue(readout ~= nil, "the readout counts the kept groups and drops")
+    assertEqual(readout.text or readout.labelText, NS.addon.Settings.PageEditors.StorageText(),
+        "one line with the History tab's footer")
+    -- red under: no HistoryChanged listener (a purge leaves the old count on the open page)
+    find(tab(m, ctx, "Retention"), "Button", "Purge history…"):__fire("OnClick")
+    m.StaticPopupDialogs[H.CLEAR_POPUP].OnAccept()
+    local now = nil
+    for _, w in ipairs(gui(m).__created) do
+        if w.type == "Label" and type(w.text) == "string" and w.text:find("groups, ") then now = w end
+    end
+    assertTrue(now ~= nil and now.text:sub(1, 17) == "0 groups, 0 drops", "the open page reads the purge")
+end)
+
+test("feed: with test mode on, Purge history… clears the samples and leaves the account's log", function()
     local NS, _, m = T.enableAddon()
     m.seedGearJournal()   -- the samples are drawn from the journal's gear (tests/test_test_mode.lua)
     local H = NS.History
@@ -861,7 +910,7 @@ test("feed: with test mode on, Clear history clears the samples and leaves the a
     NS.SetTestMode(true)
     assertTrue(#H.Groups() > 0, "the samples are shown")
     local ctx = open(NS, m, "feed")
-    find(tab(m, ctx, "Retention"), "Button", "Clear history"):__fire("OnClick")
+    find(tab(m, ctx, "Retention"), "Button", "Purge history…"):__fire("OnClick")
     m.StaticPopupDialogs[H.CLEAR_POPUP].OnAccept()
     assertEqual(#H.Groups(), 0, "the samples cleared")
     NS.SetTestMode(false)
@@ -911,13 +960,6 @@ test("pages: Messages opens on Sending, its per-send switches on one line, the t
     assertTrue(find(drawn, "CheckBox", "Ask for transmog") == nil, "no checkbox shares the template's label")
 end)
 
--- The drawn widgets' heading texts, in draw order, joined by "|".
-local function headingsOf(drawn)
-    local heads = {}
-    for _, w in ipairs(drawn) do if w.type == "Heading" then heads[#heads + 1] = w.labelText or w.text end end
-    return table.concat(heads, "|")
-end
-
 -- The last drawn widget labeled Font that is not a heading: the composed font block's face picker.
 local function fontFace(drawn)
     local face
@@ -935,7 +977,7 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     -- red under: the pre-020 Layout tab, one block with no subsections and the old run label
     -- (DRO-L06, DRO-L07): Mode holds the layout and its run override, Tables the two table knobs.
     local mode, inRuns = find(drawn, "Dropdown", "Window layout"), find(drawn, "CheckBox", "Compact view when it auto-opens in a run")
-    local rowH, font = find(drawn, "Slider", "Row height"), find(drawn, "Slider", "Font size")
+    local rowH, font = find(drawn, "Slider", "Row height (px)"), find(drawn, "Slider", "Font size")
     assertTrue(inRuns ~= nil and lineOf(drawn, mode) == lineOf(drawn, inRuns), "Window layout | Compact view when it auto-opens in a run")
     -- DW-01 (the lead's ruling on D-07): Font size is the composed font block's, beside Font, on the
     -- line after Row height.
@@ -948,13 +990,22 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").subgroup, "Tables")
     -- SF-DW-01's Detail card heading (WoW Forever) is gone with its row (IS-DW-07).
     assertEqual(headingsOf(drawn), "Mode|Tables", "the headings, in row order")
+    -- It acts only after an auto-open, a row on the Drops page: its tooltip names where (options-ui-§21,
+    -- settings rework 2026-12-09 D5). red under: the tooltip with no location tail
+    local runTail = " Needs Auto-open the window (Drops > Situations)."
+    local runTip = NS.SchemaRuntime.FindRow("window.compactInRuns").tooltip
+    assertEqual(runTip:sub(-#runTail), runTail, "the compact-run row names its parent's location")
     assertTrue(findPrefix(drawn, "Label", "The full layout's Drops table") == nil, "no note on Layout")
     drawn = tab(m, ctx, "Columns")
     assertTrue(findPrefix(drawn, "Label", "The full layout's Drops table") ~= nil, "the note on Columns")
+    -- red under: Shown columns, a subsection restating its tab (options-ui-§7, settings rework 2026-12-09 D3)
+    assertEqual(headingsOf(drawn), T.forever and "Drops table" or "Drops table|Trade window", "Columns' headings")
     -- The ending-soon mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
     assertEqual(find(drawn, "Slider", "Mark a trade window ending within (seconds)") ~= nil, not T.forever,
         "Trade › Timers' slider")
     drawn = tab(m, ctx, "Starting view")
+    -- red under: View, a subsection restating its tab's stem (settings rework 2026-12-09 D3)
+    assertEqual(headingsOf(drawn), "Show only|Content and sort", "Starting view's headings")
     for _, label in ipairs({ "Interesting", "Likely tradeable", "Usable by me", "Upgrade for me" }) do
         assertTrue(find(drawn, "CheckBox", label) ~= nil, label)
     end
@@ -1139,3 +1190,39 @@ test("glow sections: a glow turned off still opens its style's section, dimmed (
     assertEqual(NS.Setting("glow.main.buttonFrequency"), 0.5)
 end)
 
+-- ── the flow engine's stray-row report (LibKa0s v1.130.0, OptionsFlow minor 4) ──────────────
+
+-- Open every page and every tab of its strip with a collecting error handler on the mock table the
+-- library reads, and answer what it collected.
+local function flowReports(NS, m)
+    local reports = {}
+    m.geterrorhandler = function() return function(msg) reports[#reports + 1] = msg end end
+    local ok, err = pcall(function()
+        for _, p in ipairs(PAGES) do
+            local ctx = open(NS, m, p.key)
+            for _, label in ipairs(stripOf(ctx)) do tab(m, ctx, label) end
+        end
+    end)
+    m.geterrorhandler = nil
+    assert(ok, err)
+    return reports
+end
+
+-- options-ui-§7: once a group draws a subsection, every later row of that group carries one; from
+-- OptionsFlow minor 4 a row that does not is raised through geterrorhandler when its page opens.
+-- red under: a row with no `subgroup` appended after a subsection (the planted case below)
+test("flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)", function()
+    local NS, _, m = T.enableAddon()
+    local reports = flowReports(NS, m)
+    assertEqual(#reports, 0, reports[1])
+end)
+
+test("flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported", function()
+    local NS, _, m = T.enableAddon()
+    NS.SchemaRuntime.AddRows({ { path = "window.flowProbe", type = "bool", page = "window",
+        group = NS.L["Layout"], label = "Probe", default = false } })
+    local reports = flowReports(NS, m)
+    assertTrue(#reports >= 1, "the stray row is reported")
+    assertTrue(tostring(reports[1]):find("window.flowProbe", 1, true) ~= nil, tostring(reports[1]))
+    assertTrue(tostring(reports[1]):find("Tables", 1, true) ~= nil, "naming the subsection it follows")
+end)

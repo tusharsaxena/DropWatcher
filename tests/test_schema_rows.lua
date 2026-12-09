@@ -297,10 +297,10 @@ test("rows: the feed, the situations and the messaging edge read the rows", func
     assertEqual(NS.TradeTimer.WarnAt(), T.forever and 0 or 120, "WoW Forever has no warning (Forever port design §4.4)")
 end)
 
--- DW-CAT2 (issue #13, categories design spec §5.1): one Item kinds switch per category, in
+-- DW-CAT2 (issue #13, categories design spec §5.1): one Kinds switch per category, in
 -- C.CATEGORIES' order, on Drops › Items; Gear only and Include tier tokens are gone.
 -- red under: a category with no row, the rows out of order, or a retired row left behind.
-test("rows: Drops › Items › Item kinds has one switch per category, in C.CATEGORIES' order", function()
+test("rows: Drops › Items › Kinds has one switch per category, in C.CATEGORIES' order", function()
     local NS = T.newAddon()
     local L = NS.L
     local order = {}
@@ -310,7 +310,7 @@ test("rows: Drops › Items › Item kinds has one switch per category, in C.CAT
             order[#order + 1] = key
             assertEqual(row.type, "bool", key)
             assertEqual(row.page, "feed", key); assertEqual(row.group, L["Items"], key)
-            assertEqual(row.subgroup, L["Item kinds"], key)
+            assertEqual(row.subgroup, L["Kinds"], key)
             assertEqual(row.default, NS.C.PROFILE.feed.categories[key], key .. ": the profile's default")
         end
     end
@@ -562,6 +562,36 @@ test("glow: a glow row's write asks NS.Glow to repaint, and `/dw` reads a color 
     assertEqual(NS.addon.db.profile.glow[OTHER].color.r, 1)
 end)
 
+-- options-ui-§21 (Dependent rows; the settings rework of 2026-12-09, S3): a row dimmed behind another
+-- names that row at the end of its tooltip.
+test("tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end with Needs <row>.", function()
+    local NS = T.newAddon()
+    local function tail(path, want)
+        local tip = NS.SchemaRuntime.FindRow(path).tooltip
+        -- red under: the tooltip with no tail, the parent named nowhere
+        assertEqual(tip:sub(-#want), want, path)
+    end
+    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale" }) do
+        tail("toast." .. leaf, " Needs Show a toast.")
+    end
+    tail("messages.autoAsk.delay", " Needs Ask automatically.")
+    tail("messages.autoAsk.minGain", " Needs Ask automatically.")
+    tail("glow.main.type", " Needs Main spec glow.")
+    if not T.forever then tail("glow.offSpec.type", " Needs Off-spec glow.") end
+end)
+
+-- options-ui-§21 (Units, MUST; the settings rework of 2026-12-09, S2): a slider measured in pixels
+-- says so in its label, and the line length keeps its 0 meaning beside the unit.
+test("labels: Row height and the glow's pixel knobs carry (px)", function()
+    local NS = T.newAddon()
+    local S = NS.SchemaRuntime
+    -- red under: the unitless labels (Row height, Main spec X offset, ...)
+    assertEqual(S.FindRow("window.rowHeight").label, "Row height (px)")
+    local want = { xOffset = "Main spec X offset (px)", yOffset = "Main spec Y offset (px)",
+        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec line length (px, 0 = automatic)" }
+    for knob, label in pairs(want) do assertEqual(S.FindRow("glow.main." .. knob).label, label, knob) end
+end)
+
 -- ── Alerts › Toast: Scale (feedback-21 G10; Window's until feedback-24) ─────────────────────
 
 test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on", function()
@@ -569,7 +599,7 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     local S = NS.SchemaRuntime
     local row = S.FindRow("toast.scale")
     assertTrue(row ~= nil, "toast.scale has a row")
-    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale")
+    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale (%)", "options-ui-§21: the unit in the label")
     assertEqual(row.type, "number")
     assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
     assertEqual(row.default, 1, "today's size"); assertEqual(NS.C.PROFILE.toast.scale, 1)
@@ -669,6 +699,29 @@ test("icons: Window › Icons is the Zoom row then the composed Border block, wi
     assertEqual(swatch.classColorSource, "player"); assertEqual(cc.classColorSource, "player")
     assertTrue(swatch.startsLine == true, "the pair cannot split across two lines")
     assertNil(swatch.disabledIf, "anti-pattern #74"); assertNil(cc.disabledIf)
+end)
+
+-- options-ui-§16, anti-pattern #106 (the settings rework of 2026-12-09, S1): a composed block's
+-- words go through the composer's `tooltips` seam, never onto the returned rows, so each swatch
+-- keeps the library's class-color sentence after this addon's words (options-ui-§17).
+test("composed rows: the border and font swatches keep the class-color sentence after this addon's words", function()
+    local NS = T.newAddon()
+    local note = NS.addon.Settings.Helpers.CLASS_COLOR_NOTE
+        or "Not read while Use class color is on, except for its opacity, which always applies."
+    for _, case in ipairs({
+        { "icons.borderColor", "The border's color." },
+        { "window.tableFontColor", "The color of the tables' plain text" },
+    }) do
+        local tip = NS.SchemaRuntime.FindRow(case[1]).tooltip
+        assertEqual(tip:sub(1, #case[2]), case[2], case[1] .. ": this addon's words first")
+        -- red under: a tooltip overwritten on the returned row (the old DECORATE), which drops the note
+        assertEqual(tip:sub(-#note), note, case[1] .. ": the composer's class-color sentence last")
+    end
+    -- This addon's words still reach the rows the seam took over, and the labels are the composer's.
+    assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").tooltip:sub(1, 30), "The size of the drop tables' t")
+    assertEqual(NS.SchemaRuntime.FindRow("icons.borderShow").tooltip:sub(1, 32), "Draw a border around every item ")
+    assertEqual(NS.SchemaRuntime.FindRow("icons.borderStyleFromSkin").label, "Use the skin's border")
+    assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").label, "Font size")
 end)
 
 test("icons: the border rows refuse what they cannot draw, and dim with Show border off", function()
@@ -889,7 +942,8 @@ local PINNED_ROWS = {
     { "state.debugConsole", "bool", "false" },
     -- R6-SIM: the Sim mode row (LibKa0s OptionsCompose minor 19), session-only, nothing stored.
     { "state.sim", "bool", "false" },
-    { "state.testMode", "bool", "nil" },
+    -- TS-5 (test-sim 2026-12-09): session-only, its default false so Reset all settings ends it.
+    { "state.testMode", "bool", "false" },
     { "toast.duration", "number", "8" },
     { "toast.enabled", "bool", "true" },   -- on for a new profile since 2026-10-25, no migration
     { "toast.inCombat", "bool", "false" },
@@ -937,7 +991,8 @@ local PINNED_ROWS = {
     -- SD-RV-DW (LibKa0s v1.108.0, OptionsCompose minor 20; skinning-§9, the owner's R-2): the Font
     -- color swatch's Use the skin's color companion, emitted by the composer, on by default.
     { "window.tableFontColorFromSkin", "bool", "true" },
-    -- DW-FP22: General › Role, WoW Forever's alone (Forever port design §11.4), stored per character.
+    -- DW-FP22: Comparison › Scoring › Role (General › Role until the settings rework of 2026-12-09),
+    -- WoW Forever's alone (Forever port design §11.4), stored per character.
     { "char.role", "string", "\"auto\"" },
     -- The Item Search page's itemSearch.* rows went with Item Search (DropWatcher#19), their stored
     -- values deleted by schema step 19.

@@ -100,7 +100,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     local LF = NS.LootFeed
     m.seedGearJournal()
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 35)
+    assertEqual(#LF.Drops("test"), 39)
     assertEqual(#LF.Drops("live"), 0)
     -- The journal is Retail's alone (Forever port design §4.4): WoW Forever's pool is your own gear.
     if not T.forever then
@@ -115,7 +115,9 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
         assertTrue(rec.link:find("[Vault ", 1, true) ~= nil or rec.link:find("[Spire ", 1, true) ~= nil, rec.link)
         -- feedback-17: the key run's loot is its dungeon's at Mythic Keystone, the bosses' their raid's at Heroic
         -- an item kind's stand-in (issue #13) is any unused pool item once the place has none of it
-        local standIn = rec.facts.category ~= nil and rec.facts.category ~= "equipment"
+        -- (the catch-all's facts carry no category, TS-3: its feed-only verdict says it is one)
+        local standIn = (rec.facts.category ~= nil and rec.facts.category ~= "equipment")
+            or (type(rec.me) == "table" and rec.me.collect == true)
         -- WoW Forever's contents are no journal difficulty (its pool is your gear, design §4.4)
         if not standIn and not T.forever then
             assertEqual(rec.facts.ilvl, rec.situation == "mythicPlus" and 300 or 295, "the drop's own level")
@@ -125,7 +127,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     NS.SetTestMode(false)
     assertEqual(#LF.Drops("test"), 0)
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 35, "turned on again: filled again, not doubled")
+    assertEqual(#LF.Drops("test"), 39, "turned on again: filled again, not doubled")
 end)
 
 test("test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready", function()
@@ -142,7 +144,7 @@ test("test mode: while the pool loads the tab says so and holds no drop; the dro
     m.loadJournal()
     m.advance(1)
     assertFalse(NS.TestMode.IsLoading())
-    assertEqual(#NS.LootFeed.Drops("test"), 35)
+    assertEqual(#NS.LootFeed.Drops("test"), 39)
 end, T.RETAIL_ONLY)
 
 test("test mode: turned off while the pool loads, nothing arrives later", function()
@@ -709,4 +711,59 @@ test("test mode: shows one open roll and a History drop with rolls", function()
     NS.SetTestMode(false)
     assertEqual(#P.All("test"), 0)
     assertNil(P.Get(item.id))
+end)
+
+-- red under: `state.testMode` dropped from Reset all settings' walk (settings/Schema.lua's
+-- RestoreAllDefaults, Settings.VetoedFromResetAll), so test mode outlived the reset (preview-mode:
+-- test mode ends by its own switch, combat or Reset all settings; TS-5 of docs/test-sim/2026-12-09/)
+test("test mode: Reset all settings ends it; the picker's preview is the only test mode after", function()
+    local NS, _, m = T.enableAddon()
+    m.seedGearJournal()
+    assertTrue(NS.SetTestMode(true))
+    assertTrue(#NS.LootFeed.Drops("test") > 0, "the samples are in")
+    local TM, cleared = NS.TestMode, 0
+    local clear = TM.Clear
+    TM.Clear = function(...) cleared = cleared + 1; return clear(...) end
+    local ok, err = pcall(function()
+        NS.addon.Settings.Helpers.RestoreAllDefaults()
+        assertFalse(NS.State.testMode == true, "the reset ended test mode")
+        assertTrue(cleared >= 1, "through the one handler's clear (TM.Clear)")
+        assertEqual(#NS.LootFeed.Drops("test"), 0, "the samples went with it")
+        -- The reset makes the first-run picker due again; whatever its preview turns on, taking it
+        -- down puts back, so nothing is left in test mode.
+        m.advance(5)
+        if NS.HideSkinPicker then NS.HideSkinPicker() end
+        assertFalse(NS.State.testMode == true, "no test mode outlives the picker either")
+    end)
+    TM.Clear = clear
+    assert(ok, err)
+end)
+
+-- LibKa0s v1.130.0 (OptionsComposeMaster minor 2, LG-03, G-11): the composed Test mode row declares
+-- `default = false` itself, so settings/Panel.lua passes no `defaults.testMode` of its own.
+-- red under: a payload older than minor 2 (the row's default nil, the reset's walk skipping it)
+test("test mode: the composed row's default false is the library's; the host passes none", function()
+    local NS = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local rows = H.MasterControls{ prefix = "", page = "general", addonName = "X", testModePath = "state.testMode" }
+    local found
+    for _, row in ipairs(rows) do if row.path == "state.testMode" then found = row end end
+    assertTrue(found ~= nil, "the composer emits the row")
+    assertEqual(found.default, false)
+    assertTrue(found.sessionOnly == true)
+    assertEqual(NS.SchemaRuntime.FindRow("state.testMode").default, false, "the addon's row carries it")
+    local src = io.open("settings/Panel.lua", "rb"):read("*a")
+    assertTrue(not src:find("testMode%s*=%s*false"), "no host default left in the MasterControls spec")
+end)
+
+-- options-ui-§15: the reset writes the row's default through its bound set, so that set takes a
+-- VALUE: set(false) while test mode is off changes nothing and prints nothing (never a toggle).
+test("test mode: the row's set(false) while off is no change and says nothing", function()
+    local NS, _, m = T.enableAddon()
+    local before = #m.prints
+    assertFalse(NS.State.testMode == true)
+    assertTrue(NS.SchemaRuntime.ApplyDefault(NS.SchemaRuntime.FindRow("state.testMode")) ~= nil)
+    assertFalse(NS.State.testMode == true, "still off")
+    assertEqual(#m.prints, before, "nothing printed")
+    assertFalse(NS.SetTestMode(false), "a false while off answers no change")
 end)

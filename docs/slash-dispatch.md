@@ -80,6 +80,31 @@ mode box (since LibKa0s v1.85.0; SG-RV, R6-SIM) are the two other doors, on one 
 `NS.IsSimMode` / `NS.ToggleSim` (`core/DropWatcher.lua`). Both read ticked while the step panel is
 shown or a sim runs (R7-SIM). From unticked either one runs the bare `sim` (the status and the step
 panel, where a scenario is picked); from ticked it runs `sim stop` if a sim runs and closes the panel.
+The step panel is pinned (`panel.close = false`, TS-2 of `docs/test-sim/2026-12-09/`): it has no close
+mark and Escape leaves it up, because a session can run with the window hidden and the panel is then
+its only marker (preview-mode, *The in-game simulator*). It closes through `/dw sim panel`, the Sim
+mode entry, the Sim mode box, and the stand-down.
+
+**What the scenarios play, and why some things are verbs (TS-6 of `docs/test-sim/2026-12-09/`;
+preview-mode, *Kept current at every release*, the coverage count's "or why not").** A scenario's
+timeline plays a run's boss events (pull, the combat and chat lockdown, kill, loot, the lockdown
+lifting, and a key's start and completion), so a player can watch the engine take them in. Five things
+are host verbs rather than steps:
+
+- `trade <dropID>`: the player picks which drop to settle, so no timeline can choose it.
+- `roll`: on Retail a group-loot roll is the exception, so it is a verb there; WoW Forever's scenarios
+  carry a `roll` step, because group loot is the party's and the raid's way there
+  (`modules/SimScenario.lua`).
+- `raid`: a showcase of the Rolls panel's raid mode, forty players on six items, not one boss's loot.
+- `ml`: a loot method, not a boss event, and it waits about twenty seconds for the hand-out.
+- `drop <kind>`: one item of a kind on demand, which a burst draws only about one line in eight.
+
+No scenario plays a follower dungeon (its party is NPCs, which the simulated roster cannot draw as
+players), a scenario or PvP (neither drops group loot to judge), solo play (the real world outside a
+session), or a looter leaving the group (the simulator forms its group once and has no driver that
+removes a member; test mode's samples already show a looter who left). The ten-minute trade warning,
+your own gear or spec changing, the reload restore and the login prune are suite cases and smoke rows:
+each runs on the wall clock, on the real character, or across a `/reload` that ends a session.
 
 With the library absent, the stub in `settings/Slash.lua` dispatches the same table, keeps the
 same live list, and the schema CLI verbs say the library is missing.

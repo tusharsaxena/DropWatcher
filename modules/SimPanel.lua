@@ -17,6 +17,13 @@ local _, NS = ...
 --   startTip, stopTip   what Start and Stop do
 --   anchorTo   the Drop Watcher window while it is shown (the panel docks beside it), else nil
 --   check      the catalog's `confirm` tick, the done mark (declared on the CLAUDE.md icons line)
+--   close      "session": while a session runs the panel is pinned, with no close mark and off
+--              UISpecialFrames, so Escape does not close it either; idle, both come back (Sim minor 8,
+--              LibKa0s v1.130.0, LG-02). A session runs with the window hidden, and the panel is then
+--              its only marker (preview-mode, *The in-game simulator*, the marker bullet, whose stated
+--              form this is; anti-pattern #97). TS-2 of docs/test-sim/2026-12-09/ pinned it for the
+--              instance (`false`, Sim minor 7) until then. It also closes through the bare `/dw sim`
+--              toggle, the Sim mode box and the launcher entry.
 -- No `button` and no `tooltip` (the library's own button and GameTooltip, OWNER_SCOPE C.7) and no
 -- `store`: the panel's position is session-only (C.11), so a simulation writes nothing to
 -- SavedVariables (core/Database.lua's migration 9 retired the old `profile.simPanel` point).
@@ -134,6 +141,9 @@ F.anchorTo = function()
     return nil
 end
 F.check = NS.Icon("confirm")
+-- Pinned while a session runs (TS-2, LG-02): no close mark and no Escape then, so a running session
+-- always keeps its marker; the idle panel closes like any window.
+F.close = "session"
 
 -- Standing down closes the panel even with no simulation to stop: the library hides it on a
 -- stand-down stop and refuses to open it while stood down, but an idle panel has no stop.

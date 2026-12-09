@@ -95,7 +95,7 @@ NS.C = {
         enabled    = true,       -- master switch (the `disabled` hold reads it)
         visibility = "always",   -- General visibility: always | inCombat | outOfCombat | never
         scale      = 1.0,        -- Master scale, applied to the main window
-        alpha      = 1.0,        -- Master alpha
+        alpha      = 1.0,        -- Master opacity (the stored leaf stays `alpha`)
         locked     = false,      -- Lock frame: the window cannot be dragged or resized
         autoOpen   = true,       -- master auto-open: false keeps every situation from opening the window
 
@@ -329,7 +329,7 @@ NS.C = {
         history = { retentionDays = 30 },
     },
 
-    -- General › Role's default (WoW Forever alone, Forever port design §11.4): `auto`, no override,
+    -- Comparison › Scoring › Role's default (WoW Forever alone, Forever port design §11.4): `auto`, no override,
     -- so LibKa0s Role.Resolve's ladder answers. The row stores per character in `db.char.role`
     -- (settings/Schema.lua's CHAR closure row), so this is no AceDB default: nothing hands it to
     -- AceDB, and `db.char.role` stays the role store's own table.

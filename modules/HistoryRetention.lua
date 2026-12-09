@@ -239,6 +239,16 @@ local function writeQuietly(days)
     if helpers and helpers.RefreshAll then helpers.RefreshAll() end   -- an open panel re-reads it
 end
 
+-- The Yes refuses in combat through the library (options-ui-§2, settings/Schema.lua's
+-- Settings.RefusedInCombat): the popup can stay open into a pull. The press is Keep history for's
+-- own write, which the page's combat cover already refuses. A refused Yes deletes nothing and the
+-- store keeps the agreed window, as an unanswered popup does. A `/dw set` of the window reaches
+-- the same popup through the row's onChange, and its Yes refuses the same way: one popup, one rule.
+local function pruneRefused()
+    local S = NS.addon and NS.addon.Settings
+    return S ~= nil and S.RefusedInCombat ~= nil and S.RefusedInCombat("prune", "history")
+end
+
 local function ensurePopup()
     if StaticPopupDialogs[R.POPUP] then return end
     StaticPopupDialogs[R.POPUP] = {
@@ -246,7 +256,10 @@ local function ensurePopup()
         button1 = YES or "Yes", button2 = NO or "No",
         timeout = 0, whileDead = true, hideOnEscape = true, showAlert = true,
         preferredIndex = 3,   -- clear of the slots Blizzard's own popups take first
-        OnAccept = function(_, data) R.Answer(data, true) end,
+        OnAccept = function(_, data)
+            if pruneRefused() then return end
+            R.Answer(data, true)
+        end,
         -- A newer change re-shows the popup with reason "override": not the player's No.
         OnCancel = function(_, data, reason)
             if reason == "override" then return end

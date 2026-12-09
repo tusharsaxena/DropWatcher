@@ -133,7 +133,7 @@ local VIEW_ROWS = {
     { key = "newCollect", label = L["New to my collection"],
       tip = L["A fresh tab lists only the drops new to your collection. With none ticked, a fresh tab lists every drop."] },
 }
--- Drops › Items › Item kinds (issue #13, categories design spec §5.1): one switch per category, in
+-- Drops › Items › Kinds (issue #13, categories design spec §5.1): one switch per category, in
 -- C.CATEGORIES' order (test_schema_rows pins the two lists to each other).
 local CATEGORY_ROWS = {
     { key = "equipment", label = L["Equipment"], tip = L["Armor, weapons, jewelry and trinkets."] },
@@ -264,9 +264,13 @@ end
 -- Everything set per situation, on one tab: the global Auto-open, then a table line per situation
 -- (Track, Auto-open, Quality and its loot rule). General › When to show and Trade › Rules until
 -- feedback-24; its own Situations page until item 020, which made it the Drops page's first tab (it
--- runs before feed(), so it lands first in the strip).
+-- runs before feed(), so it lands first in the strip). Two subjects, two headings (options-ui-§7,
+-- settings rework 2026-12-09 D2): Opening and closing, the window opening and closing by itself;
+-- then Tracking, the table's rows, whose heading the library draws for a skipRender row too, so the
+-- table (the group's afterGroup hook) lands under it. Not "Rules": on Retail that reads as the Loot
+-- rule column, and WoW Forever has no rule column at all; Track is the column every other one needs.
 local function situations()
-    local at = { page = "feed", group = L["Situations"] }
+    local at = { page = "feed", group = L["Situations"], subgroup = L["Opening and closing"] }
     bool("autoOpen", P.autoOpen, L["Auto-open the window"],
         L["Open the window whenever a drop is added to the feed, your own included, or a loot-roll popup comes up for an item it would show, in a situation set to auto-open. A minimized window stays minimized and counts each new drop. Off, no situation opens it."], at)
     -- Auto-close (rolls UX design §3.6, RX-10), on the line beneath Auto-open the window, which it
@@ -284,7 +288,7 @@ local function situations()
         local base = "situations." .. key .. "."
         -- Drawn by the Situations table (settings/PageEditors.lua SituationTable), one table row per
         -- situation: still schema rows, so the CLI, the resets and profiles reach them as before.
-        local sit = { page = "feed", group = L["Situations"], skipRender = true }
+        local sit = { page = "feed", group = L["Situations"], subgroup = L["Tracking"], skipRender = true }
         local untracked = unless(base .. "track", true)
         bool(base .. "track", d.track, L["Track"],
             L["Watch the loot in this situation. Off, drops here are ignored and nobody is inspected for them."], sit)
@@ -348,7 +352,10 @@ local function feed()
         L["The least quality the two matching modes ever ask for, and what an empty slot asks for."],
         with(quality, { shownWhen = qualityValueShown({ "dynamicSlot", "dynamicCharacter" }) }))
 
-    local kinds = { page = "feed", group = L["Items"], subgroup = L["Item kinds"] }
+    -- Kinds, not "Item kinds": a subsection never restates its tab's subject (options-ui-§7). Item
+    -- level is the game's own compound term, which §7 lets share the tab's word (v2.129.0; settings
+    -- rework 2026-12-09, D3).
+    local kinds = { page = "feed", group = L["Items"], subgroup = L["Kinds"] }
     for _, row in ipairs(CATEGORY_ROWS) do
         bool("feed.categories." .. row.key, F.categories[row.key], row.label, row.tip, kinds)
     end
@@ -371,8 +378,10 @@ local function feed()
     map("feed.blacklist", F.blacklist, validItemSet, L["Never watch"],
         L["The items never watched, gear included."], lists)
 
-    -- Keep history for first, so it is alone on its line and Clear history takes the right half
-    -- (settings/Pages.lua pairWith); Window › Layout's until feedback-24.
+    -- Retention, not History: the tab holds a second lifetime subject (the session's clear), so it
+    -- is Retention with History and Session subsections (options-ui-§21, v2.129.0). History reads
+    -- Keep history for, the storage readout, then Purge history… last (settings/Pages.lua's
+    -- afterSubgroup); Window › Layout's until feedback-24.
     local retention = { page = "feed", group = L["Retention"], subgroup = L["History"] }
     history(retention)
     bool("feed.clearOnBossKill", F.clearOnBossKill, L["Clear this session's drops on boss kill"],
@@ -403,6 +412,7 @@ end
 -- The verdict engine's six rows (LibKa0s-Verdict-1.0's Settings.Rows, owner ruling R10 of the Item
 -- Search split): Scoring's four, then the two `map` rows its editors draw (settings/Pages.lua's
 -- Comparison tabs), at `comparison.*`, in this addon's words. None when the library is absent.
+-- WoW Forever's Role row (role(), below) is declared after them and joins Scoring last.
 
 local function comparison()
     local VS = NS.Verdict.Settings
@@ -445,9 +455,9 @@ local function messages()
         L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."],
         with(auto, { solo = true, onChange = function(v) NS.AutoAsk.OnEnabledChanged(v) end }))
     slider("messages.autoAsk.delay", A.delay, 3, 30, 1, L["Delay (seconds)"],
-        L["How long after the boss kill, or the drop, the prompt waits."], autoOff)
+        L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."], autoOff)
     slider("messages.autoAsk.minGain", A.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you an auto-ask prompt needs."], autoOff)
+        L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."], autoOff)
 
     local templates = { page = "messages", group = L["Templates"], maxLetters = K.MESSAGE_MAX_LEN }
     text("messages.templates.ask", M.templates.ask, L["Ask"],
@@ -480,15 +490,17 @@ local function window()
     pick("window.mode", W.mode, LAYOUTS, L["Window layout"],
         L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."],
         with(layout, { onChange = function() NS.WindowCompact.OnModeChanged() end }))
-    -- Per client (clients-§4): WoW Forever has no Mythic+ key or delve to name.
+    -- Per client (clients-§4): WoW Forever has no Mythic+ key or delve to name. It acts only after an
+    -- auto-open, a row on another page, so its tooltip ends with that row's location (options-ui-§21,
+    -- settings rework 2026-12-09 D5); wording only, no disabledIf.
     bool("window.compactInRuns", W.compactInRuns, L["Compact view when it auto-opens in a run"],
         NS.Compat.ClientKey() == "forever"
-            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."]
-            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."],
+            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."]
+            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."],
         layout)
     layout = with(layout, { subgroup = L["Tables"] })
     -- The countdown bar's sentence is Retail's alone, like the Trade window column (clients-§4).
-    slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height"],
+    slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height (px)"],
         K.FEATURE.tradeTimer
             and L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."]
             or L["The height of one row in the drop tables: Drops and History."], layout)
@@ -499,7 +511,7 @@ local function window()
     -- The full layout's Drops table columns, then the Trade window column's ending-soon mark (Trade ›
     -- Timers until feedback-24: it tints that column's countdown on your own drops, nothing else). The
     -- mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
-    local columns = { page = "window", group = L["Columns"], subgroup = L["Shown columns"], onChange = repaintWindow }
+    local columns = { page = "window", group = L["Columns"], subgroup = L["Drops table"], onChange = repaintWindow }
     for _, col in ipairs(NS.WindowGroup.COLUMNS) do
         if col.key ~= "item" then
             -- A column's declaration is its row's (the Trade window column is Retail's alone).
@@ -514,7 +526,7 @@ local function window()
     -- What a fresh Drops tab opens on (Feed › Filters until feedback-24): the View, a set
     -- (feedback-2 spec §1: one row per value, all off is All, combined as AND, as the filter bar's
     -- multi-select View does), then Content and Sort.
-    local start = { page = "window", group = L["Starting view"], subgroup = L["View"] }
+    local start = { page = "window", group = L["Starting view"], subgroup = L["Show only"] }
     for _, v in ipairs(VIEW_ROWS) do
         bool("feed.view." .. v.key, F.view[v.key], v.label, v.tip, start)
     end
@@ -534,26 +546,30 @@ local function toast()
     bool("toast.enabled", T.enabled, L["Show a toast"],
         L["Pop up a toast for a likely tradeable upgrade for you."],
         with(at, { solo = true, onChange = function(v) NS.Toast.OnEnabledChanged(v) end }))
+    -- Its seven knobs dim while it is off, each tooltip ending "Needs Show a toast." (options-ui-§21,
+    -- settings rework 2026-12-09 S3), as Auto-ask's two and the glow's Style rows do.
     at = with(at, { disabledIf = unless("toast.enabled", true) })
     slider("toast.minGain", T.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you a toast needs."], at)
+        L["The least item-level gain for you a toast needs. Needs Show a toast."], at)
     slider("toast.duration", T.duration, 2, 30, 1, L["Duration (seconds)"],
-        L["How long a toast stays on screen."], at)
+        L["How long a toast stays on screen. Needs Show a toast."], at)
     -- Live in combat: on shows what waits, off holds what follows the toast on screen (AT-A3).
-    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too."],
+    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too. Needs Show a toast."],
         with(at, { onChange = function() NS.Toast.OnInCombatChanged() end }))
-    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast."], at)
+    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast. Needs Show a toast."], at)
     -- The stack (issue #14): how many show at once (1 is one at a time) and which way they grow,
     -- both live on the toasts on screen (NS.Toast.ApplyStack, the shell's SetStack).
     local restack = with(at, { onChange = function() NS.Toast.ApplyStack() end })
     slider("toast.stack", T.stack, 1, 5, 1, L["Toasts at once"],
-        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."],
+        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."],
         with(restack, { validate = wholeIn(1, 5) }))
     pick("toast.stackGrow", T.stackGrow, STACK_GROW, L["Stack direction"],
-        L["Where each toast after the first goes: below the one before it, or above it."], restack)
-    -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10).
-    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale"],
-        L["The toast's size, from half to double. It grows or shrinks about the place you put it."],
+        L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."], restack)
+    -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10). The
+-- label carries its unit (options-ui-§21, settings rework 2026-12-09 S2), as Row height and the
+-- glow's pixel knobs do.
+    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale (%)"],
+        L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."],
         with(at, { isPercent = true, onChange = function() NS.Toast.ApplyScale() end }))
 end
 
@@ -575,11 +591,11 @@ local GLOW_CLIENTS = { offSpec = K.FEATURE_CLIENTS.offSpec }
 local GLOW_KNOBS = {
     { key = "xOffset", kind = "slider", min = -10, max = 10, step = 1,
       styles = { pixel = true, autocast = true, proc = true },
-      heading = L["Offset"], labels = { L["Main spec X offset"], L["Off-spec X offset"] },
+      heading = L["Offset"], labels = { L["Main spec X offset (px)"], L["Off-spec X offset (px)"] },
       tip = L["How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."] },
     { key = "yOffset", kind = "slider", min = -10, max = 10, step = 1,
       styles = { pixel = true, autocast = true, proc = true },
-      heading = L["Offset"], labels = { L["Main spec Y offset"], L["Off-spec Y offset"] },
+      heading = L["Offset"], labels = { L["Main spec Y offset (px)"], L["Off-spec Y offset (px)"] },
       tip = L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."] },
     { key = "pixelLines", kind = "slider", min = 1, max = 20, step = 1, styles = { pixel = true },
       heading = L["Pixel border"], labels = { L["Main spec lines"], L["Off-spec lines"] },
@@ -589,10 +605,10 @@ local GLOW_KNOBS = {
       tip = L["How fast the lines run around the icon. Higher is faster. Pixel style only."] },
     { key = "pixelLength", kind = "slider", min = 0, max = 20, step = 1, styles = { pixel = true },
       zeroText = L["Automatic"], heading = L["Pixel border"],
-      labels = { L["Main spec line length (0 = automatic)"], L["Off-spec line length (0 = automatic)"] },
+      labels = { L["Main spec line length (px, 0 = automatic)"], L["Off-spec line length (px, 0 = automatic)"] },
       tip = L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] },
     { key = "pixelThickness", kind = "slider", min = 1, max = 6, step = 1, styles = { pixel = true },
-      heading = L["Pixel border"], labels = { L["Main spec thickness"], L["Off-spec thickness"] },
+      heading = L["Pixel border"], labels = { L["Main spec thickness (px)"], L["Off-spec thickness (px)"] },
       tip = L["How thick each line is, in pixels. Pixel style only."] },
     { key = "pixelBorder", kind = "bool", styles = { pixel = true },
       heading = L["Pixel border"], labels = { L["Main spec dark border"], L["Off-spec dark border"] },
@@ -635,9 +651,9 @@ local function glow()
         L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."],
         with(at, { clients = GLOW_CLIENTS.offSpec }))
     pick("glow.main.type", G.main.type, GLOW_STYLES, L["Main spec style"],
-        L["How the main spec glow looks."], with(at, { disabledIf = off("main") }))
+        L["How the main spec glow looks. Needs Main spec glow."], with(at, { disabledIf = off("main") }))
     pick("glow.offSpec.type", GO.type, GLOW_STYLES, L["Off-spec style"],
-        L["How the off-spec glow looks."], with(at, { disabledIf = off("offSpec"), clients = GLOW_CLIENTS.offSpec }))
+        L["How the off-spec glow looks. Needs Off-spec glow."], with(at, { disabledIf = off("offSpec"), clients = GLOW_CLIENTS.offSpec }))
     -- Main spec left, off-spec right on every line, the colors too (feedback-21 H6, the owner's
     -- choice): the two swatches share a line and their Use class color companions the next,
     --     [Main spec color]             | [Off-spec color]
@@ -721,13 +737,17 @@ local function icons()
         { page = "window", group = L["Icons"], subgroup = L["Zoom"], onChange = refreshIcons })
 end
 
--- ── General › Role (Forever port design §11.4): the role you play, WoW Forever alone ─────────
+-- ── Comparison › Scoring › Role (Forever port design §11.4): the role you play, WoW Forever alone ─
 --
 -- Saved per character in `db.char.role` through LibKa0s Role.SetOverride (settings/Schema.lua's
 -- CHAR closure row); Automatic is Role.Resolve's ladder. On a Druid it decides the Feral scale
 -- (Pawn 2 or 3), which is what a Feral tank whose group role reads none needs to correct. Retail
 -- never reads the role, so the row is not registered there (clients-§4). Its tooltip names what
--- Automatic answers now: RefreshRoleTooltip rewrites it each time the General page draws.
+-- Automatic answers now: RefreshRoleTooltip rewrites it each time the Comparison page draws, a tab
+-- click included (settings/Pages.lua). General › Role until the settings rework of 2026-12-09, which
+-- put it beside the Feral scale it picks between. Its group is the library's Scoring string, the
+-- same L key VS.Rows reads, so it joins that tab rather than opening a second; the page's Defaults
+-- keeps it (settings/Schema.lua's resetExempt), as no reset reached it on General.
 
 local ROLE_CHOICES = choices{
     "auto", L["Automatic"], "tank", L["Tank"], "healer", L["Healer"], "damage", L["Damage"],
@@ -762,11 +782,14 @@ end
 
 local function role()
     local row = pick(Settings.ROLE_PATH, NS.C.ROLE_DEFAULT, ROLE_CHOICES, L["Role"], ROLE_TIP,
-        { page = "general", group = L["Role"], clients = { "forever" } })
+        { page = "comparison", group = L["Scoring"], clients = { "forever" } })
     Settings.StampClosureRows({ row })
 end
 
 -- ── General › Simulator (feedback-2 spec §8): the simulator's pace ─────────────────────────────
+--
+-- Its own one-row tab: General holds nothing else schema-drawn (Master controls, Skin, Keybindings),
+-- the case options-ui-§13 and §21 allow since v2.129.0.
 
 local function simulation()
     local SC = NS.SimScenario
@@ -827,12 +850,12 @@ local function skin()
         L["Whether the first-run skin picker was closed on this profile."], at)
 end
 
-role()
 simulation()
 skin()
 situations()
 feed()
 comparison()
+role()   -- after comparison(): it joins the library's Scoring tab, last
 messages()
 window()
 icons()

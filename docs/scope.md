@@ -99,6 +99,13 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
 - **The extras.** The upgrade toast (with its own scale, and up to five stacked at once, three by
   default: DW-T2), on for a new profile since 2026-10-25, and
   auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
+- **Test mode and the simulator.** `/dw test` fills every surface with sample drops of real items in
+  every state, a sample roll and four weeks of sample History (session-only, ended by its own switch,
+  combat or Reset all settings). `/dw sim` plays a made-up group through the real engine, nothing sent
+  and nothing saved: the scenarios `key`, `dungeon`, `raid`, `lfr`, `delve` and `world` on Retail,
+  `dungeon`, `raid` and `world` on WoW Forever, and the host verbs `trade`, `roll`, `raid`, `ml` and
+  `drop` for what a timeline does not play. Why each of those is a verb and not a step, and what no
+  scenario plays, is in `docs/slash-dispatch.md` (TS-6).
 - **The standard surfaces.** The settings pages (General, Drops, Comparison, Messages, Window,
   Alerts and Profiles; feedback-24, with Situations a Drops tab since item 020), the `/dw` command with the feature verbs of design spec §12.3, the launcher, the
   debug console and the diagnostics report, the performance harness and the stand-down latch.
@@ -108,13 +115,16 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
 The triage of [`superpowers/specs/2026-11-05-drop-watcher-categories-design.md`](superpowers/specs/2026-11-05-drop-watcher-categories-design.md)
 §1. Every item the client reads gets a category from `NS.Collectibles.CategoryOf`, first match in
 the order below, through the collection reads of `core/CompatCollect.lua`. The feed watches the
-kinds turned on under Drops › Items › Item kinds (the `feed.categories.<key>` rows, defaults below;
+kinds turned on under Drops › Items › Kinds (the `feed.categories.<key>` rows, defaults below;
 they replaced Gear only and Include tier tokens, DW-CAT2): an item in no category is not watched.
 Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|blacklist`): Always watch
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the
 situation gate; Never watch hides it, gear included, and wins over Always watch. An ID sits on one
-list at a time. The simulator (`/dw sim drop <kind>`, one burst line in eight) and test mode (a
-sixth boss's samples) produce every kind. Enum values are resolved by name (the brackets are the
+list at a time. Test mode's sixth boss draws every kind: a mount, a pet, a toy, a recipe, a cosmetic
+and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent and a catch-all item,
+each a kind the pool lacks drawn on another item and named for its kind. The simulator
+(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens and the collectibles; the
+lockbox, container, reagent and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
 12.x numbers).
 
 | Category | Default | Detection | Collected or known | Shown as |

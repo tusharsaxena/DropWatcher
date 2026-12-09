@@ -83,7 +83,7 @@ there is no second copy to keep in step. Their contracts are LibKa0s's
 | | `PlayerRecordKey()` (`core/CompatClient.lua`) | the player as stored records name a character (`seenBy`, the Character dropdown): `CharacterKey()` (else the whole name) with regional names; otherwise `Name-Realm` over `NormalizedRealm()`, the shape History has stored since v1 | `nil` until known |
 | Role | `RoleStore()` (`core/CompatClient.lua`) | `db.char.role`, made on first use (the player's override and Role's last answer) | `nil` before the database |
 | | `PlayerRole()` (`core/CompatClient.lua`) | LibKa0s-Role-1.0's `Resolve(RoleStore())`: role, source, detail. Library absent: the override, then `UnitGroupRolesAssigned("player")` | `nil` |
-| | `AutomaticRole()` (`core/CompatClient.lua`) | what Automatic answers now, whatever the player picked: `PlayerRole`'s ladder over a copy of the store holding only its last answer, so the override stays set and the saved answer is not rewritten (General › Role's tooltip, `settings/SchemaRows.lua`) | `nil` |
+| | `AutomaticRole()` (`core/CompatClient.lua`) | what Automatic answers now, whatever the player picked: `PlayerRole`'s ladder over a copy of the store holding only its last answer, so the override stays set and the saved answer is not rewritten (Comparison › Scoring › Role's tooltip, `settings/SchemaRows.lua`) | `nil` |
 | | `SetRoleOverride(role)` (`core/CompatClient.lua`) | LibKa0s-Role-1.0's `SetOverride` on the store (`TANK`, `HEALER`, `DAMAGER`, or nil for Automatic); false with no store or another role | `false` |
 | Inventory | `InventoryItemLink(unit, slot)` | `GetInventoryItemLink`; a secret answer is nil | `nil` |
 | | `BagSlotCount(bag)` | `C_Container.GetContainerNumSlots`; a secret answer is 0 | `0` |

@@ -1,7 +1,7 @@
 local _, NS = ...
 -- modules/WindowHistory.lua — the History tab (design spec §10, §11.1): the drops kept across
 -- sessions (modules/History.lua), under a collapsible header per encounter or run, in the Drops
--- table's row style, read-only (Clear history lives in Settings, feedback-15 spec §3).
+-- table's row style, read-only (Purge history… lives in Settings, feedback-15 spec §3).
 --
 -- THE COLUMNS. Item (a real item button and the name), Ilvl, Slot, Looter (in class color; ` [YOU]`
 -- in gold after your own name, feedback-7 spec §2), Me,
@@ -44,8 +44,8 @@ local _, NS = ...
 --
 -- ON THE FOOTER (RX-24, NS.WindowFooter and NS.FooterRow): the kept-history line starts the window
 -- footer's own left line, the status after it, and Expand all / Collapse all (WH.FoldAll) is its one
--- mark, the same in both layouts; the tab's Sort is on the filter bar. Clear history left the strip
--- for Settings › Window › Layout (feedback-15 spec §3, DW-Q3; its confirmation is
+-- mark, the same in both layouts; the tab's Sort is on the filter bar. Purge history… (Clear history
+-- until 2026-12-09) left the strip for Settings, now Drops › Retention (feedback-15 spec §3, DW-Q3; its confirmation is
 -- NS.History.AskClear).
 --
 -- THE UI LISTENS. HistoryChanged repaints the shown window on the next frame, the Drops rows

@@ -938,9 +938,9 @@ L["1 day ago"] = "1 day ago"
 L["%d days ago"] = "%d days ago"
 L["Mark as declined"] = "Mark as declined"
 L["Clear declined"] = "Clear declined"
-L["Clear the drop history on every character? This cannot be undone."] =
-    "Clear the drop history on every character? This cannot be undone."
-L["Clear history"] = "Clear history"
+L["Purge the drop history on every character? This cannot be undone."] =
+    "Purge the drop history on every character? This cannot be undone."
+L["Purge history…"] = "Purge history…"
 L["Empty the drop history on every character, after a confirmation."] =
     "Empty the drop history on every character, after a confirmation."
 -- modules/HistoryCard.lua (feedback-15 spec §4)
@@ -1009,8 +1009,9 @@ L["TEST: a sample roll. Nothing is rolled."] = "TEST: a sample roll. Nothing is 
 L["SIM: a simulated roll. Nothing is rolled."] = "SIM: a simulated roll. Nothing is rolled."
 L["TEST: a sample verdict."] = "TEST: a sample verdict."
 L["SIM: a simulated verdict."] = "SIM: a simulated verdict."
--- modules/Toast.lua: a placeholder toast's HUD strip (RX-23)
+-- modules/Toast.lua: a placeholder toast's HUD strip (RX-23) and a simulated drop's (TS-1)
 L["TEST: a sample drop. Nothing is whispered; combat ends it."] = "TEST: a sample drop. Nothing is whispered; combat ends it."
+L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."] = "SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."
 -- modules/OfferPanel.lua: the mode strips under its title band (RX-23)
 L["TEST: sample members. Nothing is whispered; combat ends it."] = "TEST: sample members. Nothing is whispered; combat ends it."
 L["SIM: simulated members. Nothing is sent. /dw sim stop ends it."] = "SIM: simulated members. Nothing is sent. /dw sim stop ends it."

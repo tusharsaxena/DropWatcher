@@ -77,7 +77,7 @@ local _, NS = ...
 --
 -- TEST MODE (ui spec §4, FB-10). While test mode is on, Log() answers test mode's session-only
 -- sample log (NS.TestMode.HistoryLog: two groups covering every outcome), so the History tab
--- shows it and Clear history or a hand-set declined touches only it. It is never written to
+-- shows it and Purge history… or a hand-set declined touches only it. It is never written to
 -- `global.history`; a real drop that arrives meanwhile is still the account's (LogFor).
 --
 -- RECORDING. A live drop's DropAdded records it (a test drop never is) under its feed group, keyed
@@ -815,7 +815,7 @@ function H.SetEntryDeclined(e, on)
     end
 end
 
---- Empty the history (Settings › Window › Layout's Clear history, behind its confirmation). The
+--- Empty the history (Settings › Drops › Retention's Purge history…, behind its confirmation). The
 --- retention row stays.
 function H.Clear()
     local hist = H.Log()
@@ -826,7 +826,7 @@ function H.Clear()
     changed()
 end
 
--- ── Clear history's confirmation (feedback-15 spec §3, DW-Q3) ───────────────────────────────
+-- ── Purge history…'s confirmation (feedback-15 spec §3, DW-Q3) ─────────────────────────────
 --
 -- Here rather than in a window file: the settings row (settings/PageEditors.lua) asks for it, and
 -- the History module is the one both the settings and the UI already depend on. Accepting clears
@@ -834,19 +834,31 @@ end
 
 H.CLEAR_POPUP = "DROPWATCHER_CLEAR_HISTORY"
 
+-- The press and the Yes both refuse in combat through the library (options-ui-§2,
+-- settings/Schema.lua's Settings.RefusedInCombat): the popup can stay open into a pull.
+local function purgeRefused()
+    local S = NS.addon and NS.addon.Settings
+    return S ~= nil and S.RefusedInCombat ~= nil and S.RefusedInCombat("purge", "history")
+end
+
 local function ensureClearPopup()
     if StaticPopupDialogs[H.CLEAR_POPUP] then return end
     StaticPopupDialogs[H.CLEAR_POPUP] = {
-        text = L["Clear the drop history on every character? This cannot be undone."],
+        text = L["Purge the drop history on every character? This cannot be undone."],
         button1 = YES or "Yes", button2 = NO or "No",
         timeout = 0, whileDead = true, hideOnEscape = true,
         preferredIndex = 3,   -- clear of the slots Blizzard's own popups take first
-        OnAccept = function() H.Clear() end,
+        OnAccept = function()
+            if purgeRefused() then return end
+            H.Clear()
+        end,
     }
 end
 
---- Clear history's button: asks first (a StaticPopup); the history is emptied only on Yes.
+--- Purge history…'s button: asks first (a StaticPopup); the history is emptied only on Yes. In
+--- combat neither the press nor the Yes acts.
 function H.AskClear()
+    if purgeRefused() then return end
     ensureClearPopup()
     StaticPopup_Show(H.CLEAR_POPUP)
 end

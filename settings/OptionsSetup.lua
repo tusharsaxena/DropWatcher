@@ -98,6 +98,9 @@ if not lib then
     H.IconChooserStandDown = function() end
     H.IconChooserStandUp   = function() end
     H.IconChooserIsStoodDown = function() return false end
+    -- The combat refusal a settings-page confirmation asks (LibKa0s v1.130.0, Options minor 41,
+    -- options-ui-§2): without the library there is no page and no lock, so nothing is refused.
+    H.RefuseInCombat       = function() return false end
     H.__pages              = function() return {} end
     H.__panels             = function() return {} end
     H.__panelFor           = function() return nil end

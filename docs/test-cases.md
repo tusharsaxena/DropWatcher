@@ -118,7 +118,7 @@ Total.
 - schema: degraded, `enabled` and `locked` are written through and still react
 - schema: degraded, a row-less path not in the list is still refused
 
-### test_schema_rows.lua (31)
+### test_schema_rows.lua (34)
 
 - settings: no Retail-only row on the Forever panel
 - defaults: WoW Forever's profile has none of the Retail-only features' defaults
@@ -132,7 +132,7 @@ Total.
 - rows: the per-spec maps take keyed values whole, and refuse a malformed one
 - rows: the verdict's config is the six comparison values and the client's verdict mode
 - rows: the feed, the situations and the messaging edge read the rows
-- rows: Drops › Items › Item kinds has one switch per category, in C.CATEGORIES' order
+- rows: Drops › Items › Kinds has one switch per category, in C.CATEGORIES' order
 - rows: the filter bar seeds a fresh tab from the rows
 - rows: the Quality control and the window's layout write through the seam (handoff from M3)
 - rows: Keep history for is account-wide, and a profile reset leaves it
@@ -144,15 +144,18 @@ Total.
 - glow: an out-of-range knob, an unknown style and a malformed color are refused
 - glow: a knob is dimmed while its glow is in another style, the style while the glow is off, the color pair never
 - glow: a glow row's write asks NS.Glow to repaint, and `/dw` reads a color and Automatic
+- tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end with Needs <row>.
+- labels: Row height and the glow's pixel knobs carry (px)
 - toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on
 - toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down
 - icons: Window › Icons is the Zoom row then the composed Border block, with the owner's defaults
+- composed rows: the border and font swatches keep the class-color sentence after this addon's words
 - icons: the border rows refuse what they cannot draw, and dim with Show border off
 - icons: without LibKa0s the tab keeps its Zoom row and the border reads its defaults
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
 - rows: Compact view in a run names a Mythic+ key and a delve on Retail alone (clients-§4)
 
-### test_settings_pages.lua (51)
+### test_settings_pages.lua (54)
 
 - pages: General, Drops, Comparison, Messages, Window and Alerts are built, in that order, on both clients
 - pages: each page's strip is its own tabs, one per group, in declaration order
@@ -168,7 +171,7 @@ Total.
 - situations: a profile switch repaints the table and re-hosts it
 - situations: the table is built once, parked before each render, and re-hosted on the new placeholder
 - situations: releasing the placeholder outside the renderer parks the table (its OnRelease, options-ui-§19)
-- situations: the per-situation rows are still schema rows, skipRender, with no subsection
+- situations: the per-situation rows are still schema rows, skipRender, under Tracking
 - situations: the pure rows carry each situation's label, values and live cells
 - feed: the Quality tab closes with the threshold in force now, repainted on a write
 - feed: the Quality tab pairs the mode with Always show upgrades, then the mode's own value
@@ -191,8 +194,9 @@ Total.
 - messages: a token chip goes into the template last edited and is stored at once
 - messages: Reset templates puts the three back and repaints the boxes
 - rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; the panel switch alone, its knobs paired
-- feed: Retention draws Clear history beside Keep history for; it asks first and clears only on Yes
-- feed: with test mode on, Clear history clears the samples and leaves the account's log
+- feed: Retention's History reads Keep history for, the storage readout, then Purge history…; it asks first and clears only on Yes
+- feed: the storage readout reads the History footer's line and follows the log
+- feed: with test mode on, Purge history… clears the samples and leaves the account's log
 - pages: a switch is alone on its line and its knobs pair under it (Toast, Auto-ask)
 - pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template
 - pages: Window's Columns note shows on Columns only; its Trade window mark and Starting view moved in
@@ -205,6 +209,8 @@ Total.
 - glow sections: only the styles a style dropdown selects are drawn, Proc alone by default (DW-04)
 - glow sections: two styles chosen draw both sections; a re-pick re-renders the tab (DW-04)
 - glow sections: a glow turned off still opens its style's section, dimmed (DW-04)
+- flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)
+- flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported
 
 ### test_item_lists_panel.lua (5)
 
@@ -220,6 +226,14 @@ Total.
 - flush notes: Window > Columns' note takes the row gap, not a copied 6
 - flush notes: Drops > Item lists' description takes the row gap above its id list
 - flush notes: Drops > Situations' table sits the row gap under the rows above it
+
+### test_confirm_combat.lua (5)
+
+- confirm combat: Reset all settings and General's Defaults open no popup in combat
+- confirm combat: Reset all settings' Yes in combat resets nothing; out of combat it resets
+- confirm combat: /dw resetall is the slash surface and keeps the addon's own rule
+- confirm combat: Purge history… opens no popup in combat, and its Yes purges nothing
+- confirm combat: a shorter window's Yes in combat deletes nothing and keeps the agreed window
 
 ### test_skin_setup.lua (21)
 
@@ -712,7 +726,7 @@ Total.
 - compact history: marking an entry declined repaints its card
 - compact history: a header click opens a collapsed group
 - compact history: every tooltip opens beside the window, level with the card's top
-- compact history: the footer is the kept-history line and the toggle, no Clear history (feedback-15 spec §3)
+- compact history: the footer is the kept-history line and the toggle, no Purge history… (feedback-15 spec §3)
 - compact history: cards are pooled and follow the Font size row
 - compact history: test mode's kept samples fill a card each, no piece blank
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
@@ -1052,7 +1066,7 @@ Total.
 - footer row: the History toggle in both layouts, and each tab keeps its own collapsed state
 - footer row: the panes reach the footer, whose corner holds the grip; locked still hides it (RX-24)
 
-### test_offer_panel.lua (27)
+### test_offer_panel.lua (29)
 
 - offer panel: Offer opens it docked right, the candidates ranked with Their eq in the Them look
 - offer panel: no class bar; every second row striped as the main window's; the name in its class color
@@ -1074,6 +1088,8 @@ Total.
 - handlers: Post my tradeables sends its first line now and one more every 1.5s (DW-6)
 - handlers: a stand-down mid-post sends nothing more (DW-6)
 - handlers: Post my tradeables to a mismatched stored channel says so once, naming it (DW-6)
+- handlers: a post that fails after its first line says how many went, once (DW-6)
+- handlers: a post whose first line fails says Not announced with the failure, once (DW-6)
 - handlers: Offer and Announce say why they did nothing
 - offer panel: it keeps its own least height beside the compact window
 - offer panel: Offer on a compact card opens it docked beside the compact window, its width unchanged
@@ -1155,7 +1171,7 @@ Total.
 - tooltip placement: the Insights charts' marks open beside the window group (host.group)
 - tooltip placement: the addon's own code names no cursor or corner anchor (anti-pattern #119)
 
-### test_test_mode.lua (28)
+### test_test_mode.lua (31)
 
 - feed: AddTest puts a sample in the test feed as given, never in the live one
 - feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
@@ -1185,8 +1201,11 @@ Total.
 - window: test mode's unique ring reads both rings, and only a tradeable upgrade glows (feedback-22)
 - window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
 - test mode: shows one open roll and a History drop with rolls
+- test mode: Reset all settings ends it; the picker's preview is the only test mode after
+- test mode: the composed row's default false is the library's; the host passes none
+- test mode: the row's set(false) while off is no change and says nothing
 
-### test_test_mode_data.lua (27)
+### test_test_mode_data.lua (28)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1204,6 +1223,7 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
+- test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
@@ -1295,12 +1315,15 @@ Total.
 - compat client: InspectSpecID reads C_SpecializationInfo first, then the global
 - feature events: a retail-only row is not registered on forever
 
-### test_role_override.lua (4)
+### test_role_override.lua (7)
 
-- role override: the Role row is General's on WoW Forever alone
+- role override: the Role row is Comparison › Scoring's on WoW Forever alone
 - role override: a pick lands in db.char.role through SetOverride, and Automatic clears it
 - role override: the CLI reaches the row, and Reset all leaves a per-character pick
 - role override: the tooltip names what Automatic answers now, and its source
+- role override: General's strip is the same on both clients, and Comparison's is Scoring, Weights, Unwanted types
+- role override: Comparison's Defaults keeps the role and says so; /dw reset char.role still resets it
+- role override: the Comparison page rewrites the Automatic sentence on each render, a tab click's included
 
 ### test_compat_collect.lua (6)
 
@@ -1373,7 +1396,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 7
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 8
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -2234,14 +2257,14 @@ Total.
 - history trade: a close after both accepted with no "Trade complete." completes nothing
 - history trade: an item you gave marks your drop `tradedAway`
 - history trade: a canceled trade completes nothing; the offer is the last one accepted
-- history: Clear history asks first, and empties the log only on Yes; the retention row stays
+- history: Purge history… asks first, and empties the log only on Yes; the retention row stays
 - history: the diagnostics' feed section reports the history and the trade
 - history tab: kept groups newest first, the first open, each row's outcome painted
 - history tab: rows take the Window page's row height and font size
 - history tab: a header click opens a collapsed group; the filter's Content cuts earlier sessions
 - history tab: a right-click opens the library's skinned menu at the pointer, one flat row that marks the row declined
 - history tab: without LibKa0s-Widgets the row menu is the client's, and without that it acts at once
-- history tab: with nothing kept it says what it will hold, and the footer has no Clear history
+- history tab: with nothing kept it says what it will hold, and the footer has no Purge history…
 - history tab: HistoryChanged repaints the shown window on the next frame
 - history tab: a DropUpdated that changes the history still repaints the window once
 - history tab: the pure Ago reads seconds, hours, then days
@@ -2404,7 +2427,7 @@ Total.
 - insights sections: a skin switch marks a fresh layout, so the host's colors are bound again
 - insights sections: By boss's empty line names Mythic+ keys on Retail alone (clients-§4)
 
-### test_toast.lua (51)
+### test_toast.lua (52)
 
 - toast: Qualifies wants someone else's upgrade for you of minGain or more, likely or yes to trade
 - toast: on Forever a score-led upgrade passes the gain gate
@@ -2439,6 +2462,7 @@ Total.
 - toast edge: the first toast is built at toast.scale, and a profile switch takes the incoming scale
 - toast edge: test mode's placeholder toasts and stays until test mode ends
 - toast edge: test mode's placeholder toast carries the test strip on its top edge; a live one none
+- toast: a simulated drop's toast carries the cyan SIM strip, never the amber one
 - toast edge: a drop that leaves the feed takes its toast and its place in the queue
 - toast edge: the cap's trim takes the trimmed drop's toast, through the real feed
 - toast edge: Ask on a toast whose drop is gone takes the toast down and asks nothing
@@ -2458,7 +2482,7 @@ Total.
 - toast edge: with CreateFont, each scaled face is a named font object, so Ignore fonts keeps the scale (DW-05)
 - toast edge: a scaled face scales its client font object's own height, NS.FONT_SIZE only the fallback (DW-05 review)
 
-### test_toast_stack.lua (16)
+### test_toast_stack.lua (17)
 
 - toast stack: the default is 3; N drops give min(N, 3) toasts, each on its own painted frame
 - toast stack: past the stack the drops queue, and the queue still keeps the newest MAX_QUEUE
@@ -2475,6 +2499,7 @@ Total.
 - toast stack: Ask on a toast below the head whose drop is gone takes only that toast down
 - toast stack: a skin switch repaints every toast on screen, not only the head
 - toast stack: in test mode the sticky placeholders stack too
+- toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
 
 ### test_glow.lua (18)
@@ -2657,7 +2682,7 @@ Total.
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
 
-### test_sim_scenario.lua (32)
+### test_sim_scenario.lua (33)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2690,6 +2715,7 @@ Total.
 - sim diagnostics: the section reads the session, the pool, the timeline and the sends
 - sim debug: the SIM tag logs every injected event and every step
 - sim e2e key: parsed drops, both verdicts, the ask held in the lockdown and flushed, countdowns, a trade
+- sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
 
 ### test_sim_e2e.lua (22)
@@ -2738,7 +2764,7 @@ Total.
 - sim report: the owner's step lists yours on Drops, and the tabs agree
 - sim report: counts rolls
 
-### test_sim_panel.lua (22)
+### test_sim_panel.lua (23)
 
 - sim panel: the descriptor carries DropWatcher's presentation fields, the shown notice, and nothing else
 - sim panel: a key's preview names every step with its boss, and every command, before a run
@@ -2753,6 +2779,7 @@ Total.
 - sim panel: opened before the window, it docks beside the window once a slow pool opens it
 - sim panel: dragging writes nothing to the profile; Reset position redocks
 - sim panel: standing down hides it, idle or running, and it does not open while stood down
+- sim panel: pinned while a session runs, closable while idle (close = "session")
 - sim panel: every start shows it: `/dw sim start <scenario>`
 - sim panel: every start shows it: `/dw sim start raid <size>`
 - sim panel: every start shows it: NS.SimScenario.Start, Drop Watcher's own starter
@@ -2875,7 +2902,7 @@ Total.
 - eol: every tracked file carries the terminator .gitattributes declares for it
 - eol: .gitattributes is line-endings-§5's canonical body for this repo kind
 
-### test_prose.lua (15)
+### test_prose.lua (16)
 
 - prose: no authored file carries a British spelling from localization-§5's published list
 - prose: the gate carries localization-§5's two lists whole, and nothing of its own
@@ -2891,6 +2918,7 @@ Total.
 - prose self-test: the scan and the refusals read the added exclusions through one reader
 - prose self-test: a narrowing is refused by what it suppresses, not by how it is written
 - prose self-test: the disclosure names what each entry suppressed, and says when it is bounded
+- prose self-test: the seed-research, test-sim and settings-rework bundles are skipped, docs/testing.md is not
 - prose self-test: a malformed waived is a failure, not a silence
 
 ### test_layout_cap.lua (13)
@@ -3071,10 +3099,11 @@ Total.
 | test_setup.lua | 25 |
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
-| test_schema_rows.lua | 31 |
-| test_settings_pages.lua | 51 |
+| test_schema_rows.lua | 34 |
+| test_settings_pages.lua | 54 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
+| test_confirm_combat.lua | 5 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3112,17 +3141,17 @@ Total.
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
 | test_footer_row.lua | 17 |
-| test_offer_panel.lua | 27 |
+| test_offer_panel.lua | 29 |
 | test_offer_alone.lua | 16 |
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
-| test_test_mode.lua | 28 |
-| test_test_mode_data.lua | 27 |
+| test_test_mode.lua | 31 |
+| test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 4 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
-| test_role_override.lua | 4 |
+| test_role_override.lua | 7 |
 | test_compat_collect.lua | 6 |
 | test_compat_loot.lua | 21 |
 | test_text_parse.lua | 10 |
@@ -3171,8 +3200,8 @@ Total.
 | test_insights_rows.lua | 20 |
 | test_window_insights.lua | 25 |
 | test_insights_sections.lua | 9 |
-| test_toast.lua | 51 |
-| test_toast_stack.lua | 16 |
+| test_toast.lua | 52 |
+| test_toast_stack.lua | 17 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 15 |
 | test_layers.lua | 10 |
@@ -3180,10 +3209,10 @@ Total.
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 32 |
+| test_sim_scenario.lua | 33 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
-| test_sim_panel.lua | 22 |
+| test_sim_panel.lua | 23 |
 | test_sim_checkbox.lua | 12 |
 | test_bindings.lua | 15 |
 | test_disabled.lua | 14 |
@@ -3193,7 +3222,7 @@ Total.
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
 | test_eol.lua | 2 |
-| test_prose.lua | 15 |
+| test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
 | test_lizard_sighted.lua | 8 |
@@ -3202,4 +3231,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2643** |
+| **Total** | **2668** |

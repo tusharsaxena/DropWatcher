@@ -135,45 +135,46 @@ L["Ask automatically"] = "Ask automatically"
 L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."] =
     "After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."
 L["Delay (seconds)"] = "Delay (seconds)"
-L["How long after the boss kill, or the drop, the prompt waits."] =
-    "How long after the boss kill, or the drop, the prompt waits."
+L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."] =
+    "How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."
 L["Least gain (item levels)"] = "Least gain (item levels)"
-L["The least item-level gain for you an auto-ask prompt needs."] =
-    "The least item-level gain for you an auto-ask prompt needs."
+L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."] =
+    "The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."
 L["Columns"] = "Columns"
 L["Layout"] = "Layout"
 L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."] =
     "Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."
 L["Compact view when it auto-opens in a run"] = "Compact view when it auto-opens in a run"
 L["Tables"] = "Tables"
-L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
-    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
-L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
-    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
-L["Row height"] = "Row height"
+L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
+    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
+L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
+    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
+L["Row height (px)"] = "Row height (px)"
 L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."] =
     "The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."
 L["The height of one row in the drop tables: Drops and History."] = "The height of one row in the drop tables: Drops and History."
 L["Toast"] = "Toast"
 L["Show a toast"] = "Show a toast"
 L["Pop up a toast for a likely tradeable upgrade for you."] = "Pop up a toast for a likely tradeable upgrade for you."
-L["The least item-level gain for you a toast needs."] = "The least item-level gain for you a toast needs."
+L["The least item-level gain for you a toast needs. Needs Show a toast."] = "The least item-level gain for you a toast needs. Needs Show a toast."
 L["Duration (seconds)"] = "Duration (seconds)"
-L["How long a toast stays on screen."] = "How long a toast stays on screen."
+L["How long a toast stays on screen. Needs Show a toast."] = "How long a toast stays on screen. Needs Show a toast."
 L["Show in combat"] = "Show in combat"
-L["Show toasts in combat too."] = "Show toasts in combat too."
+L["Show toasts in combat too. Needs Show a toast."] = "Show toasts in combat too. Needs Show a toast."
 L["Play a sound"] = "Play a sound"
-L["Play a sound with each toast."] = "Play a sound with each toast."
+L["Play a sound with each toast. Needs Show a toast."] = "Play a sound with each toast. Needs Show a toast."
 L["Down"] = "Down"
 L["Up"] = "Up"
 L["Toasts at once"] = "Toasts at once"
-L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."] =
-    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."
+L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."] =
+    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."
 L["Stack direction"] = "Stack direction"
-L["Where each toast after the first goes: below the one before it, or above it."] =
-    "Where each toast after the first goes: below the one before it, or above it."
-L["The toast's size, from half to double. It grows or shrinks about the place you put it."] =
-    "The toast's size, from half to double. It grows or shrinks about the place you put it."
+L["Scale (%)"] = "Scale (%)"
+L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."] =
+    "Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."
+L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."] =
+    "The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."
 L["Upgrade glow"] = "Upgrade glow"
 L["Pixel border"] = "Pixel border"
 L["Main spec lines"] = "Main spec lines"
@@ -184,12 +185,12 @@ L["Main spec frequency"] = "Main spec frequency"
 L["Off-spec frequency"] = "Off-spec frequency"
 L["How fast the lines run around the icon. Higher is faster. Pixel style only."] =
     "How fast the lines run around the icon. Higher is faster. Pixel style only."
-L["Main spec line length (0 = automatic)"] = "Main spec line length (0 = automatic)"
-L["Off-spec line length (0 = automatic)"] = "Off-spec line length (0 = automatic)"
+L["Main spec line length (px, 0 = automatic)"] = "Main spec line length (px, 0 = automatic)"
+L["Off-spec line length (px, 0 = automatic)"] = "Off-spec line length (px, 0 = automatic)"
 L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] =
     "How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."
-L["Main spec thickness"] = "Main spec thickness"
-L["Off-spec thickness"] = "Off-spec thickness"
+L["Main spec thickness (px)"] = "Main spec thickness (px)"
+L["Off-spec thickness (px)"] = "Off-spec thickness (px)"
 L["How thick each line is, in pixels. Pixel style only."] =
     "How thick each line is, in pixels. Pixel style only."
 L["Main spec dark border"] = "Main spec dark border"
@@ -220,12 +221,12 @@ L["Off-spec start animation"] = "Off-spec start animation"
 L["Play the burst that opens the proc glow when it starts. Proc style only."] =
     "Play the burst that opens the proc glow when it starts. Proc style only."
 L["Offset"] = "Offset"
-L["Main spec X offset"] = "Main spec X offset"
-L["Off-spec X offset"] = "Off-spec X offset"
+L["Main spec X offset (px)"] = "Main spec X offset (px)"
+L["Off-spec X offset (px)"] = "Off-spec X offset (px)"
 L["How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."] =
     "How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."
-L["Main spec Y offset"] = "Main spec Y offset"
-L["Off-spec Y offset"] = "Off-spec Y offset"
+L["Main spec Y offset (px)"] = "Main spec Y offset (px)"
+L["Off-spec Y offset (px)"] = "Off-spec Y offset (px)"
 L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."] =
     "How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."
 L["Effect"] = "Effect"
@@ -236,9 +237,9 @@ L["Off-spec glow"] = "Off-spec glow"
 L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."] =
     "Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."
 L["Main spec style"] = "Main spec style"
-L["How the main spec glow looks."] = "How the main spec glow looks."
+L["How the main spec glow looks. Needs Main spec glow."] = "How the main spec glow looks. Needs Main spec glow."
 L["Off-spec style"] = "Off-spec style"
-L["How the off-spec glow looks."] = "How the off-spec glow looks."
+L["How the off-spec glow looks. Needs Off-spec glow."] = "How the off-spec glow looks. Needs Off-spec glow."
 L["Main spec color"] = "Main spec color"
 L["Off-spec color"] = "Off-spec color"
 L["The glow's color. Its alpha makes the glow fainter. Not read while Use the skin's color is on, or while Use class color is on, except for its opacity, which then applies."] =
@@ -289,8 +290,8 @@ L["Draw a border around every item icon: the drop tables, the cards, the toast, 
     "Draw a border around every item icon: the drop tables, the cards, the toast, the Offer panel and History."
 L["The border's texture, from LibSharedMedia. Any border another addon registers shows up here too."] =
     "The border's texture, from LibSharedMedia. Any border another addon registers shows up here too."
-L["The border's color. Not read while Use the skin's color is on, or while Use class color is on; nor, for an item whose quality is known, while Color by item quality is on. Its opacity still applies under Use class color and Color by item quality."] =
-    "The border's color. Not read while Use the skin's color is on, or while Use class color is on; nor, for an item whose quality is known, while Color by item quality is on. Its opacity still applies under Use class color and Color by item quality."
+L["The border's color. Not read while Use the skin's color is on; for an item whose quality is known, only its opacity is read while Color by item quality is on."] =
+    "The border's color. Not read while Use the skin's color is on; for an item whose quality is known, only its opacity is read while Color by item quality is on."
 L["Use the skin's color"] = "Use the skin's color"
 L["Draw the border in the skin's color: its icon outline in the window, its HUD icon edge on the toast. The Border color row is not read while this is on. Use class color and Color by item quality come first."] =
     "Draw the border in the skin's color: its icon outline in the window, its HUD icon edge on the toast. The Border color row is not read while this is on. Use class color and Color by item quality come first."
@@ -303,12 +304,10 @@ L["Glow in the skin's color for the main spec. Main spec color, the swatch above
     "Glow in the skin's color for the main spec. Main spec color, the swatch above, is not read while this is on. Use class color comes first."
 L["Glow in the skin's color for the off-spec. Off-spec color, the swatch above, is not read while this is on. Use class color comes first."] =
     "Glow in the skin's color for the off-spec. Off-spec color, the swatch above, is not read while this is on. Use class color comes first."
-L["Use the skin's border"] = "Use the skin's border"
 L["Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."] =
     "Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."
 L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."] =
     "The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."
-L["Font size"] = "Font size"
 L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."] =
     "The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."
 L["Default"] = "Default"
@@ -386,11 +385,15 @@ L["Put every message back to the shipped wording."] = "Put every message back to
 L["Comparison"] = "Comparison"
 L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."] =
     "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."
+L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."] =
+    "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."
 L["Messages"] = "Messages"
 L["Window"] = "Window"
 
 -- feedback-24: the pages regrouped (Situations, Drops, Comparison, Messages, Window, Alerts)
 L["Situations"] = "Situations"
+L["Opening and closing"] = "Opening and closing"
+L["Tracking"] = "Tracking"
 L["Loot rule"] = "Loot rule"
 L["Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."] =
     "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."
@@ -398,7 +401,7 @@ L["Quality floor"] = "Quality floor"
 L["A situation can set a quality of its own: the Quality column on the Situations tab."] =
     "A situation can set a quality of its own: the Quality column on the Situations tab."
 L["Items"] = "Items"
-L["Item kinds"] = "Item kinds"
+L["Kinds"] = "Kinds"
 
 -- settings/SchemaRows.lua and settings/ListEditors.lua: Drops › Item lists (issue #13)
 L["Item lists"] = "Item lists"
@@ -424,19 +427,20 @@ L["Also offer an ask on a drop that is no gain for you but whose look you have n
 L["Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."] =
     "Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."
 L["Window layout"] = "Window layout"
-L["Shown columns"] = "Shown columns"
+L["Drops table"] = "Drops table"
 L["The full layout's Drops table. History shows every column; the compact cards show every fact."] =
     "The full layout's Drops table. History shows every column; the compact cards show every fact."
 L["Mark a trade window ending within (seconds)"] = "Mark a trade window ending within (seconds)"
 L["Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."] =
     "Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."
 L["Starting view"] = "Starting view"
+L["Show only"] = "Show only"
 L["Content and sort"] = "Content and sort"
 L["Alerts"] = "Alerts"
 L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] =
     "Reset the Alerts page's settings (toast and upgrade glow) to their defaults."
 L["Simulator"] = "Simulator"
--- settings/SchemaRows.lua: General › Role (Forever port design §11.4)
+-- settings/SchemaRows.lua: Comparison › Scoring › Role (Forever port design §11.4)
 L["Tank"] = "Tank"
 L["Healer"] = "Healer"
 L["Damage"] = "Damage"

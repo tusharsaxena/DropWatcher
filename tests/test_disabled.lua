@@ -58,7 +58,8 @@ end
 -- popup mark hears PendingChanged and GearChanged, to repaint the marks on the shown popups; RX-10's
 -- auto-close hears DropAdded and PendingChanged, to start its count over; RX-17's Rolls panel hears
 -- PendingChanged, to follow the rolls; DW-14's inspect broker hears RestrictionChanged, to resume a
--- queue the Combat type held parked past the regen edge).
+-- queue the Combat type held parked past the regen edge; the 2026-12-09 polish run's Drops ›
+-- Retention storage readout hears HistoryChanged, to refresh its page's values, options-ui-§21).
 local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded",
@@ -68,7 +69,7 @@ local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_
     "Ka0s_DropWatcher_GearChanged", "Ka0s_DropWatcher_GearChanged", "Ka0s_DropWatcher_GearChanged",
     "Ka0s_DropWatcher_GearChanged",
     "Ka0s_DropWatcher_HistoryChanged", "Ka0s_DropWatcher_HistoryChanged",
-    "Ka0s_DropWatcher_HistoryChanged",
+    "Ka0s_DropWatcher_HistoryChanged", "Ka0s_DropWatcher_HistoryChanged",
     "Ka0s_DropWatcher_InspectDone", "Ka0s_DropWatcher_InspectDone",
     "Ka0s_DropWatcher_PendingChanged", "Ka0s_DropWatcher_PendingChanged", "Ka0s_DropWatcher_PendingChanged",
     "Ka0s_DropWatcher_PendingChanged",

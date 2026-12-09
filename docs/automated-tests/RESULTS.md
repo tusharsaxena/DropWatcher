@@ -32,6 +32,8 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221018`](20261209-221018/) | `06eae08` | clean | 1.1.0 | 0/0 | 269 | 2668/6/2674 | pass | 75402 | 9140 | 7.6 | 2.5 | 15 | 0 | **green** |
+| [`20261209-203059`](20261209-203059/) | `8e8abaa` | clean | 1.1.0 | 0/0 | 269 | 2666/6/2672 | pass | 75368 | 9130 | 7.6 | 2.5 | 16 | 2 | **green** |
 | [`20261129-013617`](20261129-013617/) | `d2ae01b` | clean | 1.1.0 | 0/0 | 266 | 2609/6/2615 | pass | 74100 | 8976 | 7.6 | 2.5 | 15 | 0 | **green** |
 | [`20261129-002956`](20261129-002956/) | `39942db` | **dirty** | 1.1.0 | 0/0 | 266 | 2609/6/2615 | pass | 74100 | 8976 | 7.6 | 2.5 | 15 | 0 | **green** |
 | [`20261116-102800`](20261116-102800/) | `c03cddd` | clean | 1.1.0 | 0/0 | 265 | 2598/1/2599 | pass | 76362 | 9196 | 7.6 | 2.5 | 15 | 0 | **green** |
@@ -76,18 +78,18 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2615 cases** — 2609 passed, 0 failed, 6 skipped. The generated inventory
-[`20261129-013617/test-cases.md`](20261129-013617/test-cases.md) is the authority on which cases existed at this run;
+**2674 cases** — 2668 passed, 0 failed, 6 skipped. The generated inventory
+[`20261209-221018/test-cases.md`](20261209-221018/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Unchanged from the previous run at 2615 cases.
+Moved **2672 → 2674** since the previous run.
 
 **6 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
 
 ## Lint
 
-**0 warnings / 0 errors over 266 files** (`luacheck .`).
+**0 warnings / 0 errors over 269 files** (`luacheck .`).
 
 Read that figure with its scope attached: `.luacheckrc` excludes 6 path(s) from it — `libs/`, `docs/audits/`, `docs/reviews/`, `docs/revendor/`, `_dev/`, `tests/_kit/` —
 so nothing under them is in the count above. A `0/0` that never moves is partly a statement about
@@ -97,27 +99,27 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **9 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261129-013617/perf.json`](20261129-013617/perf.json).
+[`20261209-221018/perf.json`](20261209-221018/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `refreshCaptureOff` | 1000 | 0.11241 | 0.00 | 11120.0 |
-| `refreshCaptureOn` | 1000 | 0.11207 | 1.00 | 11120.0 |
-| `refreshCompactCaptureOff` | 1000 | 0.10550 | 0.00 | 6768.0 |
-| `refreshCompactCaptureOn` | 1000 | 0.09458 | 1.00 | 6768.0 |
-| `showDecisionStoodDown` | 1000 | 0.00013 | 0.00 | 0.0 |
-| `parseCaptureOff` | 1000 | 0.01548 | 0.00 | 664.0 |
-| `parseCaptureOn` | 1000 | 0.01516 | 1.00 | 664.0 |
-| `insightsCompute` | 20 | 36.65350 | 0.00 | 4957904.0 |
-| `rollsPanelRaid` | 200 | 0.91358 | 0.00 | 79392.0 |
+| `refreshCaptureOff` | 1000 | 0.11378 | 0.00 | 11120.0 |
+| `refreshCaptureOn` | 1000 | 0.11914 | 1.00 | 11120.0 |
+| `refreshCompactCaptureOff` | 1000 | 0.12721 | 0.00 | 6768.0 |
+| `refreshCompactCaptureOn` | 1000 | 0.12036 | 1.00 | 6768.0 |
+| `showDecisionStoodDown` | 1000 | 0.00022 | 0.00 | 0.0 |
+| `parseCaptureOff` | 1000 | 0.01829 | 0.00 | 664.0 |
+| `parseCaptureOn` | 1000 | 0.01275 | 1.00 | 664.0 |
+| `insightsCompute` | 20 | 37.99150 | 0.00 | 4957904.0 |
+| `rollsPanelRaid` | 200 | 1.58565 | 0.00 | 79392.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261129-013617`](20261129-013617/) — **this run's measurement, not its diff.** Max CCN **15** across 8976
-functions, **0** of them warned on; 10 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221018`](20261209-221018/) — **this run's measurement, not its diff.** Max CCN **15** across 9140
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -136,16 +138,18 @@ None.
 
 | Band | File | LOC | Disposition |
 |---|---|---|---|
-| 1000–1500 (on notice) | `locales/enUS.lua` | 1061 | **Newly crossed** (865 at the previous run), from the port's rolls, master-loot and Forever strings. **Accepted**: a flat key table with no control flow; its length is the string count. |
-| 1000–1500 (on notice) | `modules/TestData.lua` | 1222 | **Newly crossed** (966 at the previous run), from the Forever sample members, places and the sample roll. **Peel next**: move the Forever sample tables into their own data file before it passes 1250. |
+| 1000–1500 (on notice) | `locales/enUS.lua` | 1070 | **Newly crossed** (865 at the previous run), from the port's rolls, master-loot and Forever strings. **Accepted**: a flat key table with no control flow; its length is the string count. |
+| 1000–1500 (on notice) | `modules/History.lua` | 1001 | **Newly crossed** (989 at `20261129-013617`), from the settings rework's Purge history row (`3582b57`) and LG's combat refusal (`f72e8d0`). **Accepted** at one line over; peel the next surface (the purge flow first) into its own file before it passes 1100. |
+| 1000–1500 (on notice) | `modules/TestData.lua` | 1246 | **Newly crossed** (966 at the previous run), from the Forever sample members, places and the sample roll. **Peel next**: move the Forever sample tables into their own data file before it passes 1250. |
 | 1000–1500 (on notice) | `modules/WindowCells.lua` | 1194 | **Newly crossed** (960 at 1.0.0), mostly feedback-21's tooltip rows (G6) and feedback-22's Trade reasons. Move the Trade cell's composers (`TradeShort`, `TradeText`, `TradeRows`) into their own file before it passes 1250. |
-| 1000–1500 (on notice) | `modules/WindowGroup.lua` | 1177 | **Newly crossed** (983 at 1.0.0). **Accepted** for 1.1.0; split the action buttons' painting and tones out before it passes 1250. |
-| 1000–1500 (on notice) | `tests/test_feed.lua` | 1207 | **Accepted** (ruled again 2026-11-29 on the clean run `20261129-013617`, at `d2ae01b`): 1078 → 1207 since `20261116-102800`, the per-client feed cases and the DRW-19 split's own module test (C1, `e938c31`). A suite file that grows with its cases; split it by receipt source before it passes 1350. |
+| 1000–1500 (on notice) | `modules/WindowGroup.lua` | 1178 | **Newly crossed** (983 at 1.0.0). **Accepted** for 1.1.0; split the action buttons' painting and tones out before it passes 1250. |
+| 1000–1500 (on notice) | `tests/test_feed.lua` | 1222 | **Accepted** (ruled again 2026-11-29 on the clean run `20261129-013617`, at `d2ae01b`): 1078 → 1207 since `20261116-102800`, the per-client feed cases and the DRW-19 split's own module test (C1, `e938c31`). A suite file that grows with its cases; split it by receipt source before it passes 1350. |
 | 1000–1500 (on notice) | `tests/test_rolls_panel.lua` | 1273 | **Newly crossed** (994 at the previous run), from RX-26's tooltip-placement cases, and grown 1060 → 1236 by RX-28. **Accepted**: a suite file that grows with its cases; split the side card's cases from the panel shell's before it nears the 1500 cap. |
-| 1000–1500 (on notice) | `tests/test_settings_pages.lua` | 1141 | **Newly crossed** (957 at the previous run), from the XX-67 settings cases. **Accepted**: a suite file that grows with its cases; split it by settings page before it nears the 1500 cap. |
-| 1000–1500 (on notice) | `tests/test_window_group.lua` | 1112 | **Newly crossed** (976 at 1.0.0). **Accepted**: a suite file that grows with its cases; split it by surface before it nears the 1500 cap. |
+| 1000–1500 (on notice) | `tests/test_schema_rows.lua` | 1034 | **Newly crossed** (979 at `20261129-013617`), from the settings-rework (S1-S3) and TS-5 cases. **Accepted**: a suite file that grows with its cases; split it by settings page before it passes 1350. |
+| 1000–1500 (on notice) | `tests/test_settings_pages.lua` | 1228 | **Newly crossed** (957 at the previous run), from the XX-67 settings cases. **Accepted**: a suite file that grows with its cases; split it by settings page before it nears the 1500 cap. |
+| 1000–1500 (on notice) | `tests/test_window_group.lua` | 1113 | **Newly crossed** (976 at 1.0.0). **Accepted**: a suite file that grows with its cases; split it by surface before it nears the 1500 cap. |
 | 1000–1500 (on notice) | `tests/test_window_shell.lua` | 1298 | **Accepted** (ruled again 2026-11-29 on the clean run `20261129-013617`, audit 2026-11-28 DRW-19): 1256 → 1298 since `20261116-102800`. A suite file whose length is its case count, not tangle; split it by surface (the filter bar's cases into their own file first) before it passes 1400. |
-| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1090 | **Accepted** (ruled again 2026-11-29 on the clean run `20261129-013617`, audit 2026-11-28 DRW-19): unchanged at 1090 since `20261116-102800`. The shared headless mock, flat stubs with little control flow; the next API family goes into a file of its own, as `tests/wow_mock_collect.lua` and `tests/wow_mock_loot.lua` did, so it does not grow in place. |
+| 1000–1500 (on notice) | `tests/wow_mock.lua` | 1095 | **Accepted** (ruled again 2026-11-29 on the clean run `20261129-013617`, audit 2026-11-28 DRW-19): unchanged at 1090 since `20261116-102800`. The shared headless mock, flat stubs with little control flow; the next API family goes into a file of its own, as `tests/wow_mock_collect.lua` and `tests/wow_mock_loot.lua` did, so it does not grow in place. |
 
 `lizard` counts every `and`/`or` short-circuit as a decision, so in Lua a run of
 `t.k = rec.k or D.k` defaulting lines scores high with no visible branching at all: a large CCN

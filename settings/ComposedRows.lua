@@ -21,6 +21,12 @@ local _, NS = ...
 -- Style, thickness and the quality toggle are dimmed while Show border is off; the color pair never
 -- is (options-ui-§17, anti-pattern #74: the swatch's alpha is read under either mode).
 --
+-- THE WORDS go through the composers' own `tooltips = { <leaf> = ... }` seam and nowhere else
+-- (options-ui-§16, anti-pattern #106; the settings rework of 2026-12-09, S1): a tooltip patched onto
+-- a returned row would drop the swatch's class-color sentence the composer appends (options-ui-§17),
+-- and the labels are the composer's canonical ones. Only non-word fields (validate, disabledIf, min,
+-- max, zeroText, onChange) are set on the returned rows.
+--
 -- Without the library the composer is hollow and the block has no rows: modules/IconStyle.lua then
 -- reads defaults/Profile.lua's values (feedback-21 H6: a Solid black border, 2 pixels, no class or
 -- quality color), which no row can change.
@@ -53,7 +59,7 @@ local Check    = Settings.Checks
 local function borderOff() return NS.Setting("icons.borderShow") ~= true end
 -- The style and thickness rows are dimmed while Show border is off, and while the skin companion
 -- (`fromSkin = "icon"`, DW-03) draws them from the skin's icon border family: the composer marks both
--- rows governed by the companion, and the DECORATE below keeps the two reasons in one predicate.
+-- rows governed by the companion, and the CHECKS below keep the two reasons in one predicate.
 local function styleOff()
     return borderOff() or NS.Setting("icons.borderStyleFromSkin") == true
 end
@@ -74,6 +80,14 @@ local BORDER = Helpers.BorderGroup{
         borderStyleFromSkin = I.borderStyleFromSkin,
     },
     classColor = { source = "player" },
+    -- This addon's words where the canonical ones say less about what the rows reach, keyed by the
+    -- canonical leaf. The swatch keeps the composer's class-color sentence after its own words.
+    tooltips = {
+        borderShow = L["Draw a border around every item icon: the drop tables, the cards, the toast, the Offer panel and History."],
+        borderStyle = L["The border's texture, from LibSharedMedia. Any border another addon registers shows up here too."],
+        borderStyleFromSkin = L["Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."],
+        borderColor = L["The border's color. Not read while Use the skin's color is on; for an item whose quality is known, only its opacity is read while Color by item quality is on."],
+    },
     extra = { {
         path = "icons.borderColorFromSkin", type = "bool", default = I.borderColorFromSkin,
         label = L["Use the skin's color"],
@@ -85,25 +99,20 @@ local BORDER = Helpers.BorderGroup{
     } },
 }
 
--- Each row's check, its own tooltip where the composer's generic one says less, and its dimming.
-local DECORATE = {
-    ["icons.borderShow"] = { validate = Check.isBool,
-        tooltip = L["Draw a border around every item icon: the drop tables, the cards, the toast, the Offer panel and History."] },
-    ["icons.borderStyle"] = { validate = Check.nonEmptyString, disabledIf = styleOff,
-        tooltip = L["The border's texture, from LibSharedMedia. Any border another addon registers shows up here too."] },
+-- Each row's check and its dimming: no words (they went through `tooltips`, above).
+local CHECKS = {
+    ["icons.borderShow"] = { validate = Check.isBool },
+    ["icons.borderStyle"] = { validate = Check.nonEmptyString, disabledIf = styleOff },
     ["icons.borderSize"] = { validate = Check.inRange(1, 16), min = 1, disabledIf = styleOff },
-    ["icons.borderStyleFromSkin"] = { validate = Check.isBool, disabledIf = borderOff,
-        label = L["Use the skin's border"],
-        tooltip = L["Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."] },
-    ["icons.borderColor"] = { validate = Check.isColor,
-        tooltip = L["The border's color. Not read while Use the skin's color is on, or while Use class color is on; nor, for an item whose quality is known, while Color by item quality is on. Its opacity still applies under Use class color and Color by item quality."] },
+    ["icons.borderStyleFromSkin"] = { validate = Check.isBool, disabledIf = borderOff },
+    ["icons.borderColor"] = { validate = Check.isColor },
     ["icons.borderColorFromSkin"] = { validate = Check.isBool },
     ["icons.useClassColorBorder"] = { validate = Check.isBool },
     ["icons.borderQuality"] = { validate = Check.isBool, disabledIf = borderOff },
 }
 
 for _, row in ipairs(BORDER) do
-    for k, v in pairs(DECORATE[row.path] or {}) do row[k] = v end
+    for k, v in pairs(CHECKS[row.path] or {}) do row[k] = v end
     row.onChange = Settings.RefreshIcons
 end
 NS.SchemaRuntime.AddRows(BORDER)
@@ -122,6 +131,15 @@ local FONT = Helpers.FontGroup{
         fontShadow = W.tableFontShadow, fontFromSkin = W.tableFontFromSkin,
     },
     classColor = { source = "player" },
+    -- This addon's words, keyed by the canonical leaf; the swatch keeps the class-color sentence.
+    tooltips = {
+        font = L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."],
+        fontSize = L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."],
+        fontColor = L["The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."],
+        fontColorFromSkin = L["Draw the tables' plain text in the skin's own text color. The Font color row is not read while this is on. Use class color comes first."],
+        fontShadow = L["Draw a soft shadow behind the tables' text. Not read while Use the skin's shadow is on."],
+        fontFromSkin = L["Draw the tables' text in the skin's face. The Font row is not read while this is on."],
+    },
     extra = { {
         path = "window.tableFontShadowFromSkin", type = "bool", default = W.tableFontShadowFromSkin,
         label = L["Use the skin's shadow"],
@@ -134,22 +152,16 @@ local function flagsCheck(row)
     return function(v) return type(v) == "string" and type(row.values) == "table" and row.values[v] ~= nil end
 end
 
-local FONT_DECORATE = {
-    ["window.tableFont"] = { validate = Check.nonEmptyString,
-        tooltip = L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."] },
+local FONT_CHECKS = {
+    ["window.tableFont"] = { validate = Check.nonEmptyString },
     ["window.fontSize"] = { validate = Check.inRange(0, K.FONT_MAX), min = 0, max = K.FONT_MAX,
-        zeroText = L["Default"], label = L["Font size"],
-        tooltip = L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."] },
-    ["window.tableFontColor"] = { validate = Check.isColor,
-        tooltip = L["The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."] },
-    ["window.tableFontColorFromSkin"] = { validate = Check.isBool,
-        tooltip = L["Draw the tables' plain text in the skin's own text color. The Font color row is not read while this is on. Use class color comes first."] },
+        zeroText = L["Default"] },
+    ["window.tableFontColor"] = { validate = Check.isColor },
+    ["window.tableFontColorFromSkin"] = { validate = Check.isBool },
     ["window.tableFontClassColor"] = { validate = Check.isBool },
-    ["window.tableFontShadow"] = { validate = Check.isBool,
-        tooltip = L["Draw a soft shadow behind the tables' text. Not read while Use the skin's shadow is on."] },
+    ["window.tableFontShadow"] = { validate = Check.isBool },
     ["window.tableFontShadowFromSkin"] = { validate = Check.isBool },
-    ["window.tableFontFromSkin"] = { validate = Check.isBool,
-        tooltip = L["Draw the tables' text in the skin's face. The Font row is not read while this is on."] },
+    ["window.tableFontFromSkin"] = { validate = Check.isBool },
 }
 
 -- Font size: the window and the Rolls panel, whose width is in the window's layout unit (RX-28).
@@ -159,7 +171,7 @@ local function repaintWithPanel()
 end
 
 for _, row in ipairs(FONT) do
-    for k, v in pairs(FONT_DECORATE[row.path] or {}) do row[k] = v end
+    for k, v in pairs(FONT_CHECKS[row.path] or {}) do row[k] = v end
     if row.path == "window.tableFontFlags" then row.validate = flagsCheck(row) end
     row.onChange = Settings.RepaintWindow
     if row.path == "window.fontSize" then row.onChange = repaintWithPanel end

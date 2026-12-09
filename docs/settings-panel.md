@@ -14,9 +14,9 @@ A switch with dependent knobs sits alone on its line (`solo`) and its knobs pair
 | Page | Covers |
 |---|---|
 | Ka0s Drop Watcher (landing) | The logo, the TOC notes line and the slash command list, drawn by the library's `BuildLandingPage` |
-| General | `Master controls`, `Role` (WoW Forever alone), `Simulator`, `Skin`, `Keybindings` |
+| General | `Master controls`, `Simulator`, `Skin`, `Keybindings` |
 | Drops (key `feed`) | `Situations`, `Quality`, `Items`, `Item lists`, `Retention`, `Rolls` |
-| Comparison | `Scoring`, `Weights`, `Unwanted types` |
+| Comparison | `Scoring` (with `Role` last on WoW Forever), `Weights`, `Unwanted types` |
 | Messages | `Sending`, `Auto-ask`, `Templates` |
 | Window | `Layout`, `Columns`, `Starting view`, `Icons` |
 | Alerts | `Toast`, `Upgrade glow` |
@@ -35,14 +35,24 @@ fold, both the owner's call: Drops' Defaults now also resets the situations tabl
 window, and every situation's tracking, auto-open, quality and loot rule), and `/dw list`'s
 `situations` section is gone, its rows listed under `feed`.
 
+The settings rework of 2026-12-09 (`docs/settings-rework/2026-12-09/`) changed no stored path
+either. WoW Forever's `Role` row left its one-line General tab for Comparison › Scoring, beside the
+Feral scale it picks between, so the General strip is the same on both clients and `/dw list` shows
+`char.role` under `comparison`, no longer `general`. Comparison's Defaults keeps it, as no reset
+reached it on General. Drops › Situations took two headings, *Opening and closing* and *Tracking*.
+Three subsections stopped restating their tab: *Item kinds* is *Kinds*, *Shown columns* is *Drops
+table* and *View* is *Show only*. *Item level* stays under Items: it is the game's own compound term,
+which options-ui-§7 lets share the tab's word since v2.129.0. *Clear history* is *Purge history…*, and the compact-run row's
+tooltip names the row it depends on.
+
 `settings/Panel.lua` registers General, `settings/Pages.lua` the five after it (Item Search's page
 went with Item Search, DropWatcher#19), `settings/Profiles.lua` the last. Window › Icons' Border block is composed by the library
 (`settings/ComposedRows.lua`, options-ui-§16), like General's Master controls. Three tabs, two
 closing lines, one opening note and one table have no row the flow engine can draw; they are host
 tabs, `afterGroup` hooks and a page `chrome` handed to the library's tabbed renderer
 (`settings/PageEditors.lua`, over the pure `settings/Editors.lua`; the Comparison page's two are the
-verdict library's), and Drops › Retention's Clear
-history button is Keep history for's `pairWith` partner, the right half of its line.
+verdict library's), and Drops › Retention's History subsection closes with an `afterSubgroup` hook: the
+storage readout, then the Purge history… button on a line of its own.
 
 ## General → Master controls
 
@@ -52,7 +62,7 @@ canonical order (options-ui-§15):
 | Left | Right |
 |---|---|
 | Enable Ka0s Drop Watcher (`enabled`) | General visibility (`visibility`) |
-| Master scale (`scale`) | Master alpha (`alpha`) |
+| Master scale (`scale`) | Master opacity (`alpha`) |
 | Lock frame (`locked`) | Debug console (`state.debugConsole`, session) |
 | Minimap button (`global.minimap.shown`) | Test mode (`state.testMode`, session) |
 | Sim mode (`state.sim`, session) | |
@@ -62,6 +72,11 @@ Every row writes through the one seam (`NS.SchemaRuntime.Set`), and its reaction
 the CLI, the launcher and the host verbs trigger (`Settings.REACTIONS` in `settings/Schema.lua`).
 The header's Defaults button and Reset all settings both open the confirmation popup; the global
 reset is a profile reset and never touches the minimap button (options-ui-§12, launcher-§3).
+Every confirmation a page opens refuses in combat through the library's `O.RefuseInCombat`, on the
+press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Purge history… and
+Keep history for's shorter-window question print the library's gray notice once per combat and do
+nothing (`Settings.RefusedInCombat`, `settings/Schema.lua`). `/dw resetall` opens the same reset
+question as the slash surface, and its Yes keeps the addon's own rule: no refusal.
 
 Sim mode (R6-SIM, LibKa0s OptionsCompose minor 19) is the library's row, drawn from the launcher's own
 pair, `NS.IsSimMode` and `NS.ToggleSim` (`core/DropWatcher.lua`). Its get is the owner's round 7
@@ -88,17 +103,6 @@ reset, so its tooltip is the very text Reset all settings carries, read from the
 (`O.ResetAllTooltip`, options-ui-§12; item 020 retired the addon's own "Reset every … setting"
 lead), then `Key bindings are not changed.` (`O.KEYBINDS_UNCHANGED`): no reset reaches a key.
 
-## General → Role (WoW Forever alone)
-
-One dropdown, `Role` (`char.role`, Forever port design §11.4): Automatic, Tank, Healer or Damage,
-saved for this character in `db.char.role` through LibKa0s `Role.SetOverride`. Automatic is
-`Role.Resolve`'s ladder: the role your group gave you, else your talents. On a Druid the role picks
-the Feral Pawn scale (cat for Damage, bear for Tank), so a Feral tank in a group with no assigned
-roles picks Tank here. The tooltip ends with what Automatic picks now and where from (`Automatic
-now picks Damage: your talents (Feral Combat).`), read each time the page draws. Reset all
-settings does not reach it (it is not a profile setting); `/dw set char.role tank` and `/dw reset
-char.role` do. Retail has no such tab: Retail never reads the role.
-
 ## General → Simulator
 
 One slider (the tab was `Simulation` until feedback-24), `Simulation step delay (seconds)` (`sim.stepDelay`, feedback-2 spec §8, DW-A7;
@@ -106,7 +110,8 @@ the unit joined the label, and the tooltip opens `Paces /dw sim:`, in item 020):
 seconds the simulator waits between steps as it plays, 0.5
 to 10 in steps of 0.5, 1 by default (2 until the owner's 2026-10-23 simulator feedback). `/dw set sim.stepDelay <n>` reaches it too (the slash parser
 clamps a number outside the range to it). A change takes effect from the next step of a running
-timeline.
+timeline. It is a one-row tab of its own because the General page holds nothing else schema-drawn (Master
+controls, the library's Skin tab, Keybindings), the placement options-ui-§13 and §21 allow since v2.129.0.
 
 ## General → Skin
 
@@ -168,11 +173,12 @@ never in the profile: Defaults, Reset all settings and `/dw set` never touch the
 ## Drops → Situations
 
 Everything set per situation, on the Drops page's first tab (General › When to show and Trade ›
-Rules until feedback-24; a page of its own from feedback-24 until item 020). The master `autoOpen`
-row (Auto-open the window); on the line beneath it (`startsLine`), Auto-close the window
+Rules until feedback-24; a page of its own from feedback-24 until item 020). Two subsections since
+the settings rework of 2026-12-09 (options-ui-§7: two subjects on one tab). **Opening and closing:**
+the master `autoOpen` row (Auto-open the window); on the line beneath it (`startsLine`), Auto-close the window
 (`window.autoClose.enabled`) and Close after (seconds) (`window.autoClose.seconds`, a 5 to 120
 slider), both dimmed while Auto-open the window is off and the seconds while Auto-close is off too,
-each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10); then the
+each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Tracking:** the
 per-situation settings as one table (feedback-8 spec §0, DW-H0), a line per situation in
 `K.SITUATIONS` order (design spec §6.1):
 
@@ -194,7 +200,9 @@ unchecked. Each cell dims exactly when its schema row's `disabledIf` says so
 tooltip; hovering a name shows the situation.
 
 The four per-situation rows stay schema rows (paths, defaults, checks, tooltips), marked
-`skipRender` with no subsection, so `/dw get|set`, the Drops page's Defaults, profiles and their announce
+`skipRender` under the one subsection *Tracking* (the library draws a heading for a `skipRender`
+row too, so the table sits under it; not *Rules*, which on Retail reads as the Loot rule column and
+names nothing on WoW Forever), so `/dw get|set`, the Drops page's Defaults, profiles and their announce
 reach them unchanged. The table is the Situations tab's `afterGroup` hook
 (`Settings.PageEditors.SituationTable`), writes through `NS.SchemaRuntime.Set` and repaints every
 value and state on each render and after every write (a toggle, the master row, Defaults, a profile
@@ -224,7 +232,7 @@ filter bar's label for where you stand, naming the situation when its own settin
 feed's mode. It repaints with every write. Under it, a line points at the Situations tab's Quality
 column, where a situation sets its own.
 
-**Items:** two subsections. **Item kinds:** one switch per watched kind, two to a line in
+**Items:** two subsections. **Kinds** (*Item kinds* until the settings rework of 2026-12-09): one switch per watched kind, two to a line in
 `C.CATEGORIES`' order: Equipment | Tier tokens, Mounts | Battle pets, Toys | Recipes and patterns,
 Cosmetics (off by default) | Lockboxes (on), Containers (on: bags, and on WoW Forever quivers and
 ammo pouches; RX-15) | Crafting reagents (on: the Trade Goods class, DW-RG1), and Everything else
@@ -254,9 +262,17 @@ level, how long drops are kept, and rolls) to their defaults. The item lists are
 default 30; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
 since item 020; a shorter time that would delete groups asks first, and No puts the
 previous time back; the Insights tab names this window as the period it covers and its Date
-ranges are the shorter ones, issue #12), with **Clear history** beside it (feedback-15 spec §3, DW-Q3: an action, not a
-setting, so no schema row; Keep history for's `pairWith` partner in `settings/PageEditors.lua`; it
-asks first, `NS.History.AskClear`, and Yes empties the log on every character, or test mode's or a
+ranges are the shorter ones, issue #12), then the storage readout, the History tab footer's own line
+(`12 groups, 240 drops · kept for 30 days`, `NS.HistoryRetention.FooterText` over `NS.History.Stats`, so it
+counts test mode's or a simulation's session-only log while one is on and refreshes on `HistoryChanged`),
+then **Purge history…** last on a line of its own (options-ui-§21's data-lifetime order, the 2026-12-09 polish
+run's GAPS G-24; beside Keep history for through `pairWith` until then; *Clear history* until the settings rework of
+2026-12-09: the ellipsis says it asks first, options-ui-§21; feedback-15 spec §3, DW-Q3: an action, not a
+setting, so no schema row). The readout and the button are the History subsection's `afterSubgroup` hook,
+`Settings.PageEditors.HistoryTail`. The tab is *Retention*, not *History*, because it holds a second lifetime
+subject, which options-ui-§21 names so since v2.129.0. Purge history…
+asks first, `NS.History.AskClear`, *Purge the drop history on every character? This cannot be
+undone.*, and Yes empties the log on every character, or test mode's or a
 simulation's session-only log while one is on). Window › Layout's until feedback-24. **Session:**
 Clear this session's drops on boss kill (`Clear on boss kill` until item 020). (Show my own loot in Group drops is retired: Drops always lists your own drops,
 feedback-5 spec §2; schema step 6 removes the stored value.)
@@ -301,7 +317,20 @@ R10): its six rows (`Settings.Rows`) and its two editors (`Settings.Tabs`, drawn
 Options instance through its owner proxy, every write through the schema seam). The words are
 this addon's locale keys, read through `NS.L`.
 
-**Scoring:** Score with, Sidegrade band, Compare against items in my bags, Protect heirlooms.
+**Scoring:** Score with, Sidegrade band, Compare against items in my bags, Protect heirlooms, then
+on WoW Forever **Role**, the host's own row (General › Role until the settings rework of 2026-12-09).
+It is declared after the library's rows with the library's own Scoring group string, so it joins the
+tab last. One dropdown, `Role` (`char.role`, Forever port design §11.4): Automatic, Tank, Healer or
+Damage, saved for this character in `db.char.role` through LibKa0s `Role.SetOverride`. Automatic is
+`Role.Resolve`'s ladder: the role your group gave you, else your talents. On a Druid the role picks
+the Feral Pawn scale (cat for Damage, bear for Tank), so a Feral tank in a group with no assigned
+roles picks Tank here. The tooltip ends with what Automatic picks now and where from (`Automatic
+now picks Damage: your talents (Feral Combat).`), read on each render of the page, a tab click's
+included (the page's `beforeRender` in `settings/Pages.lua`). Neither the page's Defaults (the
+seam's `resetExempt`) nor Reset all settings (it is not a profile setting) reaches it;
+`/dw set char.role tank` and `/dw reset char.role` do. On WoW Forever the page's Defaults tooltip
+ends *Your role is kept.* (options-ui-§14). Retail has no such row: Retail never reads the role. The
+Item Search addon draws the same library section without it, so the two addons differ on WoW Forever.
 
 **Weights** and **Unwanted types** edit the two per-spec maps (`comparison.weights`,
 `comparison.undesired`). Each opens with a secondary strip of your class's specs (options-ui-§13:
@@ -327,7 +356,8 @@ channel | Offer transmog asks (`messages.transmogAsk`; the `Ask for transmog` ch
 feedback-24, the label its template's: on, also offer an ask, with the Ask for transmog template, on
 a drop that is no gain for you but whose look you have not collected). Item 020 (DRO-L08) set this
 order; until then it read Offer transmog asks | Ask once, then Edit before sending | Announce channel. **Auto-ask:** Ask automatically
-alone on its line, then its Delay | Least gain, live only while it is on. Turning Ask automatically
+alone on its line, then its Delay | Least gain, live only while it is on, each tooltip ending `Needs Ask
+automatically.` (options-ui-§21). Turning Ask automatically
 on the first time prints auto-ask's one-time notice; turning it off cancels the asks waiting to go.
 Since DW-5 (events-frames-taint-§11) a due auto-ask never whispers by itself: it shows the drop's
 toast as a sticky prompt, `Auto-ask: click Ask to whisper`, even with Alerts › Toast off, and the
@@ -350,9 +380,10 @@ layout (`window.mode`, `Layout` until feedback-24, the tab's own name; Full or C
 spec §1: the window's layout, also switched by the title-bar toggle, `/dw compact` and `/dw full`) |
 Compact view when it auto-opens in a run (`Open in compact view during a run` until item 020; on by
 default: an auto-open inside a dungeon, raid, key or delve opens compact until the run ends, and the
-title-bar toggle's tooltip names it while it holds). WoW Forever's **Detail card** heading and its
+title-bar toggle's tooltip names it while it holds; it acts only after an auto-open, so its tooltip
+ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only). WoW Forever's **Detail card** heading and its
 Show where it comes from row (`window.itemSources`, SF-DW-01) are retired (IS-DW-07, schema step 15).
-**Tables:** Row height (18 by default, both tabs of
+**Tables:** Row height (px) (18 by default, both tabs of
 the full layout, a Drops row taller by its countdown bar's room while Trade window shows; the
 compact layout's cards size from their text), then the tables' font: the library's composed font
 block (`H.FontGroup`, `settings/ComposedRows.lua`; DW-01, the lead's ruling on D-07) — Font | Font
@@ -365,7 +396,8 @@ shadow (on by default; Font shadow is dimmed and not read while it is; FS-DW-FLI
 
 **Columns:** the tab opens with a note, drawn by the page's `chrome` on this tab only
 (`PageEditors.ColumnsNote`): the checkboxes change the full layout's Drops table; History shows
-every column and the compact cards every fact. **Shown columns:** a checkbox per optional Drops
+every column and the compact cards every fact. **Drops table** (*Shown columns* until the settings
+rework of 2026-12-09): a checkbox per optional Drops
 column, generated from its column list (Ilvl, Slot, Type since DW-D3, feedback-4 spec §3, Looter,
 Me, Them, Trade, Trade window since DW-E1, feedback-5 spec §1, and Actions; My eq and Their eq,
 there since DW-83, went with DW-F1, feedback-6 spec §1, when Me and Them took the worn gear).
@@ -373,9 +405,9 @@ there since DW-83, went with DW-F1, feedback-6 spec §1, when Me and Them took t
 `Warn before a trade window closes` until feedback-24): your own drop's Trade window countdown takes
 its warning color this many seconds before it closes; 0 turns the mark off. It tints that column and
 does nothing else. The Trade window checkbox and this subsection are Retail's alone (DW-FP11,
-DW-FP21): on WoW Forever the table has no Trade window column and the tab is Shown columns alone.
+DW-FP21): on WoW Forever the table has no Trade window column and the tab is Drops table alone.
 
-**Starting view** (Feed › Filters until feedback-24): what a fresh Drops tab opens on. **View:**
+**Starting view** (Feed › Filters until feedback-24): what a fresh Drops tab opens on. **Show only** (*View* until the settings rework of 2026-12-09):
 Interesting, Likely tradeable, Usable by me, Upgrade for me and New to my collection
 (`feed.view.<key>`, one checkbox per value; New to my collection, `feed.view.newCollect` since
 issue #13, DW-CAT7, lists only the drops new to your collection; all unticked is View: All, the
@@ -412,9 +444,9 @@ is part of the window.
 **Toast:** Show a toast alone on its line, then Least gain | Duration, Show in combat | Play a sound,
 Toasts at once | Stack direction (DW-T2, issue #14: a 1-5 slider by 1, default 3, 1 the
 one-at-a-time toast; a Down | Up dropdown, default Down; both applied live to the toasts on screen,
-`NS.Toast.ApplyStack`), and its Scale (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
+`NS.Toast.ApplyStack`), and its Scale (%) (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
 stored 0.5-2, applied live to a toast on screen about the place it was put), each live only while it
-is on.
+is on, and each of the seven tooltips ending `Needs Show a toast.` (options-ui-§21).
 
 **Upgrade glow** (feedback-21; on the Window page until feedback-24): the glow on a drop's icon in the Drops table, the compact card and
 the detail card's header (never the toast, History, the Offer panel or the Replaces rows), two glows
@@ -428,7 +460,7 @@ kept). Each companion sits below its swatch, not immediately to its right: a doc
 options-ui-§17 deviation, the owner's choice (main spec left, off-spec right on every row;
 [`ARCHITECTURE.md`](ARCHITECTURE.md#documented-deviations)). Then **Offset** (X and Y, for Pixel, Proc and Auto cast: three of the four styles, so it comes
 first), then one subsection per style, in the order and the words the Style dropdown lists them
-(feedback-24): **Pixel border** (lines, frequency, line length with 0 Automatic, thickness, dark
+(feedback-24): **Pixel border** (lines, frequency, line length in pixels with 0 Automatic, thickness in pixels, dark
 border), **Auto cast sparkles** (particles, frequency, scale), **Button (rotating rays)**
 (frequency), **Proc (flipbook)** (duration in seconds, start animation). A style's subsection is
 drawn only while either glow's Style selects it (DW-04, owner ruling D-17: `shownWhen = { any = ... }`
@@ -436,6 +468,7 @@ on both rows of every pair, LibKa0s OptionsSwitch minor 1), so the defaults (bot
 Offset and Proc (flipbook) alone, and two styles chosen draw both their subsections; a Style change
 re-renders the tab on the next frame. It follows the Style alone: a glow turned off still opens its
 style's subsection. Offset serves three styles and is always drawn. A glow's Style is dimmed while it
-is off; a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
+is off, its tooltip ending `Needs Main spec glow.` or `Needs Off-spec glow.` (options-ui-§21; the shared knob
+tooltips carry no tail yet, side finding DW-SR-1); a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
 column of a shown subsection). A hidden row is still a schema row, which `/dw set` and Defaults reach. A color and its Use class color are never dimmed (anti-pattern #74). Every change restarts the glowing icons at once
 (`NS.Glow.Refresh`). Ranges and defaults: [`schema.md`](schema.md#alerts--upgrade-glow-feedback-21). Under each glow's Use class color, **Use the skin's color** (on; `glow.<g>.colorFromSkin`, FS-DW-FLIP) draws it in the skin's color; the swatch is not read while it is on, and is never dimmed.

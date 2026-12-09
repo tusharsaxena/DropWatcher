@@ -137,8 +137,10 @@ after the mandated four), the H6 defaults (zoom 0.1, a Solid black border 2 pixe
 pair player-scoped, starting its line and never dimmed, the refused values, style, thickness and
 quality dimmed with Show border off, `/dw set` on the color, and the degraded load keeping Zoom with
 the border's profile defaults), `test_settings_pages` (the settings pages built headless, as
-feedback-24 and item 020 regrouped them: the page list and each page's strip, a page's rows by its
-key, the Drops › Situations table (one line per situation, its Loot rule column, its gold headers
+feedback-24, item 020 and the settings rework of 2026-12-09 regrouped them: the page list and each
+page's strip, the General strip the same on both clients, a page's rows by its key, the headings of
+Situations (Opening and closing, Tracking), Items (Kinds, Item level), Columns (Drops table) and
+Starting view (Show only), the compact-run row's location tail, the Drops › Situations table (one line per situation, its Loot rule column, its gold headers
 and stripe, each cell's value, a toggle writing its path, the dimmed cells, Defaults and a profile
 switch repainting it, built once and re-hosted, parked by its placeholder's own `OnRelease` outside
 the renderer (options-ui-§19, DW-P21), the rows still schema rows and `skipRender`, stamped to the
@@ -146,9 +148,14 @@ Drops page), the Drops page's Defaults tooltip and reset reaching the situations
 "in force now" readout and its pairings, the switches alone on their line with their knobs paired
 under them, Messages opening on Sending, Window's Columns note and moved rows, the Comparison page's
 per-spec weights and unwanted types written whole through the seam, the Messages page's live
-counters, preview, token chips and Reset templates, Drops › Retention's Clear history beside Keep
-history for (asking first, clearing on Yes, test mode's samples only while it is on; feedback-15
-spec §3), each page's Defaults, and the editors' pure halves), `test_slash`, `test_window`,
+counters, preview, token chips and Reset templates, Drops › Retention's History order (Keep history
+for, the storage readout refreshed on `HistoryChanged`, then Purge history… on its own line; options-ui-§21), Purge history… (asking first with the Purge wording, clearing on Yes, test mode's samples only while it is on; feedback-15
+spec §3), each page's Defaults, the editors' pure halves, and every page and tab opened with no
+unheaded row after a subsection for the flow engine to report (LibKa0s v1.130.0, OptionsFlow minor 4),
+with a planted row proving the walk can fail), `test_role_override` (WoW Forever's
+`char.role` on Comparison › Scoring, last, on its closure row, the Comparison strip unchanged, the
+page's Defaults keeping it and saying so, `/dw reset char.role` reaching it, and the Automatic
+sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`,
 `test_window_shell` (the window's chrome built headless: the title bar (no Scan group since
 feedback-16: the Drops footer's mark, in both layouts, feedback-7 spec §4, RX-24), the restriction
 badge, the tabs and their lazy panes, the filter bar's per-tab state and its Loot History flat skin,
@@ -184,7 +191,7 @@ feedback-21 H7, feedback-25, and at a wider character measure give way to the on
 feedback-21 R5), `test_compact_history` (the History tab in the compact layout, DW-C3: the kept
 entries as cards under one-line headers, the outcome in its tone, the time, the row menu on a
 right-click, declined repainting, the collapsing headers, every tooltip beside the window (AD-92-DW), the
-strip without Clear history in both layouts, the text size and test mode's samples),
+strip without Purge history… in both layouts, the text size and test mode's samples),
 `test_history_card` (the History tab's detail card, feedback-15 spec §4, DW-Q4: the pure `Model`
 over a kept entry, the header's chips, For you at the time, For the group and your own drop's, the
 recorded trade estimate, when and where and the actions; then headless, a row click expanding it
@@ -380,8 +387,10 @@ code, a planted one caught, the simulator's group and raiders the seed's `Sample
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
-session's eight groups and thirty-five drops, the sixth boss's six the item kinds of issue #13 with
-their collection verdicts, no inspect and the pool's item of each kind before a stand-in, and
+session's eight groups and thirty-nine drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its four
+more a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word (TS-3),
+and
 History's world boss with a mount and a pet, History's twenty-plus groups across every content
 within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
 difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample
@@ -394,7 +403,9 @@ off-spec ranked below main-spec upgrades and above a downgrade, History's asked 
 off-spec entries (none in the alt's group); the History sample with every outcome and the stamps a
 live entry carries; each member's class, spec and GUID, DW#20), `test_test_mode` (test mode live:
 `AddTest` and the test feed filled from the mock journal's pool (`seedGearJournal`) and emptied with
-test mode, while the pool loads, with no pool at all, by combat and by the stand-down; the History
+test mode, while the pool loads, with no pool at all, by combat, by the stand-down and by Reset all
+settings, with nothing left on after the first-run picker's preview (TS-5), the Test mode row's
+default `false` the library's own (OptionsComposeMaster minor 2) and its set taking a value; the History
 tab's samples never written to `global.history`; the window built headless with every sample drawn
 with a real icon, a reason on every cell, the TEST MODE text and banner, your own samples on Drops;
 feedback-18's Me: with your real gear all at 999, every sample's You in both layouts is its own worn
@@ -476,7 +487,10 @@ pointer, the IdList's entries, candidates and writes, a refusal raised, and the 
 keeping both lists), `test_flush_notes` (LibKa0s#127: no note on Messages › Templates sits
 flush on its control, through the kit's `T.flushNotes` asked with the build's own spacer record, and
 the Columns note, the Item lists description and the situation table each take `ROW_VSPACER`,
-where a copied 6, 6 and 4 stood), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
+where a copied 6, 6 and 4 stood), `test_confirm_combat` (options-ui-§2, LibKa0s v1.130.0: in combat Reset all
+settings' button and General's Defaults, Purge history… and each confirmation's Yes, Keep history for's
+included, show nothing and write nothing, with the library's gray notice once and each act's `Cfg` line;
+out of combat each acts as before; `/dw resetall`'s Yes is not refused), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
 template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),
@@ -720,7 +734,8 @@ duration, one at a time with each drop once, the queue's cap, a drop that turns 
 for or gone skipped, the Ask button through the host handler, the sound, the drag only in test mode
 with the point saved and Reset position, `toast.scale` applied live and at the build about the saved
 anchor, the point saved in UIParent's units and unchanged by a scale change, a profile switch taking
-the incoming scale (feedback-21 G10), test mode's placeholder toast, a drop leaving the feed (a
+the incoming scale (feedback-21 G10), test mode's placeholder toast, a simulated drop's toast
+carrying the cyan SIM strip and never the amber one (TS-1), a drop leaving the feed (a
 clear, the cap's trim) taking its toast and its place in the queue, an Ask on a gone drop, no typed
 `×` close mark when Core has no close mark (Ask in its corner, a right-click still closes; DW-P21),
 no toast at all without LibKa0s (the seam's stub), turning the toast off or switching to a profile
@@ -738,7 +753,8 @@ before from the saved point; a closed toast re-flows the rest and the next waiti
 its own countdown and hover pause; the combat hold sending every toast back in order and bringing
 them all again, and `Hold(true)` keeping the stack up; the two rows applied live (`SetStack`) and a
 profile switch's incoming stack; `Prune`, Ask and the Ask repaint acting on a toast below the first;
-the skin repaint of every toast on screen; test mode's placeholders stacking; the diagnostics' stack
+the skin repaint of every toast on screen; test mode's placeholders stacking; the gap growing by
+the strip's height while a simulation runs (TS-1); the diagnostics' stack
 lines), `test_auto_ask` (auto-ask: the pure `DueAt` and the delay's clamp; then the edge: off by
 default, a qualifying drop prompted for after the delay (the drop's toast, sticky, even with the
 toast off) and whispered once with the ask template only on the click, the close mark declining it
@@ -795,8 +811,9 @@ per step to its end, the stop and the stand-down ending a playing run; the SIM t
 scenarios (spec §7): a `key` and a `raid` run headless, asserting drops parsed from the written
 lines, your verdict and the looter's after the simulated inspect, the ask held in the lockdown and
 flushed, auto-ask firing after its delay, your own drop's countdown, a simulated trade in the
-session's log, saved history untouched and the real chat sender, inspect and trade never called),
-`test_sim_e2e` (the sim feedback regression, DW-90: a scan failing any module that names a world
+session's log, saved history untouched and the real chat sender, inspect and trade never called;
+and a whole session, every step, loot, a trade and a roll, then the stop, leaving `DropWatcherDB` and
+`DropWatcherPerfDB` byte-identical, keys sorted, on both clients (TS-4)), `test_sim_e2e` (the sim feedback regression, DW-90: a scan failing any module that names a world
 global the simulator answers, the seam wrapping every world read, the combat flags and the
 GlobalStrings; every scenario run in the real solo, out-of-instance world, at the content's level
 and outgearing it, with drops in the feed, your verdict and the looter's, a chat line per step, the
@@ -819,7 +836,9 @@ and placement order; here the descriptor's presentation fields and nothing else,
 their bosses and loot counts, each kind's tooltip and Start's and Stop's, the scenarios' names and a
 raid's sizes in the picker, the done tick's texture, `/dw sim` and `panel` opening or toggling it,
 the dock beside the window, also once a slow pool opens it, a drag writing nothing to the profile
-and Reset position redocking, and the stand-down hiding it, idle or running), `test_sim_checkbox`
+and Reset position redocking, the stand-down hiding it, idle or running, and the panel pinned while a
+session runs, with no close mark and off UISpecialFrames, both back on the idle panel and gone again for a
+second session, TS-2 and Sim minor 8's `close = "session"`), `test_sim_checkbox`
 (Master controls' Sim mode box, R6-SIM: the session-only row beside Test mode, the launcher's one
 `NS.IsSimMode` / `NS.ToggleSim` pair as its get and set, ticking it running `/dw sim`'s bare verb
 and unticking it stopping the sim, Reset all settings stopping a running sim and never starting one,

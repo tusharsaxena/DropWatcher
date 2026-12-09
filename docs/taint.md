@@ -63,7 +63,7 @@ master-loot pending kind (`modules/PendingML.lua`, DW-FP18) only reads the loot 
 through `core/CompatLoot.lua` (`LootSlots`: each slot's link, quality, lock and source GUID, after
 LOOT_READY or LOOT_OPENED, and the group's loot threshold, `Compat.LootThreshold`, once per opening,
 RX-03); it never touches the loot frame or its buttons, never loots a slot and never calls a
-master-loot assignment. The addon's three confirmations, Clear history (`modules/History.lua`'s
+master-loot assignment. The addon's three confirmations, Purge history… (`modules/History.lua`'s
 `AskClear`, since DW-Q3), a shorter Keep history for (`modules/HistoryRetention.lua`, since DW-A5)
 and Reset all settings (`settings/Schema.lua`), set `preferredIndex = 3`, so none shares a
 StaticPopup slot with Blizzard's own dialogs (DW-62).

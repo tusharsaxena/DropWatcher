@@ -256,9 +256,8 @@ _G.DW_TEST = Kit.expose{
     root        = root,
     LibStub     = surfaceMock.LibStub,
     KIT_VERSION = Kit.VERSION,
-    -- The kit's secret-value simulator (tests/_kit/secrets.lua), which Kit.expose leaves out.
-    secret      = Kit.secret,
-    isSecret    = Kit.isSecret,
+    -- No `secret` / `isSecret` here: Kit.expose carries the kit's secret-value simulator itself from
+    -- kit revision 73 (LibKa0s v1.130.0, LG-12), with `reveal` and both installers.
 }
 
 -- The diagnostics-dump contract's consumer facts (debug-logging-§14): the kit's cases run through
@@ -324,6 +323,7 @@ Kit.run{
         "test_settings_pages",
         "test_item_lists_panel",
         "test_flush_notes",
+        "test_confirm_combat",
         "test_skin_setup",
         "test_launcher_skin_entry",
         "test_skin_outline",

@@ -661,6 +661,30 @@ test("toast edge: test mode's placeholder toast carries the test strip on its to
     assertTrue(live.testStrip == nil or not live.testStrip:IsShown(), "a live drop's toast carries none")
 end)
 
+-- red under: a simulated drop's toast with no strip, or with the amber one (TS-1 of
+-- docs/test-sim/2026-12-09/: `f.simStrip` never built in modules/Toast.lua's makeRows, and the
+-- paint showing the strip for `rec.test` alone; preview-mode, *Where the strip sits* and *The
+-- in-game simulator*; anti-pattern #97)
+test("toast: a simulated drop's toast carries the cyan SIM strip, never the amber one", function()
+    local NS = enabled({ drop({ sim = true }) })
+    assertTrue(T.simBare(NS):Start({ scenario = "test" }), "a session runs")
+    added(NS, 1)
+    local f = NS.Toast.Frame()
+    assertTrue(f ~= nil and shown(NS), "the simulated upgrade toasts like a live one")
+    local strip = f.simStrip
+    assertTrue(strip ~= nil and strip:IsShown(), "the sim strip")
+    local pt = strip.__points[1]
+    assertEqual(pt[1], "BOTTOMLEFT"); assertTrue(pt[2] == f, "docked on the toast"); assertEqual(pt[3], "TOPLEFT")
+    assertFalse(strip:IsMouseEnabled(), "a HUD strip takes no mouse")
+    assertEqual(strip.text:GetText(), NS.L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."])
+    assertTrue(f.testStrip == nil or not f.testStrip:IsShown(), "never the amber test strip")
+    NS.Sim:Stop()
+    local NS2 = enabled({ drop() })
+    added(NS2, 1)
+    local live = NS2.Toast.Frame()
+    assertTrue(live.simStrip == nil or not live.simStrip:IsShown(), "a live drop's toast carries no sim strip")
+end)
+
 -- ── the toast follows its drop and its switch (DW-62 review F-001, F-004) ───────────────────
 
 test("toast edge: a drop that leaves the feed takes its toast and its place in the queue", function()

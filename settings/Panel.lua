@@ -8,7 +8,8 @@ local addonName, NS = ...
 -- Minimap button and Test mode rows. The General page's second tab, `Simulator`, is the simulator's
 -- step delay (settings/SchemaRows.lua), and its last, `Keybindings`, is LibKa0s's key editor
 -- (options-ui-§20); When to show moved to the Situations page in feedback-24, and that page into Drops ›
--- Situations in item 020 (settings/Pages.lua).
+-- Situations in item 020 (settings/Pages.lua). WoW Forever's Role tab moved to Comparison › Scoring in
+-- the settings rework of 2026-12-09, so the strip is the same on both clients.
 -- The design spec's other pages (§12.2) are DW-41's.
 
 local DW       = NS.addon
@@ -38,9 +39,13 @@ function Helpers.BuildMainContent(ctx)
     })
 end
 
+-- Reset all settings' press, from the Master controls button and General's header Defaults: refused
+-- in combat through the library (options-ui-§2), and its popup carries RESET_FROM_PANEL so the Yes
+-- refuses too (settings/Schema.lua).
 local function showResetPopup()
+    if Settings.RefusedInCombat("reset", "all settings") then return end
     Settings.EnsureResetPopup()
-    StaticPopup_Show(Settings.RESET_POPUP)
+    StaticPopup_Show(Settings.RESET_POPUP, nil, nil, Settings.RESET_FROM_PANEL)
 end
 
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
@@ -58,6 +63,9 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     defaults         = {
         enabled = C.PROFILE.enabled, visibility = C.PROFILE.visibility, scale = C.PROFILE.scale,
         alpha = C.PROFILE.alpha, locked = C.PROFILE.locked, debugConsole = false,
+        -- No `testMode`: the composed Test mode row declares `default = false` itself from LibKa0s
+        -- v1.130.0 (OptionsComposeMaster minor 2, G-11), so Reset all settings ends test mode
+        -- (options-ui-§15; TS-5 of docs/test-sim/2026-12-09/ passed it here until then).
     },
     onResetPosition  = function() if NS.Window then NS.Window.ResetPosition() end end,
     onResetAll       = showResetPopup,
@@ -93,8 +101,6 @@ end
 -- `before`, so it follows every schema tab. The stub's KeybindingsTab answers nil: no tab.
 local function renderGeneral(c)
     Helpers.ClearScroll(c)
-    -- WoW Forever's Role row names what Automatic answers now (settings/SchemaRows.lua).
-    if Settings.RefreshRoleTooltip then Settings.RefreshRoleTooltip() end
     local tabs = {}
     local function addTab(tab) if tab then tabs[#tabs + 1] = tab end end
     addTab(appearanceTab())

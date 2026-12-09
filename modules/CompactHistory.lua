@@ -33,8 +33,8 @@ local _, NS = ...
 -- (NS.CompactCards.HistoryHeader: `2d` once a day old); a click collapses the group as before.
 --
 -- THE STRIP is the full layout's (NS.WindowHistory places it for both): the kept-history line and
--- Expand all / Collapse all at the one footer width (feedback-15 spec §2); Clear history lives in
--- Settings › Window › Layout (feedback-15 spec §3).
+-- Expand all / Collapse all at the one footer width (feedback-15 spec §2); Purge history… lives in
+-- Settings › Drops › Retention (feedback-15 spec §3).
 
 NS.CompactHistory = NS.CompactHistory or {}
 local CH = NS.CompactHistory

@@ -2,7 +2,7 @@
 -- the caps, the outcomes moving forward only, declined by hand, the trade-completion match), the
 -- edge on the bus (DropAdded records a live drop, DropUpdated refreshes it, AskStateChanged moves
 -- its outcome), the trade window's events (a completed trade marks a drop received or traded away;
--- an unfinished one marks nothing), Clear history behind its confirmation, and the
+-- an unfinished one marks nothing), Purge history… behind its confirmation, and the
 -- History tab built headless: kept groups under their headers, the outcome column, the row menu,
 -- the filter and the empty line.
 
@@ -323,7 +323,7 @@ test("history trade: a canceled trade completes nothing; the offer is the last o
     assertEqual(NS.History.OutcomeOf(2), "received")
 end)
 
-test("history: Clear history asks first, and empties the log only on Yes; the retention row stays", function()
+test("history: Purge history… asks first, and empties the log only on Yes; the retention row stays", function()
     local NS, m = enabled({ rec() })
     added(NS, 1)
     -- red under: the popup is the History tab's (WindowHistory.AskClear), not the History module's
@@ -333,7 +333,7 @@ test("history: Clear history asks first, and empties the log only on Yes; the re
     assertEqual(m.popupsShown[#m.popupsShown][1], NS.History.CLEAR_POPUP)
     assertEqual(#NS.History.Groups(), 1, "nothing cleared before the answer")
     local popup = m.StaticPopupDialogs[NS.History.CLEAR_POPUP]
-    assertEqual(popup.text, "Clear the drop history on every character? This cannot be undone.")
+    assertEqual(popup.text, "Purge the drop history on every character? This cannot be undone.")
     -- red under: a popup without preferredIndex (DW-62 review F-006): slot 3, clear of Blizzard's own
     assertEqual(popup.preferredIndex, 3)
     popup.OnAccept()
@@ -513,12 +513,12 @@ test("history tab: without LibKa0s-Widgets the row menu is the client's, and wit
     assertTrue(e.outcome ~= "declined")
 end)
 
-test("history tab: with nothing kept it says what it will hold, and the footer has no Clear history", function()
+test("history tab: with nothing kept it says what it will hold, and the footer has no Purge history…", function()
     local NS, drawn = shownTab(function(_, hist) hist.groups = {} end)
     assertEqual(#drawn.entries, 0)
     assertTrue(drawn.pane.placeholder:IsShown())
     assertEqual(textOf(drawn.pane.placeholder), "Drops from earlier encounters appear here.")
-    -- red under: Clear history still on the strip (feedback-15 spec §3 moves it to Settings)
+    -- red under: Purge history… (Clear history then) still on the strip (feedback-15 spec §3 moves it to Settings)
     assertEqual(table.concat(NS.FooterRow.Shown(), ","), "fold", "the toggle alone (RX-24)")
 end)
 

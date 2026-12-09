@@ -79,7 +79,7 @@ end
 local function textOf(w) return w.labelText or w.text end
 local OWN = {
     { page = "feed", tab = "Retention",
-      mine = function(w) return w.type == "Button" and textOf(w) == "Clear history" end },
+      mine = function(w) return w.type == "Button" and textOf(w) == "Purge history…" end },
     -- The Comparison page's editors are LibKa0s-Verdict-1.0's Settings, drawn through the Options
     -- instance's owner proxy like the library's own rows: not this addon's to paint (IS-C1).
     { page = "messages", tab = "Templates",
@@ -123,7 +123,7 @@ test("skin settings: a release hands a painted widget back stock", function()
     local ctx = open(NS, "feed")
     local ws = {}
     for _, w in ipairs(tab(m, ctx, "Retention")) do if OWN[1].mine(w) then ws[#ws + 1] = w end end
-    assertTrue(#ws > 0, "Retention acquired Clear history")
+    assertTrue(#ws > 0, "Retention acquired Purge history…")
     for _, w in ipairs(ws) do
         assertEqual(ownerOf(m, w), OWNER, "owned before the release")
         if not w.__released then gui(m):Release(w) end

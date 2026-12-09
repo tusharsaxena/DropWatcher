@@ -1128,7 +1128,7 @@ row (or compact card) click ─> WindowHistory.ToggleExpand(entry) ─> State.wi
 card Mark declined / Clear declined ─> History.SetEntryDeclined
 card Show in Drops (History.DropOf(entry) finds it live) ─> WindowGroup.Reveal(id): its header
                  opened, its card expanded ─> Window.SelectTab("group")
-Settings › Drops › Retention › Clear history (beside Keep history for, pairWith; feedback-15 §3)
+Settings › Drops › Retention › Purge history… (under the storage readout, History's afterSubgroup; feedback-15 §3)
                  ─> History.AskClear ─> StaticPopup ─> Yes: History.Clear (Log(): the account's,
                                                    or test mode's / the simulation's session log)
 Expand all / Collapse all ─> WindowHistory.FoldAll(pane.entries, collapse) ─> FooterRow.FoldAll
@@ -1335,7 +1335,8 @@ The simulator is LibKa0s-Sim-1.0 hosting DropWatcher's scenarios, world provider
 restriction model and nine verbs (DW-02..DW-04, LibKa0s#54). The library owns the answer seam, the
 session and its two-phase stop, the timeline's step machine, the `/dw sim` grammar and the step
 panel; it reaches this addon's handlers only through `NS.DeliverEvent` above. The host contract
-(LibKa0s `docs/api/Sim/version-2.3.10.3-docs.md`, *The host contract (H1–H10)*; the standard's
+(LibKa0s `docs/api/Sim/version-8.3.13.6-docs.md`, *The host contract (H1–H10)*, as LibKa0s v1.130.0's LG-01
+corrected it to follow preview-mode; the standard's
 preview-mode, *The in-game simulator*) binds this addon, and each obligation is met here:
 
 | | Obligation | Where DropWatcher meets it |
@@ -1344,10 +1345,10 @@ preview-mode, *The in-game simulator*) binds this addon, and each obligation is 
 | H2 | `Sim:NewSeam` straight after the Compat files, `Sim:Cover` over the verdict instance's reads before `modules/Sim*.lua` register, and `Unwrapped()` empty | `core/SimSetup.lua`'s TOC slot right after `core/CompatCollect.lua` (the last of the compat family), under a LOAD-BEARING comment; `core/VerdictSetup.lua` (ahead of `modules/Sim.lua` in the TOC) covers `v.R` right after `V:New(host)`, and a provider keyed by a cover-only read (`modules/SimWorld.lua`'s `BagItemLevelQuality`) raises at load without it; `test_sim_e2e` asserts `NS.SimSeam:Unwrapped()` empty and every `v.R` read but `PlayerRole` and the pure keys in `Keys()` |
 | H3 | One `deliver` with the client's handler set and order | `NS.DeliverEvent` (`core/DropWatcher.lua`, this section above): the `NS.FEATURE_EVENTS` rows in order, `NS.rejectedEvents` skipped |
 | H4 | Session-only storage for every saved write the capture path reaches, and a before/after test | `History.LogFor` (`modules/History.lua`) gives a simulated drop or trade the session's log, never `global.history`; `test_sim_core`'s `sim history` cases hold the saved history untouched |
-| H5 | `refusal` covers stood-down, test mode and the world rules | `NS.SimHost.Refusal` (`modules/Sim.lua`): stood down, test mode, combat, an instance, a real group; test mode refuses while a simulation runs (`Test mode is not available while a simulation runs.`) |
+| H5 | `refusal` covers stood down, test mode, and combat, an instance and a group in every host | `NS.SimHost.Refusal` (`modules/Sim.lua`): stood down, test mode, combat, an instance, a real group; test mode refuses while a simulation runs (`Test mode is not available while a simulation runs.`) |
 | H6 | `Stop("standDown")` is the first stand-down step | `modules/Sim.lua` puts `NS.Sim:Stop("standDown")` first in `NS.STAND_DOWN` (it loads before every other module that adds one); the automatic stops say `group` and `instance` with their own lines |
-| H7 | One Slash-1.0 feature-verb row, slash-only | the `sim` row in `settings/Slash.lua` calling `NS.Sim:RunVerb`; no key binding. Not slash-only any more: since LibKa0s v1.85.0 the launcher menu's Sim mode entry (`isSimMode` / `toggleSim`, `core/LauncherSetup.lua`; SG-RV) and Master controls' Sim mode box (R6-SIM) run that same verb through `NS.ToggleSim` (`core/DropWatcher.lua`), so a click prints what `/dw sim` or `/dw sim stop` prints; since R7-SIM the pair reads "panel shown or running" and an untick also closes the panel |
-| H8 | A marker while a session runs, a diagnostics section and a debug tag | the cyan simulation strip docked under the title bar (`f.simBanner`, `modules/Window.lua`; DW-10), the Rolls panel's own sim strip under its title band (`simStrip`, `modules/RollsPanel.lua`; RX-21), the `SIM` title text while minimized or with no strip (`modules/WindowTitleBar.lua`, `SIM` in compact), the footer's `Simulating: <situation> · n members` line (`modules/WindowFooter.lua`), the `sim` diagnostics section (`modules/Diagnostics.lua`) and the `SIM` debug tag (the descriptor's `debug` sink) |
+| H7 | Three surfaces onto one handler, and no key binding | the `sim` row in `settings/Slash.lua` calling `NS.Sim:RunVerb`; no key binding (*Show window*'s is the launcher's). Since LibKa0s v1.85.0 the launcher menu's Sim mode entry (`isSimMode` / `toggleSim`, `core/LauncherSetup.lua`; SG-RV) and Master controls' Sim mode box (R6-SIM) run that same verb through `NS.ToggleSim` (`core/DropWatcher.lua`), so a click prints what `/dw sim` or `/dw sim stop` prints; since R7-SIM the pair reads "panel shown or running" and an untick also closes the panel |
+| H8 | The docked cyan `TestStrip` while a session runs (no mode word in a title bar it shows under), a diagnostics section and a debug tag | the cyan simulation strip docked under the title bar (`f.simBanner`, `modules/Window.lua`; DW-10), the Rolls panel's own sim strip under its title band (`simStrip`, `modules/RollsPanel.lua`; RX-21), the `SIM` title text while minimized or with no strip (`modules/WindowTitleBar.lua`, `SIM` in compact), the footer's `Simulating: <situation> · n members` line (`modules/WindowFooter.lua`), the `sim` diagnostics section (`modules/Diagnostics.lua`) and the `SIM` debug tag (the descriptor's `debug` sink) |
 | H9 | The degradation stub, with surface parity | the seam stub in `core/SimSetup.lua` and the session stub in `modules/Sim.lua`; `test_surface_parity` holds both to the live surface |
 | H10 | The panel position is session-only | the descriptor's `panel` (`modules/SimPanel.lua`) carries no `store`; migration 9 (`core/Database.lua`) retired the old `profile.simPanel` point, and `schema.md` names the position session-only |
 

@@ -433,6 +433,32 @@ test("handlers: Post my tradeables to a mismatched stored channel says so once, 
     assertEqual(printedCount(m, "Your announce channel, Raid, does not match your group."), 1)
 end)
 
+test("handlers: a post that fails after its first line says how many went, once (DW-6)", function()
+    local NS, _, m = shownMine()
+    threeLines(NS)
+    local calls = 0
+    NS.Asks.Request = function()
+        calls = calls + 1
+        if calls == 1 then return "sent" end
+        return "failed", "boom"
+    end
+    NS.Asks.FailureText = function(reason) return "it went " .. reason end
+    assertEqual(NS.PostTradeables(), 1, "the one line that went")
+    assertEqual(calls, 2, "the first failure stands for the post")
+    assertEqual(printedCount(m, "Posted 1 of 3 lines; the rest were not: it went boom"), 1)
+    assertEqual(printedCount(m, "Not announced"), 0)
+end)
+
+test("handlers: a post whose first line fails says Not announced with the failure, once (DW-6)", function()
+    local NS, _, m = shownMine()
+    threeLines(NS)
+    NS.Asks.Request = function() return "failed", "boom" end
+    NS.Asks.FailureText = function(reason) return "it went " .. reason end
+    assertEqual(NS.PostTradeables(), 0)
+    assertEqual(printedCount(m, "Not announced: it went boom"), 1)
+    assertEqual(printedCount(m, "Posted "), 0)
+end)
+
 test("handlers: Offer and Announce say why they did nothing", function()
     local NS, _, m = shownMine()
     NS.Asks.Press = function() return "refused", "alreadyAsked" end

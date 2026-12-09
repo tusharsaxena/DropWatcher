@@ -264,6 +264,22 @@ test("toast stack: in test mode the sticky placeholders stack too", function()
     sameList(visible(NS), {}, "test mode off: every one goes"); assertEqual(NS.Toast.Stats().waiting, 0)
 end)
 
+-- red under: a stack gap grown only in test mode (modules/Toast.lua's stackGap), so a simulated
+-- drop's toast covers the SIM strip on the one below it (TS-1 of docs/test-sim/2026-12-09/)
+test("toast stack: while a simulation runs the gap grows by the strip's height", function()
+    local NS, _, byId = enabled(2)
+    for _, d in pairs(byId) do d.sim = true end
+    assertTrue(T.simBare(NS):Start({ scenario = "test" }), "a session runs")
+    addAll(NS, 2)
+    local ids = visible(NS)
+    sameList(ids, { 1, 2 }, "both simulated drops on screen")
+    local pt = pointOf(NS.Toast.Frame(2))
+    assertEqual(pt[2], NS.Toast.Frame(1), "stacked under the first")
+    assertEqual(pt[5], -(NS.ToastStackGap() + NS.TestStripHeight()), "clear of the strip on the toast under it")
+    assertTrue(NS.Toast.Frame(2).simStrip:IsShown(), "the second carries its own strip")
+    NS.Sim:Stop()
+end)
+
 test("toast stack: the diagnostics name the stack and every toast on screen", function()
     local NS = enabled(4)
     addAll(NS, 4)
