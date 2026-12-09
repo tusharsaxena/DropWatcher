@@ -118,7 +118,7 @@ Total.
 - schema: degraded, `enabled` and `locked` are written through and still react
 - schema: degraded, a row-less path not in the list is still refused
 
-### test_schema_rows.lua (31)
+### test_schema_rows.lua (32)
 
 - settings: no Retail-only row on the Forever panel
 - defaults: WoW Forever's profile has none of the Retail-only features' defaults
@@ -147,6 +147,7 @@ Total.
 - toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on
 - toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down
 - icons: Window › Icons is the Zoom row then the composed Border block, with the owner's defaults
+- composed rows: the border and font swatches keep the class-color sentence after this addon's words
 - icons: the border rows refuse what they cannot draw, and dim with Show border off
 - icons: without LibKa0s the tab keeps its Zoom row and the border reads its defaults
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
@@ -3074,7 +3075,7 @@ Total.
 | test_setup.lua | 25 |
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
-| test_schema_rows.lua | 31 |
+| test_schema_rows.lua | 32 |
 | test_settings_pages.lua | 51 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
@@ -3205,4 +3206,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2646** |
+| **Total** | **2647** |

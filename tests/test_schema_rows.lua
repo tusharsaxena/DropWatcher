@@ -671,6 +671,29 @@ test("icons: Window › Icons is the Zoom row then the composed Border block, wi
     assertNil(swatch.disabledIf, "anti-pattern #74"); assertNil(cc.disabledIf)
 end)
 
+-- options-ui-§16, anti-pattern #106 (the settings rework of 2026-12-09, S1): a composed block's
+-- words go through the composer's `tooltips` seam, never onto the returned rows, so each swatch
+-- keeps the library's class-color sentence after this addon's words (options-ui-§17).
+test("composed rows: the border and font swatches keep the class-color sentence after this addon's words", function()
+    local NS = T.newAddon()
+    local note = NS.addon.Settings.Helpers.CLASS_COLOR_NOTE
+        or "Not read while Use class color is on, except for its opacity, which always applies."
+    for _, case in ipairs({
+        { "icons.borderColor", "The border's color." },
+        { "window.tableFontColor", "The color of the tables' plain text" },
+    }) do
+        local tip = NS.SchemaRuntime.FindRow(case[1]).tooltip
+        assertEqual(tip:sub(1, #case[2]), case[2], case[1] .. ": this addon's words first")
+        -- red under: a tooltip overwritten on the returned row (the old DECORATE), which drops the note
+        assertEqual(tip:sub(-#note), note, case[1] .. ": the composer's class-color sentence last")
+    end
+    -- This addon's words still reach the rows the seam took over, and the labels are the composer's.
+    assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").tooltip:sub(1, 30), "The size of the drop tables' t")
+    assertEqual(NS.SchemaRuntime.FindRow("icons.borderShow").tooltip:sub(1, 32), "Draw a border around every item ")
+    assertEqual(NS.SchemaRuntime.FindRow("icons.borderStyleFromSkin").label, "Use the skin's border")
+    assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").label, "Font size")
+end)
+
 test("icons: the border rows refuse what they cannot draw, and dim with Show border off", function()
     local NS = T.enableAddon()
     local S = NS.SchemaRuntime

@@ -70,8 +70,8 @@ The proposal's §2 layout, with the five amendments applied:
 | # | Step | Status | Commit |
 |---|---|---|---|
 | 1 | Plan (this file) | Done | with step 2 |
-| 2 | The rework: rows, hooks, words, tests (amendment 5 included), docs, smoke rows, test-cases.md and badge | Done | (this commit) |
-| 3 | S1: composed rows' words through the composer's `tooltips = {}` seam (amendment 4) | Pending | |
+| 2 | The rework: rows, hooks, words, tests (amendment 5 included), docs, smoke rows, test-cases.md and badge | Done | 3582b57 |
+| 3 | S1: composed rows' words through the composer's `tooltips = {}` seam (amendment 4) | Done | (this commit) |
 | 4 | S2: units in labels (`Scale (%)`, `Row height (px)`, the glow pixel knobs) | Pending | |
 | 5 | S3: `Needs <row>.` tails on the toast's seven knobs, Auto-ask's two and the two glow Style rows | Pending | |
 | 6 | S4: `Master alpha` becomes `Master opacity` in the docs | Pending | |
