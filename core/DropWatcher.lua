@@ -597,6 +597,33 @@ end
 
 local postSeq = 0   -- each Post my tradeables files its lines under a key of its own
 
+-- Send one post's lines as announces under this post's key: the first line now, the rest paced one
+-- C.MESSAGE_FLUSH_INTERVAL apart through the queue (DW-6). Stops at the first failure, which stands
+-- for the post: the rest would meet it too. Returns the lines sent or queued, and the failure's text.
+local function sendPostLines(lines)
+    local posted = 0
+    for i, text in ipairs(lines) do
+        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i),
+            { text = text, pace = i > 1 })
+        if state ~= "sent" and state ~= "queued" then
+            return posted, state == "failed" and NS.Asks.FailureText(reason) or sendRefusal("announce", reason)
+        end
+        posted = posted + 1
+    end
+    return posted, nil
+end
+
+-- One line for a failed post, never one per line (DW-6): Not announced when nothing went, else
+-- how many of the post's lines did.
+local function reportPostFailure(posted, total, why)
+    local L = NS.L
+    if posted == 0 then
+        NS.Print(L["Not announced: %s"]:format(why))
+    else
+        NS.Print(L["Posted %d of %d lines; the rest were not: %s"]:format(posted, total, why))
+    end
+end
+
 --- Post my tradeables (design spec §11.4): one announce listing every drop of yours you can still
 --- trade (in the feed on show), cut at the chat limit into several lines, each sent as an announce
 --- through the messaging edge (queued under a restriction, printed in test mode). Refused while no
@@ -625,25 +652,8 @@ function NS.PostTradeables()
         return 0
     end
     postSeq = postSeq + 1
-    local posted, why = 0, nil
-    for i, text in ipairs(lines) do
-        -- The first line now, the rest paced one C.MESSAGE_FLUSH_INTERVAL apart through the queue (DW-6).
-        local state, reason = NS.Asks.Request("announce", nil, ("post:%d:%d"):format(postSeq, i),
-            { text = text, pace = i > 1 })
-        if state == "sent" or state == "queued" then
-            posted = posted + 1
-        else
-            why = state == "failed" and NS.Asks.FailureText(reason) or sendRefusal("announce", reason)
-            break   -- the first failure stands for the post: the rest would meet it too
-        end
-    end
-    if why then   -- one line for the post, never one per line (DW-6)
-        if posted == 0 then
-            NS.Print(L["Not announced: %s"]:format(why))
-        else
-            NS.Print(L["Posted %d of %d lines; the rest were not: %s"]:format(posted, #lines, why))
-        end
-    end
+    local posted, why = sendPostLines(lines)
+    if why then reportPostFailure(posted, #lines, why) end
     NS.Debug("UI", "post my tradeables: %d of %d lines", posted, #lines)
     return posted
 end

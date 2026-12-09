@@ -316,6 +316,41 @@ local function journalPool()
     return drops
 end
 
+-- One feed placeholder against the journal entry it came from (fb17): its group is that entry's
+-- place, at this session's difficulty (raid bosses Heroic, the key a +10).
+local function assertPlaceholderPlace(s, e)
+    local g = s.group
+    assertEqual(e.ilvl, g.kind == "run" and 300 or 295, "this session's raid bosses are Heroic, its key a +10: " .. g.key)
+    if g.kind == "run" then
+        assertEqual(g.label, e.instance, "a key run is its dungeon"); assertEqual(g.difficulty, "Mythic+ 10")
+        return
+    end
+    -- An item kind's stand-in (feed-only, issue #13, TS-3) is any unused item once its boss has none
+    -- left (this fixture's bosses drop thirteen each), drawn from the same content: same difficulty.
+    if not (type(s.me) == "table" and s.me.collect) then
+        assertEqual(g.label, e.encounter, "a boss's drop is that boss's"); assertEqual(g.instance, e.instance)
+    end
+    assertEqual(g.difficulty, "Heroic")
+end
+
+-- One history group's drops against their journal entries (fb17): each at the group's difficulty,
+-- a boss group's loot that boss's own, and a world boss naming no instance or difficulty.
+local HISTORY_LEVEL = { mythicPlus = 300, dungeon = 280, raid = 295, raidLFR = 270, openWorldGroup = 285 }
+local function assertHistoryGroupPlace(g, byLink)
+    for _, d in ipairs(g.drops) do
+        local e = byLink[d.itemLink]
+        if g.situation == "raid" then
+            assertTrue(e.ilvl == (g.difficulty == "Mythic" and 305 or 295), g.key .. ": " .. g.difficulty)
+        else
+            assertEqual(e.ilvl, HISTORY_LEVEL[g.situation], g.key)
+        end
+        if g.kind == "encounter" then assertEqual(e.encounter, g.label, g.key .. ": the boss's own loot") end
+    end
+    if g.situation == "openWorldGroup" then
+        assertTrue(g.instance == nil and g.difficulty == nil, "a world boss names no instance or difficulty")
+    end
+end
+
 test("test mode data: each group is one real place, its loot that place's at the group's difficulty (fb17)", function()
     local NS = T.newAddon()
     local TD = NS.TestData
@@ -323,37 +358,14 @@ test("test mode data: each group is one real place, its loot that place's at the
     local byLink = {}
     for _, e in ipairs(drops) do byLink[e.link] = e end
     local function factsOf(e) return { ilvl = e.ilvl, equipLoc = e.equipLoc, quality = 4 } end
-    local LEVEL = { mythicPlus = 300, dungeon = 280, raid = 295, raidLFR = 270, openWorldGroup = 285 }
     for _, s in ipairs(TD.Placeholders(1000, YOU, TD.Source(drops, drops, factsOf))) do
-        local e, g = byLink[s.link], s.group
-        assertEqual(e.ilvl, g.kind == "run" and 300 or 295, "this session's raid bosses are Heroic, its key a +10: " .. g.key)
-        if g.kind == "run" then
-            assertEqual(g.label, e.instance, "a key run is its dungeon"); assertEqual(g.difficulty, "Mythic+ 10")
-        else
-            -- An item kind's stand-in (feed-only, issue #13, TS-3) is any unused item once its boss has none
-            -- left (this fixture's bosses drop thirteen each), drawn from the same content: same difficulty.
-            if not (type(s.me) == "table" and s.me.collect) then
-                assertEqual(g.label, e.encounter, "a boss's drop is that boss's"); assertEqual(g.instance, e.instance)
-            end
-            assertEqual(g.difficulty, "Heroic")
-        end
+        assertPlaceholderPlace(s, byLink[s.link])
     end
     local log = TD.History(5000000, YOU, TD.Source(drops, drops, factsOf))
     local seen = {}
     for _, g in ipairs(log.groups) do
         seen[g.situation] = true
-        for _, d in ipairs(g.drops) do
-            local e = byLink[d.itemLink]
-            if g.situation == "raid" then
-                assertTrue(e.ilvl == (g.difficulty == "Mythic" and 305 or 295), g.key .. ": " .. g.difficulty)
-            else
-                assertEqual(e.ilvl, LEVEL[g.situation], g.key)
-            end
-            if g.kind == "encounter" then assertEqual(e.encounter, g.label, g.key .. ": the boss's own loot") end
-        end
-        if g.situation == "openWorldGroup" then
-            assertTrue(g.instance == nil and g.difficulty == nil, "a world boss names no instance or difficulty")
-        end
+        assertHistoryGroupPlace(g, byLink)
     end
     hasAll(seen, { "mythicPlus", "dungeon", "raid", "raidLFR", "openWorldGroup" }, "situation")
 end, T.RETAIL_ONLY)
