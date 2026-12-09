@@ -32,6 +32,7 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 | Run | Commit | Tree | Version | Lint w/e | Files | Tests | Perf | NLOC | Funcs | Avg NLOC | Avg CCN | Max CCN | CCN warn | Verdict |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| [`20261209-221018`](20261209-221018/) | `06eae08` | clean | 1.1.0 | 0/0 | 269 | 2668/6/2674 | pass | 75402 | 9140 | 7.6 | 2.5 | 15 | 0 | **green** |
 | [`20261209-203059`](20261209-203059/) | `8e8abaa` | clean | 1.1.0 | 0/0 | 269 | 2666/6/2672 | pass | 75368 | 9130 | 7.6 | 2.5 | 16 | 2 | **green** |
 | [`20261129-013617`](20261129-013617/) | `d2ae01b` | clean | 1.1.0 | 0/0 | 266 | 2609/6/2615 | pass | 74100 | 8976 | 7.6 | 2.5 | 15 | 0 | **green** |
 | [`20261129-002956`](20261129-002956/) | `39942db` | **dirty** | 1.1.0 | 0/0 | 266 | 2609/6/2615 | pass | 74100 | 8976 | 7.6 | 2.5 | 15 | 0 | **green** |
@@ -77,11 +78,11 @@ archaeology, for the same reason a skip is never a pass (`automated-tests-§4`).
 
 ## Test suite
 
-**2672 cases** — 2666 passed, 0 failed, 6 skipped. The generated inventory
-[`20261209-203059/test-cases.md`](20261209-203059/test-cases.md) is the authority on which cases existed at this run;
+**2674 cases** — 2668 passed, 0 failed, 6 skipped. The generated inventory
+[`20261209-221018/test-cases.md`](20261209-221018/test-cases.md) is the authority on which cases existed at this run;
 `docs/test-cases.md` is that same list at HEAD.
 
-Moved **2615 → 2672** since the previous run.
+Moved **2672 → 2674** since the previous run.
 
 **6 case(s) reported a `skip`.** A skip is counted in the total and never in `passed`, and at
 the release gate it is NOT EVALUATED rather than passed (`automated-tests-§3`).
@@ -98,27 +99,27 @@ to whoever thinks to open `.luacheckrc`.
 ## Perf
 
 **9 scenarios** from `tests/perf.lua`; the measurements are in
-[`20261209-203059/perf.json`](20261209-203059/perf.json).
+[`20261209-221018/perf.json`](20261209-221018/perf.json).
 
 | `scenario` | `iters` | `ms/iter` | `notes/iter` | `bytes/iter` |
 |---|---|---|---|---|
-| `refreshCaptureOff` | 1000 | 0.09262 | 0.00 | 11120.0 |
-| `refreshCaptureOn` | 1000 | 0.08938 | 1.00 | 11120.0 |
-| `refreshCompactCaptureOff` | 1000 | 0.09608 | 0.00 | 6768.0 |
-| `refreshCompactCaptureOn` | 1000 | 0.08774 | 1.00 | 6768.0 |
-| `showDecisionStoodDown` | 1000 | 0.00012 | 0.00 | 0.0 |
-| `parseCaptureOff` | 1000 | 0.01219 | 0.00 | 664.0 |
-| `parseCaptureOn` | 1000 | 0.01244 | 1.00 | 664.0 |
-| `insightsCompute` | 20 | 37.58215 | 0.00 | 4957904.0 |
-| `rollsPanelRaid` | 200 | 1.27414 | 0.00 | 79392.0 |
+| `refreshCaptureOff` | 1000 | 0.11378 | 0.00 | 11120.0 |
+| `refreshCaptureOn` | 1000 | 0.11914 | 1.00 | 11120.0 |
+| `refreshCompactCaptureOff` | 1000 | 0.12721 | 0.00 | 6768.0 |
+| `refreshCompactCaptureOn` | 1000 | 0.12036 | 1.00 | 6768.0 |
+| `showDecisionStoodDown` | 1000 | 0.00022 | 0.00 | 0.0 |
+| `parseCaptureOff` | 1000 | 0.01829 | 0.00 | 664.0 |
+| `parseCaptureOn` | 1000 | 0.01275 | 1.00 | 664.0 |
+| `insightsCompute` | 20 | 37.99150 | 0.00 | 4957904.0 |
+| `rollsPanelRaid` | 200 | 1.58565 | 0.00 | 79392.0 |
 
 `perf` never fails a run and never blocks a commit — it is recorded, read and compared, not
 thresholded (`performance-§9`). It does gate the **tag** (`automated-tests-§3`).
 
 ## Complexity watch list
 
-Current as of [`20261209-203059`](20261209-203059/) — **this run's measurement, not its diff.** Max CCN **16** across 9130
-functions, **2** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
+Current as of [`20261209-221018`](20261209-221018/) — **this run's measurement, not its diff.** Max CCN **15** across 9140
+functions, **0** of them warned on; 12 file(s) in the 1000–1500 band and 0 over the 1500 cap
 (`layout-§1`).
 
 Every row below is generated from this run's own `lizard` output. **The `Disposition` column is
@@ -130,8 +131,8 @@ cell is this file saying something crossed and nobody has ruled on it yet.
 
 | Function | CCN | Location | Disposition |
 |---|---|---|---|
-| `NS.PostTradeables` | 16 | `core/DropWatcher.lua` | **Newly crossed** (CCN 12, NLOC 35 at `20261129-013617`), from DW-6's paced send loop and its one-line failure report (`9e02631`). Guard-and-report flow, not tangle: two refusals, the empty check, the loop's sent/queued/failed branches and the `and`/`or` failure text. **Peel next**: lift the `if why then` report tail into a local helper, which brings it under 16, before the next release (the tag needs zero functions above CCN 15). |
-| `(anonymous)` | 16 | `tests/test_test_mode_data.lua` | **Newly crossed** (CCN 14 at `20261129-013617`): the `each group is one real place` case (lines 319-359), from TS-3's stand-in carve-out (`d98bc08`). Assertion branching and `and`/`or` in expected values, not tangle. **Peel next**: move the placeholder loop's per-group asserts into a local helper before the next release (lizard counts suite files, and the tag needs zero functions above CCN 15). |
+
+None.
 
 ### Files by `layout-§1` band
 
