@@ -113,8 +113,11 @@ they replaced Gear only and Include tier tokens, DW-CAT2): an item in no categor
 Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|blacklist`): Always watch
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the
 situation gate; Never watch hides it, gear included, and wins over Always watch. An ID sits on one
-list at a time. The simulator (`/dw sim drop <kind>`, one burst line in eight) and test mode (a
-sixth boss's samples) produce every kind. Enum values are resolved by name (the brackets are the
+list at a time. Test mode's sixth boss draws every kind: a mount, a pet, a toy, a recipe, a cosmetic
+and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent and a catch-all item,
+each a kind the pool lacks drawn on another item and named for its kind. The simulator
+(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens and the collectibles; the
+lockbox, container, reagent and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
 12.x numbers).
 
 | Category | Default | Detection | Collected or known | Shown as |

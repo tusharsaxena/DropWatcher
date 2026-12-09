@@ -385,8 +385,10 @@ code, a planted one caught, the simulator's group and raiders the seed's `Sample
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
-session's eight groups and thirty-five drops, the sixth boss's six the item kinds of issue #13 with
-their collection verdicts, no inspect and the pool's item of each kind before a stand-in, and
+session's eight groups and thirty-nine drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its four
+more a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word (TS-3),
+and
 History's world boss with a mount and a pet, History's twenty-plus groups across every content
 within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
 difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample

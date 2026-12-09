@@ -1189,7 +1189,7 @@ Total.
 - window: test mode's item kinds read their collection words; only the tier token offers an Ask (issue #13)
 - test mode: shows one open roll and a History drop with rolls
 
-### test_test_mode_data.lua (27)
+### test_test_mode_data.lua (28)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1207,6 +1207,7 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
+- test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
@@ -3127,7 +3128,7 @@ Total.
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 28 |
-| test_test_mode_data.lua | 27 |
+| test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 4 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
@@ -3211,4 +3212,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2652** |
+| **Total** | **2653** |

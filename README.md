@@ -4,7 +4,7 @@
 ![CurseForge Version](https://img.shields.io/curseforge/v/1748054)
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2652%2F2652_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2653%2F2653_passing-green)
 
 Supports Retail and WoW Forever. When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
@@ -72,7 +72,7 @@ When someone loots a big upgrade you could ask for, a toast pops up. It's on by 
 
 The look is yours to pick: Settings → General → Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` brings it back. In the picker, hovering or selecting a skin previews it on the addon and **Apply** keeps it; close it any other way and your old skin comes back. The eye turns test mode on or off, so there are sample drops in the window to look at, and if the window is hidden when the picker opens, test mode comes on by itself and goes off again when you close it. The same tab sets the font, the bar texture and where text gets an outline, and those lists show each option as it will look. The tables have their own font settings under Settings › Window › Layout.
 
-`/dw test` fills the window with sample drops if you want a look around first, a mount, a pet, a toy, a recipe, a cosmetic and a tier token among them, a sample roll in Rolling now and the Rolls panel, plus four weeks of made-up history for History and Insights. `/dw sim start key` goes further and plays a made-up group through a whole key, sending nothing (on WoW Forever, which has no keys, `/dw sim start dungeon`); `/dw sim roll` adds a group-loot roll, `/dw sim raid` a 40-player roll on six items (to see the Rolls panel as a raid shows it) and `/dw sim ml` an Epic waiting for a master looter, and `/dw sim drop mount` (or `token`, `pet`, `toy`, `recipe`, `cosmetic`, `equipment`) drops one item of that kind into it. Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw help` lists the commands.
+`/dw test` fills the window with sample drops if you want a look around first, a mount, a pet, a toy, a recipe, a cosmetic, a tier token, a lockbox, a bag, a reagent and an item of no kind among them, a sample roll in Rolling now and the Rolls panel, plus four weeks of made-up history for History and Insights. `/dw sim start key` goes further and plays a made-up group through a whole key, sending nothing (on WoW Forever, which has no keys, `/dw sim start dungeon`); `/dw sim roll` adds a group-loot roll, `/dw sim raid` a 40-player roll on six items (to see the Rolls panel as a raid shows it) and `/dw sim ml` an Epic waiting for a master looter, and `/dw sim drop mount` (or `token`, `pet`, `toy`, `recipe`, `cosmetic`, `equipment`) drops one item of that kind into it. Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw help` lists the commands.
 
 ## How the loot watching works
 

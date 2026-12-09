@@ -279,10 +279,10 @@ test("test mode data: the session drops what such groups see; History holds far 
         local n = #s.yours + #s.theirs
         sessionDrops = sessionDrops + n
         if s.content == "key" or s.content == "dungeon" then assertEqual(n, 2, "a key run's chest, a dungeon boss: two items")
-        elseif s.n == 6 then assertEqual(n, 6, "the boss with the item kinds: its gear and six of them")
+        elseif s.n == 6 then assertEqual(n, 10, "the boss with the item kinds: its gear and nine of them (TS-3)")
         else assertTrue(n >= 4 and n <= 5, "a raid boss of twenty: four or five, not " .. n) end
     end
-    assertEqual(#TD.SESSION, 8); assertEqual(sessionDrops, 35)
+    assertEqual(#TD.SESSION, 8); assertEqual(sessionDrops, 39)
     local total = 0
     for _, g in ipairs(TD.HISTORY) do
         per[g.content] = true
@@ -330,7 +330,11 @@ test("test mode data: each group is one real place, its loot that place's at the
         if g.kind == "run" then
             assertEqual(g.label, e.instance, "a key run is its dungeon"); assertEqual(g.difficulty, "Mythic+ 10")
         else
-            assertEqual(g.label, e.encounter, "a boss's drop is that boss's"); assertEqual(g.instance, e.instance)
+            -- An item kind's stand-in (feed-only, issue #13, TS-3) is any unused item once its boss has none
+            -- left (this fixture's bosses drop thirteen each), drawn from the same content: same difficulty.
+            if not (type(s.me) == "table" and s.me.collect) then
+                assertEqual(g.label, e.encounter, "a boss's drop is that boss's"); assertEqual(g.instance, e.instance)
+            end
             assertEqual(g.difficulty, "Heroic")
         end
     end
@@ -537,6 +541,41 @@ test("test mode data: the sixth boss drops every item kind, each with its collec
     assertEqual(token.group.key, mount.group.key, "one boss drops them all")
 end)
 
+-- red under: no lockbox, container, reagent or catch-all row on the sixth boss (modules/TestData.lua),
+-- so neither test mode nor a scenario drew those four kinds (TS-3 of docs/test-sim/2026-12-09/)
+test("test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word", function()
+    local NS, specs = placeholders()
+    local byVerdict, sixth = {}, nil
+    for _, s in ipairs(specs) do
+        if s.facts.category == "mount" then sixth = s.group.key end
+        local v = type(s.me) == "table" and s.me.verdict
+        if v == "lockbox" or v == "container" or v == "reagent" or v == "item" then byVerdict[v] = s end
+    end
+    for _, want in ipairs({ { "lockbox", "lockbox" }, { "container", "container" }, { "reagent", "reagent" },
+            { "item", "other" } }) do
+        local v, category = want[1], want[2]
+        local s = byVerdict[v]
+        assertTrue(s ~= nil, "a " .. v .. " sample")
+        assertEqual(s.group.key, sixth, v .. ": on the boss that drops the item kinds")
+        assertFalse(s.looter.isSelf == true, v .. ": someone else's")
+        -- The verdict NS.Collectibles.Verdict answers for such an item: its kind word, no gain.
+        assertTrue(s.me.collect == true and s.me.equip == "collect", v .. ": feed-only")
+        assertEqual(s.me.category, category, v .. ": its category")
+        assertEqual(s.me.reasons[1].key, "notGear", v .. ": never judged against gear")
+        assertTrue(NS.Collectibles.IsFeedOnly(s), v .. ": no Ask, no Offer")
+        -- An item of no kind carries no category on its facts, as a live read leaves it.
+        if v == "item" then assertNil(s.facts.category) else assertEqual(s.facts.category, category) end
+        assertEqual(s.facts.equipLoc, "", v .. ": no slot")
+        assertNil(s.testInspect, v .. ": no inspect"); assertNil(s.them)
+        assertEqual(next(s.testGear), nil, v .. ": no worn gear beside it")
+        assertEqual(s.trade.state, "unknown"); assertEqual(s.trade.reasonKey, "collectible")
+        -- The cell's word is the kind (NS.CollectCells.Text), not a verdict.
+        assertEqual(NS.CollectCells.Text(s.me), ({ lockbox = "Lockbox", container = "Container",
+            reagent = "Reagent", item = "Item" })[v])
+        assertFalse(NS.Toast.Qualifies(s, 0), v .. ": never toasts")
+    end
+end)
+
 test("test mode data: an item kind draws on the pool's items of that kind before any stand-in", function()
     local NS = T.newAddon()
     local drops, gear = fakePool()
@@ -649,7 +688,7 @@ test("test mode data: a key run and four bosses, every item a pool item that kee
     end
     hasAll(groups, T.forever and { "encounter" } or { "encounter", "run" }, "group")
     hasAll(slots, { "INVTYPE_HEAD", "INVTYPE_FINGER", "INVTYPE_TRINKET", "INVTYPE_CLOAK", "INVTYPE_WEAPON" }, "slot")
-    assertEqual(#specs, 35)
+    assertEqual(#specs, 39)
     -- Re-pinned at AD-87-DW: Seta is Samplemender, the library's sample priest.
     assertTrue(NS.TestData.MEMBERS.m01.name:find("^Samplemender") ~= nil, "the names are invented")
 end)
@@ -701,7 +740,7 @@ test("test mode data: an empty pool gives no sample, and a pool short of a slot 
     assertEqual(#TD.History(1000, YOU, TD.Source({}, {}, nil)).groups, 0)
     local src, ids = source(NS, { "INVTYPE_FINGER" })
     local specs = TD.Placeholders(1000, YOU, src)
-    assertEqual(#specs, 35, "every state still shows")
+    assertEqual(#specs, 39, "every state still shows")
     for _, s in ipairs(specs) do assertTrue(ids[idOf(s.link)] == true) end
 end)
 

@@ -42,6 +42,16 @@ backs a claim the addon already makes to the player (TS-4, TS-5, TS-6).
   band; its expectation moves to the settings mark, and its Result is cleared. SKIN-47 (unsigned) is
   amended to match. SIM-10 and SIM-16 press no close mark or Escape on the panel and keep their
   sign-offs; SIM-19 closes the panel only by unticking the box and keeps its sign-off.
+- **TS-3's catch-all carries no `category` on its facts.** The fix list's test said each of the four
+  samples' facts carry the category; a live item of no kind carries none (the library's
+  `CO.Verdict` answers `verdict = "item"`, `category = "other"` on the verdict alone, and `other` is
+  not one of its kind categories), so the sample does the same and the case asserts that. The other
+  three carry theirs.
+- **TS-3's stand-ins.** The sixth boss now draws ten items; a place with fewer unused items lends the
+  last ones from the same content, else the pool, as THE ITEMS already allows for an item kind's
+  stand-in. Two cases that pinned every sample to its boss's own loot (`each group is one real place`,
+  `test mode: on fills the test feed`) now exempt feed-only stand-ins, as they already did for the
+  categorized ones.
 
 ## Rows left for later
 
@@ -52,9 +62,9 @@ in-game ids (COLL-8), not on this command.
 
 | Row | Status | Commit |
 |---|---|---|
-| TS-1 | done | this commit (TS-1) |
+| TS-1 | done | a401f23 |
 | TS-2 | done | f3edb47 |
-| TS-3 | pending | |
+| TS-3 | done | this commit (TS-3) |
 | TS-4 | pending | |
 | TS-5 | pending | |
 | TS-6 | pending | |

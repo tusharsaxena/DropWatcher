@@ -100,7 +100,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     local LF = NS.LootFeed
     m.seedGearJournal()
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 35)
+    assertEqual(#LF.Drops("test"), 39)
     assertEqual(#LF.Drops("live"), 0)
     -- The journal is Retail's alone (Forever port design §4.4): WoW Forever's pool is your own gear.
     if not T.forever then
@@ -115,7 +115,9 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
         assertTrue(rec.link:find("[Vault ", 1, true) ~= nil or rec.link:find("[Spire ", 1, true) ~= nil, rec.link)
         -- feedback-17: the key run's loot is its dungeon's at Mythic Keystone, the bosses' their raid's at Heroic
         -- an item kind's stand-in (issue #13) is any unused pool item once the place has none of it
-        local standIn = rec.facts.category ~= nil and rec.facts.category ~= "equipment"
+        -- (the catch-all's facts carry no category, TS-3: its feed-only verdict says it is one)
+        local standIn = (rec.facts.category ~= nil and rec.facts.category ~= "equipment")
+            or (type(rec.me) == "table" and rec.me.collect == true)
         -- WoW Forever's contents are no journal difficulty (its pool is your gear, design §4.4)
         if not standIn and not T.forever then
             assertEqual(rec.facts.ilvl, rec.situation == "mythicPlus" and 300 or 295, "the drop's own level")
@@ -125,7 +127,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     NS.SetTestMode(false)
     assertEqual(#LF.Drops("test"), 0)
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 35, "turned on again: filled again, not doubled")
+    assertEqual(#LF.Drops("test"), 39, "turned on again: filled again, not doubled")
 end)
 
 test("test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready", function()
@@ -142,7 +144,7 @@ test("test mode: while the pool loads the tab says so and holds no drop; the dro
     m.loadJournal()
     m.advance(1)
     assertFalse(NS.TestMode.IsLoading())
-    assertEqual(#NS.LootFeed.Drops("test"), 35)
+    assertEqual(#NS.LootFeed.Drops("test"), 39)
 end, T.RETAIL_ONLY)
 
 test("test mode: turned off while the pool loads, nothing arrives later", function()

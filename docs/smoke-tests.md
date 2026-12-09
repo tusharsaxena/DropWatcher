@@ -29,7 +29,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
 | PANEL-1..12 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
-| STATE-1..12 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01) |
+| STATE-1..13 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
 | COMBAT-1..4 | Combat | Loot reads mid-encounter, restrictions, test mode ended by combat; both combat edges announced under the Combat restriction (COMBAT-4, DW-I11) |
 | DIAG-1..4 | Diagnostics | The debug console, the report, perf and the perf-hold refusal (DIAG-1..2); the State and Scoring sections of design spec §13 (DIAG-3, DW-43); the perf nesting confirmed by a capture (DIAG-4, DW-P24) |
@@ -617,6 +617,16 @@ dropdown lists you and the alt, `Mockarrow` on Retail and `Sampleglaive` on WoW 
 names past the five (`Mockaxe`, `Mockstorm`, `Samplealt` as the alt) are retired by this check. Fail:
 a name outside the `Sample…`/`Mock…` shape, two people with one name, a class color that changed for
 a slot, or a Lua error. Result:
+
+**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent and a catch-all item (TS-3,
+docs/test-sim/2026-12-09/).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
+a container, a reagent and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
+Drops holds 39 drops; the sixth boss (the one with the mount, the pet and the tier token) also shows four rows
+whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, each someone else's, each with
+the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
+`Lockbox`, `Container`, `Reagent` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
+another item and named for its kind (on WoW Forever, whose pool is your own gear, all four are). Fail: a
+verdict or gain on one of the four, an Ask or Offer on one, a toast for one, or a Lua error. Result:
 
 ## Compat
 
@@ -4792,7 +4802,8 @@ ASK-14 (DW-1), ASK-15 (DW-5), ASK-16 (DW-6), INSIGHT-9 (DW-4) and INSPECT-6 (DW-
 expected results ASK-15 and ASK-16 move; PANEL-12 (RV-DropWatcher, the LibKa0s v1.129.0 re-vendor's ISS-LK127
 sites) and SIM-27 (the same re-vendor's Sim panel.onShown), new. An agent never marks one passed.
 
-Owed by the test and sim mode re-look (2026-12-09; `docs/test-sim/2026-12-09/`): SIM-28 (TS-2) and TOAST-10 (TS-1), new; SIM-20
+Owed by the test and sim mode re-look (2026-12-09; `docs/test-sim/2026-12-09/`): SIM-28 (TS-2), TOAST-10 (TS-1) and
+STATE-13 (TS-3), new; SIM-20
 and SKIN-37, whose steps or expected results the pinned step panel moves and whose pass marks went with
 them; SIM-27, amended the same way. An agent never marks one passed.
 
