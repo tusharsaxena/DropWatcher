@@ -105,3 +105,7 @@ in-game ids (COLL-8), not on this command.
 | TS-5 | done | c9e3046 |
 | TS-6 | done | this commit (TS-6) |
 | Upstream (GAPS G-02) | done: LibKa0s v1.130.0 corrected the Sim document's host contract (LG-01); data-flow's table reads it | 88331b6 |
+| GAPS G-11 | done: the composed Test mode row's own `default = false` (OptionsComposeMaster 2) replaces the host default TS-5 relied on; TS-5's case stays green | 9e1cda5 |
+| GAPS G-03 | nothing owed: v2.129.0 lets a simulator whose engine reads no group or instance state waive those refusals; Drop Watcher's engine reads both (the situation, the roster), so it keeps all three refusals | none |
+| GAPS G-48 | nothing owed: the refusal change binds unlock-is-preview hosts; Drop Watcher has an explicit test mode, which its simulator still refuses | none |
+| GAPS G-19 | nothing owed: the ruling allows the `TEST MODE` and `TEST` words Drop Watcher's markers already use | none |
