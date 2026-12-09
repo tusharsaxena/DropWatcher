@@ -74,4 +74,8 @@ The proposal's §2 layout, with the five amendments applied:
 | 3 | S1: composed rows' words through the composer's `tooltips = {}` seam (amendment 4) | Done | e90eaff |
 | 4 | S2: units in labels (`Scale (%)`, `Row height (px)`, the glow pixel knobs) | Done | b3be757 |
 | 5 | S3: `Needs <row>.` tails on the toast's seven knobs, Auto-ask's two and the two glow Style rows | Done | a54bc30 |
-| 6 | S4: `Master alpha` becomes `Master opacity` in the docs | Done | (this commit) |
+| 6 | S4: `Master alpha` becomes `Master opacity` in the docs | Done | bdfe43a |
+
+Smoke owed in the client: LAYOUT-1 (rewritten, `Result:` blank). Every other row touched keeps its sign-off.
+The gate at each commit: luacheck 0/0, `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua` 0
+failed (2649 and 2537 passed at the last), `pytest tools/seeds` green.
