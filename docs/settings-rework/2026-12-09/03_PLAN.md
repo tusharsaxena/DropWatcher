@@ -75,7 +75,12 @@ The proposal's §2 layout, with the five amendments applied:
 | 4 | S2: units in labels (`Scale (%)`, `Row height (px)`, the glow pixel knobs) | Done | b3be757 |
 | 5 | S3: `Needs <row>.` tails on the toast's seven knobs, Auto-ask's two and the two glow Style rows | Done | a54bc30 |
 | 6 | S4: `Master alpha` becomes `Master opacity` in the docs | Done | bdfe43a |
+| 7 | P4 follow-up, GAPS G-24 (decline, addon-side): the Retention › History storage readout, then Purge history… last on its own line (options-ui-§21's data-lifetime order); `HistoryTail` over the History footer's line, refreshed on `HistoryChanged`; HIST-6 and LAYOUT-1 owed | Done | this commit |
+| 8 | P4 follow-up, GAPS G-25 (fix-standard, v2.129.0): the *Retention* tab with *History* and *Session* subsections is now the rule's own shape; no code change, the `settings/SchemaRows.lua` comment cites it | Done | this commit |
+| 9 | P4 follow-up, GAPS G-05 (fix-standard, v2.129.0): General's one-row *Simulator* tab is the placement options-ui-§13 and §21 now allow; no code change, comment and `docs/settings-panel.md` cite it | Done | this commit |
+| 10 | P4 follow-up, GAPS G-07 (fix-standard, v2.129.0): *Item level* under Items complies as the game's compound term and *Kinds* stays; no rename, comment and `docs/settings-panel.md` cite it | Done | this commit |
 
-Smoke owed in the client: LAYOUT-1 (rewritten, `Result:` blank). Every other row touched keeps its sign-off.
+Smoke owed in the client: LAYOUT-1 (rewritten, `Result:` blank). Every other row touched keeps its sign-off,
+except HIST-6, whose sign-off step 7 cleared (the Purge history… line moved under the new readout).
 The gate at each commit: luacheck 0/0, `lua tests/run.lua` and `KA0S_KIT_CLIENT=forever lua tests/run.lua` 0
 failed (2649 and 2537 passed at the last), `pytest tools/seeds` green.

@@ -148,8 +148,8 @@ Drops page), the Drops page's Defaults tooltip and reset reaching the situations
 "in force now" readout and its pairings, the switches alone on their line with their knobs paired
 under them, Messages opening on Sending, Window's Columns note and moved rows, the Comparison page's
 per-spec weights and unwanted types written whole through the seam, the Messages page's live
-counters, preview, token chips and Reset templates, Drops › Retention's Purge history… beside Keep
-history for (asking first with the Purge wording, clearing on Yes, test mode's samples only while it is on; feedback-15
+counters, preview, token chips and Reset templates, Drops › Retention's History order (Keep history
+for, the storage readout refreshed on `HistoryChanged`, then Purge history… on its own line; options-ui-§21), Purge history… (asking first with the Purge wording, clearing on Yes, test mode's samples only while it is on; feedback-15
 spec §3), each page's Defaults, the editors' pure halves, and every page and tab opened with no
 unheaded row after a subsection for the flow engine to report (LibKa0s v1.130.0, OptionsFlow minor 4),
 with a planted row proving the walk can fail), `test_role_override` (WoW Forever's

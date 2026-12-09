@@ -2,7 +2,7 @@
 -- feedback-24): the page list and each page's strip, the rows each page draws, the dimmed rows, the
 -- Drops › Situations' table, Drops › Quality's "in force now" readout, the Comparison page's per-spec
 -- editors, the Messages page's template editors (live counters, token chips, preview, Reset
--- templates), Drops › Retention's Purge history… beside Keep history for (feedback-15 spec §3), the
+-- templates), Drops › Retention's storage readout and Purge history… under Keep history for (options-ui-§21), the
 -- Window › Columns note, each page's Defaults button, and
 -- the pure halves of the editors (settings/Editors.lua). Built headless under the kit's AceGUI
 -- recorder: a page's body is drawn on its first OnShow, and a tab is reached by clicking the
@@ -847,17 +847,27 @@ end)
 -- ── Drops › Retention: Purge history… (feedback-15 spec §3, DW-Q3; Window › Layout's until feedback-24;
 -- Clear history until the settings rework of 2026-12-09) ──────────────────────────────────────────
 
-test("feed: Retention draws Purge history… beside Keep history for; it asks first and clears only on Yes", function()
+-- The position of a widget among the widgets a render drew.
+local function posOf(list, w)
+    for i, x in ipairs(list) do if x == w then return i end end
+end
+
+test("feed: Retention's History reads Keep history for, the storage readout, then Purge history…; it asks first and clears only on Yes", function()
     local NS, _, m = T.enableAddon()
     local ctx = open(NS, m, "feed")
     local drawn = tab(m, ctx, "Retention")
     local keep = find(drawn, "Dropdown", "Keep history for")
     -- red under: Clear history, a button that opens a confirmation with no ellipsis (options-ui-§21)
     local clear = find(drawn, "Button", "Purge history…")
-    -- red under: Keep history for after Clear on boss kill, which pairs with it and leaves no half
-    -- for the button
-    assertTrue(keep ~= nil and clear ~= nil, "both are drawn")
-    assertTrue(lineOf(drawn, keep) ~= nil and lineOf(drawn, keep) == lineOf(drawn, clear), "on one line")
+    -- red under: no readout between them (GAPS G-24, options-ui-§21's data-lifetime order)
+    local readout = findPrefix(drawn, "Label", "0 groups, 0 drops")
+    assertTrue(keep ~= nil and clear ~= nil and readout ~= nil, "all three are drawn")
+    assertTrue(posOf(drawn, keep) < posOf(drawn, readout) and posOf(drawn, readout) < posOf(drawn, clear),
+        "Keep history for, then the readout, then Purge history…")
+    assertTrue(lineOf(drawn, keep) ~= lineOf(drawn, clear), "Purge history… on a line of its own")
+    -- red under: the tail hooked after Session, or Session's heading drawn first
+    local session = find(drawn, "Heading", "Session")
+    assertTrue(session ~= nil and posOf(drawn, clear) < posOf(drawn, session), "History closes before Session")
     -- red under: the pre-020 label, which did not say it clears the session's list (DRO-L11)
     assertTrue(find(drawn, "CheckBox", "Clear this session's drops on boss kill") ~= nil, "and the session's clear under them")
     local H = NS.History
@@ -870,6 +880,26 @@ test("feed: Retention draws Purge history… beside Keep history for; it asks fi
     assertEqual(#H.Store().groups, 1, "nothing cleared before the answer")
     m.StaticPopupDialogs[H.CLEAR_POPUP].OnAccept()
     assertEqual(#H.Store().groups, 0)
+end)
+
+test("feed: the storage readout reads the History footer's line and follows the log", function()
+    local NS, _, m = T.enableAddon()
+    local H = NS.History
+    H.Store().groups = { { key = "enc:1@1", label = "Boss A", kind = "encounter", at = 1,
+        drops = { { itemLink = "x", at = 1 }, { itemLink = "y", at = 1 } } } }
+    local ctx = open(NS, m, "feed")
+    local readout = findPrefix(tab(m, ctx, "Retention"), "Label", "1 groups, 2 drops")
+    assertTrue(readout ~= nil, "the readout counts the kept groups and drops")
+    assertEqual(readout.text or readout.labelText, NS.addon.Settings.PageEditors.StorageText(),
+        "one line with the History tab's footer")
+    -- red under: no HistoryChanged listener (a purge leaves the old count on the open page)
+    find(tab(m, ctx, "Retention"), "Button", "Purge history…"):__fire("OnClick")
+    m.StaticPopupDialogs[H.CLEAR_POPUP].OnAccept()
+    local now = nil
+    for _, w in ipairs(gui(m).__created) do
+        if w.type == "Label" and type(w.text) == "string" and w.text:find("groups, ") then now = w end
+    end
+    assertTrue(now ~= nil and now.text:sub(1, 17) == "0 groups, 0 drops", "the open page reads the purge")
 end)
 
 test("feed: with test mode on, Purge history… clears the samples and leaves the account's log", function()

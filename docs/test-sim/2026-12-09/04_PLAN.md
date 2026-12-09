@@ -104,3 +104,4 @@ in-game ids (COLL-8), not on this command.
 | TS-4 | done | 89f0c7b |
 | TS-5 | done | c9e3046 |
 | TS-6 | done | this commit (TS-6) |
+| Upstream (GAPS G-02) | done: LibKa0s v1.130.0 corrected the Sim document's host contract (LG-01); data-flow's table reads it | 88331b6 |

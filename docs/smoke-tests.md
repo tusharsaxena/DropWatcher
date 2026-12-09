@@ -45,7 +45,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
-| HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3; the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
+| HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
 | INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
 | TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
@@ -292,8 +292,8 @@ footer's situation segment (since RX-09 the status after the strip's words, one 
 segment's rows: FEED-105) → its Turned on in row reads `Settings > Drops > Situations`. Items: a `Kinds`
 heading (not `Item kinds`) over the item kinds two to a line, `Equipment` | `Tier tokens` first, then an
 `Item level` heading. Retention: the tab is still Retention; hover Keep history for → its tooltip opens
-`Account-wide: shared by every profile.`; the button beside it reads `Purge history…` (not `Clear
-history`), and clicking it asks `Purge the drop history on every character? This cannot be undone.`
+`Account-wide: shared by every profile.`; under it a line reads `N groups, M drops · kept for 30 days`, and
+under that, on a line of its own, the button reads `Purge history…` (not `Clear history`), and clicking it asks `Purge the drop history on every character? This cannot be undone.`
 (press No); under Session the checkbox reads `Clear this session's drops on boss kill`, ticked or not as
 before. Window › Layout: hover Compact view when it auto-opens in a run → its tooltip ends `Needs
 Auto-open the window (Drops > Situations).` Window › Columns: the checkboxes sit under a `Drops table`
@@ -1920,7 +1920,8 @@ controls, Simulator. Situations: Auto-open the window, then the table with a Loo
 Trade page). Drops: Quality (`Minimum quality | Always show upgrades for me`, then the mode's own value
 (PANEL-9), the In force now line and the pointer to the Situations page), Items (Kinds, Item kinds until 2026-12-09; Item
 level: Minimum item level alone, the mode's own value under it), Retention (Keep history for with
-Purge history… beside it, Clear history until 2026-12-09, then Clear on boss kill). Comparison: Scoring, Weights, Unwanted types.
+Purge history… beside it, Clear history until 2026-12-09, then Clear on boss kill; since the 2026-12-09
+polish run the storage readout and then Purge history… sit under Keep history for, HIST-6). Comparison: Scoring, Weights, Unwanted types.
 Messages opens on Sending (`Offer transmog asks | Ask once`, `Edit before sending | Announce
 channel`), then Auto-ask (Ask automatically alone), then Templates. Window: Layout (Window layout),
 Columns (a note naming the full layout's Drops table, Drops table (Shown columns until 2026-12-09), then Trade window's `Mark a trade
@@ -2926,12 +2927,15 @@ start); leave and enter another instance, or log out and in → This instance st
 **HIST-6. Purge history… lives in Settings (DW-Q3, feedback-15 spec §3; Clear history until the settings rework of 2026-12-09).** Client: both. The headless
 `test_settings_pages`, `test_history`, `test_footer_row` and `test_compact_history` cover it. The
 History tab's strip reads, right to left, Sort and `Expand all` in the full layout and `Expand all`
-alone in compact: no `Purge history…` on either. `/dw config` → Drops › Retention → `Purge history…` sits
-on the line of Keep history for, at its right; hover it → its tooltip. Click it → the confirmation
+alone in compact: no `Purge history…` on either. `/dw config` → Drops › Retention → under the History
+heading: Keep history for, then a line reading the History tab footer's own `N groups, M drops · kept for
+30 days`, then `Purge history…` on a line of its own (options-ui-§21's order since the 2026-12-09 polish run;
+beside Keep history for until then); hover it → its tooltip. Click it → the confirmation
 `Purge the drop history on every character? This cannot be undone.`; No keeps everything; Yes
-empties the History tab on this and your other characters and chat reads `History cleared.`. With
-`/dw test` on, Yes empties only the sample groups: turn test mode off → the account's history is
-still there. Result: passed in the client, 2026-10-23 (the owner).
+empties the History tab on this and your other characters, chat reads `History cleared.` and the line
+above the button reads `0 groups, 0 drops · …` with the page still open. With
+`/dw test` on, the line counts the sample groups and Yes empties only them: turn test mode off → the
+account's history is still there. Result:
 
 **HIST-7. The History tab's detail card (DW-Q4, feedback-15 spec §4).** Client: both. The headless
 `test_history_card` covers it. On the History tab each row has the Drops rows' chevron and is

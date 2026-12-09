@@ -41,7 +41,8 @@ Feral scale it picks between, so the General strip is the same on both clients a
 `char.role` under `comparison`, no longer `general`. Comparison's Defaults keeps it, as no reset
 reached it on General. Drops › Situations took two headings, *Opening and closing* and *Tracking*.
 Three subsections stopped restating their tab: *Item kinds* is *Kinds*, *Shown columns* is *Drops
-table* and *View* is *Show only*. *Clear history* is *Purge history…*, and the compact-run row's
+table* and *View* is *Show only*. *Item level* stays under Items: it is the game's own compound term,
+which options-ui-§7 lets share the tab's word since v2.129.0. *Clear history* is *Purge history…*, and the compact-run row's
 tooltip names the row it depends on.
 
 `settings/Panel.lua` registers General, `settings/Pages.lua` the five after it (Item Search's page
@@ -50,8 +51,8 @@ went with Item Search, DropWatcher#19), `settings/Profiles.lua` the last. Window
 closing lines, one opening note and one table have no row the flow engine can draw; they are host
 tabs, `afterGroup` hooks and a page `chrome` handed to the library's tabbed renderer
 (`settings/PageEditors.lua`, over the pure `settings/Editors.lua`; the Comparison page's two are the
-verdict library's), and Drops › Retention's Purge
-history… button is Keep history for's `pairWith` partner, the right half of its line.
+verdict library's), and Drops › Retention's History subsection closes with an `afterSubgroup` hook: the
+storage readout, then the Purge history… button on a line of its own.
 
 ## General → Master controls
 
@@ -109,7 +110,8 @@ the unit joined the label, and the tooltip opens `Paces /dw sim:`, in item 020):
 seconds the simulator waits between steps as it plays, 0.5
 to 10 in steps of 0.5, 1 by default (2 until the owner's 2026-10-23 simulator feedback). `/dw set sim.stepDelay <n>` reaches it too (the slash parser
 clamps a number outside the range to it). A change takes effect from the next step of a running
-timeline.
+timeline. It is a one-row tab of its own because the General page holds nothing else schema-drawn (Master
+controls, the library's Skin tab, Keybindings), the placement options-ui-§13 and §21 allow since v2.129.0.
 
 ## General → Skin
 
@@ -260,9 +262,15 @@ level, how long drops are kept, and rolls) to their defaults. The item lists are
 default 30; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
 since item 020; a shorter time that would delete groups asks first, and No puts the
 previous time back; the Insights tab names this window as the period it covers and its Date
-ranges are the shorter ones, issue #12), with **Purge history…** beside it (*Clear history* until the settings rework of
+ranges are the shorter ones, issue #12), then the storage readout, the History tab footer's own line
+(`12 groups, 240 drops · kept for 30 days`, `NS.HistoryRetention.FooterText` over `NS.History.Stats`, so it
+counts test mode's or a simulation's session-only log while one is on and refreshes on `HistoryChanged`),
+then **Purge history…** last on a line of its own (options-ui-§21's data-lifetime order, the 2026-12-09 polish
+run's GAPS G-24; beside Keep history for through `pairWith` until then; *Clear history* until the settings rework of
 2026-12-09: the ellipsis says it asks first, options-ui-§21; feedback-15 spec §3, DW-Q3: an action, not a
-setting, so no schema row; Keep history for's `pairWith` partner in `settings/PageEditors.lua`; it
+setting, so no schema row). The readout and the button are the History subsection's `afterSubgroup` hook,
+`Settings.PageEditors.HistoryTail`. The tab is *Retention*, not *History*, because it holds a second lifetime
+subject, which options-ui-§21 names so since v2.129.0. Purge history…
 asks first, `NS.History.AskClear`, *Purge the drop history on every character? This cannot be
 undone.*, and Yes empties the log on every character, or test mode's or a
 simulation's session-only log while one is on). Window › Layout's until feedback-24. **Session:**

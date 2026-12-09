@@ -12,8 +12,9 @@ local _, NS = ...
 --                                      their live counters, the live preview and Reset templates.
 --   Settings.PageEditors.QualityReadout  Drops › Quality's afterGroup: the threshold in force now,
 --                                      and where a situation's own setting overrides it.
---   Settings.PageEditors.ClearHistoryButton  Drops › Retention: Purge history…, beside Keep history
---                                      for (pairWith; feedback-15 spec §3, DW-Q3).
+--   Settings.PageEditors.HistoryTail   Drops › Retention › History's afterSubgroup: the storage
+--                                      readout, then Purge history… (options-ui-§21; feedback-15
+--                                      spec §3, DW-Q3).
 --   Settings.PageEditors.ColumnsNote   Window's chrome: on the Columns tab, the table they change.
 --   Settings.PageEditors.SituationTable  Drops › Situations' afterGroup: one table line per situation
 --                                      (Track, Auto-open, Quality, Loot rule), pooled for the session;
@@ -83,23 +84,68 @@ function P.ColumnsNote(ctx)
         { fontObject = "GameFontHighlightSmall", gapBelow = true })
 end
 
--- ── Drops › Retention: Purge history… (feedback-15 spec §3, DW-Q3) ─────────────────────────
+-- ── Drops › Retention › History: the storage readout, then Purge history… ──────────────────
 
---- Keep history for's right half (the flow engine's pairWith seam, options-ui-§6): Purge history…,
---- an action rather than a setting, so no schema row. Its ellipsis is the confirmation it opens, and
---- its name the data-lifetime family's (options-ui-§21; Clear history until the settings rework of
---- 2026-12-09). A cell-filling button takes the library's
---- inset width rather than a flush half. Its confirmation is the History module's (H.AskClear),
---- which clears test mode's or a simulation's session-only log while one is on.
---- @param line table the flow line Keep history for sits alone on
-function P.ClearHistoryButton(_, line)
+-- The readout is the History tab footer's own line (NS.HistoryRetention.FooterText over
+-- NS.History.Stats: "12 groups, 240 drops · kept for 30 days"), so the two never disagree; it reads
+-- the log Purge history… empties (NS.History.Log: test mode's or a simulation's session-only log
+-- while one is on).
+local function storageText()
+    local st = NS.History.Stats()
+    return NS.HistoryRetention.FooterText(st.groups, st.drops, st.days)
+end
+P.StorageText = storageText
+
+-- The Drops page's ctx, once its Retention tab has drawn the readout: a recorded drop, a purge or a
+-- prune (HistoryChanged) refreshes that page's values in place, or marks it for its next show.
+local historyCtx
+local target = NS.Bus:NewTarget()
+
+local function listen()
+    if not target then return end
+    target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function()
+        if historyCtx then H().RefreshPanel(historyCtx, false) end
+    end)
+end
+listen()
+
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
+end
+NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    if not NS.Bus.tracked then listen() end
+end
+
+--- The History subsection's tail (the flow engine's afterSubgroup seam): the data-lifetime
+--- family's order is Keep history for, the storage readout, then Purge history… last
+--- (options-ui-§21, Retention's History subsection since v2.129.0). Purge history… is an action
+--- rather than a setting, so no schema row; its ellipsis is the confirmation it opens. It is this
+--- file's own Button on a line of its own, so its press refuses in combat through the History
+--- module's confirmation (H.AskClear, options-ui-§2), which also clears test mode's or a
+--- simulation's session-only log while one is on. A cell-filling button takes the library's inset
+--- width rather than a flush half.
+--- @param ctx table
+--- @param group string the subgroup's group: the hook draws under Retention only
+--- @return table|nil the button
+function P.HistoryTail(ctx, group)
+    if group ~= nil and group ~= L["Retention"] then return nil end
     local h = H()
+    local scroll = h.EnsureScroll(ctx)
+    if not scroll then return nil end
+    local w = h.TextRow(ctx, storageText(), { fontObject = "GameFontHighlight", gapBelow = true })
+    if w then addRefresher(ctx, function() w:SetText(storageText()) end) end
+    historyCtx = ctx
+    local line = acquire("SimpleGroup")
+    line:SetLayout("Flow")
+    line:SetFullWidth(true)
     local b = acquire("Button")
     b:SetText(L["Purge history…"])
     b:SetRelativeWidth(h.BUTTON_PAIR_REL)
     b:SetCallback("OnClick", function() NS.History.AskClear() end)
     h.AttachTooltip(b, L["Purge history…"], L["Empty the drop history on every character, after a confirmation."])
     line:AddChild(b)
+    scroll:AddChild(line)
+    h.AddSpacer(scroll, h.ROW_VSPACER)
     return b
 end
 

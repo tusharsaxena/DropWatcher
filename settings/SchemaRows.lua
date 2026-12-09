@@ -352,8 +352,9 @@ local function feed()
         L["The least quality the two matching modes ever ask for, and what an empty slot asks for."],
         with(quality, { shownWhen = qualityValueShown({ "dynamicSlot", "dynamicCharacter" }) }))
 
-    -- Kinds, not "Item kinds": a subsection never restates its tab's stem (options-ui-§7). Item level
-    -- stays the game's own term (settings rework 2026-12-09, D3).
+    -- Kinds, not "Item kinds": a subsection never restates its tab's subject (options-ui-§7). Item
+    -- level is the game's own compound term, which §7 lets share the tab's word (v2.129.0; settings
+    -- rework 2026-12-09, D3).
     local kinds = { page = "feed", group = L["Items"], subgroup = L["Kinds"] }
     for _, row in ipairs(CATEGORY_ROWS) do
         bool("feed.categories." .. row.key, F.categories[row.key], row.label, row.tip, kinds)
@@ -377,8 +378,10 @@ local function feed()
     map("feed.blacklist", F.blacklist, validItemSet, L["Never watch"],
         L["The items never watched, gear included."], lists)
 
-    -- Keep history for first, so it is alone on its line and Purge history… takes the right half
-    -- (settings/Pages.lua pairWith); Window › Layout's until feedback-24.
+    -- Retention, not History: the tab holds a second lifetime subject (the session's clear), so it
+    -- is Retention with History and Session subsections (options-ui-§21, v2.129.0). History reads
+    -- Keep history for, the storage readout, then Purge history… last (settings/Pages.lua's
+    -- afterSubgroup); Window › Layout's until feedback-24.
     local retention = { page = "feed", group = L["Retention"], subgroup = L["History"] }
     history(retention)
     bool("feed.clearOnBossKill", F.clearOnBossKill, L["Clear this session's drops on boss kill"],
@@ -784,6 +787,9 @@ local function role()
 end
 
 -- ── General › Simulator (feedback-2 spec §8): the simulator's pace ─────────────────────────────
+--
+-- Its own one-row tab: General holds nothing else schema-drawn (Master controls, Skin, Keybindings),
+-- the case options-ui-§13 and §21 allow since v2.129.0.
 
 local function simulation()
     local SC = NS.SimScenario

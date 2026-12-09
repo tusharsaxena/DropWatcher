@@ -155,7 +155,7 @@ Total.
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
 - rows: Compact view in a run names a Mythic+ key and a delve on Retail alone (clients-§4)
 
-### test_settings_pages.lua (53)
+### test_settings_pages.lua (54)
 
 - pages: General, Drops, Comparison, Messages, Window and Alerts are built, in that order, on both clients
 - pages: each page's strip is its own tabs, one per group, in declaration order
@@ -194,7 +194,8 @@ Total.
 - messages: a token chip goes into the template last edited and is stored at once
 - messages: Reset templates puts the three back and repaints the boxes
 - rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; the panel switch alone, its knobs paired
-- feed: Retention draws Purge history… beside Keep history for; it asks first and clears only on Yes
+- feed: Retention's History reads Keep history for, the storage readout, then Purge history…; it asks first and clears only on Yes
+- feed: the storage readout reads the History footer's line and follows the log
 - feed: with test mode on, Purge history… clears the samples and leaves the account's log
 - pages: a switch is alone on its line and its knobs pair under it (Toast, Auto-ask)
 - pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template
@@ -3097,7 +3098,7 @@ Total.
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
-| test_settings_pages.lua | 53 |
+| test_settings_pages.lua | 54 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_confirm_combat.lua | 5 |
@@ -3228,4 +3229,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2665** |
+| **Total** | **2666** |
