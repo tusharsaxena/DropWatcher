@@ -2666,7 +2666,7 @@ Total.
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
 
-### test_sim_scenario.lua (32)
+### test_sim_scenario.lua (33)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2699,6 +2699,7 @@ Total.
 - sim diagnostics: the section reads the session, the pool, the timeline and the sends
 - sim debug: the SIM tag logs every injected event and every step
 - sim e2e key: parsed drops, both verdicts, the ask held in the lockdown and flushed, countdowns, a trade
+- sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
 
 ### test_sim_e2e.lua (22)
@@ -3190,7 +3191,7 @@ Total.
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 32 |
+| test_sim_scenario.lua | 33 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 23 |
@@ -3212,4 +3213,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2653** |
+| **Total** | **2654** |

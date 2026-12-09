@@ -721,6 +721,65 @@ test("sim e2e key: parsed drops, both verdicts, the ask held in the lockdown and
     assertEqual(savedHistory(NS), 0)
 end, T.RETAIL_ONLY)
 
+-- A saved table as one string, keys sorted, so two reads compare byte for byte. Functions and
+-- userdata are named by type (a SavedVariables file holds neither).
+local function serialize(v, seen)
+    local t = type(v)
+    if t == "string" then return ("%q"):format(v) end
+    if t ~= "table" then return t == "function" and "<function>" or tostring(v) end
+    seen = seen or {}
+    if seen[v] then return "<cycle>" end
+    seen[v] = true
+    local keys = {}
+    for k in pairs(v) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b)
+        local ta, tb = type(a), type(b)
+        if ta ~= tb then return ta < tb end
+        if ta == "number" or ta == "string" then return a < b end
+        return tostring(a) < tostring(b)
+    end)
+    local out = {}
+    for _, k in ipairs(keys) do out[#out + 1] = "[" .. serialize(k, seen) .. "]=" .. serialize(v[k], seen) end
+    seen[v] = nil
+    return "{" .. table.concat(out, ",") .. "}"
+end
+
+-- red under: any write a simulated event reaches in the addon's SavedVariables (preview-mode, *The
+-- in-game simulator*: a simulation writes nothing to SavedVariables; the Sim host contract's H4;
+-- modules/History.lua writing H.Store() in place of the session log is the known one; TS-4 of
+-- docs/test-sim/2026-12-09/)
+test("sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical", function()
+    local NS, m = addon()
+    slash(NS, "set sim.stepDelay 2")
+    -- The session's own login-time work settles first, as it has in game long before a simulation:
+    -- the login's PLAYER_ENTERING_WORLD arms the deferred login prune, which normalizes the account's
+    -- history log (modules/HistoryRetention.lua). Without it the simulated join's PLAYER_ENTERING_WORLD
+    -- would be the first the headless session hears, and the prune would run mid-simulation.
+    m.__fire("PLAYER_ENTERING_WORLD", true, false)
+    m.advance(NS.HistoryRetention.CLEANUP_DELAY + 1)
+    local before = serialize(_G.DropWatcherDB) .. "\n" .. serialize(_G.DropWatcherPerfDB)
+    assertTrue(_G.DropWatcherDB ~= nil, "the saved table is live")
+    slash(NS, T.forever and "sim start dungeon" or "sim start key")
+    assertTrue(NS.Sim:IsActive(), "the session started")
+    m.advance(0)
+    playUntil(NS, m, nil)
+    m.advance(5)
+    local member = NS.SimRoster.Get()[1]
+    slash(NS, "sim loot 1 " .. member.name)
+    slash(NS, "sim loot 1 me")
+    m.advance(1)
+    local mine = lastWhere(drops(NS), function(r) return r.isMine end)
+    assertTrue(mine ~= nil, "a drop of yours to trade")
+    slash(NS, "sim trade " .. mine.id)
+    slash(NS, "sim roll")
+    m.advance(30)
+    assertTrue(#NS.SimHost.HistoryLog().groups > 0, "the session's own log was written")
+    slash(NS, "sim stop")
+    assertFalse(NS.Sim:IsActive())
+    local after = serialize(_G.DropWatcherDB) .. "\n" .. serialize(_G.DropWatcherPerfDB)
+    assertEqual(after, before, "nothing the simulation did reached SavedVariables")
+end)
+
 test("sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved", function()
     local NS, m = addon()
     assertTrue(NS.SchemaRuntime.Set("messages.autoAsk.enabled", true))

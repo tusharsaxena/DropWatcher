@@ -804,8 +804,9 @@ per step to its end, the stop and the stand-down ending a playing run; the SIM t
 scenarios (spec §7): a `key` and a `raid` run headless, asserting drops parsed from the written
 lines, your verdict and the looter's after the simulated inspect, the ask held in the lockdown and
 flushed, auto-ask firing after its delay, your own drop's countdown, a simulated trade in the
-session's log, saved history untouched and the real chat sender, inspect and trade never called),
-`test_sim_e2e` (the sim feedback regression, DW-90: a scan failing any module that names a world
+session's log, saved history untouched and the real chat sender, inspect and trade never called;
+and a whole session, every step, loot, a trade and a roll, then the stop, leaving `DropWatcherDB` and
+`DropWatcherPerfDB` byte-identical, keys sorted, on both clients (TS-4)), `test_sim_e2e` (the sim feedback regression, DW-90: a scan failing any module that names a world
 global the simulator answers, the seam wrapping every world read, the combat flags and the
 GlobalStrings; every scenario run in the real solo, out-of-instance world, at the content's level
 and outgearing it, with drops in the feed, your verdict and the looter's, a chat line per step, the

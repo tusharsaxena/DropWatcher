@@ -47,6 +47,14 @@ backs a claim the addon already makes to the player (TS-4, TS-5, TS-6).
   `CO.Verdict` answers `verdict = "item"`, `category = "other"` on the verdict alone, and `other` is
   not one of its kind categories), so the sample does the same and the case asserts that. The other
   three carry theirs.
+- **TS-4 went green, so no new P1.** Its first run failed on `global.history` gaining `groups = {}` and
+  `v = 1`; the trace showed the account log's deferred login prune (`modules/HistoryRetention.lua`)
+  normalizing the empty store, armed by the simulated join's PLAYER_ENTERING_WORLD because the
+  headless session had heard no real one. In game the login's own PLAYER_ENTERING_WORLD arms and runs
+  it long before any simulation (a second arm is a no-op while it is pending or done), and it writes
+  no simulated data, so the case fires the login's event and lets the prune run before its first
+  read. With that, a planted write (`H.LogFor` answering `H.Store()` for a simulated record) turns it
+  red, so it is not a case that cannot fail.
 - **TS-3's stand-ins.** The sixth boss now draws ten items; a place with fewer unused items lends the
   last ones from the same content, else the pool, as THE ITEMS already allows for an item kind's
   stand-in. Two cases that pinned every sample to its boss's own loot (`each group is one real place`,
@@ -64,7 +72,7 @@ in-game ids (COLL-8), not on this command.
 |---|---|---|
 | TS-1 | done | a401f23 |
 | TS-2 | done | f3edb47 |
-| TS-3 | done | this commit (TS-3) |
-| TS-4 | pending | |
+| TS-3 | done | d98bc08 |
+| TS-4 | done | this commit (TS-4) |
 | TS-5 | pending | |
 | TS-6 | pending | |
