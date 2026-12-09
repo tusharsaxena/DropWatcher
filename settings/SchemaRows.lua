@@ -452,9 +452,9 @@ local function messages()
         L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."],
         with(auto, { solo = true, onChange = function(v) NS.AutoAsk.OnEnabledChanged(v) end }))
     slider("messages.autoAsk.delay", A.delay, 3, 30, 1, L["Delay (seconds)"],
-        L["How long after the boss kill, or the drop, the prompt waits."], autoOff)
+        L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."], autoOff)
     slider("messages.autoAsk.minGain", A.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you an auto-ask prompt needs."], autoOff)
+        L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."], autoOff)
 
     local templates = { page = "messages", group = L["Templates"], maxLetters = K.MESSAGE_MAX_LEN }
     text("messages.templates.ask", M.templates.ask, L["Ask"],
@@ -543,28 +543,30 @@ local function toast()
     bool("toast.enabled", T.enabled, L["Show a toast"],
         L["Pop up a toast for a likely tradeable upgrade for you."],
         with(at, { solo = true, onChange = function(v) NS.Toast.OnEnabledChanged(v) end }))
+    -- Its seven knobs dim while it is off, each tooltip ending "Needs Show a toast." (options-ui-§21,
+    -- settings rework 2026-12-09 S3), as Auto-ask's two and the glow's Style rows do.
     at = with(at, { disabledIf = unless("toast.enabled", true) })
     slider("toast.minGain", T.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you a toast needs."], at)
+        L["The least item-level gain for you a toast needs. Needs Show a toast."], at)
     slider("toast.duration", T.duration, 2, 30, 1, L["Duration (seconds)"],
-        L["How long a toast stays on screen."], at)
+        L["How long a toast stays on screen. Needs Show a toast."], at)
     -- Live in combat: on shows what waits, off holds what follows the toast on screen (AT-A3).
-    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too."],
+    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too. Needs Show a toast."],
         with(at, { onChange = function() NS.Toast.OnInCombatChanged() end }))
-    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast."], at)
+    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast. Needs Show a toast."], at)
     -- The stack (issue #14): how many show at once (1 is one at a time) and which way they grow,
     -- both live on the toasts on screen (NS.Toast.ApplyStack, the shell's SetStack).
     local restack = with(at, { onChange = function() NS.Toast.ApplyStack() end })
     slider("toast.stack", T.stack, 1, 5, 1, L["Toasts at once"],
-        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."],
+        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."],
         with(restack, { validate = wholeIn(1, 5) }))
     pick("toast.stackGrow", T.stackGrow, STACK_GROW, L["Stack direction"],
-        L["Where each toast after the first goes: below the one before it, or above it."], restack)
+        L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."], restack)
     -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10). The
 -- label carries its unit (options-ui-§21, settings rework 2026-12-09 S2), as Row height and the
 -- glow's pixel knobs do.
     slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale (%)"],
-        L["The toast's size, from half to double. It grows or shrinks about the place you put it."],
+        L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."],
         with(at, { isPercent = true, onChange = function() NS.Toast.ApplyScale() end }))
 end
 
@@ -646,9 +648,9 @@ local function glow()
         L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."],
         with(at, { clients = GLOW_CLIENTS.offSpec }))
     pick("glow.main.type", G.main.type, GLOW_STYLES, L["Main spec style"],
-        L["How the main spec glow looks."], with(at, { disabledIf = off("main") }))
+        L["How the main spec glow looks. Needs Main spec glow."], with(at, { disabledIf = off("main") }))
     pick("glow.offSpec.type", GO.type, GLOW_STYLES, L["Off-spec style"],
-        L["How the off-spec glow looks."], with(at, { disabledIf = off("offSpec"), clients = GLOW_CLIENTS.offSpec }))
+        L["How the off-spec glow looks. Needs Off-spec glow."], with(at, { disabledIf = off("offSpec"), clients = GLOW_CLIENTS.offSpec }))
     -- Main spec left, off-spec right on every line, the colors too (feedback-21 H6, the owner's
     -- choice): the two swatches share a line and their Use class color companions the next,
     --     [Main spec color]             | [Off-spec color]

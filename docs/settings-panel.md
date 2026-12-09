@@ -343,7 +343,8 @@ channel | Offer transmog asks (`messages.transmogAsk`; the `Ask for transmog` ch
 feedback-24, the label its template's: on, also offer an ask, with the Ask for transmog template, on
 a drop that is no gain for you but whose look you have not collected). Item 020 (DRO-L08) set this
 order; until then it read Offer transmog asks | Ask once, then Edit before sending | Announce channel. **Auto-ask:** Ask automatically
-alone on its line, then its Delay | Least gain, live only while it is on. Turning Ask automatically
+alone on its line, then its Delay | Least gain, live only while it is on, each tooltip ending `Needs Ask
+automatically.` (options-ui-§21). Turning Ask automatically
 on the first time prints auto-ask's one-time notice; turning it off cancels the asks waiting to go.
 Since DW-5 (events-frames-taint-§11) a due auto-ask never whispers by itself: it shows the drop's
 toast as a sticky prompt, `Auto-ask: click Ask to whisper`, even with Alerts › Toast off, and the
@@ -432,7 +433,7 @@ Toasts at once | Stack direction (DW-T2, issue #14: a 1-5 slider by 1, default 3
 one-at-a-time toast; a Down | Up dropdown, default Down; both applied live to the toasts on screen,
 `NS.Toast.ApplyStack`), and its Scale (%) (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
 stored 0.5-2, applied live to a toast on screen about the place it was put), each live only while it
-is on.
+is on, and each of the seven tooltips ending `Needs Show a toast.` (options-ui-§21).
 
 **Upgrade glow** (feedback-21; on the Window page until feedback-24): the glow on a drop's icon in the Drops table, the compact card and
 the detail card's header (never the toast, History, the Offer panel or the Replaces rows), two glows
@@ -454,6 +455,7 @@ on both rows of every pair, LibKa0s OptionsSwitch minor 1), so the defaults (bot
 Offset and Proc (flipbook) alone, and two styles chosen draw both their subsections; a Style change
 re-renders the tab on the next frame. It follows the Style alone: a glow turned off still opens its
 style's subsection. Offset serves three styles and is always drawn. A glow's Style is dimmed while it
-is off; a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
+is off, its tooltip ending `Needs Main spec glow.` or `Needs Off-spec glow.` (options-ui-§21; the shared knob
+tooltips carry no tail yet, side finding DW-SR-1); a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
 column of a shown subsection). A hidden row is still a schema row, which `/dw set` and Defaults reach. A color and its Use class color are never dimmed (anti-pattern #74). Every change restarts the glowing icons at once
 (`NS.Glow.Refresh`). Ranges and defaults: [`schema.md`](schema.md#alerts--upgrade-glow-feedback-21). Under each glow's Use class color, **Use the skin's color** (on; `glow.<g>.colorFromSkin`, FS-DW-FLIP) draws it in the skin's color; the swatch is not read while it is on, and is never dimmed.

@@ -562,6 +562,24 @@ test("glow: a glow row's write asks NS.Glow to repaint, and `/dw` reads a color 
     assertEqual(NS.addon.db.profile.glow[OTHER].color.r, 1)
 end)
 
+-- options-ui-§21 (Dependent rows; the settings rework of 2026-12-09, S3): a row dimmed behind another
+-- names that row at the end of its tooltip.
+test("tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end with Needs <row>.", function()
+    local NS = T.newAddon()
+    local function tail(path, want)
+        local tip = NS.SchemaRuntime.FindRow(path).tooltip
+        -- red under: the tooltip with no tail, the parent named nowhere
+        assertEqual(tip:sub(-#want), want, path)
+    end
+    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale" }) do
+        tail("toast." .. leaf, " Needs Show a toast.")
+    end
+    tail("messages.autoAsk.delay", " Needs Ask automatically.")
+    tail("messages.autoAsk.minGain", " Needs Ask automatically.")
+    tail("glow.main.type", " Needs Main spec glow.")
+    if not T.forever then tail("glow.offSpec.type", " Needs Off-spec glow.") end
+end)
+
 -- options-ui-§21 (Units, MUST; the settings rework of 2026-12-09, S2): a slider measured in pixels
 -- says so in its label, and the line length keeps its 0 meaning beside the unit.
 test("labels: Row height and the glow's pixel knobs carry (px)", function()

@@ -135,11 +135,11 @@ L["Ask automatically"] = "Ask automatically"
 L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."] =
     "After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."
 L["Delay (seconds)"] = "Delay (seconds)"
-L["How long after the boss kill, or the drop, the prompt waits."] =
-    "How long after the boss kill, or the drop, the prompt waits."
+L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."] =
+    "How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."
 L["Least gain (item levels)"] = "Least gain (item levels)"
-L["The least item-level gain for you an auto-ask prompt needs."] =
-    "The least item-level gain for you an auto-ask prompt needs."
+L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."] =
+    "The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."
 L["Columns"] = "Columns"
 L["Layout"] = "Layout"
 L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."] =
@@ -157,24 +157,24 @@ L["The height of one row in the drop tables: Drops and History."] = "The height 
 L["Toast"] = "Toast"
 L["Show a toast"] = "Show a toast"
 L["Pop up a toast for a likely tradeable upgrade for you."] = "Pop up a toast for a likely tradeable upgrade for you."
-L["The least item-level gain for you a toast needs."] = "The least item-level gain for you a toast needs."
+L["The least item-level gain for you a toast needs. Needs Show a toast."] = "The least item-level gain for you a toast needs. Needs Show a toast."
 L["Duration (seconds)"] = "Duration (seconds)"
-L["How long a toast stays on screen."] = "How long a toast stays on screen."
+L["How long a toast stays on screen. Needs Show a toast."] = "How long a toast stays on screen. Needs Show a toast."
 L["Show in combat"] = "Show in combat"
-L["Show toasts in combat too."] = "Show toasts in combat too."
+L["Show toasts in combat too. Needs Show a toast."] = "Show toasts in combat too. Needs Show a toast."
 L["Play a sound"] = "Play a sound"
-L["Play a sound with each toast."] = "Play a sound with each toast."
+L["Play a sound with each toast. Needs Show a toast."] = "Play a sound with each toast. Needs Show a toast."
 L["Down"] = "Down"
 L["Up"] = "Up"
 L["Toasts at once"] = "Toasts at once"
-L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."] =
-    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."
+L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."] =
+    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."
 L["Stack direction"] = "Stack direction"
 L["Scale (%)"] = "Scale (%)"
-L["Where each toast after the first goes: below the one before it, or above it."] =
-    "Where each toast after the first goes: below the one before it, or above it."
-L["The toast's size, from half to double. It grows or shrinks about the place you put it."] =
-    "The toast's size, from half to double. It grows or shrinks about the place you put it."
+L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."] =
+    "Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."
+L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."] =
+    "The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."
 L["Upgrade glow"] = "Upgrade glow"
 L["Pixel border"] = "Pixel border"
 L["Main spec lines"] = "Main spec lines"
@@ -237,9 +237,9 @@ L["Off-spec glow"] = "Off-spec glow"
 L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."] =
     "Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."
 L["Main spec style"] = "Main spec style"
-L["How the main spec glow looks."] = "How the main spec glow looks."
+L["How the main spec glow looks. Needs Main spec glow."] = "How the main spec glow looks. Needs Main spec glow."
 L["Off-spec style"] = "Off-spec style"
-L["How the off-spec glow looks."] = "How the off-spec glow looks."
+L["How the off-spec glow looks. Needs Off-spec glow."] = "How the off-spec glow looks. Needs Off-spec glow."
 L["Main spec color"] = "Main spec color"
 L["Off-spec color"] = "Off-spec color"
 L["The glow's color. Its alpha makes the glow fainter. Not read while Use the skin's color is on, or while Use class color is on, except for its opacity, which then applies."] =
