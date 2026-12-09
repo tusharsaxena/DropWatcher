@@ -369,7 +369,7 @@ default: an auto-open inside a dungeon, raid, key or delve opens compact until t
 title-bar toggle's tooltip names it while it holds; it acts only after an auto-open, so its tooltip
 ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only). WoW Forever's **Detail card** heading and its
 Show where it comes from row (`window.itemSources`, SF-DW-01) are retired (IS-DW-07, schema step 15).
-**Tables:** Row height (18 by default, both tabs of
+**Tables:** Row height (px) (18 by default, both tabs of
 the full layout, a Drops row taller by its countdown bar's room while Trade window shows; the
 compact layout's cards size from their text), then the tables' font: the library's composed font
 block (`H.FontGroup`, `settings/ComposedRows.lua`; DW-01, the lead's ruling on D-07) — Font | Font
@@ -430,7 +430,7 @@ is part of the window.
 **Toast:** Show a toast alone on its line, then Least gain | Duration, Show in combat | Play a sound,
 Toasts at once | Stack direction (DW-T2, issue #14: a 1-5 slider by 1, default 3, 1 the
 one-at-a-time toast; a Down | Up dropdown, default Down; both applied live to the toasts on screen,
-`NS.Toast.ApplyStack`), and its Scale (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
+`NS.Toast.ApplyStack`), and its Scale (%) (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
 stored 0.5-2, applied live to a toast on screen about the place it was put), each live only while it
 is on.
 
@@ -446,7 +446,7 @@ kept). Each companion sits below its swatch, not immediately to its right: a doc
 options-ui-§17 deviation, the owner's choice (main spec left, off-spec right on every row;
 [`ARCHITECTURE.md`](ARCHITECTURE.md#documented-deviations)). Then **Offset** (X and Y, for Pixel, Proc and Auto cast: three of the four styles, so it comes
 first), then one subsection per style, in the order and the words the Style dropdown lists them
-(feedback-24): **Pixel border** (lines, frequency, line length with 0 Automatic, thickness, dark
+(feedback-24): **Pixel border** (lines, frequency, line length in pixels with 0 Automatic, thickness in pixels, dark
 border), **Auto cast sparkles** (particles, frequency, scale), **Button (rotating rays)**
 (frequency), **Proc (flipbook)** (duration in seconds, start animation). A style's subsection is
 drawn only while either glow's Style selects it (DW-04, owner ruling D-17: `shownWhen = { any = ... }`

@@ -320,7 +320,7 @@ Result: passed in the client, 2026-10-24 (the owner).
 
 **LAYOUT-3. Window (DRO-L06, DRO-L07, DRO-L15).** Client: both. Window's strip still reads Layout, Columns,
 Starting view, Icons. Layout: a `Mode` heading over `Window layout` | `Compact view when it
-auto-opens in a run`, then a `Tables` heading over `Row height` | `Font size`; every value is
+auto-opens in a run`, then a `Tables` heading over `Row height (px)` (`Row height` until 2026-12-09) | `Font size`; every value is
 what it was. With the checkbox ticked, enter a dungeon and loot so the window auto-opens → it opens
 compact; hover the title bar's layout toggle → the hold line reads `until this run ends (Compact
 view when it auto-opens in a run)`. Starting view: hover each of the four Show only checkboxes (View until 2026-12-09) → each
@@ -1894,7 +1894,7 @@ Messages opens on Sending (`Offer transmog asks | Ask once`, `Edit before sendin
 channel`), then Auto-ask (Ask automatically alone), then Templates. Window: Layout (Window layout),
 Columns (a note naming the full layout's Drops table, Drops table (Shown columns until 2026-12-09), then Trade window's `Mark a trade
 window ending within`), Starting view (Show only, View until 2026-12-09: Interesting … Upgrade for me; Content and sort), Icons.
-Alerts: Toast (Show a toast alone, `Least gain | Duration`, `Show in combat | Play a sound`, Scale),
+Alerts: Toast (Show a toast alone, `Least gain | Duration`, `Show in combat | Play a sound`, Scale, `Scale (%)` since 2026-12-09),
 Upgrade glow (Effect, Offset, then Pixel border, Auto cast sparkles, Button, Proc, the Style dropdown
 listing them in that order). Each page's Defaults resets only its own tabs. Result: passed in the client, 2026-10-23 (the owner).
 
@@ -3078,7 +3078,7 @@ off-spec ask about 5 s after it, never before it. Result: passed in the client, 
 
 **TOAST-6. The toast's Scale (feedback-21 G10).** Client: both. The headless `test_toast` (`toast.scale scales a toast
 on screen live`, `the first toast is built at toast.scale`) and `test_schema_rows` (`toast scale`) cover
-it. Settings › Alerts › Toast: Scale is the tab's last row, under Play a sound (since DW-T2, under the
+it. Settings › Alerts › Toast: Scale (`Scale (%)` since 2026-12-09) is the tab's last row, under Play a sound (since DW-T2, under the
 stack's two rows: TOAST-9), reads `100%` and dims
 while Show a toast is unticked. Tick Show a toast, `/dw test` → the test toast shows at today's size under
 the top of the screen. Drag Scale to `150%` → the toast on screen grows as you release, its top edge's
@@ -3204,14 +3204,14 @@ pick a red with alpha half way → the rays turn red and fainter. Defaults puts 
 around each upgrade icon, opening with a burst once: expand or collapse a row, or let
 another drop arrive, and the glowing icons keep looping with no second burst. Main spec start animation off → the next
 start has no burst (switch a setting or `/dw test` off and on to restart it); on again → the burst is
-back. Main spec duration (seconds) 3 → one loop takes visibly longer. Main spec X offset and Y offset
+back. Main spec duration (seconds) 3 → one loop takes visibly longer. Main spec X offset (px) and Y offset (px)
 5 → the flipbook reaches 5 pixels further past the icon's sides and top and bottom; -5 → inside them.
 Result: passed in the client, 2026-10-23 (the owner).
 
 **GLOW-5. The Pixel border style (feedback-21).** Client: both. Main spec style Pixel border (the default, H6) → lines
 run around each main-spec upgrade icon. Main spec lines 20 → many short lines; 1 → one. Main spec frequency 2 → they run
-faster. Main spec line length (0 = automatic) 20 → long lines; back to 0 → sized from the icon. Main
-spec thickness 6 → thick lines. Main spec dark border on → a dark border inside the lines. Main spec X
+faster. Main spec line length (px, 0 = automatic) 20 → long lines; back to 0 → sized from the icon. Main
+spec thickness (px) 6 → thick lines. Main spec dark border on → a dark border inside the lines. Main spec X
 and Y offset move the lines out or in. The off-spec glow (pixel too) answers its own column's rows
 the same and never the main spec's. Result: passed in the client, 2026-10-23 (the owner).
 
@@ -4096,7 +4096,7 @@ source, Look (its note first), Font and texture, Scope, then **Other Ka0s addons
 button. Result: Owner reported pass, 2026-10-31.
 
 **SKIN-30. The tables' whole font setting (DW-01; the lead's ruling on D-07).** Client: both. Settings → Window →
-Layout → **Tables**: under Row height sit **Font** | **Font size**, **Font color** | **Use class
+Layout → **Tables**: under Row height (px) sit **Font** | **Font size**, **Font color** | **Use class
 color**, **Font flags** | **Font shadow**, then **Use the skin's font** and **Use the skin's shadow**, ticked. On a profile that never
 touched them, `/dw test` → the tables look exactly as before this run, under Ka0s Default and under
 another skin (the skin's face, the template's size, the skin's plain text color, unoutlined under the

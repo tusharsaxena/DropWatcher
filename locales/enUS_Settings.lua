@@ -150,7 +150,7 @@ L["When the window opens by itself inside a dungeon or raid, it opens in compact
     "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
 L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
     "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
-L["Row height"] = "Row height"
+L["Row height (px)"] = "Row height (px)"
 L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."] =
     "The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."
 L["The height of one row in the drop tables: Drops and History."] = "The height of one row in the drop tables: Drops and History."
@@ -170,6 +170,7 @@ L["Toasts at once"] = "Toasts at once"
 L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."] =
     "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."
 L["Stack direction"] = "Stack direction"
+L["Scale (%)"] = "Scale (%)"
 L["Where each toast after the first goes: below the one before it, or above it."] =
     "Where each toast after the first goes: below the one before it, or above it."
 L["The toast's size, from half to double. It grows or shrinks about the place you put it."] =
@@ -184,12 +185,12 @@ L["Main spec frequency"] = "Main spec frequency"
 L["Off-spec frequency"] = "Off-spec frequency"
 L["How fast the lines run around the icon. Higher is faster. Pixel style only."] =
     "How fast the lines run around the icon. Higher is faster. Pixel style only."
-L["Main spec line length (0 = automatic)"] = "Main spec line length (0 = automatic)"
-L["Off-spec line length (0 = automatic)"] = "Off-spec line length (0 = automatic)"
+L["Main spec line length (px, 0 = automatic)"] = "Main spec line length (px, 0 = automatic)"
+L["Off-spec line length (px, 0 = automatic)"] = "Off-spec line length (px, 0 = automatic)"
 L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] =
     "How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."
-L["Main spec thickness"] = "Main spec thickness"
-L["Off-spec thickness"] = "Off-spec thickness"
+L["Main spec thickness (px)"] = "Main spec thickness (px)"
+L["Off-spec thickness (px)"] = "Off-spec thickness (px)"
 L["How thick each line is, in pixels. Pixel style only."] =
     "How thick each line is, in pixels. Pixel style only."
 L["Main spec dark border"] = "Main spec dark border"
@@ -220,12 +221,12 @@ L["Off-spec start animation"] = "Off-spec start animation"
 L["Play the burst that opens the proc glow when it starts. Proc style only."] =
     "Play the burst that opens the proc glow when it starts. Proc style only."
 L["Offset"] = "Offset"
-L["Main spec X offset"] = "Main spec X offset"
-L["Off-spec X offset"] = "Off-spec X offset"
+L["Main spec X offset (px)"] = "Main spec X offset (px)"
+L["Off-spec X offset (px)"] = "Off-spec X offset (px)"
 L["How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."] =
     "How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."
-L["Main spec Y offset"] = "Main spec Y offset"
-L["Off-spec Y offset"] = "Off-spec Y offset"
+L["Main spec Y offset (px)"] = "Main spec Y offset (px)"
+L["Off-spec Y offset (px)"] = "Off-spec Y offset (px)"
 L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."] =
     "How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."
 L["Effect"] = "Effect"

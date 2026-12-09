@@ -562,6 +562,18 @@ test("glow: a glow row's write asks NS.Glow to repaint, and `/dw` reads a color 
     assertEqual(NS.addon.db.profile.glow[OTHER].color.r, 1)
 end)
 
+-- options-ui-§21 (Units, MUST; the settings rework of 2026-12-09, S2): a slider measured in pixels
+-- says so in its label, and the line length keeps its 0 meaning beside the unit.
+test("labels: Row height and the glow's pixel knobs carry (px)", function()
+    local NS = T.newAddon()
+    local S = NS.SchemaRuntime
+    -- red under: the unitless labels (Row height, Main spec X offset, ...)
+    assertEqual(S.FindRow("window.rowHeight").label, "Row height (px)")
+    local want = { xOffset = "Main spec X offset (px)", yOffset = "Main spec Y offset (px)",
+        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec line length (px, 0 = automatic)" }
+    for knob, label in pairs(want) do assertEqual(S.FindRow("glow.main." .. knob).label, label, knob) end
+end)
+
 -- ── Alerts › Toast: Scale (feedback-21 G10; Window's until feedback-24) ─────────────────────
 
 test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on", function()
@@ -569,7 +581,7 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     local S = NS.SchemaRuntime
     local row = S.FindRow("toast.scale")
     assertTrue(row ~= nil, "toast.scale has a row")
-    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale")
+    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale (%)", "options-ui-§21: the unit in the label")
     assertEqual(row.type, "number")
     assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
     assertEqual(row.default, 1, "today's size"); assertEqual(NS.C.PROFILE.toast.scale, 1)

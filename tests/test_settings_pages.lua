@@ -947,7 +947,7 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     -- red under: the pre-020 Layout tab, one block with no subsections and the old run label
     -- (DRO-L06, DRO-L07): Mode holds the layout and its run override, Tables the two table knobs.
     local mode, inRuns = find(drawn, "Dropdown", "Window layout"), find(drawn, "CheckBox", "Compact view when it auto-opens in a run")
-    local rowH, font = find(drawn, "Slider", "Row height"), find(drawn, "Slider", "Font size")
+    local rowH, font = find(drawn, "Slider", "Row height (px)"), find(drawn, "Slider", "Font size")
     assertTrue(inRuns ~= nil and lineOf(drawn, mode) == lineOf(drawn, inRuns), "Window layout | Compact view when it auto-opens in a run")
     -- DW-01 (the lead's ruling on D-07): Font size is the composed font block's, beside Font, on the
     -- line after Row height.

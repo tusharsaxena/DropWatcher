@@ -497,7 +497,7 @@ local function window()
         layout)
     layout = with(layout, { subgroup = L["Tables"] })
     -- The countdown bar's sentence is Retail's alone, like the Trade window column (clients-§4).
-    slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height"],
+    slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height (px)"],
         K.FEATURE.tradeTimer
             and L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."]
             or L["The height of one row in the drop tables: Drops and History."], layout)
@@ -560,8 +560,10 @@ local function toast()
         with(restack, { validate = wholeIn(1, 5) }))
     pick("toast.stackGrow", T.stackGrow, STACK_GROW, L["Stack direction"],
         L["Where each toast after the first goes: below the one before it, or above it."], restack)
-    -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10).
-    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale"],
+    -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10). The
+-- label carries its unit (options-ui-§21, settings rework 2026-12-09 S2), as Row height and the
+-- glow's pixel knobs do.
+    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale (%)"],
         L["The toast's size, from half to double. It grows or shrinks about the place you put it."],
         with(at, { isPercent = true, onChange = function() NS.Toast.ApplyScale() end }))
 end
@@ -584,11 +586,11 @@ local GLOW_CLIENTS = { offSpec = K.FEATURE_CLIENTS.offSpec }
 local GLOW_KNOBS = {
     { key = "xOffset", kind = "slider", min = -10, max = 10, step = 1,
       styles = { pixel = true, autocast = true, proc = true },
-      heading = L["Offset"], labels = { L["Main spec X offset"], L["Off-spec X offset"] },
+      heading = L["Offset"], labels = { L["Main spec X offset (px)"], L["Off-spec X offset (px)"] },
       tip = L["How far the glow reaches past the icon's sides, in pixels. Pixel, Proc and Auto cast styles."] },
     { key = "yOffset", kind = "slider", min = -10, max = 10, step = 1,
       styles = { pixel = true, autocast = true, proc = true },
-      heading = L["Offset"], labels = { L["Main spec Y offset"], L["Off-spec Y offset"] },
+      heading = L["Offset"], labels = { L["Main spec Y offset (px)"], L["Off-spec Y offset (px)"] },
       tip = L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."] },
     { key = "pixelLines", kind = "slider", min = 1, max = 20, step = 1, styles = { pixel = true },
       heading = L["Pixel border"], labels = { L["Main spec lines"], L["Off-spec lines"] },
@@ -598,10 +600,10 @@ local GLOW_KNOBS = {
       tip = L["How fast the lines run around the icon. Higher is faster. Pixel style only."] },
     { key = "pixelLength", kind = "slider", min = 0, max = 20, step = 1, styles = { pixel = true },
       zeroText = L["Automatic"], heading = L["Pixel border"],
-      labels = { L["Main spec line length (0 = automatic)"], L["Off-spec line length (0 = automatic)"] },
+      labels = { L["Main spec line length (px, 0 = automatic)"], L["Off-spec line length (px, 0 = automatic)"] },
       tip = L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] },
     { key = "pixelThickness", kind = "slider", min = 1, max = 6, step = 1, styles = { pixel = true },
-      heading = L["Pixel border"], labels = { L["Main spec thickness"], L["Off-spec thickness"] },
+      heading = L["Pixel border"], labels = { L["Main spec thickness (px)"], L["Off-spec thickness (px)"] },
       tip = L["How thick each line is, in pixels. Pixel style only."] },
     { key = "pixelBorder", kind = "bool", styles = { pixel = true },
       heading = L["Pixel border"], labels = { L["Main spec dark border"], L["Off-spec dark border"] },

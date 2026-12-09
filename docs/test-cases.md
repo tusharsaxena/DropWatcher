@@ -118,7 +118,7 @@ Total.
 - schema: degraded, `enabled` and `locked` are written through and still react
 - schema: degraded, a row-less path not in the list is still refused
 
-### test_schema_rows.lua (32)
+### test_schema_rows.lua (33)
 
 - settings: no Retail-only row on the Forever panel
 - defaults: WoW Forever's profile has none of the Retail-only features' defaults
@@ -144,6 +144,7 @@ Total.
 - glow: an out-of-range knob, an unknown style and a malformed color are refused
 - glow: a knob is dimmed while its glow is in another style, the style while the glow is off, the color pair never
 - glow: a glow row's write asks NS.Glow to repaint, and `/dw` reads a color and Automatic
+- labels: Row height and the glow's pixel knobs carry (px)
 - toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on
 - toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down
 - icons: Window › Icons is the Zoom row then the composed Border block, with the owner's defaults
@@ -3075,7 +3076,7 @@ Total.
 | test_setup.lua | 25 |
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
-| test_schema_rows.lua | 32 |
+| test_schema_rows.lua | 33 |
 | test_settings_pages.lua | 51 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
@@ -3206,4 +3207,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2647** |
+| **Total** | **2648** |
