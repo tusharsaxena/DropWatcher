@@ -276,6 +276,8 @@ directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-
 `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`
 (the seed-validation bundles), `docs/test-sim/<date>/` (the test and sim mode re-looks of
 `/dev-copilot:wow-test-sim-mode-data`, frozen from approval but for their plan's ledger),
+`docs/settings-rework/<date>/` (the settings panel re-looks of `/dev-copilot:wow-settings-rework`, frozen
+like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from LibKa0s v1.130.0),
 `docs/superpowers/` (the research bundle, the design spec and the checkpointed plan) and
 `docs/investigations/`.
 
