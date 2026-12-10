@@ -69,7 +69,7 @@ test("toc: the fixed field order, the Retail and Forever Interface line and the 
         .. "SavedVariables,OptionalDeps,DefaultState,Category-enUS,X-License,X-Standard,X-Curse-Project-ID")
     -- Retail · Forever (clients-§2, toc-file-§3): one unsuffixed TOC with both numbers and no load-gating
     -- line. red under: the Retail number alone, or an AllowLoadGameType / ExcludeLoadGameType line
-    assertEqual(field(fields, "Interface"), "120105, 16001")
+    assertEqual(field(fields, "Interface"), "120107, 16001")
     assertTrue(field(fields, "AllowLoadGameType") == nil and field(fields, "ExcludeLoadGameType") == nil,
         "no load-gating line on a Retail · Forever addon")
     assertEqual(field(fields, "Title"), "Ka0s Drop Watcher")
@@ -87,7 +87,7 @@ end)
 
 test("toc: the Forever number arms the kit's missing-globals scan for both clients", function()
     local CG = dofile(T.root .. "/tests/_kit/client_globals.lua")
-    -- red under: `## Interface: 120105` alone (the scan checks live only)
+    -- red under: `## Interface: 120107` alone (the scan checks live only)
     assertEqual(table.concat(CG.clientsFromToc(read("DropWatcher.toc")), ","), "live,forever")
 end)
 
@@ -97,7 +97,7 @@ test("readme: the H1, the dual-client WoW badge and the closing clients sentence
     -- then one plain sentence closing the description. red under: the Midnight-only badge, a
     -- single-client H1, the sentence left opening the description, or the port-pending sentence
     assertTrue(readme:find("^# Drop Watcher %(Retail and Forever%)\n") ~= nil, "the H1 names both clients")
-    assertTrue(readme:find("![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)",
+    assertTrue(readme:find("![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.7_and_Forever_1.60.1-purple)",
         1, true) ~= nil, "the dual-client badge")
     local desc = readme:match("%-green%)\n(.-)\n## ")
     assertTrue(desc ~= nil and desc:find("\n\nSupports Retail and WoW Forever%.\n$") ~= nil, tostring(desc))
