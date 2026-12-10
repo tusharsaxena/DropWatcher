@@ -342,6 +342,27 @@ test("Skin picker: the close control puts the stored skin back, saves nothing, a
     assertEqual(get(NS, PATH), true, "a close by the player still counts as seen")
 end)
 
+test("Skin picker: a new profile's picker closed with no pick leaves the client's default skin", function()
+    -- The owner's first-run ruling (2026-12-10, LibKa0s v1.131.0 PF-LK-04): closing the picker
+    -- without choosing still wears the client's default, Ka0s Default on Retail and WoW Forever on
+    -- Forever (Skin:DefaultSkin). Drop Watcher's get answers NS.DEFAULT_SKIN on a new profile, so the
+    -- close's put-back wears it and the library's settle has nothing to write. red under: a get that
+    -- answers no skin on a new profile, or a close that leaves another skin worn.
+    for _, key in ipairs({ "ka0s", "forever" }) do
+        local NS, _, m = T.enableAddon{ skin = key }
+        NS.ArmSkinPicker(false)
+        local f
+        quietly(m, function() f = NS.MaybeShowSkinPicker() end)
+        assertTrue(f ~= nil and f:IsShown(), key .. ": the library's picker did not show")
+        f.close:__fire("OnClick")
+        assertFalse(f:IsShown(), key .. ": the close control closes the window")
+        assertEqual(NS.DEFAULT_SKIN, key, key .. ": the profile default is the client's")
+        assertEqual(worn(m), key, key .. ": the client's default skin is worn after the close")
+        assertEqual(stored(NS), key, key .. ": and is what the profile reads")
+        assertEqual(get(NS, PATH), true, key .. ": the close marks the picker seen")
+    end
+end)
+
 test("Skin picker: the gear saves the pick and opens General on its Skin tab", function()
     -- red under: a page key OpenOptionsPanel does not know (the landing page opens), or a tab key
     -- the General page has no tab for.

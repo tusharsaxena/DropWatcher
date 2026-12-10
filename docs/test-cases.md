@@ -397,7 +397,7 @@ Total.
 - section header bands: a Rolls panel item header paints list.header.bg and repaints on a skin switch
 - section header bands: the compact layout's headers are WindowGroup.NewHeader's
 
-### test_skin_picker.lua (26)
+### test_skin_picker.lua (27)
 
 - Skin picker: skin.pickerSeen defaults to false, a skip-render row of General's Skin tab
 - Skin picker: the spec names this owner, its seams, the Skin tab and the eye
@@ -413,6 +413,7 @@ Total.
 - Skin picker: the player's close marks it seen; this addon's own hide does not
 - Skin picker: a pick previews, unsaved; Apply saves it and marks the picker seen
 - Skin picker: the close control puts the stored skin back, saves nothing, and marks it seen
+- Skin picker: a new profile's picker closed with no pick leaves the client's default skin
 - Skin picker: the gear saves the pick and opens General on its Skin tab
 - Skin picker: shown with the window hidden, test mode turns on and the window opens
 - Skin picker: the eye toggles test mode off and on through the write seam
@@ -3115,7 +3116,7 @@ Total.
 | test_title_bar_controls.lua | 9 |
 | test_header_marks.lua | 14 |
 | test_section_header_bands.lua | 4 |
-| test_skin_picker.lua | 26 |
+| test_skin_picker.lua | 27 |
 | test_skin_verb.lua | 6 |
 | test_skin_settings.lua | 10 |
 | test_slash.lua | 28 |
@@ -3231,4 +3232,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2668** |
+| **Total** | **2669** |
