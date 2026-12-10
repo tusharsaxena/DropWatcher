@@ -306,7 +306,7 @@ go back and Role stays Tank; `/dw list` shows `char.role` in the `comparison` se
 char.role` → Automatic. On Retail, Comparison's Scoring has no Role row and its Defaults tooltip has no
 role sentence. `/reload` → every value you set before the check (other than the ones Defaults reset) is
 unchanged.
-Result:
+Result: pass (owner-marked 2026-12-10)
 
 **LAYOUT-2. General (DRO-L05, DRO-L-new1, DRO-L-new4).** Client: both. General's strip still reads Master
 controls, Simulator, Keybindings. Hover the header's Defaults → `Reset the current profile to its
@@ -443,7 +443,7 @@ combat still resets on Yes (the slash surface's own rule). `/dw debug` → `rese
 `purge history refused (in combat)` and `prune history refused (in combat)` once each per combat. Fail: a popup in
 combat from a settings press, anything reset, purged or deleted by a Yes in combat, our own combat sentence, or a
 Lua error.
-Result:
+Result: pass (owner-marked 2026-12-10)
 
 ## Profiles
 
@@ -639,7 +639,7 @@ whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, 
 the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
 `Lockbox`, `Container`, `Reagent` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
 another item and named for its kind (on WoW Forever, whose pool is your own gear, all four are). Fail: a
-verdict or gain on one of the four, an Ask or Offer on one, a toast for one, or a Lua error. Result:
+verdict or gain on one of the four, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -647,7 +647,7 @@ verdict or gain on one of the four, an Ask or Offer on one, a toast for one, or 
 Reset all settings and accept the popup → test mode ends: the samples and the TEST strip go, the box unticks,
 and a window test mode opened closes. If the first-run skin picker comes back (the reset makes it due again)
 and turns test mode on as its preview, close the picker → test mode is off again. Fail: test mode or its
-samples still on after the reset, the box ticked, or a Lua error. Result:
+samples still on after the reset, the box ticked, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Compat
 
@@ -2935,7 +2935,7 @@ beside Keep history for until then); hover it → its tooltip. Click it → the 
 empties the History tab on this and your other characters, chat reads `History cleared.` and the line
 above the button reads `0 groups, 0 drops · …` with the page still open. With
 `/dw test` on, the line counts the sample groups and Yes empties only them: turn test mode off → the
-account's history is still there. Result:
+account's history is still there. Result: pass (owner-marked 2026-12-10)
 
 **HIST-7. The History tab's detail card (DW-Q4, feedback-15 spec §4).** Client: both. The headless
 `test_history_card` covers it. On the History tab each row has the Drops rows' chevron and is
@@ -3209,7 +3209,7 @@ reading `SIM: a simulated drop. Nothing is sent; /dw sim stop ends it.`; near th
 toast. With two or three toasts stacked, no toast covers the strip of the one beside it. No toast carries the
 amber TEST strip. `/dw sim stop` → the simulated toasts go. A live drop's toast afterwards carries no strip.
 Fail: a simulated toast with no strip or the amber one, a strip covered by the next toast, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-10)
 
 ## Upgrade glow
 
@@ -3667,7 +3667,7 @@ launcher's right-click menu shows Sim mode ticked; click it → the panel closes
 it unticked. Start `key` and close the panel (`/dw sim panel`) → the menu shows Sim mode ticked; click it → the sim
 stops and the panel stays closed. Fail: a box or menu entry unticked with the panel open, ticked with
 the panel closed and nothing running, an untick that leaves the panel open, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-10)
 
 **SIM-21. `/dw sim drop` and the item kinds in a burst (DW-CAT6, issue #13).** Client: both. `/dw sim` → the usage
 lists `/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]` among the host verbs.
@@ -3740,7 +3740,7 @@ Watcher no longer hooks the panel frame: with General › Master controls open, 
 `/dw sim panel` → it unticks at once (and so does the idle panel's close mark or Escape since LibKa0s v1.130.0,
 SIM-28); `/dw sim` then `/dw sim panel` → ticks, then unticks; tick the box → the panel
 opens; untick it → it closes. No Lua error with `/dw debug` on. Fail: the box lagging the panel until the page is
-reopened, or a Lua error. Result:
+reopened, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 **SIM-28. The step panel is pinned while a session runs: no close mark, no Escape (TS-2, docs/test-sim/2026-12-09/;
 amended by the LibKa0s v1.130.0 re-vendor, Sim minor 8 `close = "session"`).** Client: both. The headless
@@ -3752,7 +3752,7 @@ Close the Drop Watcher window → the step panel stays, still playing, and press
 `/dw sim panel` again → it opens. Settings › General › Master controls → untick Sim mode → the panel goes; tick
 it → it opens; with a run playing, untick it → the session stops and the panel goes. The launcher's right-click
 Sim mode entry closes and opens it the same way. Fail: a close mark or Escape closing the panel while a run plays,
-no close mark on the idle panel, a route above that leaves it up, or a Lua error. Result:
+no close mark on the idle panel, a route above that leaves it up, or a Lua error. Result: pass (owner-marked 2026-12-10)
 
 ## Compact
 
@@ -4212,7 +4212,7 @@ Looter cells, the title bar's buttons, the filter bar and the footer → every t
 in English sentences. A key showing where a sentence should be is impossible on enUS; the failure to
 look for is a Lua error at login or a blank tooltip row. Result:
 
-**SKIN-37. LibKa0s v1.85.0 loads, and the look changes it brings for free (FS-DW-RV).** Client: Retail. Fresh client start → no Lua error. `/dw sim` → the Steps panel's title band is 30 high with its title on the middle and no close mark while a session runs (the panel is pinned for the session since LibKa0s v1.130.0, SIM-28; idle it has its close mark), a tooltip title on that panel takes the skin's tooltip title color, and the test and simulation strips' icons take the skin's icon tint. Result:
+**SKIN-37. LibKa0s v1.85.0 loads, and the look changes it brings for free (FS-DW-RV).** Client: Retail. Fresh client start → no Lua error. `/dw sim` → the Steps panel's title band is 30 high with its title on the middle and no close mark while a session runs (the panel is pinned for the session since LibKa0s v1.130.0, SIM-28; idle it has its close mark), a tooltip title on that panel takes the skin's tooltip title color, and the test and simulation strips' icons take the skin's icon tint. Result: pass (owner-marked 2026-12-10)
 
 **SKIN-38. Ka0s Default keeps the HUD's pixels (FS-DW-FLIP).** Client: both. On a new profile on Ka0s Default, `/dw test` → item icons wear the flat black border, a main-spec upgrade glows #19FF19, an off-spec one #3FC7EB, and the tables' text has its soft black shadow. Fail: any of those moved. Result: Passed (owner, 2026-11-05, provisional: not yet run in the client; #15)
 
