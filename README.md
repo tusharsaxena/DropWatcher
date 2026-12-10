@@ -1,4 +1,4 @@
-# Drop Watcher
+# Drop Watcher (Retail and Forever)
 
 ![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)
 ![CurseForge Version](https://img.shields.io/curseforge/v/1748054)
@@ -6,9 +6,11 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2668%2F2668_passing-green)
 
-Supports Retail and WoW Forever. When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
+When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
 It watches what your party or raid receives and compares each item with your gear and with the looter's. Your own drops are listed with everyone else's, with the time left to trade each one and the people it would help. Out of the box it stays in its window, apart from a small popup when someone loots a big upgrade you could ask for. Sounds are opt-in, and nobody gets a whisper unless you click Ask or turn on auto-ask.
+
+Supports Retail and WoW Forever.
 
 ## Screenshots
 
@@ -72,7 +74,7 @@ When someone loots a big upgrade you could ask for, a toast pops up. It's on by 
 
 The look is yours to pick: Settings → General → Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` brings it back. In the picker, hovering or selecting a skin previews it on the addon and **Apply** keeps it; close it any other way and your old skin comes back. The eye turns test mode on or off, so there are sample drops in the window to look at, and if the window is hidden when the picker opens, test mode comes on by itself and goes off again when you close it. The same tab sets the font, the bar texture and where text gets an outline, and those lists show each option as it will look. The tables have their own font settings under Settings › Window › Layout.
 
-Test mode lets you look around without a group. `/dw test`, or the Test mode box under Settings › General › Master controls, fills the window with sample drops (a mount, a pet, a toy, a recipe, a cosmetic, a tier token, a lockbox, a bag, a reagent and an item of no kind among them), a sample roll in Rolling now and the Rolls panel, and four weeks of made-up history for History and Insights. An amber TEST strip marks it and nothing is whispered. `/dw test` again, combat or Reset all settings ends it. The simulator goes further: `/dw sim start key` plays a made-up group through a whole key, judged just like real loot (on WoW Forever, which has no keys, `/dw sim start dungeon`; `raid` and `world` work on both, `lfr` and `delve` on Retail). It sends nothing and leaves your history alone. A cyan SIM strip marks the window and any toast it raises, and its step panel stays on screen until you end it with `/dw sim stop`. While it runs, `/dw sim roll` adds a group-loot roll, `/dw sim raid` a 40-player roll on six items (to see the Rolls panel as a raid shows it), `/dw sim ml` an Epic waiting for a master looter, and `/dw sim drop mount` (or `token`, `pet`, `toy`, `recipe`, `cosmetic`, `equipment`) one item of that kind. Settings › General › Simulator sets how fast it plays.
+Test mode lets you look around without a group. `/dw test`, or the Test mode box under Settings › General › Master controls, fills the window with sample drops (a mount, a pet, a toy, a recipe, a cosmetic, a tier token, a lockbox, a bag, a reagent and an item of no kind among them), a sample roll in Rolling now and the Rolls panel, and four weeks of made-up history for History and Insights. An amber TEST strip marks it and nothing is whispered. `/dw test` again, combat or Reset all settings ends it. The simulator goes further: `/dw sim start key` plays a made-up group through a whole key, judged just like real loot (on WoW Forever, which has no keys, `/dw sim start dungeon`; `dungeon`, `raid` and `world` work on both clients, `lfr` and `delve` on Retail only). It sends nothing and leaves your history alone. A cyan SIM strip marks the window and any toast it raises, and its step panel stays on screen until you end it with `/dw sim stop`. While it runs, `/dw sim roll` adds a group-loot roll, `/dw sim raid` a 40-player roll on six items (to see the Rolls panel as a raid shows it), `/dw sim ml` an Epic waiting for a master looter, and `/dw sim drop mount` (or `token`, `pet`, `toy`, `recipe`, `cosmetic`, `equipment`) one item of that kind. Settings › General › Simulator sets how fast it plays.
 
 Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw help` (or `/dropwatcher help`) lists the commands.
 
@@ -129,8 +131,9 @@ The report is added after the debug trace in the same window, so one copy carrie
 
 ## Issues and feature requests
 
-Please raise them on GitHub:
-<https://github.com/tusharsaxena/DropWatcher/issues>
+Bugs, ideas and planned work all go in the GitHub issue tracker:
+[https://github.com/tusharsaxena/DropWatcher/issues](https://github.com/tusharsaxena/DropWatcher/issues).
+Please file reports there rather than in comments, so nothing gets lost.
 
 ## Version History
 
@@ -142,4 +145,4 @@ Please raise them on GitHub:
 
 ## Credits
 
-The window's icons, and the skin picker's preview and settings buttons, are drawn from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the waiting hourglass from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT). The ring drawn in place of an item icon that isn't known yet is `help` by Sbed from [Game-icons.net](https://game-icons.net) (CC BY 3.0, changed from the original: rasterized and recolored white). Only the icons the addon draws are shipped, with their license text and credits beside them.
+The window's icons, and the skin picker's preview and settings buttons, are drawn from [Open Iconic](https://github.com/iconic/open-iconic) by Waybury (MIT), and the waiting hourglass from [Phosphor](https://phosphoricons.com) by Phosphor Icons (MIT). The ring drawn in place of an item icon that isn't known yet is `help` by Sbed from [Game-icons.net](https://game-icons.net) (CC BY 3.0, changed from the original: rasterized, its background removed and recolored white). Only the icons the addon draws are shipped, with their license text and credits beside them.

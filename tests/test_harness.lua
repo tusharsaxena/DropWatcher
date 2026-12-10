@@ -91,14 +91,16 @@ test("toc: the Forever number arms the kit's missing-globals scan for both clien
     assertEqual(table.concat(CG.clientsFromToc(read("DropWatcher.toc")), ","), "live,forever")
 end)
 
-test("readme: the dual-client WoW badge and the supported-clients sentence open the page", function()
+test("readme: the H1, the dual-client WoW badge and the closing clients sentence name both clients", function()
     local readme = read("README.md"):gsub("\r", "")
-    -- documentation-§1 (v2.103.0): both clients and both numbers on the badge, then one plain sentence
-    -- at the start of the description. red under: the Midnight-only badge or the port-pending sentence
+    -- documentation-§1 (v2.130.0): the H1's clients suffix, both clients and both numbers on the badge,
+    -- then one plain sentence closing the description. red under: the Midnight-only badge, a
+    -- single-client H1, the sentence left opening the description, or the port-pending sentence
+    assertTrue(readme:find("^# Drop Watcher %(Retail and Forever%)\n") ~= nil, "the H1 names both clients")
     assertTrue(readme:find("![WoW](https://img.shields.io/badge/WoW-Midnight_12.1.5_and_Forever_1.60.1-purple)",
         1, true) ~= nil, "the dual-client badge")
-    local body = readme:match("\n\n([^!#\n][^\n]*)")
-    assertTrue(body ~= nil and body:find("^Supports Retail and WoW Forever%. ") ~= nil, tostring(body))
+    local desc = readme:match("%-green%)\n(.-)\n## ")
+    assertTrue(desc ~= nil and desc:find("\n\nSupports Retail and WoW Forever%.\n$") ~= nil, tostring(desc))
     assertTrue(readme:find("WoW Forever support is planned", 1, true) == nil, "no port-pending sentence left")
 end)
 

@@ -15,7 +15,7 @@ Total.
 - harness: every adopted LibKa0s module is the live library, not its stub
 - toc: the fixed field order, the Retail and Forever Interface line and the X-Standard field
 - toc: the Forever number arms the kit's missing-globals scan for both clients
-- readme: the dual-client WoW badge and the supported-clients sentence open the page
+- readme: the H1, the dual-client WoW badge and the closing clients sentence name both clients
 - toc: the icon is the 128x128 logo, and the file exists
 - toc: OptionalDeps names Pawn and CanIMogIt, and no hard Dependencies
 - toc: no Conventional comment states the order of handlers on a shared event (toc-file-§5)
