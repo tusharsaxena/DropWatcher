@@ -446,5 +446,67 @@
   "capture": {
     "commit": "34631309d250a41873a3ac02b08f67aae3d8114b",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1748054,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2380936,
+          "file": "showcase.gif",
+          "title": "Drop Watcher: Know which drops you can ask for",
+          "url": "https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif"
+        },
+        {
+          "id": 2380937,
+          "file": "01-hero.jpg",
+          "title": "Is that drop an upgrade?",
+          "url": "https://media.forgecdn.net/attachments/2380/937/dropwatcher-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2380938,
+          "file": "02-drops.jpg",
+          "title": "Every drop, judged for you",
+          "url": "https://media.forgecdn.net/attachments/2380/938/dropwatcher-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2380939,
+          "file": "03-rolls.jpg",
+          "title": "Everyone's roll in one place",
+          "url": "https://media.forgecdn.net/attachments/2380/939/dropwatcher-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2380940,
+          "file": "04-popup.jpg",
+          "title": "Your verdict on every roll",
+          "url": "https://media.forgecdn.net/attachments/2380/940/dropwatcher-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2380941,
+          "file": "05-toast.jpg",
+          "title": "See it as it drops",
+          "url": "https://media.forgecdn.net/attachments/2380/941/dropwatcher-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2380942,
+          "file": "06-compact.jpg",
+          "title": "Small enough for a run",
+          "url": "https://media.forgecdn.net/attachments/2380/942/dropwatcher-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2380943,
+          "file": "07-insights.jpg",
+          "title": "What your history says",
+          "url": "https://media.forgecdn.net/attachments/2380/943/dropwatcher-showcase-07-jpg.jpg"
+        },
+        {
+          "id": 2380944,
+          "file": "08-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2380/944/dropwatcher-showcase-08-jpg.jpg"
+        }
+      ]
+    }
   }
 }
