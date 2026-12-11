@@ -8,6 +8,8 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2669%2F2669_passing-green)
 
+![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/789/dropwatcher-showcase-gif.gif)
+
 When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
 It watches what your party or raid receives and compares each item with your gear and with the looter's. Your own drops are listed with everyone else's, with the time left to trade each one and the people it would help. Out of the box it stays in its window, apart from a small popup when someone loots a big upgrade you could ask for. Sounds are opt-in, and nobody gets a whisper unless you click Ask or turn on auto-ask.
@@ -16,37 +18,33 @@ Supports Retail and WoW Forever.
 
 ## Screenshots
 
-**_Drops (compact view)_**
+**_Is that drop an upgrade?_**
 
-![Drops (compact view)](https://media.forgecdn.net/attachments/2103/61/dropwatcher-screenshot-01-png.png)
+![Is that drop an upgrade?](https://media.forgecdn.net/attachments/2380/790/dropwatcher-showcase-01-jpg.jpg)
 
-**_Drop details (compact view)_**
+**_Every drop, judged for you_**
 
-![Drop details (compact view)](https://media.forgecdn.net/attachments/2103/62/dropwatcher-screenshot-02-png.png)
+![Every drop, judged for you](https://media.forgecdn.net/attachments/2380/791/dropwatcher-showcase-02-jpg.jpg)
 
-**_History (compact view)_**
+**_See it as it drops_**
 
-![History (compact view)](https://media.forgecdn.net/attachments/2103/63/dropwatcher-screenshot-03-png.png)
+![See it as it drops](https://media.forgecdn.net/attachments/2380/792/dropwatcher-showcase-03-jpg.jpg)
 
-**_Drops (full view)_**
+**_Everyone's roll in one place_**
 
-![Drops (full view)](https://media.forgecdn.net/attachments/2103/64/dropwatcher-screenshot-04-png.png)
+![Everyone's roll in one place](https://media.forgecdn.net/attachments/2380/793/dropwatcher-showcase-04-jpg.jpg)
 
-**_Drop details (full view)_**
+**_Small enough for a run_**
 
-![Drop details (full view)](https://media.forgecdn.net/attachments/2103/65/dropwatcher-screenshot-05-png.png)
+![Small enough for a run](https://media.forgecdn.net/attachments/2380/794/dropwatcher-showcase-05-jpg.jpg)
 
-**_History (full view)_**
+**_What your history says_**
 
-![History (full view)](https://media.forgecdn.net/attachments/2103/70/dropwatcher-screenshot-06-png.png)
+![What your history says](https://media.forgecdn.net/attachments/2380/795/dropwatcher-showcase-06-jpg.jpg)
 
-**_Offer window_**
+**_Nine skins, one click_**
 
-![Offer window](https://media.forgecdn.net/attachments/2103/67/dropwatcher-screenshot-07-png.png)
-
-**_Toast_**
-
-![Toast](https://media.forgecdn.net/attachments/2103/68/dropwatcher-screenshot-08-png.png)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2380/796/dropwatcher-showcase-07-jpg.jpg)
 
 ## Usage
 
