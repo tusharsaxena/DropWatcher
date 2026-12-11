@@ -391,5 +391,61 @@
   "capture": {
     "commit": "4bf1a114430a92e282fb1acecd16dcc8c7e5e246",
     "date": "2026-12-12"
+  },
+  "published": {
+    "curseforge": {
+      "projectId": 1748054,
+      "date": "2026-12-12",
+      "images": [
+        {
+          "id": 2380789,
+          "file": "showcase.gif",
+          "title": "Drop Watcher: Know which drops you can ask for",
+          "url": "https://media.forgecdn.net/attachments/2380/789/dropwatcher-showcase-gif.gif"
+        },
+        {
+          "id": 2380790,
+          "file": "01-hero.jpg",
+          "title": "Is that drop an upgrade?",
+          "url": "https://media.forgecdn.net/attachments/2380/790/dropwatcher-showcase-01-jpg.jpg"
+        },
+        {
+          "id": 2380791,
+          "file": "02-drops.jpg",
+          "title": "Every drop, judged for you",
+          "url": "https://media.forgecdn.net/attachments/2380/791/dropwatcher-showcase-02-jpg.jpg"
+        },
+        {
+          "id": 2380792,
+          "file": "03-toast.jpg",
+          "title": "See it as it drops",
+          "url": "https://media.forgecdn.net/attachments/2380/792/dropwatcher-showcase-03-jpg.jpg"
+        },
+        {
+          "id": 2380793,
+          "file": "04-rolls.jpg",
+          "title": "Everyone's roll in one place",
+          "url": "https://media.forgecdn.net/attachments/2380/793/dropwatcher-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2380794,
+          "file": "05-compact.jpg",
+          "title": "Small enough for a run",
+          "url": "https://media.forgecdn.net/attachments/2380/794/dropwatcher-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2380795,
+          "file": "06-insights.jpg",
+          "title": "What your history says",
+          "url": "https://media.forgecdn.net/attachments/2380/795/dropwatcher-showcase-06-jpg.jpg"
+        },
+        {
+          "id": 2380796,
+          "file": "07-skins.jpg",
+          "title": "Nine skins, one click",
+          "url": "https://media.forgecdn.net/attachments/2380/796/dropwatcher-showcase-07-jpg.jpg"
+        }
+      ]
+    }
   }
 }
