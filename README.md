@@ -8,7 +8,7 @@
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
 ![Tests](https://img.shields.io/badge/Tests-2669%2F2669_passing-green)
 
-![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/789/dropwatcher-showcase-gif.gif)
+![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif)
 
 When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
@@ -20,31 +20,35 @@ Supports Retail and WoW Forever.
 
 **_Is that drop an upgrade?_**
 
-![Is that drop an upgrade?](https://media.forgecdn.net/attachments/2380/790/dropwatcher-showcase-01-jpg.jpg)
+![Is that drop an upgrade?](https://media.forgecdn.net/attachments/2380/937/dropwatcher-showcase-01-jpg.jpg)
 
 **_Every drop, judged for you_**
 
-![Every drop, judged for you](https://media.forgecdn.net/attachments/2380/791/dropwatcher-showcase-02-jpg.jpg)
-
-**_See it as it drops_**
-
-![See it as it drops](https://media.forgecdn.net/attachments/2380/792/dropwatcher-showcase-03-jpg.jpg)
+![Every drop, judged for you](https://media.forgecdn.net/attachments/2380/938/dropwatcher-showcase-02-jpg.jpg)
 
 **_Everyone's roll in one place_**
 
-![Everyone's roll in one place](https://media.forgecdn.net/attachments/2380/793/dropwatcher-showcase-04-jpg.jpg)
+![Everyone's roll in one place](https://media.forgecdn.net/attachments/2380/939/dropwatcher-showcase-03-jpg.jpg)
+
+**_Your verdict on every roll_**
+
+![Your verdict on every roll](https://media.forgecdn.net/attachments/2380/940/dropwatcher-showcase-04-jpg.jpg)
+
+**_See it as it drops_**
+
+![See it as it drops](https://media.forgecdn.net/attachments/2380/941/dropwatcher-showcase-05-jpg.jpg)
 
 **_Small enough for a run_**
 
-![Small enough for a run](https://media.forgecdn.net/attachments/2380/794/dropwatcher-showcase-05-jpg.jpg)
+![Small enough for a run](https://media.forgecdn.net/attachments/2380/942/dropwatcher-showcase-06-jpg.jpg)
 
 **_What your history says_**
 
-![What your history says](https://media.forgecdn.net/attachments/2380/795/dropwatcher-showcase-06-jpg.jpg)
+![What your history says](https://media.forgecdn.net/attachments/2380/943/dropwatcher-showcase-07-jpg.jpg)
 
 **_Nine skins, one click_**
 
-![Nine skins, one click](https://media.forgecdn.net/attachments/2380/796/dropwatcher-showcase-07-jpg.jpg)
+![Nine skins, one click](https://media.forgecdn.net/attachments/2380/944/dropwatcher-showcase-08-jpg.jpg)
 
 ## Usage
 

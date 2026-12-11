@@ -56,6 +56,18 @@
         "As 01, then /dw toast test (or wait for a test drop to raise its toast)"
       ],
       "shows": "The upgrade toast at the top of the screen: Big upgrade for you, the item, who looted it, the You and Them verdicts and the Ask button"
+    },
+    {
+      "id": "06-popup",
+      "file": "06-popup.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first, as 01",
+        "/dw test (the sample roll raises a 'Roll popup (test)' stand-in with the Drop Watcher card beside it)",
+        "/dw hide, so only the stand-in, its card and their TEST strips are on screen",
+        "Hover nothing: the card's roll tooltip must not be open"
+      ],
+      "shows": "The test roll popup stand-in with the Drop Watcher card on its right: the verdict line with its gain and the Need, Greed, Disenchant, Pass and waiting counts"
     }
   ],
   "slides": [
@@ -63,29 +75,23 @@
       "id": "01-hero",
       "layout": "title",
       "shot": "01-drops",
-      "crop": [
-        1072,
-        360,
-        1296,
-        720
-      ],
       "kicker": "GROUP LOOT",
       "headline": [
         "Is that drop",
         "an upgrade?"
       ],
-      "body": "Drop Watcher checks each piece your group loots against your gear\nand the looter's, and tells you whether they could trade it."
-    },
-    {
-      "id": "02-drops",
-      "layout": "callouts",
-      "shot": "01-drops",
+      "body": "Drop Watcher checks each piece your group loots against your gear\nand the looter's, and tells you whether they could trade it.",
       "crop": [
         1072,
         360,
         1296,
         720
-      ],
+      ]
+    },
+    {
+      "id": "02-drops",
+      "layout": "callouts",
+      "shot": "01-drops",
       "kicker": "DROPS",
       "headline": [
         "Every drop,",
@@ -97,23 +103,23 @@
           "title": "Rolling now",
           "text": "Open rolls and who has picked what",
           "target": [
-            0.046,
-            0.233
+            0.102,
+            0.232
           ]
         },
         {
           "title": "Me and Them",
           "text": "Up, about the same or down, by item level",
           "target": [
-            0.483,
-            0.265
+            0.502,
+            0.264
           ]
         },
         {
           "title": "Ask",
           "text": "One click sends one polite whisper",
           "target": [
-            0.929,
+            0.971,
             0.451
           ]
         },
@@ -121,65 +127,22 @@
           "title": "Trade",
           "text": "Yes, No or ?, with a short reason",
           "target": [
-            0.788,
+            0.824,
             0.54
           ]
         }
-      ]
-    },
-    {
-      "id": "03-toast",
-      "layout": "callouts",
-      "shot": "05-toast",
+      ],
       "crop": [
-        1439,
-        192,
-        562,
-        108
-      ],
-      "kicker": "TOASTS",
-      "headline": [
-        "See it",
-        "as it drops"
-      ],
-      "body": "When a drop is an upgrade for you, a toast says so at once,\nwith who looted it and whether they could trade it.",
-      "callouts": [
-        {
-          "title": "Big upgrade for you",
-          "text": "Your item level gain, and the looter's",
-          "target": [
-            0.779,
-            0.585
-          ]
-        },
-        {
-          "title": "Likely tradeable",
-          "text": "Whether the looter can pass it on",
-          "target": [
-            0.294,
-            0.806
-          ]
-        },
-        {
-          "title": "Ask",
-          "text": "One polite whisper from the toast",
-          "target": [
-            0.855,
-            0.148
-          ]
-        }
+        1072,
+        360,
+        1296,
+        720
       ]
     },
     {
-      "id": "04-rolls",
+      "id": "03-rolls",
       "layout": "callouts",
       "shot": "02-rolls",
-      "crop": [
-        2368,
-        360,
-        348,
-        239
-      ],
       "kicker": "ROLLS",
       "headline": [
         "Everyone's roll",
@@ -191,38 +154,124 @@
           "title": "One item, folded",
           "text": "Click its header to fold it",
           "target": [
-            0.077,
-            0.313
+            0.417,
+            0.352
           ]
         },
         {
           "title": "Every roll",
           "text": "Need first, each with its number",
           "target": [
-            0.274,
-            0.431
+            0.974,
+            0.435
           ]
         },
         {
           "title": "Still to roll",
           "text": "Who has not rolled yet",
           "target": [
-            0.165,
-            0.912
+            0.948,
+            0.908
+          ]
+        }
+      ],
+      "crop": [
+        2368,
+        360,
+        348,
+        239
+      ]
+    },
+    {
+      "id": "04-popup",
+      "layout": "callouts",
+      "shot": "06-popup",
+      "crop": [
+        2579,
+        729,
+        520,
+        97
+      ],
+      "kicker": "ROLL POPUP",
+      "headline": [
+        "Your verdict",
+        "on every roll"
+      ],
+      "body": "A small card beside the game's roll popup says what the item means for you\nand counts who has picked Need, Greed or Pass. Hover it for every roll.",
+      "callouts": [
+        {
+          "title": "Your verdict",
+          "text": "Upgrade or not, and by how much",
+          "target": [
+            0.848,
+            0.387
+          ]
+        },
+        {
+          "title": "Roll counts",
+          "text": "Need, Greed, Pass and still to roll",
+          "target": [
+            0.902,
+            0.541
+          ]
+        },
+        {
+          "title": "Beside the game's popup",
+          "text": "On whichever side has room",
+          "target": [
+            0.933,
+            0.129
           ]
         }
       ]
     },
     {
-      "id": "05-compact",
+      "id": "05-toast",
+      "layout": "callouts",
+      "shot": "05-toast",
+      "kicker": "TOASTS",
+      "headline": [
+        "See it",
+        "as it drops"
+      ],
+      "body": "When a drop is an upgrade for you, a toast says so at once,\nwith who looted it and whether they could trade it.",
+      "callouts": [
+        {
+          "title": "Big upgrade for you",
+          "text": "Your item level gain, and the looter's",
+          "target": [
+            0.984,
+            0.593
+          ]
+        },
+        {
+          "title": "Likely tradeable",
+          "text": "Whether the looter can pass it on",
+          "target": [
+            0.979,
+            0.806
+          ]
+        },
+        {
+          "title": "Ask",
+          "text": "One polite whisper from the toast",
+          "target": [
+            0.854,
+            0.333
+          ]
+        }
+      ],
+      "crop": [
+        1439,
+        192,
+        562,
+        108
+      ]
+    },
+    {
+      "id": "06-compact",
       "layout": "callouts",
       "shot": "03-compact",
-      "crop": [
-        0,
-        443,
-        480,
-        775
-      ],
       "kicker": "COMPACT VIEW",
       "headline": [
         "Small enough",
@@ -234,38 +283,38 @@
           "title": "Layout toggle",
           "text": "Switch between compact and full",
           "target": [
-            0.778,
-            0.023
+            0.781,
+            0.04
           ]
         },
         {
           "title": "Drop cards",
           "text": "One per item, newest on top",
           "target": [
-            0.156,
-            0.387
+            0.455,
+            0.351
           ]
         },
         {
           "title": "Trade, You, Them",
           "text": "The verdicts on every card",
           "target": [
-            0.364,
-            0.805
+            0.535,
+            0.825
           ]
         }
+      ],
+      "crop": [
+        0,
+        443,
+        480,
+        775
       ]
     },
     {
-      "id": "06-insights",
+      "id": "07-insights",
       "layout": "callouts",
       "shot": "04-insights",
-      "crop": [
-        1072,
-        360,
-        1296,
-        720
-      ],
       "kicker": "INSIGHTS",
       "headline": [
         "What your",
@@ -277,38 +326,44 @@
           "title": "Filters",
           "text": "Character, instance, difficulty and more",
           "target": [
-            0.501,
-            0.158
+            0.502,
+            0.183
           ]
         },
         {
           "title": "Count cards",
           "text": "Drops, upgrades, asks and trades",
           "target": [
-            0.131,
-            0.242
+            0.15,
+            0.228
           ]
         },
         {
           "title": "Ask success",
           "text": "How often an ask worked",
           "target": [
-            0.127,
-            0.339
+            0.159,
+            0.324
           ]
         },
         {
           "title": "Charts",
           "text": "Drop outcomes and your verdicts",
           "target": [
-            0.493,
+            0.884,
             0.507
           ]
         }
+      ],
+      "crop": [
+        1072,
+        360,
+        1296,
+        720
       ]
     },
     {
-      "id": "07-skins",
+      "id": "08-skins",
       "layout": "skins",
       "kicker": "SKINS",
       "headline": [
@@ -389,7 +444,7 @@
     }
   },
   "capture": {
-    "commit": "4bf1a114430a92e282fb1acecd16dcc8c7e5e246",
+    "commit": "34631309d250a41873a3ac02b08f67aae3d8114b",
     "date": "2026-12-12"
   },
   "published": {
@@ -398,52 +453,58 @@
       "date": "2026-12-12",
       "images": [
         {
-          "id": 2380789,
+          "id": 2380936,
           "file": "showcase.gif",
           "title": "Drop Watcher: Know which drops you can ask for",
-          "url": "https://media.forgecdn.net/attachments/2380/789/dropwatcher-showcase-gif.gif"
+          "url": "https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif"
         },
         {
-          "id": 2380790,
+          "id": 2380937,
           "file": "01-hero.jpg",
           "title": "Is that drop an upgrade?",
-          "url": "https://media.forgecdn.net/attachments/2380/790/dropwatcher-showcase-01-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/937/dropwatcher-showcase-01-jpg.jpg"
         },
         {
-          "id": 2380791,
+          "id": 2380938,
           "file": "02-drops.jpg",
           "title": "Every drop, judged for you",
-          "url": "https://media.forgecdn.net/attachments/2380/791/dropwatcher-showcase-02-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/938/dropwatcher-showcase-02-jpg.jpg"
         },
         {
-          "id": 2380792,
-          "file": "03-toast.jpg",
-          "title": "See it as it drops",
-          "url": "https://media.forgecdn.net/attachments/2380/792/dropwatcher-showcase-03-jpg.jpg"
-        },
-        {
-          "id": 2380793,
-          "file": "04-rolls.jpg",
+          "id": 2380939,
+          "file": "03-rolls.jpg",
           "title": "Everyone's roll in one place",
-          "url": "https://media.forgecdn.net/attachments/2380/793/dropwatcher-showcase-04-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/939/dropwatcher-showcase-03-jpg.jpg"
         },
         {
-          "id": 2380794,
-          "file": "05-compact.jpg",
+          "id": 2380940,
+          "file": "04-popup.jpg",
+          "title": "Your verdict on every roll",
+          "url": "https://media.forgecdn.net/attachments/2380/940/dropwatcher-showcase-04-jpg.jpg"
+        },
+        {
+          "id": 2380941,
+          "file": "05-toast.jpg",
+          "title": "See it as it drops",
+          "url": "https://media.forgecdn.net/attachments/2380/941/dropwatcher-showcase-05-jpg.jpg"
+        },
+        {
+          "id": 2380942,
+          "file": "06-compact.jpg",
           "title": "Small enough for a run",
-          "url": "https://media.forgecdn.net/attachments/2380/794/dropwatcher-showcase-05-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/942/dropwatcher-showcase-06-jpg.jpg"
         },
         {
-          "id": 2380795,
-          "file": "06-insights.jpg",
+          "id": 2380943,
+          "file": "07-insights.jpg",
           "title": "What your history says",
-          "url": "https://media.forgecdn.net/attachments/2380/795/dropwatcher-showcase-06-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/943/dropwatcher-showcase-07-jpg.jpg"
         },
         {
-          "id": 2380796,
-          "file": "07-skins.jpg",
+          "id": 2380944,
+          "file": "08-skins.jpg",
           "title": "Nine skins, one click",
-          "url": "https://media.forgecdn.net/attachments/2380/796/dropwatcher-showcase-07-jpg.jpg"
+          "url": "https://media.forgecdn.net/attachments/2380/944/dropwatcher-showcase-08-jpg.jpg"
         }
       ]
     }
