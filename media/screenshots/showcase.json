@@ -97,23 +97,23 @@
           "title": "Rolling now",
           "text": "Open rolls and who has picked what",
           "target": [
-            0.046,
-            0.233
+            0.102,
+            0.232
           ]
         },
         {
           "title": "Me and Them",
           "text": "Up, about the same or down, by item level",
           "target": [
-            0.483,
-            0.265
+            0.502,
+            0.264
           ]
         },
         {
           "title": "Ask",
           "text": "One click sends one polite whisper",
           "target": [
-            0.929,
+            0.971,
             0.451
           ]
         },
@@ -121,7 +121,7 @@
           "title": "Trade",
           "text": "Yes, No or ?, with a short reason",
           "target": [
-            0.788,
+            0.824,
             0.54
           ]
         }
@@ -148,15 +148,15 @@
           "title": "Big upgrade for you",
           "text": "Your item level gain, and the looter's",
           "target": [
-            0.779,
-            0.585
+            0.984,
+            0.593
           ]
         },
         {
           "title": "Likely tradeable",
           "text": "Whether the looter can pass it on",
           "target": [
-            0.294,
+            0.979,
             0.806
           ]
         },
@@ -164,8 +164,8 @@
           "title": "Ask",
           "text": "One polite whisper from the toast",
           "target": [
-            0.855,
-            0.148
+            0.854,
+            0.333
           ]
         }
       ]
@@ -191,24 +191,24 @@
           "title": "One item, folded",
           "text": "Click its header to fold it",
           "target": [
-            0.077,
-            0.313
+            0.417,
+            0.352
           ]
         },
         {
           "title": "Every roll",
           "text": "Need first, each with its number",
           "target": [
-            0.274,
-            0.431
+            0.974,
+            0.435
           ]
         },
         {
           "title": "Still to roll",
           "text": "Who has not rolled yet",
           "target": [
-            0.165,
-            0.912
+            0.948,
+            0.908
           ]
         }
       ]
@@ -234,24 +234,24 @@
           "title": "Layout toggle",
           "text": "Switch between compact and full",
           "target": [
-            0.778,
-            0.023
+            0.781,
+            0.04
           ]
         },
         {
           "title": "Drop cards",
           "text": "One per item, newest on top",
           "target": [
-            0.156,
-            0.387
+            0.455,
+            0.351
           ]
         },
         {
           "title": "Trade, You, Them",
           "text": "The verdicts on every card",
           "target": [
-            0.364,
-            0.805
+            0.535,
+            0.825
           ]
         }
       ]
@@ -277,31 +277,31 @@
           "title": "Filters",
           "text": "Character, instance, difficulty and more",
           "target": [
-            0.501,
-            0.158
+            0.502,
+            0.183
           ]
         },
         {
           "title": "Count cards",
           "text": "Drops, upgrades, asks and trades",
           "target": [
-            0.131,
-            0.242
+            0.15,
+            0.228
           ]
         },
         {
           "title": "Ask success",
           "text": "How often an ask worked",
           "target": [
-            0.127,
-            0.339
+            0.159,
+            0.324
           ]
         },
         {
           "title": "Charts",
           "text": "Drop outcomes and your verdicts",
           "target": [
-            0.493,
+            0.884,
             0.507
           ]
         }
