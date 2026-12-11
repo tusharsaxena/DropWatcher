@@ -1,0 +1,395 @@
+{
+  "schemaVersion": 1,
+  "addon": {
+    "name": "Drop Watcher",
+    "tagline": "Know which drops you can ask for",
+    "accent": "#3a8dde"
+  },
+  "shots": [
+    {
+      "id": "01-drops",
+      "file": "01-drops.png",
+      "skin": "ka0s",
+      "setup": [
+        "Hide names first: /console UnitNameOwn 0, UnitNameFriendlyPlayerName 0, UnitNameEnemyPlayerName 0",
+        "Out of combat and not in a group",
+        "/dw test",
+        "/dw show",
+        "/dw full",
+        "Drops tab, close the Rolls panel with its close button"
+      ],
+      "shows": "The full window on the Drops tab with its amber TEST strip: Rolling now, the boss groups, Me, Them and Trade columns, an Ask button and a glowing upgrade"
+    },
+    {
+      "id": "02-rolls",
+      "file": "02-rolls.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, then /dw rolls"
+      ],
+      "shows": "The window with the Rolls panel flush beside it, every roll listed with its number, Need first"
+    },
+    {
+      "id": "03-compact",
+      "file": "03-compact.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, then /dw compact"
+      ],
+      "shows": "The compact view: the narrow column of drop cards with Trade, You and Them on each"
+    },
+    {
+      "id": "04-insights",
+      "file": "04-insights.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, then /dw full and /dw insights",
+        "Leave the Character dropdown closed"
+      ],
+      "shows": "The Insights tab: the count cards along the top and the charts under them"
+    },
+    {
+      "id": "05-toast",
+      "file": "05-toast.png",
+      "skin": "ka0s",
+      "setup": [
+        "As 01, then /dw toast test (or wait for a test drop to raise its toast)"
+      ],
+      "shows": "The upgrade toast at the top of the screen: Big upgrade for you, the item, who looted it, the You and Them verdicts and the Ask button"
+    }
+  ],
+  "slides": [
+    {
+      "id": "01-hero",
+      "layout": "title",
+      "shot": "01-drops",
+      "crop": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "kicker": "GROUP LOOT",
+      "headline": [
+        "Is that drop",
+        "an upgrade?"
+      ],
+      "body": "Drop Watcher checks each piece your group loots against your gear\nand the looter's, and tells you whether they could trade it."
+    },
+    {
+      "id": "02-drops",
+      "layout": "callouts",
+      "shot": "01-drops",
+      "crop": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "kicker": "DROPS",
+      "headline": [
+        "Every drop,",
+        "judged for you"
+      ],
+      "body": "Each drop is listed under its boss with what it means for you,\nfor the looter, and whether it can change hands.",
+      "callouts": [
+        {
+          "title": "Rolling now",
+          "text": "Open rolls and who has picked what",
+          "target": [
+            0.046,
+            0.233
+          ]
+        },
+        {
+          "title": "Me and Them",
+          "text": "Up, about the same or down, by item level",
+          "target": [
+            0.483,
+            0.265
+          ]
+        },
+        {
+          "title": "Ask",
+          "text": "One click sends one polite whisper",
+          "target": [
+            0.929,
+            0.451
+          ]
+        },
+        {
+          "title": "Trade",
+          "text": "Yes, No or ?, with a short reason",
+          "target": [
+            0.788,
+            0.54
+          ]
+        }
+      ]
+    },
+    {
+      "id": "03-toast",
+      "layout": "callouts",
+      "shot": "05-toast",
+      "crop": [
+        1439,
+        192,
+        562,
+        108
+      ],
+      "kicker": "TOASTS",
+      "headline": [
+        "See it",
+        "as it drops"
+      ],
+      "body": "When a drop is an upgrade for you, a toast says so at once,\nwith who looted it and whether they could trade it.",
+      "callouts": [
+        {
+          "title": "Big upgrade for you",
+          "text": "Your item level gain, and the looter's",
+          "target": [
+            0.779,
+            0.585
+          ]
+        },
+        {
+          "title": "Likely tradeable",
+          "text": "Whether the looter can pass it on",
+          "target": [
+            0.294,
+            0.806
+          ]
+        },
+        {
+          "title": "Ask",
+          "text": "One polite whisper from the toast",
+          "target": [
+            0.855,
+            0.148
+          ]
+        }
+      ]
+    },
+    {
+      "id": "04-rolls",
+      "layout": "callouts",
+      "shot": "02-rolls",
+      "crop": [
+        2368,
+        360,
+        348,
+        239
+      ],
+      "kicker": "ROLLS",
+      "headline": [
+        "Everyone's roll",
+        "in one place"
+      ],
+      "body": "The Rolls panel docks beside the window and lists every watched item\nbeing rolled, with everyone's roll on it.",
+      "callouts": [
+        {
+          "title": "One item, folded",
+          "text": "Click its header to fold it",
+          "target": [
+            0.077,
+            0.313
+          ]
+        },
+        {
+          "title": "Every roll",
+          "text": "Need first, each with its number",
+          "target": [
+            0.274,
+            0.431
+          ]
+        },
+        {
+          "title": "Still to roll",
+          "text": "Who has not rolled yet",
+          "target": [
+            0.165,
+            0.912
+          ]
+        }
+      ]
+    },
+    {
+      "id": "05-compact",
+      "layout": "callouts",
+      "shot": "03-compact",
+      "crop": [
+        0,
+        443,
+        480,
+        775
+      ],
+      "kicker": "COMPACT VIEW",
+      "headline": [
+        "Small enough",
+        "for a run"
+      ],
+      "body": "During a key or raid the window shrinks to a column of cards,\nthen goes back to the full table afterwards.",
+      "callouts": [
+        {
+          "title": "Layout toggle",
+          "text": "Switch between compact and full",
+          "target": [
+            0.778,
+            0.023
+          ]
+        },
+        {
+          "title": "Drop cards",
+          "text": "One per item, newest on top",
+          "target": [
+            0.156,
+            0.387
+          ]
+        },
+        {
+          "title": "Trade, You, Them",
+          "text": "The verdicts on every card",
+          "target": [
+            0.364,
+            0.805
+          ]
+        }
+      ]
+    },
+    {
+      "id": "06-insights",
+      "layout": "callouts",
+      "shot": "04-insights",
+      "crop": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "kicker": "INSIGHTS",
+      "headline": [
+        "What your",
+        "history says"
+      ],
+      "body": "Cards and charts from your saved drops: upgrades, asks,\nwhat happened to each drop and how it rated for you.",
+      "callouts": [
+        {
+          "title": "Filters",
+          "text": "Character, instance, difficulty and more",
+          "target": [
+            0.501,
+            0.158
+          ]
+        },
+        {
+          "title": "Count cards",
+          "text": "Drops, upgrades, asks and trades",
+          "target": [
+            0.131,
+            0.242
+          ]
+        },
+        {
+          "title": "Ask success",
+          "text": "How often an ask worked",
+          "target": [
+            0.127,
+            0.339
+          ]
+        },
+        {
+          "title": "Charts",
+          "text": "Drop outcomes and your verdicts",
+          "target": [
+            0.493,
+            0.507
+          ]
+        }
+      ]
+    },
+    {
+      "id": "07-skins",
+      "layout": "skins",
+      "kicker": "SKINS",
+      "headline": [
+        "Nine skins,",
+        "one click"
+      ],
+      "body": "The window, the Rolls panel, the toast and the debug console follow your skin.\nPreview each one live with /dw skin before you apply it."
+    }
+  ],
+  "skins": {
+    "surface": "the full drop window on the Drops tab in test mode (/dw test, /dw show, /dw full); pick each skin in /dw skin, Apply, then capture",
+    "shots": {
+      "ka0s": "skin-ka0s.png",
+      "obsidian": "skin-obsidian.png",
+      "azeroth": "skin-azeroth.png",
+      "glass": "skin-glass.png",
+      "contrast": "skin-contrast.png",
+      "ember": "skin-ember.png",
+      "wow": "skin-wow.png",
+      "midnight": "skin-midnight.png",
+      "forever": "skin-forever.png"
+    },
+    "crop": {
+      "ka0s": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "obsidian": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "azeroth": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "glass": [
+        1073,
+        361,
+        1294,
+        718
+      ],
+      "contrast": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "ember": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "wow": [
+        1068,
+        357,
+        1305,
+        727
+      ],
+      "midnight": [
+        1072,
+        360,
+        1296,
+        720
+      ],
+      "forever": [
+        1072,
+        360,
+        1296,
+        720
+      ]
+    }
+  },
+  "capture": {
+    "commit": "4bf1a114430a92e282fb1acecd16dcc8c7e5e246",
+    "date": "2026-12-12"
+  }
+}
