@@ -34,7 +34,7 @@ provenance line names, so a run before the tag is cut reads two fewer passes tha
 
 ## The harness
 
-`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 68, never edited).
+`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 74, never edited).
 `tests/loader.lua` builds a fresh, isolated addon per case from the TOC's own file list and the
 library files `libs/LibKa0s/LibKa0s.xml` names; `tests/wow_mock.lua` extends the kit's base mock with
 what this addon reads (combat state, the client's addon list, the chat sink, the launcher's two
@@ -300,7 +300,7 @@ compact card and the toast styled live, the glow's frame level over the border, 
 re-reading it, and the edge's pixel size from LibKa0s-Core-1.0's `PixelSize`, with its count in UI units
 without the library, RV124A-DW), the ten skin suites (the skinning rollout, DW-01 to DW-04, the skin fonts run's two,
 the full skinning run's `test_skin_flip` and `test_skin_host`, and round 5's `test_header_band`):
-`test_skin_setup` (the seam: the owner and its facade, the twenty-three `dw.*` owner tokens at Ka0s
+`test_skin_setup` (the seam: the owner and its facade, the twenty-four `dw.*` owner tokens at Ka0s
 Default's pixels and their follow tokens elsewhere, `C.TONE` refilled in place, the eight `skin.*`
 rows, `/dw set` on a skin, an exception and an override, the write seam, the Skin tab's place, one
 pick one repaint, the profile's skin applied after AceDB and on every profile event, the factories
