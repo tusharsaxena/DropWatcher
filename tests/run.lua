@@ -369,6 +369,7 @@ Kit.run{
         "test_test_mode",
         "test_test_mode_data",
         "test_sample_names",
+        "test_real_name",
         "test_compat",
         "test_compat_client",
         "test_role_override",

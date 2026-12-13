@@ -386,11 +386,12 @@ function W.Rolls()
     return w and w.rollList or {}
 end
 
--- You, as a roll table names you.
+-- You, as a roll table names you: the sample "you"'s name (LibKa0s#138; the plain "You" label with
+-- the library absent), your real GUID and class. Your row's isSelf (rollRow) is what marks it yours.
 local function you()
     local Compat = NS.Compat
     local _, classFile = Compat.UnitClass("player")
-    return { name = (Compat.UnitCharacterName("player")), guid = Compat.UnitGUID("player"), classFile = classFile }
+    return { name = NS.SampleYouName() or L["You"], guid = Compat.UnitGUID("player"), classFile = classFile }
 end
 
 -- One row as Compat.LootHistoryRolls answers it: a member named as chat names them.

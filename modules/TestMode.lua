@@ -107,12 +107,14 @@ end
 
 -- ── the items ───────────────────────────────────────────────────────────────────────────────
 
+-- You, as the samples draw you: the sample "you"'s name (NS.SampleYouName, LibKa0s#138; else the
+-- plain "You" label, never your own name) with your real class; your GUID and recorder key stay
+-- real, the keys that put `[YOU]` and Character: Current on your rows.
 local function you()
     local Compat = NS.Compat
-    local name = Compat.UnitCharacterName("player")
     local _, classFile = Compat.UnitClass("player")
-    return { name = name or L["You"], guid = Compat.UnitGUID("player"), classFile = classFile, isSelf = true,
-        seenBy = NS.CharFilter.CurrentKey() }
+    return { name = NS.SampleYouName() or L["You"], guid = Compat.UnitGUID("player"), classFile = classFile,
+        isSelf = true, seenBy = NS.CharFilter.CurrentKey() }
 end
 
 -- An entry's facts: the item cache's, else the pool's level and slot with the link's quality.

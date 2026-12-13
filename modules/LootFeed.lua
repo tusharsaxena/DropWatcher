@@ -366,6 +366,18 @@ local function origin()
     return nil, NS.SimSeam:Live(function() return Sit.Classify(Sit.ReadInputs()) end)
 end
 
+-- A simulated drop of yours names the sample "you" (LibKa0s#138, NS.SampleYouName; the plain "You"
+-- label with the library absent), never your character: a copy of the looter with that name, its
+-- GUID, class and isSelf (the keys `[YOU]` and isMine read) kept. Anyone else's, and every real drop,
+-- as given.
+local function shownLooter(looter, sim)
+    if not (sim and type(looter) == "table" and looter.isSelf == true) then return looter end
+    local out = {}
+    for k, v in pairs(looter) do out[k] = v end
+    out.name = NS.SampleYouName() or L["You"]
+    return out
+end
+
 local function newRecord(s, r)
     s.seq = s.seq + 1
     local t = r.at or now()
@@ -374,7 +386,7 @@ local function newRecord(s, r)
     return NS.CharFilter.Stamp({
         id = s.seq, feed = r.test and "test" or "live", test = r.test, force = r.force, link = r.link,
         itemID = r.itemID, qty = r.qty or 1, kind = r.kind or "loot", bonusRoll = r.kind == "bonus",
-        looter = r.looter, isMine = r.looter.isSelf == true, at = t, situation = r.situation or situation,
+        looter = shownLooter(r.looter, sim), isMine = r.looter.isSelf == true, at = t, situation = r.situation or situation,
         encounterID = r.encounterID, sources = { [r.source] = 1 }, source = r.source, roll = r.roll,
         pendingKey = r.pendingKey, askedML = r.askedML, group = r.group or groupSpec(s, r.encounterID, t), state = "new", sim = sim,
     })

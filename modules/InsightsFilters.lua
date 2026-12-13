@@ -316,7 +316,8 @@ local NAME = {
     char = function(v, opts, class)
         if v == "unknown" then return L["Not recorded"] end
         local icon = NS.CharFilter.IconMarkup(class)
-        return icon ~= "" and (icon .. " " .. v) or v,
+        local shown = NS.CharFilter.Shown(v)   -- the sample "you" in test mode or a simulation (LibKa0s#138)
+        return icon ~= "" and (icon .. " " .. shown) or shown,
             class and opts.classColor and wrap(opts.classColor(class)) or nil
     end,
     instance = function(v) return v == "unknown" and L["Unknown"] or v end,

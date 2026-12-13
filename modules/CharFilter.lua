@@ -124,7 +124,7 @@ function CF.Label(set, current)
         if on then n, only = n + 1, k end
     end
     if n == 0 then return L["Character: All"] end
-    if n == 1 then return L["Character: %s"]:format(only) end
+    if n == 1 then return L["Character: %s"]:format(CF.Shown(only)) end
     return L["Character: %d selected"]:format(n)
 end
 
@@ -173,7 +173,8 @@ function CF.Options(chars, current, colorOf)
     }
     for _, c in ipairs(type(chars) == "table" and chars or {}) do
         local icon = CF.IconMarkup(c.class)
-        local row = { value = c.key, label = icon ~= "" and (icon .. " " .. c.key) or c.key }
+        local shown = CF.Shown(c.key)
+        local row = { value = c.key, label = icon ~= "" and (icon .. " " .. shown) or shown }
         if c.class and type(colorOf) == "function" then
             local r, g, b = colorOf(c.class)
             if r then row.color = { r, g, b } end
@@ -208,6 +209,28 @@ end
 function CF.CurrentKey()
     local me = CF.Recorder()
     return me and me.key
+end
+
+-- Whether what the window draws is staged: test mode's samples, or a running simulation's.
+local function staged()
+    if NS.State.testMode == true then return true end
+    local s = NS.Sim
+    return type(s) == "table" and type(s.IsActive) == "function" and s:IsActive() == true
+end
+
+--- A recorder key as it is DRAWN (LibKa0s#138): while test mode or a simulation is on, your own key
+--- is the sample "you"'s (NS.SampleYou: "First Surname" on WoW Forever, Name-Realm on Retail; the
+--- plain "You" label with the library absent), so no capture shows your character's name or realm.
+--- Any other key, and yours outside them, as given. A label only: every filter and "is this me"
+--- compare keeps the real key.
+--- @param key string|nil
+--- @return string|nil
+function CF.Shown(key)
+    if key == nil or not staged() or key ~= CF.CurrentKey() then return key end
+    local row = NS.SampleYou and NS.SampleYou()
+    if not row then return L["You"] end
+    if row.surname and NS.Compat.RegionalNames() then return row.name .. " " .. row.surname end
+    return CF.Key(row.name, row.realm)
 end
 
 --- Stamp a drop record with its recorder (you), unless it already has one.

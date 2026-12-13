@@ -1244,6 +1244,15 @@ Total.
 - sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed
 - sample names: a running simulation's group is its seed's crowd, kept on the session
 
+### test_real_name.lua (6)
+
+- real name: NS.SampleYou is the library's sample you with your real class, never your name
+- real name: without LibKa0s there is no sample you, so the callers fall back to the plain You label
+- real name: test mode's Drops, History and Insights tabs, full and compact, never draw the player's name
+- real name: test mode's message preview never names the player
+- real name: a simulated dungeon's Drops, History and Insights tabs never draw the player's name
+- real name: a simulated raid's Drops, History and Insights tabs never draw the player's name
+
 ### test_compat.lua (58)
 
 - compat: the secret guards are the library's members on a live load
@@ -3150,6 +3159,7 @@ Total.
 | test_test_mode.lua | 31 |
 | test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 4 |
+| test_real_name.lua | 6 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
 | test_role_override.lua | 7 |
@@ -3232,4 +3242,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2669** |
+| **Total** | **2675** |

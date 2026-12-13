@@ -383,6 +383,9 @@ classified body or chrome by the file that built it, each hover calling its clas
 cursor or corner anchor),
 `test_sample_names` (FB2-DW-01, LibKa0s#104: no `Sample`/`Mock` name word in the addon's own
 code, a planted one caught, the simulator's group and raiders the seed's `SampleCrowd`),
+`test_real_name` (RV-DW, LibKa0s#138: test mode's tabs, full and compact, and a simulated dungeon and
+raid draw no trace of the player's real name or realm under the kit's real-name guard, installed
+before any file loads; the sample "you" keeps your real class; no sample without the library),
 `test_test_mode_data` (test mode's sample data, pure: every Me and Them verdict, trade estimate,
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;

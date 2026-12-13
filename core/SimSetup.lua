@@ -95,3 +95,45 @@ if Sim then
 else
     NS.SimSeam = newSeamStub()
 end
+
+-- ── the sample "you" (LibKa0s#138) ─────────────────────────────────────────────────────────
+
+-- Wherever test mode or the simulator would draw the player's name, it draws LibKa0s-Sim-1.0's
+-- sample "you" instead (Sim minor 9, SampleYouAs), so no capture shows the real character's name or
+-- realm. The owner's ruling (2026-12-13, Ka0sAddonsCommonTasks docs/2026-12-13-ISSUE_BATCH): the
+-- class and spec stay the player's, read live at the call (Retail's specID, WoW Forever's talent
+-- tree). Swapped at the display edge only: every "is this me" key (a looter's GUID, isSelf / isMine,
+-- the recorder key seenBy, the roster's isPlayer) stays the real one, so `[YOU]` still lands on your
+-- rows. With the library absent there is no sample, and the callers draw the plain "You" label.
+
+--- The player's display identity in test mode and the simulator: a copy of the library's sample
+--- "you" with your real classFile and spec, or nil with the library absent (or older than minor 9).
+--- @return table|nil row { name, surname?, realm, fullName, classFile?, specID? | tree? }
+function NS.SampleYou()
+    if not (Sim and Sim.SampleYouAs) then return nil end
+    local Compat = NS.Compat
+    local _, classFile = Compat.UnitClass("player")
+    if type(classFile) ~= "string" or Compat.IsSecret(classFile) then classFile = nil end
+    local R, spec = NS.VerdictEngine and NS.VerdictEngine.R, nil
+    if R then
+        if Compat.ClientKey() == "forever" then
+            local tree = R.PlayerTalentTree and R.PlayerTalentTree()
+            spec = type(tree) == "table" and tree.index or nil
+        else
+            spec = R.PlayerSpecID and R.PlayerSpecID() or nil
+        end
+    end
+    if type(spec) ~= "number" then spec = nil end
+    return Sim.SampleYouAs(nil, classFile, spec)
+end
+
+--- The sample "you" as a unit name reads the player (Compat.UnitCharacterName's shape): the whole
+--- "First Surname" on WoW Forever, the one name on Retail (your own realm is never named). Nil with
+--- the library absent.
+--- @return string|nil
+function NS.SampleYouName()
+    local row = NS.SampleYou()
+    if not row then return nil end
+    if row.surname and NS.Compat.RegionalNames() then return row.name .. " " .. row.surname end
+    return row.name
+end

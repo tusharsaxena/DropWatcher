@@ -762,8 +762,10 @@ test("test mode data: the History sample has your groups, every outcome, and an 
     local log = NS.TestData.History(5000000, YOU, src)
     assertEqual(#log.groups, #NS.TestData.HISTORY)
     for i = 2, #log.groups do assertTrue(log.groups[i - 1].at < log.groups[i].at, "oldest first") end
-    -- The Character dropdown (feedback-2 spec §4): one group is the alt's, on your realm.
-    local alts, ALT_KEY = {}, NS.TestData.ALT.name .. "-Testrealm"
+    -- The Character dropdown (feedback-2 spec §4): one group is the alt's, on the sample "you"'s
+    -- realm, never your real one (LibKa0s#138; red under: the alt keyed on your recorder key's realm).
+    local sampleRealm = T.LibStub("LibKa0s-Sim-1.0").SampleYou().realm
+    local alts, ALT_KEY = {}, NS.TestData.ALT.name .. "-" .. sampleRealm
     for _, g in ipairs(log.groups) do
         if g.seenBy == ALT_KEY then alts[#alts + 1] = g
         else

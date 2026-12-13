@@ -110,6 +110,7 @@ end
 function GP.Who(group, colorOf, max)
     local key, class = GP.Recorder(group)
     if not key then return nil end
+    key = NS.CharFilter.Shown(key)   -- the sample "you" while test mode or a simulation is on (LibKa0s#138)
     local name = key:match("^([^%-]+)") or key
     if max then name = NS.CompactCards.Truncate(name, max) end
     if not class or type(colorOf) ~= "function" then return name end
