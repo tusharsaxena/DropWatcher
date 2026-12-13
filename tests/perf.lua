@@ -215,7 +215,11 @@ local function insightsLog(now)
     return groups
 end
 local IF, IS = NS.InsightsFilters, NS.InsightsStats
-local insightsNow = os.time()
+-- A fixed clock (DW-16, issue #16): 2026-01-01 12:00 UTC, noon, so no day boundary falls near it
+-- in any time zone short of UTC+-12. With os.time() the 14- and 30-day filters bucketed the log by the
+-- wall clock, and the figure moved between runs (4957904 to 4987024 and back) with no code change.
+local INSIGHTS_NOW = 1767268800
+local insightsNow = INSIGHTS_NOW
 local insightsGroups = insightsLog(insightsNow)
 local insightsF = { char = "all", instance = "all", difficulty = "all", situation = "all", date = "14",
     quality = "all", category = "all" }

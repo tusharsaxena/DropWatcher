@@ -130,6 +130,13 @@ panes were re-anchored on every pass), both pinned by `test_window_shell`.
 After it: `refreshCaptureOff`/`On` 11120.0 and `refreshCompactCaptureOff`/`On` 6768.0, the ceilings
 unmoved.
 
+Re-run 2026-12-14 (DW-16, issue #16): `insightsCompute` had read 4987024 in one bundle and 4957904 in
+every other, with no change on its path. The scenario took its clock from `os.time()`, so the 14- and
+30-day filters bucketed the log by the wall clock and the day boundary. It now runs on a fixed clock,
+`INSIGHTS_NOW` (2026-01-01 12:00 UTC, noon so no day boundary falls near it), and reads 4957904.0 on
+every run and in UTC, Asia/Kolkata, America/Los_Angeles and Pacific/Auckland alike (4957584.0 under the
+WoW Forever kit profile). The 5200000 ceiling is unmoved.
+
 ## Item Search
 
 Item Search's budgets (the item hover, ForeverDB and ForeverDB_Full, the recipe table) and its
