@@ -326,6 +326,7 @@ like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from
 | `design-readings.md` | How the code reads every case the design spec leaves open, module by module (linked from `known-limitations.md`) |
 | `validate-seeds.md` | The seed-validation contract `/dev-copilot:validate-seeds` runs: the enum-literal and skill-line flavors (`retail` on `wow`, `forever` on `wowf`; the class lists' are LibKa0s's `retail-classes` and `forever-classes`), `tools/seeds/seeds.py`'s steps, the precedent a ruling follows and the gate |
 | `skins.md` | Skins and Tooltip placement, spilled from this hub (documentation-§3): every surface the skin paints, the Skin tab's rows, the HUD border, the companions, fonts, the intentional exceptions, and where every tooltip opens |
+| `curseforge.json` | The CurseForge-only project settings (categories, flags, relations, logo hash) that `/dev-copilot:wow-update-curseforge-project` manages; absent keys are unmanaged |
 
 ## Documented deviations
 
