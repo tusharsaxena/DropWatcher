@@ -80,7 +80,6 @@ local function newCard(content)
     return card
 end
 
--- The pieces placed against the card's lines, once per text size.
 -- The pieces placed against the card's lines, once per text size and card style (DW-9: the
 -- halves as CompactGroup.PlaceHalves places them; on a two-line card Trade is cut before the
 -- outcome, line 2's right piece, and the time is not drawn).
