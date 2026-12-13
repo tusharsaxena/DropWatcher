@@ -166,7 +166,7 @@ width, a tooltip on every control, the build without the Widgets library, and th
 predicates), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
-`test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
+`test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
 (Trade on line 3, its word and short reason, You and Them on line 4: feedback-22, feedback-25) in
 every verdict, trade, inspect, ask and outcome state (line 1's item level before the name and the
 freshness bracketed right after it or left out (`FreshMark`; a pending read left out too, Them's `…`
@@ -928,7 +928,7 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 |---|---|
 | `NS.HasWidgets` | tells the library-absent arm from the live one |
 | `A.IsFlushing` (`modules/Asks.lua`) | reads the private flush timer |
-| `CC.Plain` (`modules/CompactCards.lua`) | reads a card's four lines as text |
+| `CC.Plain` (`modules/CompactCards.lua`) | reads a card's lines as text, in a Card style (four in the default, DW-9) |
 | `DCard.Editor` (`modules/DetailCard.lua`) | reaches the private Edit message box |
 | `RP.HasBlocks` (`modules/RollsPanel.lua`) | reads whether the panel still tracks a block, a hidden or dismissed panel's too (its shipped reader became `HoldsWindow`, RX-28) |
 | `Host.IsSimGUID` (`modules/Sim.lua`) | reads the running simulation's private GUID set |

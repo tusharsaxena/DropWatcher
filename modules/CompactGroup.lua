@@ -102,15 +102,17 @@ local function sep() return (NS.SkinEscape("dw.idle") or "") .. "·|r " end
 -- ── pure ────────────────────────────────────────────────────────────────────────────────────
 
 --- A card's metrics at a `window.fontSize` (nil = Default, the small template's own size):
---- { fontSize, size, line, height, icon }. CG.LINES lines of `size + LINE_EXTRA`, a PAD above and
---- below; the icon spans the lines, within ICON_MIN..ICON_MAX.
+--- { fontSize, size, line, lines, height, icon }. `lines` lines (CG.LINES when nil; a card style's,
+--- NS.CompactCards.Lines, DW-9) of `size + LINE_EXTRA`, a PAD above and below; the icon spans the
+--- lines, within ICON_MIN..ICON_MAX.
 --- @param fontSize number|nil NS.WindowRows.FontSize's answer
+--- @param lines number|nil
 --- @return table
-function CG.Metrics(fontSize)
+function CG.Metrics(fontSize, lines)
     local size = fontSize or K.COUNTDOWN_FONT
     local line = size + CG.LINE_EXTRA
-    local n = CG.LINES
-    return { fontSize = fontSize, size = size, line = line, height = n * line + 2 * CG.PAD,
+    local n = lines or CG.LINES
+    return { fontSize = fontSize, size = size, line = line, lines = n, height = n * line + 2 * CG.PAD,
         icon = min(CG.ICON_MAX, max(CG.ICON_MIN, n * line - 6)) }
 end
 
@@ -120,16 +122,20 @@ end
 --- @return number
 function CG.LineY(m, i) return -(CG.PAD + (i - 0.5) * m.line) end
 
---- The action button's height: two lines (feedback-22), its label centered in it.
+--- The action button's height: two lines (feedback-22), its label centered in it; one on a
+--- two-line card (DW-9's `two` style).
 --- @param m table CG.Metrics' answer
 --- @return number
-function CG.AskHeight(m) return 2 * m.line end
+function CG.AskHeight(m) return ((m.lines or CG.LINES) < 3 and 1 or 2) * m.line end
 
 --- The action button's middle: between lines 2 and 3 (feedback-23), as an offset down from the
---- card's top.
+--- card's top; line 2's middle on a two-line card.
 --- @param m table
 --- @return number
-function CG.AskY(m) return -(CG.PAD + 2 * m.line) end
+function CG.AskY(m)
+    if (m.lines or CG.LINES) < 3 then return CG.LineY(m, 2) end
+    return -(CG.PAD + 2 * m.line)
+end
 
 --- Where the text starts: after the quality bar, the chevron's lead (`lead`, CG.LEAD on a Drops
 --- card, 0 where a card has no chevron) and the icon.
@@ -279,8 +285,7 @@ function CG.BuildLineTwo(card, right)
     looter.mark = NS.WindowRows.NewMark(card, looter.text)
     local slot = piece(card, "slot")
     slot.text:SetPoint("LEFT", looter.text, "RIGHT", 4, 0)
-    local kind = piece(card, "armorType")
-    kind.text:SetPoint("LEFT", slot.text, "RIGHT", NS.WindowRows.LINE_TWO_GAP, 0)
+    piece(card, "armorType")   -- placed after the slot at paint time (CG.PaintLineTwo: a style may drop either)
     if right then piece(card, right) end
 end
 
@@ -317,6 +322,27 @@ function CG.PlaceThem(card, m)
     at(c.themLabel.text, "LEFT", c.you.text, "RIGHT", CG.HALVES_GAP, 0)
 end
 
+--- The halves as a card style places them (DW-9; NS.CompactCards.Styled), `x` the text's left
+--- edge: `detailed` and `four`, Trade on line 3 and You and Them on line 4 (CG.PlaceThem); `three`,
+--- You on line 3 and Trade CG.HALVES_GAP after it; `two`, You after line 2's last piece (its type)
+--- and Trade after You. Them is not drawn on the two lighter ones.
+--- @param card table
+--- @param m table CG.Metrics' answer, with `style`
+--- @param x number
+function CG.PlaceHalves(card, m, x)
+    local c, style = card.cells, m.style
+    if style == "two" then
+        at(c.youLabel.text, "LEFT", c.armorType.text, "RIGHT", CG.ASK_GAP, 0)
+        at(c.tradeLabel.text, "LEFT", c.you.text, "RIGHT", CG.ASK_GAP, 0)
+    elseif style == "three" then
+        at(c.youLabel.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 3))
+        at(c.tradeLabel.text, "LEFT", c.you.text, "RIGHT", CG.HALVES_GAP, 0)
+    else
+        at(c.tradeLabel.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 3))
+        CG.PlaceThem(card, m)
+    end
+end
+
 --- Where a Drops card's Trade is cut, in from the card's right edge: before the action button
 --- (feedback-25: Trade on line 3, beside it).
 --- @return number
@@ -338,8 +364,8 @@ end
 
 -- The pieces placed against the card's lines, once per text size.
 local function layout(card, m)
-    if card.dwLine == m.line then return end
-    card.dwLine = m.line
+    if card.dwLine == m.line and card.dwStyle == m.style then return end
+    card.dwLine, card.dwStyle = m.line, m.style
     local x, P, c = CG.TextLeft(m, CG.LEAD), CG.PAD, card.cells
     local y1 = CG.LineY(m, 1)
     card.icon:SetSize(m.icon, m.icon)
@@ -351,8 +377,7 @@ local function layout(card, m)
     card.ask:SetHeight(CG.AskHeight(m))
     card.ask.label:SetJustifyV("MIDDLE")
     at(c.looter.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 2))
-    at(c.tradeLabel.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 3))
-    CG.PlaceThem(card, m)
+    CG.PlaceHalves(card, m, x)
 end
 
 -- ── painting a card ─────────────────────────────────────────────────────────────────────────
@@ -363,6 +388,23 @@ local function paintText(cell, c, prefix)
     cell.hit.tipLines = c.tip
 end
 CG.PaintText = paintText
+
+--- A piece a card style may leave out (DW-9): painted as CG.PaintText when `c` is there, else
+--- emptied and its hit frame hidden. Answers whether it is drawn.
+--- @param cell table a piece (CG.Piece's)
+--- @param c table|nil its cell
+--- @param prefix string|nil
+--- @return boolean
+function CG.PaintOptional(cell, c, prefix)
+    cell.hit:SetShown(c ~= nil)
+    if c then
+        paintText(cell, c, prefix)
+        return true
+    end
+    cell.text:SetText("")
+    cell.hit.tipLines = nil
+    return false
+end
 
 -- The Ask button in the full table's states (WindowGroup's paintActions, the same cell), your own
 -- drop's Offer, or the gray No action with its reason where neither is offered (feedback-11 spec §1).
@@ -436,11 +478,11 @@ function CG.PaintLineTwo(card, cc, right, room, m)
     c.looter.mark:SetText(cc.looter.you or "")
     c.looter.mark:SetShown(cc.looter.you ~= nil)
     local last = cc.looter.you and c.looter.mark or c.looter.text
-    at(c.slot.text, "LEFT", last, "RIGHT", NS.WindowRows.LINE_TWO_GAP, 0)
     c.looter.hit:SetPoint("BOTTOMRIGHT", last, "BOTTOMRIGHT", 0, 0)
-    local dot = sep()
-    paintText(c.slot, cc.slot, dot)
-    paintText(c.armorType, cc.armorType, dot)
+    local dot, gap = sep(), NS.WindowRows.LINE_TWO_GAP
+    -- A card style may leave the slot or the type out (DW-9): an empty piece takes no gap.
+    at(c.slot.text, "LEFT", last, "RIGHT", CG.PaintOptional(c.slot, cc.slot, dot) and gap or 0, 0)
+    at(c.armorType.text, "LEFT", c.slot.text, "RIGHT", CG.PaintOptional(c.armorType, cc.armorType, dot) and gap or 0, 0)
     fitLineTwo(c, room, m, cc.looter.you)
     if right then paintText(c[right], cc[right]) end
 end
@@ -462,7 +504,8 @@ local function placeHalf(h, label, p, second)
     local last = p.level and h.level or first
     at(h.glyph, "LEFT", last, "RIGHT", CG.HALF_GAP, 0)
     if p.glyph then
-        at(h.text, "LEFT", h.glyph, "RIGHT", CG.HALF_GLYPH_GAP, 0)
+        -- A word after its glyph (`▲ Upgrade`, a lighter card style: DW-9) stands a space off it.
+        at(h.text, "LEFT", h.glyph, "RIGHT", p.words and CG.HALF_GAP or CG.HALF_GLYPH_GAP, 0)
     else
         at(h.text, "LEFT", last, "RIGHT", CG.HALF_GAP, 0)
     end
@@ -494,7 +537,7 @@ end
 function CG.PaintHalf(card, key, half, single)
     local c = card.cells
     local label, h = c[key .. "Label"].text, c[key]
-    label:SetText(half.label)
+    label:SetText(half.label or "")   -- none on a two-line card's halves (DW-9)
     label:SetTextColor(NS.SkinColor("text.heading"))   -- gold (feedback-10 spec §2)
     local second = h.leadLevel and NS.WindowGroup.PaintLead(h, not single and half.parts or nil) or nil
     local p = second or half
@@ -505,8 +548,23 @@ function CG.PaintHalf(card, key, half, single)
     h.text:SetText(key == "trade" and NS.WindowCells.TradeText(p) or p.text)
     setTone(h.text, p.tone)
     h.hit.tipLines = half.tip
+    h.hit:Show()
     placeHalf(h, label, p, second)
     if key == "trade" then boundTrade(card, h.text) end
+end
+
+--- A half a card style leaves out (Them on the two lighter styles, DW-9): every piece empty, its
+--- tooltip's hit frame hidden. CG.PaintHalf shows it again.
+--- @param card table
+--- @param key string
+function CG.HideHalf(card, key)
+    local c = card.cells
+    local h = c[key]
+    c[key .. "Label"].text:SetText("")
+    NS.WindowGroup.PaintLead(h, nil)
+    for _, k in ipairs({ "level", "glyph", "text" }) do h[k]:SetText("") end
+    h.hit.tipLines = nil
+    h.hit:Hide()
 end
 
 local HALVES = { "you", "them", "trade" }
@@ -561,8 +619,10 @@ end
 --- @param cc table a CompactCards card
 --- @param room number|nil
 function CG.PaintHalves(card, cc, room)
-    for _, key in ipairs(HALVES) do CG.PaintHalf(card, key, cc[key]) end
-    if room and (cc.you.parts or cc.them.parts) and not CG.HalvesFit(card, room) then
+    for _, key in ipairs(HALVES) do
+        if cc[key] then CG.PaintHalf(card, key, cc[key]) else CG.HideHalf(card, key) end
+    end
+    if room and cc.them and (cc.you.parts or cc.them.parts) and not CG.HalvesFit(card, room) then
         CG.PaintHalf(card, "you", cc.you, true)
         CG.PaintHalf(card, "them", cc.them, true)
     end
@@ -588,6 +648,18 @@ local function cardCtx(drop, shared)
     return ctx
 end
 
+--- Line 2's room for the looter, slot and type on a two-line card (DW-9's `two`): `room` less You
+--- and Trade, which follow them on the line (each CG.ASK_GAP after the last). `room` unchanged
+--- while a half cannot be measured.
+--- @param card table its halves painted
+--- @param room number
+--- @return number
+function CG.LineTwoRoom(card, room)
+    local you, trade = halfWidth(card, "you"), halfWidth(card, "trade")
+    if not (you and trade) then return room end
+    return max(room - you - trade - 2 * CG.ASK_GAP, 0)
+end
+
 local function paintCard(card, drop, width, m, shared)
     card.dropId, card.drop = drop.id, drop
     card.dwTradeInset = CG.TradeInset()
@@ -598,10 +670,50 @@ local function paintCard(card, drop, width, m, shared)
     card.selected:SetShown(open)
     NS.WindowGroup.PaintChevron(card.chevron, open)
     local cc = NS.CompactCards.Group(drop, cardCtx(drop, shared))
-    card.model = cc
-    paintLineOne(card, drop, cc, width, m)
-    CG.PaintLineTwo(card, cc, nil, width - CG.TextLeft(m, CG.LEAD) - CG.TradeInset(), m)
-    CG.PaintHalves(card, cc, width - CG.TextLeft(m, CG.LEAD) - CG.PAD)
+    local v = NS.CompactCards.Styled(cc, m.style)   -- the card itself in the default style (DW-9)
+    card.model, card.view = cc, v
+    paintLineOne(card, drop, v, width, m)
+    local room = width - CG.TextLeft(m, CG.LEAD) - CG.TradeInset()
+    if m.style == "two" then   -- You and Trade end line 2, so they are painted first and measured
+        CG.PaintHalves(card, v)
+        CG.PaintLineTwo(card, v, nil, CG.LineTwoRoom(card, room), m)
+    else
+        CG.PaintLineTwo(card, v, nil, room, m)
+        CG.PaintHalves(card, v, width - CG.TextLeft(m, CG.LEAD) - CG.PAD)
+    end
+end
+
+-- ── the settings page's preview (DW-9) ──────────────────────────────────────────────────────
+
+--- A Drops card for Window › Layout › Cards' live preview (settings/PageEditors.lua): built as the
+--- pane's cards are, but a click on it, its item button or its action button does nothing.
+--- @param parent table
+--- @return table card
+function CG.NewPreviewCard(parent)
+    local card = newCard(parent)
+    card.onPiece = nil
+    card:SetScript("OnClick", nil)
+    card.ask:SetScript("OnClick", nil)
+    card.icon:SetScript("OnClick", nil)
+    card:Show()
+    return card
+end
+
+--- Paint a preview card from a sample drop in `style` at the tables' font, as the pane paints its
+--- cards; answers its height.
+--- @param card table CG.NewPreviewCard's
+--- @param drop table a sample drop (settings/Editors.lua's CardPreviewDrops)
+--- @param width number
+--- @param style any `window.cardStyle`
+--- @return number height
+function CG.PaintPreviewCard(card, drop, width, style)
+    local CC = NS.CompactCards
+    style = CC.Style(style)
+    local m = CG.Metrics(NS.WindowRows.FontSize(NS.Setting("window.fontSize")), CC.STYLE_LINES[style])
+    m.style, m.font = style, NS.WindowRows.ReadFont()
+    card:SetWidth(width)
+    paintCard(card, drop, width, m, sharedCtx(GetTime()))
+    return m.height
 end
 
 -- ── a pending item's card (Forever port design §5.3) ────────────────────────────────────────
@@ -824,9 +936,18 @@ end
 --- @param spec table
 --- @param st table|nil
 function CG.Draw(cv, entries, width, spec, st)
-    local m = CG.Metrics(NS.WindowRows.FontSize(NS.Setting("window.fontSize")))
+    local CC, fontSize = NS.CompactCards, NS.WindowRows.FontSize(NS.Setting("window.fontSize"))
+    local style = CC.Style(NS.Setting("window.cardStyle"))   -- the cards' lines (DW-9)
+    local m = CG.Metrics(fontSize, CC.STYLE_LINES[style])
+    m.style = style
     m.font = NS.WindowRows.ReadFont()   -- the Tables font block, once per repaint (DW-01)
-    local y, Pool = spec.top and spec.top(cv, width, m) or 0, NS.Pool
+    -- The Rolling now cards keep their four lines whatever the style.
+    local top = m
+    if spec.top and m.lines ~= CG.LINES then
+        top = CG.Metrics(fontSize)
+        top.font = m.font
+    end
+    local y, Pool = spec.top and spec.top(cv, width, top) or 0, NS.Pool
     local indent = spec.indent or 0
     local cardW = width - indent
     factories(cv, spec)

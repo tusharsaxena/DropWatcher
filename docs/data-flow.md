@@ -256,7 +256,11 @@ same entries and hands them over instead of drawing the table:
 
 ```
 WindowGroup refresh ─> CompactGroup.Refresh(pane, entries, compact)   (the table's scroll hidden)
-  ├─> CompactGroup.Metrics(WindowRows.FontSize(window.fontSize))     (pure: line, card height, icon)
+  ├─> CompactGroup.Metrics(WindowRows.FontSize(window.fontSize), CompactCards.Lines(window.cardStyle))
+  │     (pure: line, card height, icon; the Card style's lines, DW-9; the Rolling now cards keep four)
+  ├─> each card's model through CompactCards.Styled(card, window.cardStyle) (DW-9: the card itself in
+  │     Detailed; Two lines, Three lines or Four lines, no numbers reshape it, the pieces left out folded
+  │     into the kept pieces' tooltips), painted by the style's layout (CompactGroup.PlaceHalves)
   ├─> NS.Pool.ReleaseAll(cards), ReleaseAll(headers) ─> Acquire in order (each card built once)
   ├─> each header: WindowGroup.NewHeader, painted with CompactCards.Header (the short form)
   ├─> each card, indented K.ROW_INDENT, its chevron (WindowGroup.RowChevron) before the item button:

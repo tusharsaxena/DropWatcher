@@ -236,3 +236,56 @@ function E.ReadoutText(label, situationLabel)
     return L["In force now: %s"]:format(label)
 end
 
+
+-- ── Window › Layout › Cards: the preview's sample drops (DW-9) ──────────────────────────────
+
+-- The mockup's two drops (issue #9's canvas), standing in when you wear nothing in the slot.
+local PREVIEW_RING = "|cffa335ee|Hitem:0::::::::::::|h[Signet of the Hidden Door]|h|r"
+local PREVIEW_LEGS = "|cff0070dd|Hitem:0::::::::::::|h[Greaves of Quiet Water]|h|r"
+
+local function wornOf(equipped, slot)
+    local e = isTable(equipped) and equipped[slot] or nil
+    if isTable(e) and type(e.link) == "string" and type(e.ilvl) == "number" then return e end
+    return nil
+end
+
+--- The preview's two sample drops, in the window's drop shape (test mode's: `test`, with their own
+--- inspect, worn gear and no ask state): a ring someone else looted, an upgrade for you and likely
+--- tradeable, and plate legs, a downgrade for you that can't be traded. Your worn ring and legs lend
+--- their items and levels when you wear them (so the icons are real), else the mockup's.
+--- @param now number GetTime()
+--- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
+--- @return table drops
+function E.CardPreviewDrops(now, equipped)
+    local S, IC = K.SLOT, K.ITEM_CLASS
+    local ring, legs = wornOf(equipped, S.FINGER1), wornOf(equipped, S.LEGS)
+    local base = ring and ring.ilvl or 626
+    local ringIlvl = base + 13
+    local myRings = { [S.FINGER1] = { link = ring and ring.link or PREVIEW_RING, ilvl = base },
+        [S.FINGER2] = { link = ring and ring.link or PREVIEW_RING, ilvl = base - 7 } }
+    local legBase = legs and legs.ilvl or 640
+    local legIlvl = legBase - 4
+    return {
+        { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
+          link = ring and ring.link or PREVIEW_RING,
+          looter = { name = "Thrallgar", classFile = "WARRIOR" },
+          facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
+          me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
+          them = { verdict = "downgrade", ilvlDelta = -3, reasons = {} },
+          trade = { state = "likely", reasonKey = "notUpgrade", basis = "inspect", age = 120 },
+          inspect = { status = "fresh", at = now - 120 },
+          testInspect = { status = "fresh", at = now - 120, gear = { [S.FINGER1] = { ilvl = ringIlvl + 3 } } },
+          testGear = myRings },
+        { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
+          link = legs and legs.link or PREVIEW_LEGS,
+          looter = { name = "Lysaria", classFile = "PALADIN" },
+          facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = IC.ARMOR,
+                    subClassID = K.ARMOR_SUBCLASS.PLATE },
+          me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
+          them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} },
+          trade = { state = "no", reasonKey = "bonusRoll", basis = "bind" },
+          inspect = { status = "fresh", at = now - 300 },
+          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = legIlvl - 24 } } },
+          testGear = { [S.LEGS] = { link = legs and legs.link or PREVIEW_LEGS, ilvl = legBase } } },
+    }
+end

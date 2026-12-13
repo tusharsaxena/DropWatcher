@@ -52,7 +52,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
 | TMOG-1 | [Transmog](#transmog) | The look chip and the opt-in For transmog ask, with and without CanIMogIt (TMOG-1), DW-53 |
 | SIM-1..29 | [Simulator](#simulator) | Start and stop, the refusals, the automatic stop, nothing sent and saved history untouched (SIM-1, DW-70); a full `key` run and a `raid` run with a large roster, with the `SIM` title text, the footer and the `sim` diagnostics section (SIM-2..3, DW-73), the inspect replies, the lockdown queue and its flush (SIM-4, DW-72), your own drops' trade windows and a simulated trade into History (SIM-5, DW-72), the item pool from the Encounter Journal and its own-gear fallback (SIM-6, DW-71), the verbs' refusals and the automatic stop end to end (SIM-7, DW-73), real loot during a simulation kept and saved (SIM-8), a sim run that fills the window under the default filters, every step in chat, Raid Finder's instance chat and you online in a raid (SIM-9, DW-90), the step panel: its highlight following the run, a click ahead running the steps in between, Pause and Resume, Restart and Stop, the picker (SIM-10, DW-91), the step delay (SIM-11, DW-A7), the loot step saying where its drops went and the window reconciling with it (SIM-12, DW-B0), the loot step honoring test mode's feed (SIM-13, DW-B5; `feed.showOwn` retired by DW-E2); the session on LibKa0s-Sim-1.0 and its Restart stop line (SIM-14, DW-02), `/dw sim` through the library's grammar and its unknown-scenario line (SIM-15, DW-03), the library's step panel and its session-only position (SIM-16, DW-04); SIM-1..13 owed again on the library (DW-05); a started simulation playing on its own, Run all gone (SIM-17, DW-01); Master controls' Sim mode box beside Test mode (SIM-19, R6-SIM); the box and the launcher entry ticked while the panel is open or a sim runs (SIM-20, R7-SIM); `/dw sim drop <kind>` and the item kinds in a burst (SIM-21, DW-CAT6); `/dw sim roll` (SIM-22, DW-FP17); `/dw sim ml` and the master-loot ask (SIM-23, DW-FP18, DW-FP19); `/dw sim raid` (SIM-24, RX-19); every start showing the step panel (SIM-25, FB2-DW-01); the group and raiders from the library's sample crowd (SIM-26, FB2-DW-01); the box hearing the panel through the library's onShown (SIM-27, RV-DropWatcher); the step panel pinned, with no close mark and no Escape (SIM-28, TS-2); a run naming you by the sample "you", `[YOU]` kept (SIM-29, RV-DW, LibKa0s#138) |
-| COMPACT-1..11 | [Compact](#compact) | Compact mode (compact spec, M12): the title-bar toggle, `/dw compact` and `/dw full` swap the layouts, each remembering its own size and position, and the old preset migrates (COMPACT-1, DW-C0); the Drops cards in every state from test mode and `/dw sim`, the stacked detail card and the same drops in both layouts (COMPACT-2, DW-C2, DW-C5); your own cards, the countdown, Offer and the strip, the Offer panel docked beside (COMPACT-3, DW-C3, on Drops since DW-E3); History cards and their outcomes (COMPACT-4, DW-C3); the compact chrome and the Filters ▾ menu matching the full bar's choices (COMPACT-5, DW-C4); Open in compact view during a run opens an auto-open inside a key compact and the stored layout after it ends (COMPACT-6, DW-C0); the card tooltips at the card's top right, outside the window (COMPACT-7, DW-C2); the headers left aligned, LFR, each piece cut to its own limit (COMPACT-8, feedback-15); the strips as icons with Scan group, the chevron toggle and the bare empty state (COMPACT-9, feedback-16); the Filters menu closing on a press outside it (COMPACT-10, R5-DD); the Filters ▾ cascade of the full bar's own dropdowns (COMPACT-11, V89A-DW) |
+| COMPACT-1..13 | [Compact](#compact) | Compact mode (compact spec, M12): the title-bar toggle, `/dw compact` and `/dw full` swap the layouts, each remembering its own size and position, and the old preset migrates (COMPACT-1, DW-C0); the Drops cards in every state from test mode and `/dw sim`, the stacked detail card and the same drops in both layouts (COMPACT-2, DW-C2, DW-C5); your own cards, the countdown, Offer and the strip, the Offer panel docked beside (COMPACT-3, DW-C3, on Drops since DW-E3); History cards and their outcomes (COMPACT-4, DW-C3); the compact chrome and the Filters ▾ menu matching the full bar's choices (COMPACT-5, DW-C4); Open in compact view during a run opens an auto-open inside a key compact and the stored layout after it ends (COMPACT-6, DW-C0); the card tooltips at the card's top right, outside the window (COMPACT-7, DW-C2); the headers left aligned, LFR, each piece cut to its own limit (COMPACT-8, feedback-15); the strips as icons with Scan group, the chevron toggle and the bare empty state (COMPACT-9, feedback-16); the Filters menu closing on a press outside it (COMPACT-10, R5-DD); the Filters ▾ cascade of the full bar's own dropdowns (COMPACT-11, V89A-DW); the Card style's four styles on both tabs (COMPACT-12, DW-9, issue #9) and its live preview on the settings page (COMPACT-13, DW-9) |
 | LOC-1..2 | [Non-English client](#non-english-client) | What a deDE or frFR client changes: the loot lines, the trade-time decode, the track names (spec §15); the completed enUS catalog reading the same (LOC-2, DW-P19) |
 | SKIN-1..24 | [Skins](#skins) | The skinning rollout (DW-RV to DW-05, LibKa0s v1.80.0), re-vendored to LibKa0s v1.81.0 by the library follow-ups (DW-RV to DW-02, 2026-10-30): the load (SKIN-1); Ka0s Default's colors kept with its three visible changes, Oxanium, the title band and the scroll bars (SKIN-2); the icon border's one-time reset (SKIN-3, O2); the Skin tab (SKIN-4); each skin live on the window, the detail card, the Offer panel, History, compact, the toast, the tooltip lines, the verdict glyphs, the strips and the tool windows (SKIN-5..12); the settings panel and Ignore settings panel (SKIN-13); the icon border per skin (SKIN-14); fonts, overrides and Ignore fonts (SKIN-15..16); EllesmereUI on and off (SKIN-17..18); the first-run picker and its waits (SKIN-19..20); Copy to every Ka0s addon, profiles, combat, and what stays stock (SKIN-21..24) |
 | SKIN-25..30 | [Skins](#skins) | LibKa0s v1.82.0 (DW-01, 2026-10-30): the Font outline (SKIN-25), From skin flags at any Font size (SKIN-26), `/dw skin` (SKIN-27), the windows' width parity in every skin (SKIN-28), the new faces, characters and Skin tab (SKIN-29), the tables' whole font setting (SKIN-30, the lead's ruling on D-07) |
@@ -3945,6 +3945,39 @@ compact the dropdowns are not on the bar. The menu wears the skin in force (cycl
 tick disagrees with the full bar, a Character pick that closes the menu, or a dropdown visible on the compact bar.
 Result:
 
+**COMPACT-12. Card style: the four styles on Drops and History (DW-9, issue #9).** Client: both.
+`/dw compact`, `/dw test`. Settings › Window › Layout → a **Cards** heading between Mode and Tables, with
+**Card style** reading **Detailed** on a fresh profile; its dropdown lists Detailed, Two lines, Three lines and
+Four lines, no numbers. Detailed → the cards are exactly as before this build (four lines, every number).
+**Two lines** → each Drops card is half as tall: line 1 the item level, name and freshness; line 2 the looter,
+your verdict as a glyph and a word (`▲ Upgrade`, `▼ Downgrade`, `⊘ Can't use`) and Trade as `↔ Likely` or `↔ No`,
+the Ask (or Offer, or No action) button one line tall at the right; no slot, type or Them. Hover your verdict →
+its tooltip has your worn levels and difference, then the looter's verdict (Them); hover the looter → the
+slot and type are rows there. **Three lines** → line 2 the looter and one token (`Plate legs`, `Finger`), the
+button over lines 2 and 3 as before; line 3 `You ▲13  Trade Likely`. **Four lines, no numbers** → today's
+shape, but line 2 shows only an armor type (`Plate`), Trade shows its word alone (its reason a Reason row in
+its tooltip) and line 4 reads `You ▲ Upgrade  Them ▼ Downgrade`. In every style the glyphs draw (no boxes),
+each piece's tooltip still carries the full numbers, a click still opens the detail card (unchanged), and Ask
+and Offer still work. Open the History tab in each style → the same shapes; on Two lines the outcome sits at
+the right of line 2, there is no time, and the outcome's tooltip has the Dropped time. A Rolling now card
+(test mode's sample roll) keeps its four lines in every style. Change Font size under Tables and switch skins
+→ the cards follow. `/reload` → the style is kept. Fail: a card in a lighter style that is not shorter where
+it should be, text running under the button, a piece's number missing from every tooltip, an empty gap where
+Them was, or a Lua error.
+Result:
+
+**COMPACT-13. Card style's live preview on the settings page (DW-9).** Client: both. Settings › Window ›
+Layout → under Card style, one line of explanation, then two sample cards: a ring Thrallgar looted (an
+upgrade for you, Likely tradeable, glowing) and plate legs Lysaria looted (a downgrade, not tradeable). When
+you wear a ring and legs their icons are yours; otherwise the mockup's names. Pick each Card style → the
+preview redraws at once in that style and the page below moves up or down with it. Change Font size, then
+switch the skin → the preview follows. Hover the pieces → the same tooltips as on a real card; click the card,
+its item and its Ask button → nothing happens (no whisper, nothing expands in the window). Close and reopen
+the panel, switch to another Window tab and back → the preview is drawn once, never doubled or left behind on
+another tab. Fail: a preview in the wrong style, one that does not redraw, a click that sends or expands, a
+preview left on another tab, or a Lua error.
+Result:
+
 ## Non-English client
 
 **LOC-1. A deDE or frFR client.** Client: both. What this build reads that a locale can change, enumerated from the
@@ -4887,6 +4920,9 @@ them; SIM-27, amended the same way. An agent never marks one passed.
 Owed by the LibKa0s v1.132.0 re-vendor (2026-12-13; `docs/revendor/2026-12-13-v1.132.0/`, RV-DW of
 Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): STATE-15 and SIM-29 (LibKa0s#138, the sample "you"), new.
 An agent never marks one passed.
+
+Owed by DW-9 (2026-12-14, issue #9; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): COMPACT-12 (the four
+card styles) and COMPACT-13 (the settings page's live preview), new. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step

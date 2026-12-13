@@ -981,6 +981,8 @@ local PINNED_ROWS = {
     { "window.autoClose.enabled", "bool", "true" },   -- auto-close (rolls UX design §3.6, RX-10)
     { "window.autoClose.seconds", "number", "10" },
     { "window.compactInRuns", "bool", "true" },
+    -- DW-9 (issue #9): Window › Layout › Cards' Card style, a new path; Detailed is the cards as they were.
+    { "window.cardStyle", "string", "\"detailed\"" },
     { "window.fontSize", "number", "0" },
     { "window.mode", "string", "\"full\"" },
     { "window.rowHeight", "number", "18" },

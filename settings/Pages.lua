@@ -69,7 +69,10 @@ local PAGES = {
       tabs = { { key = L["Templates"], render = function(ctx, rows) PE.TemplatesTab(ctx, rows) end } } },
     { key = "window", title = L["Window"],
       tip = L["Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."],
-      chrome = function(ctx) PE.ColumnsNote(ctx) end },
+      chrome = function(ctx) PE.ColumnsNote(ctx) end,
+      -- Layout › Cards' live preview (DW-9), parked before each ClearScroll as the situations table is.
+      afterSubgroup = { [L["Cards"]] = function(ctx, group) PE.CardPreview(ctx, group) end },
+      beforeClear = function(ctx) PE.ParkCardPreview(ctx) end },
     { key = "alerts", title = L["Alerts"],
       tip = L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] },
 }

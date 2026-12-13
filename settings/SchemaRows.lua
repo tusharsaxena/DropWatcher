@@ -82,10 +82,13 @@ end
 
 -- ── the reactions ───────────────────────────────────────────────────────────────────────────
 
--- What the open window shows follows the row: its columns, its layout, its Quality label.
+-- What the open window shows follows the row: its columns, its layout, its Quality label; and
+-- Window › Layout › Cards' preview cards (DW-9), drawn in the tables' font and the card style.
 local function repaintWindow()
     local W = NS.Window
     if W and W.IsShown and W.IsShown() then W.Refresh() end
+    local PE = Settings.PageEditors
+    if PE and PE.RepaintCardPreviews then PE.RepaintCardPreviews() end
 end
 Settings.RepaintWindow = repaintWindow   -- settings/ComposedRows.lua's tables font block too
 
@@ -164,6 +167,10 @@ local CHANNELS = choices{
     "auto", L["Automatic"], "INSTANCE_CHAT", L["Instance"], "RAID", L["Raid"], "PARTY", L["Party"],
 }
 local LAYOUTS = choices{ "full", L["Full"], "compact", L["Compact"] }
+-- The compact cards' styles (DW-9; NS.CompactCards.STYLES' order), as the owner chose them.
+local CARD_STYLES = choices{
+    "detailed", L["Detailed"], "two", L["Two lines"], "three", L["Three lines"], "four", L["Four lines, no numbers"],
+}
 local RULES = choices{ "personal", L["Personal loot"], "group", L["Group loot"], "legacy", L["Legacy loot"] }
 -- Where each stacked toast after the first goes (issue #14): the shell's DOWN and UP.
 local STACK_GROW = choices{ "down", L["Down"], "up", L["Up"] }
@@ -503,6 +510,11 @@ local function window()
             and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."]
             or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."],
         layout)
+    -- Cards (DW-9, issue #9): how much a compact card says; the preview under it is
+    -- settings/PageEditors.lua's (CardPreview, the page's afterSubgroup hook).
+    pick("window.cardStyle", W.cardStyle, CARD_STYLES, L["Card style"],
+        L["How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."],
+        with(layout, { subgroup = L["Cards"] }))
     layout = with(layout, { subgroup = L["Tables"] })
     -- The countdown bar's sentence is Retail's alone, like the Trade window column (clients-§4).
     slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height (px)"],

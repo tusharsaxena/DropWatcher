@@ -487,3 +487,15 @@ L["Keep the panel open after the last roll (seconds, 0 = at once)"] = "Keep the 
 L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."] = "Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."
 L["Fold Pass and Waiting in a raid"] = "Fold Pass and Waiting in a raid"
 L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."] = "In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."
+
+-- settings/SchemaRows.lua and settings/PageEditors.lua: Window › Layout › Cards (DW-9, issue #9)
+L["Cards"] = "Cards"
+L["Card style"] = "Card style"
+L["Detailed"] = "Detailed"
+L["Two lines"] = "Two lines"
+L["Three lines"] = "Three lines"
+L["Four lines, no numbers"] = "Four lines, no numbers"
+L["How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."] =
+    "How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."
+L["Two sample drops, drawn in the style above as the compact view draws them. Hover a piece for its tooltip."] =
+    "Two sample drops, drawn in the style above as the compact view draws them. Hover a piece for its tooltip."

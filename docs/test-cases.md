@@ -733,6 +733,25 @@ Total.
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
 - compact history: a two-word name is cut, [YOU] whole after it, and line 2 ends before the outcome
 
+### test_card_styles.lua (16)
+
+- card styles: four styles, Detailed first; anything else reads Detailed; each style's line count
+- card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four
+- card styles: Detailed is the card itself, its four lines unchanged
+- card styles: Two lines says the item, then the looter, your verdict and Trade in words, and the action
+- card styles: Three lines merges slot and type, and keeps your difference beside Trade's word
+- card styles: Four lines has today's shape with words for numbers, an armor type alone on line 2
+- card styles: your own drop's Them reads ▲ Upgrade while it upgrades someone, its word otherwise
+- card styles: the History card in each style; on two lines its time folds into the outcome's tooltip
+- card styles drawn: a two-line card is 36 pixels, one-line button on line 2, You and Trade after the looter
+- card styles drawn: a three-line card is 50 pixels, You on line 3 and Trade after it; Them not drawn
+- card styles drawn: a four-line card keeps today's height, with words for the numbers
+- card styles drawn: switching back to Detailed puts every piece back
+- card styles drawn: the History tab's cards take the style; a two-line card draws no time
+- card preview: Layout › Cards draws two sample drops as compact cards in the stored style
+- card preview: a click on a preview card, its item or its button does nothing
+- card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded
+
 ### test_history_card.lua (17)
 
 - history card: the header's chips name slot, type, item level and the outcome in its tone
@@ -3149,6 +3168,7 @@ Total.
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
 | test_compact_history.lua | 12 |
+| test_card_styles.lua | 16 |
 | test_history_card.lua | 17 |
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
@@ -3255,4 +3275,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2684** |
+| **Total** | **2700** |

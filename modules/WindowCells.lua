@@ -48,6 +48,7 @@ local VERDICT_WORD = {
     upgrade = L["Upgrade"], sidegrade = L["Sidegrade"], downgrade = L["Downgrade"],
     cantUse = L["Can't use"], doesntWant = L["Doesn't want"], unknown = L["Unknown"],
 }
+WC.VERDICT_WORD = VERDICT_WORD   -- read-only: the compact cards' verdict words (CompactCards.WordHalf, DW-9)
 -- What a glyph-less verdict shows in its cell.
 local VERDICT_SHORT = { cantUse = L["Can't use"], doesntWant = L["Not wanted"], unknown = "?" }
 -- Board 03's explanation of each verdict, the Means row under every verdict tooltip's title. On WoW
@@ -108,6 +109,7 @@ function WC.ReasonRows(reasons, lines)
 end
 
 local TRADE_LABEL = { yes = L["Yes"], likely = L["Likely"], unknown = L["Unknown"], no = L["No"] }
+WC.TRADE_LABEL = TRADE_LABEL   -- read-only: the compact cards' word-only Trade (CompactCards.TradeWord, DW-9)
 -- Trade's tones: Yes and Likely green, Unknown muted, No the palette's red (feedback-7 spec §2:
 -- not the gray `bad` tone). The detail card's trade chip reads this table too.
 local TRADE_TONE = { yes = "good", likely = "good", unknown = "muted", no = "red" }
@@ -812,6 +814,7 @@ function WC.ArmorType(drop)
         if word then
             local c = cell(word, "plain", typeTitle(word), row(L["Usable by"], L["classes that wear %s"]:format(word)))
             c.known = true
+            c.armor = true   -- one of the four armor types (the compact cards' merged slot token, DW-9)
             return c
         end
         local c = cell(DASH, "muted", L["Type"], row(L["Item"], L["armor with no type, or not loaded"]))

@@ -991,7 +991,8 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     assertEqual(NS.SchemaRuntime.FindRow("window.rowHeight").subgroup, "Tables")
     assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").subgroup, "Tables")
     -- SF-DW-01's Detail card heading (WoW Forever) is gone with its row (IS-DW-07).
-    assertEqual(headingsOf(drawn), "Mode|Tables", "the headings, in row order")
+    -- DW-9: Cards (the Card style and its live preview) between Mode and Tables.
+    assertEqual(headingsOf(drawn), "Mode|Cards|Tables", "the headings, in row order")
     -- It acts only after an auto-open, a row on the Drops page: its tooltip names where (options-ui-§21,
     -- settings rework 2026-12-09 D5). red under: the tooltip with no location tail
     local runTail = " Needs Auto-open the window (Drops > Situations)."

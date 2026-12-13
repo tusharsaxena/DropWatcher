@@ -378,7 +378,7 @@ the limit or an unknown token. Reset templates puts the five back.
 
 ## Window
 
-**Layout:** two subsections since item 020 (DRO-L07; the row order unchanged). **Mode:** Window
+**Layout:** three subsections: Mode and Tables since item 020 (DRO-L07; the row order unchanged), Cards between them since DW-9. **Mode:** Window
 layout (`window.mode`, `Layout` until feedback-24, the tab's own name; Full or Compact, compact
 spec §1: the window's layout, also switched by the title-bar toggle, `/dw compact` and `/dw full`) |
 Compact view when it auto-opens in a run (`Open in compact view during a run` until item 020; on by
@@ -386,6 +386,13 @@ default: an auto-open inside a dungeon, raid, key or delve opens compact until t
 title-bar toggle's tooltip names it while it holds; it acts only after an auto-open, so its tooltip
 ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only). WoW Forever's **Detail card** heading and its
 Show where it comes from row (`window.itemSources`, SF-DW-01) are retired (IS-DW-07, schema step 15).
+**Cards** (DW-9, issue #9; the owner's ruling of 2026-12-13): Card style (`window.cardStyle`: Detailed, the
+default, Two lines, Three lines, Four lines, no numbers; the Drops and History compact cards, the detail card
+and the tooltips unchanged), then the live preview (`Settings.PageEditors.CardPreview`, the page's
+`afterSubgroup` hook): one line of explanation and two sample drops (`Settings.Editors.CardPreviewDrops`) drawn
+as real compact cards in the stored style, at the tables' font and in the window's skin, repainted on a Card
+style or font write, Defaults, a profile switch and a skin switch; a click on them does nothing. A layout
+editor is not built here (the owner's ruling: a follow-up issue).
 **Tables:** Row height (px) (18 by default, both tabs of
 the full layout, a Drops row taller by its countdown bar's room while Trade window shows; the
 compact layout's cards size from their text), then the tables' font: the library's composed font
