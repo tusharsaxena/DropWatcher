@@ -43,6 +43,7 @@ local function specPaths()
         "messages.editFirst", "messages.oneAsk", "messages.announceChannel", "messages.autoAsk.enabled",
         "messages.autoAsk.delay", "messages.autoAsk.minGain",
         "window.mode", "window.compactInRuns", "window.rowHeight", "window.fontSize",
+        "window.compactFit",   -- Fit the compact view to its drops (DW-23, issue #23)
         "window.autoClose.enabled", "window.autoClose.seconds",   -- auto-close (rolls UX design §3.6, RX-10)
         "toast.enabled", "toast.minGain", "toast.duration", "toast.inCombat", "toast.sound",
         "global.history.retentionDays",
@@ -981,6 +982,8 @@ local PINNED_ROWS = {
     { "window.autoClose.enabled", "bool", "true" },   -- auto-close (rolls UX design §3.6, RX-10)
     { "window.autoClose.seconds", "number", "10" },
     { "window.compactInRuns", "bool", "true" },
+    -- DW-23 (issue #23): Window › Layout › Mode's fit to the drops, a new path, on by default.
+    { "window.compactFit", "bool", "true" },
     -- DW-9 (issue #9): Window › Layout › Cards' Card style, a new path; Detailed is the cards as they were.
     { "window.cardStyle", "string", "\"detailed\"" },
     { "window.fontSize", "number", "0" },

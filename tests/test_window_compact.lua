@@ -147,6 +147,9 @@ end)
 
 test("compact: each layout remembers its own size and position", function()
     local NS, f = shown()
+    -- The fit to the drops off (DW-23): with it on, a drag on Drops sets the fit's tallest instead
+    -- (tests/test_compact_fit.lua).
+    NS.SchemaRuntime.Set("window.compactFit", false)
     NS.SetWindowMode("compact")
     f:ClearAllPoints()
     f:SetPoint("TOPLEFT", nil, "BOTTOMLEFT", 40, 900)

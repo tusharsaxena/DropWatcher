@@ -166,6 +166,10 @@ width, a tooltip on every control, the build without the Widgets library, and th
 predicates), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
+`test_compact_fit` (the fit to the drops, DW-23, issue #23: the pure tallest and height, every card style's
+cards fitted with no gap, the edge's fit from the top edge, a CENTER point turned TOPLEFT in place, one fit
+queued per burst, History and Insights keeping the stored height, the full layout and a minimized window
+left alone, a corner drag setting the tallest and Reset forgetting it, the row off, and no allocation),
 `test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
 (Trade on line 3, its word and short reason, You and Them on line 4: feedback-22, feedback-25) in
 every verdict, trade, inspect, ask and outcome state (line 1's item level before the name and the

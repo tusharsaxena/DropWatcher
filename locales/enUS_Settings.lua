@@ -488,6 +488,11 @@ L["Finished rolls stay in the Rolls panel until every roll is over; then the pan
 L["Fold Pass and Waiting in a raid"] = "Fold Pass and Waiting in a raid"
 L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."] = "In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."
 
+-- settings/SchemaRows.lua: Window › Layout › Mode's fit to the drops (DW-23, issue #23)
+L["Fit the compact view to its drops"] = "Fit the compact view to its drops"
+L["On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."] =
+    "On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."
+
 -- settings/SchemaRows.lua and settings/PageEditors.lua: Window › Layout › Cards (DW-9, issue #9)
 L["Cards"] = "Cards"
 L["Card style"] = "Card style"

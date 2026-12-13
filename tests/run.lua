@@ -343,6 +343,7 @@ Kit.run{
         "test_window",
         "test_window_shell",
         "test_window_compact",
+        "test_compact_fit",
         "test_window_autoclose",
         "test_compact_cards",
         "test_compact_group",

@@ -249,9 +249,9 @@ local function savePoint()
     if point then NS.WindowCompact.Geometry(nil, true).point = { point, relativePoint, x, y } end
 end
 
+-- A corner drag's size: the layout's, or with the fit to the drops in force, its tallest (DW-23).
 local function saveSize(width, height)
-    local g = NS.WindowCompact.Geometry(nil, true)
-    g.width, g.height = width, height
+    NS.WindowCompact.SaveSize(width, height)
 end
 
 local function applyPoint()
@@ -270,6 +270,12 @@ local function anchorTopLeft()
     frame:ClearAllPoints()
     frame:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left, top)
     savePoint()
+end
+
+--- Anchor the built window at its top-left corner where it stands, and store that point: a
+--- height change then grows and shrinks it from the top edge (the compact fit, DW-23).
+function Window.AnchorTopLeft()
+    if frame then anchorTopLeft() end
 end
 
 -- Minimized, the window is its band and the edge above and below it (R5-WIN): the band's height
@@ -434,10 +440,16 @@ local function makeResizable(f)
         -- In the footer's bottom-right corner (LibKa0s Widgets' Footer, RX-09); hidden while locked or
         -- minimized (paintMinimized, RX-08).
         gripParent   = f.footerHost,
-        canResize    = function() return not isLocked() and not isMinimized() end,
+        -- A drag that starts holds off the compact fit until it stops (DW-23).
+        canResize    = function()
+            local ok = not isLocked() and not isMinimized()
+            if ok then NS.WindowCompact.SetSizing(true) end
+            return ok
+        end,
         -- The anchor is saved with the size: sizing from the corner moves the frame's anchor, and a
         -- later ApplySettings re-anchors the stored size at the stored point.
         onResizeStop = function(width, height)
+            NS.WindowCompact.SetSizing(false)
             saveSize(width, height)
             savePoint()
             NS.WindowFilterBar.Layout(width)
@@ -579,6 +591,7 @@ function Window.Refresh()
     end
     syncCountdownTicker()
     NS.WindowAutoClose.OnRefresh()   -- an armed auto-close reaches the frames this pass built
+    NS.WindowCompact.RequestFit()    -- the compact Drops tab's height follows its cards (DW-23)
     if t0 then Perf.Note("window.refresh", debugprofilestop() - t0) end
 end
 

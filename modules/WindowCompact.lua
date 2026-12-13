@@ -26,9 +26,25 @@ local _, NS = ...
 -- lets go when it is next hidden, so it returns to the stored mode the next time it opens. The
 -- player's own choice (NS.SetWindowMode) lets go at once.
 --
--- PURE: IsRun, Effective, DefaultSize, Bounds, ClampSize, CornerPoint. The edge: the
--- reads through NS.Setting and the profile, Apply (the frame's bounds, size and point), and the
--- override's bus receiver and visibility listener. In the compact layout the Drops tab draws cards
+-- FIT TO THE DROPS (DW-23, issue #23; `window.compactFit`, on by default). On the Drops tab in the
+-- compact layout the window's height follows its cards: the chrome (title bar, tabs, filters, the
+-- summary strip, the footer: the frame's height less the cards' scroll view's, measured) plus the
+-- cards' own height (the scroll child's, so every card style, the Rolling now section, the headers
+-- and an open detail card count as drawn), within COMPACT_MIN_H and the fit's tallest; no drop at all
+-- is COMPACT_MIN_H and the empty state. The tallest is the player's: with the fit on, a drag of the
+-- corner on Drops stores its height as `window.geometry.compact.fitMax` (within the bounds) and leaves
+-- `height` alone, so History and Insights keep the height last given them; Reset position forgets
+-- it, back to COMPACT_MAX_H (the owner's ruling, 2026-12-13). Past the tallest the cards scroll.
+-- The fitted height is transient (never stored). Every repaint asks for one fit on the next frame
+-- (RequestFit: a burst of loot is one resize, and the frame's layout is settled by then); it grows
+-- and shrinks from the top edge, a point that is not TOP* turned into TOPLEFT at the same place
+-- first (Window.AnchorTopLeft). Off Drops, off compact or with the fit off, a fitted window goes
+-- back to its stored height. The frame is the addon's own (no secure template, no protected child),
+-- so it resizes in combat too.
+--
+-- PURE: IsRun, Effective, DefaultSize, Bounds, ClampSize, CornerPoint, FitMax, FitHeight. The edge:
+-- the reads through NS.Setting and the profile, Apply (the frame's bounds, size and point), the fit
+-- (Fitting, Measure, ApplyFit, RequestFit), and the override's bus receiver and visibility listener. In the compact layout the Drops tab draws cards
 -- (modules/CompactGroup.lua, DW-C2), and History its own (modules/CompactHistory.lua, DW-C3).
 
 NS.WindowCompact = NS.WindowCompact or {}
@@ -120,6 +136,29 @@ function WC.ClampSize(mode, width, height)
     return clamp(num(width) or dw, minW, maxW), clamp(num(height) or dh, minH, maxH)
 end
 
+--- The tallest the fit grows (DW-23): the height a drag stored (`fitMax`) within compact's bounds,
+--- COMPACT_MAX_H for anything not a number.
+--- @param stored any
+--- @return number
+function WC.FitMax(stored)
+    local _, minH, _, maxH = WC.Bounds("compact")
+    return clamp(num(stored) or maxH, minH, maxH)
+end
+
+--- The fitted height (DW-23): the chrome over the cards plus the cards' height, within
+--- COMPACT_MIN_H and `maxH`; COMPACT_MIN_H when nothing is drawn (`content` 1 or less: the scroll
+--- child's least, the empty state shows).
+--- @param chrome number the frame's height less the cards' view's
+--- @param content number|nil the cards' height (the scroll child's)
+--- @param maxH number WC.FitMax's answer
+--- @return number
+function WC.FitHeight(chrome, content, maxH)
+    local _, minH = WC.Bounds("compact")
+    content = num(content)
+    if not content or content <= 1 then return minH end
+    return clamp((num(chrome) or 0) + content, minH, math.max(num(maxH) or minH, minH))
+end
+
 --- The point that puts a frame's top-right corner on the top-right corner of a `width` x `height`
 --- frame anchored at `point` ({ point, relativePoint, x, y }, relative to UIParent): compact's
 --- default place, at the full window's corner.
@@ -205,10 +244,114 @@ function WC.Point(mode)
     return WC.CornerPoint(type(full) == "table" and full or K.POINT, WC.Size("full"))
 end
 
---- Forget both layouts' stored point and size (Reset position).
+--- Forget both layouts' stored point and size (Reset position), the fit's tallest with them.
 function WC.ResetGeometry()
     local w = profileWindow()
     if w then w.geometry = nil end
+end
+
+-- ── fit to the drops (DW-23) ────────────────────────────────────────────────────────────────
+
+local fitted        -- the height the last fit gave the frame (transient), nil when none holds
+local fitTimer      -- the queued fit (a C_Timer handle), nil when none is queued
+local sizing = false   -- the player is dragging the corner: no fit fights the drag
+
+--- Whether the fit is in force: the compact layout, `window.compactFit` on and the Drops tab
+--- (minimized or not: a minimized window keeps its fit for the expand).
+--- @return boolean
+function WC.Fitting()
+    return WC.Mode() == "compact" and NS.Setting("window.compactFit") ~= false
+        and NS.Window.ActiveTab() == "group"
+end
+
+--- The height the frame takes in the layout in force: the fitted one while the fit holds, else nil
+--- (modules/Window.lua's applySize uses the stored height then).
+--- @return number|nil
+function WC.FittedHeight()
+    if not WC.Fitting() then fitted = nil end
+    return fitted
+end
+
+local function minimized()
+    local w = profileWindow()
+    return w ~= nil and w.minimized == true
+end
+
+--- The fitted height of the built frame `f`, measured: nil while the Drops pane's cards are not
+--- drawn or the frame's layout is not settled (the view's height not yet known).
+--- @param f table
+--- @return number|nil
+function WC.Measure(f)
+    local pane = f.panes and f.panes.group
+    local cv = pane and pane.compactView
+    if not (cv and cv.scroll:IsShown()) then return nil end
+    local fh, sh = num(f:GetHeight()), num(cv.scroll:GetHeight())
+    if not (fh and sh) or sh <= 0 then return nil end
+    return WC.FitHeight(fh - sh, cv.content:GetHeight(), WC.FitMax(WC.Geometry("compact").fitMax))
+end
+
+local TOP_POINT = { TOPLEFT = true, TOP = true, TOPRIGHT = true }
+
+-- Give the frame `height`, growing and shrinking from its top edge.
+local function setHeight(f, height)
+    if math.abs((num(f:GetHeight()) or 0) - height) < 0.5 then return end
+    if not TOP_POINT[(f:GetPoint(1))] then NS.Window.AnchorTopLeft() end
+    f:SetHeight(height)
+end
+
+--- Fit the shown, expanded frame `f` to its drops (the queued fit's body, RequestFit). Out of the
+--- fit, a window a fit sized goes back to its stored height.
+--- @param f table|nil
+function WC.ApplyFit(f)
+    if not (f and f:IsShown()) or sizing or minimized() then return end
+    if not WC.Fitting() then
+        if fitted then
+            fitted = nil
+            setHeight(f, select(2, WC.Size()))
+        end
+        return
+    end
+    local h = WC.Measure(f)
+    if not h then return end
+    fitted = h
+    setHeight(f, h)
+end
+
+local function flushFit()
+    fitTimer = nil
+    WC.ApplyFit(NS.Window.Frame())
+end
+
+--- Queue one fit for the next frame (modules/Window.lua's every repaint and size pass): a burst
+--- of repaints is one resize. Nothing is queued out of the fit unless a fitted height must go.
+function WC.RequestFit()
+    if fitTimer or not (fitted or WC.Fitting()) then return end
+    fitTimer = C_Timer.NewTimer(0, flushFit)
+end
+
+--- The corner drag began (Window's canResize said yes) or ended (its onResizeStop).
+--- @param on boolean
+function WC.SetSizing(on) sizing = on == true end
+
+--- Where a corner drag's size goes: with the fit in force, its height is the fit's tallest
+--- (`fitMax`) and the stored `height` stays; else both are the layout's size (DW-23).
+--- @param width number
+--- @param height number
+function WC.SaveSize(width, height)
+    local g = WC.Geometry(nil, true)
+    g.width = width
+    if WC.Fitting() then
+        g.fitMax = WC.FitMax(height)
+        fitted = nil
+    else
+        g.height = height
+    end
+end
+
+--- `window.compactFit` changed (its row's reaction): the window takes the layout again.
+function WC.OnFitChanged()
+    fitted = nil
+    WC.Apply()
 end
 
 -- ── the frame edge ──────────────────────────────────────────────────────────────────────────
@@ -220,7 +363,8 @@ local function screen()
 end
 
 --- The layout in force on `f`: its resize bounds, then its size (modules/Window.lua's applySize
---- sets it, minimized or not).
+--- sets it, minimized or not): the fitted height while the fit to the drops holds one (DW-23), and
+--- one fit queued so a new layout or size settles to its drops.
 --- @param f table the window frame
 --- @return number width, number height
 function WC.Fit(f)
@@ -228,7 +372,9 @@ function WC.Fit(f)
     local minW, minH, maxW, maxH = WC.Bounds(mode)
     local sw, sh = screen()
     f:SetResizeBounds(minW, minH, maxW or math.max(sw, minW), maxH or math.max(sh, minH))
-    return WC.Size(mode)
+    local width, height = WC.Size(mode)
+    WC.RequestFit()
+    return width, WC.FittedHeight() or height
 end
 
 --- Lay the built window out in the layout in force: its bounds, size and point (Window.ApplyLayout,
@@ -360,6 +506,8 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     NS.State.compactRun = nil
     NS.State.compactRunSpent = nil
     cancelGrace()
+    if fitTimer then fitTimer:Cancel() end   -- a queued fit is a wake-up (slash-commands-§7)
+    fitTimer, sizing = nil, false
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()

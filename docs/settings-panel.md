@@ -384,7 +384,10 @@ spec §1: the window's layout, also switched by the title-bar toggle, `/dw compa
 Compact view when it auto-opens in a run (`Open in compact view during a run` until item 020; on by
 default: an auto-open inside a dungeon, raid, key or delve opens compact until the run ends, and the
 title-bar toggle's tooltip names it while it holds; it acts only after an auto-open, so its tooltip
-ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only). WoW Forever's **Detail card** heading and its
+ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only) | Fit the compact
+view to its drops (`window.compactFit`, DW-23, issue #23; on by default: the compact Drops tab's height
+follows its cards from the top edge, a corner drag sets the tallest, Reset position forgets it; its own line
+under the first two). WoW Forever's **Detail card** heading and its
 Show where it comes from row (`window.itemSources`, SF-DW-01) are retired (IS-DW-07, schema step 15).
 **Cards** (DW-9, issue #9; the owner's ruling of 2026-12-13): Card style (`window.cardStyle`: Detailed, the
 default, Two lines, Three lines, Four lines, no numbers; the Drops and History compact cards, the detail card

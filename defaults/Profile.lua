@@ -201,6 +201,9 @@ NS.C = {
             -- An auto-open inside a dungeon, raid, key or delve opens the compact layout, whatever
             -- `mode` says, until that run ends.
             compactInRuns = true,
+            -- The compact Drops tab's height follows its cards (DW-23, issue #23): a drag of the
+            -- corner sets the tallest (`geometry.compact.fitMax`), Reset position forgets it.
+            compactFit    = true,
             -- How much a compact card says (DW-9, issue #9; owner ruling 2026-12-13): `detailed`
             -- (every number, the cards as they were), `two`, `three` or `four` (four lines, no
             -- numbers). The Drops and History cards both; the detail card and the tooltips keep
