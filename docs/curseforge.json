@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "categories": {
+    "main": "Bags & Inventory",
+    "additional": [
+      "Chat & Communication",
+      "Boss Encounters"
+    ]
+  },
+  "flags": {
+    "allowComments": true,
+    "unlisted": false,
+    "projectPages": false,
+    "thirdPartyDistribution": true,
+    "automaticPackaging": true
+  },
+  "wiki": "",
+  "donation": null,
+  "socials": [],
+  "relations": [
+    {
+      "project": "Pawn",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "CanIMogIt",
+      "type": "Optional Dependency"
+    },
+    {
+      "project": "EllesmereUI",
+      "type": "Optional Dependency"
+    }
+  ],
+  "logo": {
+    "sha256": "5ba2d040cb16088b0d980ec64a9bb4ab67a614b6d06ca80c9d118bdb6e0879c8",
+    "date": "2026-12-13"
+  }
+}
