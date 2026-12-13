@@ -1397,7 +1397,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 8
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 9
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
