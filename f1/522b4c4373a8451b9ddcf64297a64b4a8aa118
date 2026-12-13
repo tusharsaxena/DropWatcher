@@ -1,0 +1,10 @@
+DW independent review (2026-12-14), feat/2026-12-13-issue-batch master..f1522b4. Verdict: PASS, one nit fixed.
+Payload: libs/LibKa0s and tests/_kit match git archive v1.132.0 (only diffs: declared icon prune, 32 names, and media/sounds absent with sounds=none, same as master); CLAUDE.md provenance v1.132.0; Sim pin 8->9 re-pinned.
+Findings:
+1. nit CONFIRMED+FIXED: modules/CompactHistory.lua layout() comment duplicated its first line (DW-9) -> f1522b4.
+2. DISMISSED: CC.Styled copies cards per refresh for non-detailed styles; detailed (default) returns the card itself, CC.Group already allocates per card, perf ceilings measured on default.
+3. DISMISSED: WC.FittedHeight clears 'fitted' as a side effect (Diagnostics line); Fit() applies the stored height itself on any re-layout, no stuck height found.
+4. DISMISSED: canResize sets sizing on mouse-down; LibKa0s Core asks canResize only at mouse-down and always ends on mouse-up -> onResizeStop clears it; STAND_DOWN also resets.
+5. DISMISSED: SimEvents player() keeps UnitCharacterName for the fake CHAT_MSG_LOOT self line: that is the is-me parse key; the display swap happens in LootFeed.shownLooter.
+Checked OK: DW-7 (pcall + plainNumber spec reads, 0 never reminds, once per run entry, waits for RESTRICTION_CHANGED out of combat, sim excluded, row Retail-only via FEATURE_CLIENTS); DW-9 (four styles per mockup, Rolling now/pending keep 4-line metrics, ask button on 2-line cards, preview with inert clicks); DW-23 (scroll child height = max(y,1) so it shrinks, TOP* conversion, coalesced timer, fitMax on drag, Reset clears, no secure frames so combat-safe); DW-16 (fixed epoch 2026-01-01 12:00 UTC); DW-15 docs only, no Result lines touched; RV-DW display-edge swap only. Docs (schema, settings-panel, module-map, message-bus, compat-layer, README) in step. Smoke rows added with empty Result: STATE-15, SIM-29, SIT-8, SIT-9, COMPACT-12, COMPACT-13, COMPACT-14. New files CRLF in the worktree.
+Gate at f1522b4: Retail 2713 passed/0 failed/6 skipped (2719); Forever 2601 passed/0 failed/113 skipped (2714); luacheck 0/0 in 274 files; tools/seeds 14 passed; largest non-vendored Lua file 1298 lines.
