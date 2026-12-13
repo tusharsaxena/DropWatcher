@@ -116,6 +116,42 @@ function Compat.InspectSpecID(unit)
     return id
 end
 
+-- One call of a client function in pcall, its first return as a plain number, or nil (a raise, a
+-- secret, no API): a spec read must never break the caller (DW-7: an instance entry).
+local function safeNumber(fn, ...)
+    if type(fn) ~= "function" then return nil end
+    local ok, v = pcall(fn, ...)
+    if not ok then return nil end
+    return plainNumber(v)
+end
+
+--- The player's active specialization id (the loot-spec reminder, issue #7, DW-7):
+--- C_SpecializationInfo's GetSpecialization and GetSpecializationInfo first, the globals second.
+--- Retail's alone: nil on WoW Forever, where each class has one class-named pseudo spec
+--- (forever-quirks-§6; docs/forever-quirks.md, "The spec is the class"), and nil with no spec
+--- chosen, no API or a secret answer.
+--- @return number|nil
+function Compat.PlayerSpecID()
+    if Compat.IsForever() then return nil end
+    local si = C_SpecializationInfo
+    local index = safeNumber(si and si.GetSpecialization or GetSpecialization)
+    if not index or index <= 0 then return nil end
+    local id = safeNumber(si and si.GetSpecializationInfo or GetSpecializationInfo, index)
+    if not id or id <= 0 then return nil end
+    return id
+end
+
+--- The player's loot specialization (GetLootSpecialization): a spec id, or 0 for "the current
+--- spec", which is never a mismatch. Retail's alone: nil on WoW Forever (no loot specialization),
+--- and nil with no API or a secret answer.
+--- @return number|nil
+function Compat.LootSpecID()
+    if Compat.IsForever() then return nil end
+    local id = safeNumber(GetLootSpecialization)
+    if not id or id < 0 then return nil end
+    return id
+end
+
 -- ── The role (LibKa0s-Role-1.0) ─────────────────────────────────────────────────────────────
 
 --- This character's role store (`db.char.role`: the player's override and the last answer),

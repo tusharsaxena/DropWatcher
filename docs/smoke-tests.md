@@ -42,7 +42,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | INSPECT-1..6 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2); the queue resuming when the Combat restriction lifts after the combat (INSPECT-6, DW-14) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
 | ASK-1..16 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5); Post my tradeables paced (ASK-16, DW-6) |
-| SIT-1..7 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06) |
+| SIT-1..9 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06); the loot-spec reminder (SIT-8..9, DW-7, issue #7) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
@@ -2802,6 +2802,29 @@ Auto-open unticked; PvP and Open world group with neither, their row dimmed. Qua
 on every line. Loot rule is `Personal loot` on every line but PvP, which reads `Legacy loot`
 (Follower dungeon now reads Personal). Switch back to your own profile → every cell you had set is
 as you left it. Result: Owner reported pass, 2026-10-31.
+
+**SIT-8. The loot-spec reminder (DW-7, issue #7).** Client: Retail. Settings › Drops › Situations → a
+**Loot specialization** heading sits between Opening and closing and Tracking, with **Loot
+specialization reminder** unticked on a fresh profile; hover it → the tooltip says it never changes your
+loot specialization and waits until combat ends. Tick it. Set your loot specialization to another spec
+(the player portrait's right-click menu, Loot Specialization) and zone into a dungeon → one chat line
+`Your loot specialization is <that spec>, but you are playing <your spec>.` once the loading screen ends.
+Walk around the instance → no second line, and starting a keystone there prints nothing more; a `/reload`
+inside counts as a new entry and prints one more line. Leave and zone back in → one line again.
+Set it to **Current Specialization** (and then to your own spec by name) and zone in → no line. Untick the
+row and zone in with another spec set → no line. The loot specialization is never changed by the addon.
+Fail: no line, a line on Current Specialization or your own spec, more than one line per entry, or a Lua
+error.
+Result:
+
+**SIT-9. The loot-spec reminder waits for combat, and is absent on WoW Forever (DW-7).** Client: both.
+Retail: with the reminder on and another loot spec set, enter an instance while in combat (a follower
+dungeon pulled at the door, or a raid entered mid-fight) → no line while fighting, then the line once
+combat ends. `/dw sim start dungeon` with it on → no reminder line from the simulation. WoW Forever:
+Settings › Drops › Situations has no Loot specialization heading and `/dw get lootSpecReminder` says
+there is no such setting; zoning into a dungeon prints nothing about a loot specialization. Fail: a line
+in combat, a line from the simulation, the row on WoW Forever, or a Lua error.
+Result:
 
 ## Quality
 

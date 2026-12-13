@@ -1568,6 +1568,18 @@ Total.
 - situations: difficulty 242 is a raid on Forever
 - situations: the keystone events serve Retail alone
 
+### test_loot_spec.lua (9)
+
+- loot spec: Decide reminds only for a known loot spec other than the current one
+- loot spec: Message names both specs, or says it plainly when a name is missing
+- loot spec: PlayerSpecID and LootSpecID read the client on Retail, nil on Forever
+- loot spec: the row is Retail's alone and off by default
+- loot spec: entering a run reminds once, and only when it is on
+- loot spec: loot spec 0 or the current spec says nothing
+- loot spec: in combat the reminder waits for combat to end
+- loot spec: leaving the run in combat drops a held reminder
+- loot spec: a running simulation reminds nothing
+
 ### test_trade_rules.lua (26)
 
 - trade rules: a warbound or account-bound drop is no warbound
@@ -3175,6 +3187,7 @@ Total.
 | test_offspec_offer.lua | 11 |
 | test_quality_gate.lua | 26 |
 | test_situations.lua | 17 |
+| test_loot_spec.lua | 9 |
 | test_trade_rules.lua | 26 |
 | test_messaging.lua | 26 |
 | test_restrictions.lua | 16 |
@@ -3242,4 +3255,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2675** |
+| **Total** | **2684** |

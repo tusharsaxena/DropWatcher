@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2675%2F2675_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2684%2F2684_passing-green)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif)
 
@@ -107,6 +107,7 @@ Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw he
 | Does it show other people's rolls? | Yes, on both clients: everyone's Need, Greed and Pass while the roll is open, counted on a line of icons with every roll in its tooltip, then the numbers and the winner, kept in History. Settings › Drops › Rolls has the switches. |
 | Why does it show green items on WoW Forever? | The minimum quality starts at Uncommon there, because a green is still often worth a look. On Retail it starts at Rare. Change it under Settings › Drops › Quality. |
 | Can I stop the window closing by itself? | Yes. Untick Auto-close the window under Settings › Drops › Situations › Opening and closing, or set Close after to anything from 5 to 120 seconds. Only a window that opened by itself ever closes, and never while your pointer is over it or after you've clicked inside it. |
+| Can it remind me to check my loot specialization? | On Retail, yes. Turn on Loot specialization reminder under Settings › Drops › Situations › Loot specialization. When you enter a dungeon, raid, key or delve with your loot specialization set to a spec other than the one you play, it says so once in chat, after combat if you are fighting. It never changes your loot specialization. WoW Forever has no loot specialization. |
 
 ## Troubleshooting
 

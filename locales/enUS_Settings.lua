@@ -394,6 +394,11 @@ L["Window"] = "Window"
 L["Situations"] = "Situations"
 L["Opening and closing"] = "Opening and closing"
 L["Tracking"] = "Tracking"
+-- settings/SchemaRows.lua: Drops › Situations › Loot specialization (DW-7; Retail)
+L["Loot specialization"] = "Loot specialization"
+L["Loot specialization reminder"] = "Loot specialization reminder"
+L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."] =
+    "When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."
 L["Loot rule"] = "Loot rule"
 L["Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."] =
     "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."

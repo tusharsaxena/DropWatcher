@@ -164,10 +164,12 @@ test("situations: the global Auto-open row, then one table line per situation an
     local NS, _, m = T.enableAddon()
     local _, drawn, t = whenToShow(NS, m)
     assertTrue(find(drawn, "CheckBox", "Auto-open the window") ~= nil, "the master auto-open first")
-    -- Two subjects, two headings (options-ui-§7, settings rework 2026-12-09 D2), and none per situation.
+    -- Two subjects, two headings (options-ui-§7, settings rework 2026-12-09 D2), and none per situation;
+    -- Retail adds the loot-spec reminder's heading between them (DW-7, Retail only).
     -- red under: the rows still drawn by the flow engine, a heading and three widgets apiece; or the
     -- tab back to no headings at all
-    assertEqual(headingsOf(drawn), "Opening and closing|Tracking", "the tab's two headings, in order")
+    assertEqual(headingsOf(drawn), T.forever and "Opening and closing|Tracking"
+        or "Opening and closing|Loot specialization|Tracking", "the tab's headings, in order")
     for _, w in ipairs(drawn) do
         assertFalse(w.labelText == "Track" or w.labelText == "Quality", "no per-situation row")
         assertFalse(w.labelText == "Mythic+", "no loot rule row of its own")

@@ -460,7 +460,9 @@ equal, its Their eq cell `311 ▲14 Holy`, Upgrade for N and keep-hidden staying
 the Offer whisper's {gain}), `test_quality_gate` (the
 minimum-quality gate: each mode, the floor, empty slots, ties, both overrides), `test_situations`
 (the situation classifier's truth table for every key, the per-situation settings and their spec
-defaults, the six re-evaluation events and the stand-down), `test_trade_rules` (the trade estimator:
+defaults, the six re-evaluation events and the stand-down), `test_loot_spec` (DW-7: the loot-spec
+reminder's pure decision, the spec reads nil on WoW Forever, once per run entry, held through combat,
+never in a simulation, no row on WoW Forever), `test_trade_rules` (the trade estimator:
 every row of the Estimate table in order, the trade window, the rule per situation and the owner's
 override map), `test_messaging` (the messaging core: token expansion, the length limit, the one-ask
 guard, queueing under restriction, the flush order, cancel and a failed send's retry, and

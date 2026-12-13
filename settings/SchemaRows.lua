@@ -282,6 +282,11 @@ local function situations()
     slider("window.autoClose.seconds", P.window.autoClose.seconds, 5, 120, 1, L["Close after (seconds)"],
         L["How long a window that opened by itself stays once nothing is rolling and no new drop has come. Needs Auto-close the window."],
         with(at, { disabledIf = function() return autoOpenOff() or NS.Setting("window.autoClose.enabled") ~= true end }))
+    -- The loot-spec reminder (issue #7, DW-7; modules/LootSpec.lua): Retail's alone, WoW Forever has
+    -- no loot specialization (clients-§4). Off by default; it never changes the loot spec.
+    bool(NS.LootSpec.SETTING, P.lootSpecReminder, L["Loot specialization reminder"],
+        L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."],
+        { page = "feed", group = L["Situations"], subgroup = L["Loot specialization"], clients = K.FEATURE_CLIENTS.lootSpec })
     local T = P.trade
     for _, s in ipairs(K.SITUATIONS) do
         local key, d = s.key, P.situations[s.key]

@@ -400,6 +400,7 @@ C.FEATURE_CLIENTS = {
     transmog      = { "retail" },
     tracks        = { "retail" },
     offSpec       = { "retail" },
+    lootSpec      = { "retail" },   -- the loot-spec reminder (DW-7): Forever has no loot specialization
     bonusRollSim  = { "retail" },
     tradeTimer    = { "retail" },
     tradeRuleRows = { "retail" },

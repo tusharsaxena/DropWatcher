@@ -59,7 +59,9 @@ end
 -- auto-close hears DropAdded and PendingChanged, to start its count over; RX-17's Rolls panel hears
 -- PendingChanged, to follow the rolls; DW-14's inspect broker hears RestrictionChanged, to resume a
 -- queue the Combat type held parked past the regen edge; the 2026-12-09 polish run's Drops ›
--- Retention storage readout hears HistoryChanged, to refresh its page's values, options-ui-§21).
+-- Retention storage readout hears HistoryChanged, to refresh its page's values, options-ui-§21;
+-- DW-7's loot-spec reminder hears SituationChanged, for a run's entry, and RestrictionChanged, for
+-- combat's end).
 local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_AskStateChanged",
     "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded", "Ka0s_DropWatcher_DropAdded",
@@ -75,7 +77,9 @@ local PINNED_MESSAGES = { "Ka0s_DropWatcher_AskStateChanged", "Ka0s_DropWatcher_
     "Ka0s_DropWatcher_PendingChanged",
     "Ka0s_DropWatcher_RestrictionChanged", "Ka0s_DropWatcher_RestrictionChanged",
     "Ka0s_DropWatcher_RestrictionChanged", "Ka0s_DropWatcher_RestrictionChanged",
+    "Ka0s_DropWatcher_RestrictionChanged",
     "Ka0s_DropWatcher_SituationChanged", "Ka0s_DropWatcher_SituationChanged",
+    "Ka0s_DropWatcher_SituationChanged",
     "Ka0s_DropWatcher_TradeTimerExpiring",
     "Ka0s_DropWatcher_TradeTimerTick", "Ka0s_DropWatcher_TradeTimerTick" }
 

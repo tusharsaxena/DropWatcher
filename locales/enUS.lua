@@ -1065,6 +1065,11 @@ L["%s %d · %s"] = "%s %d · %s"
 L["Click to list every player"] = "Click to list every player"
 L["Click to fold them into one line again"] = "Click to fold them into one line again"
 
+-- modules/LootSpec.lua: the loot-spec reminder (DW-7)
+L["Your loot specialization is %s, but you are playing %s."] = "Your loot specialization is %s, but you are playing %s."
+L["Your loot specialization is not the specialization you are playing."] =
+    "Your loot specialization is not the specialization you are playing."
+
 -- Read by settings/
 L["Containers"] = "Containers"
 L["Role"] = "Role"

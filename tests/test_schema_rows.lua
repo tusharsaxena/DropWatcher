@@ -68,12 +68,14 @@ end
 
 -- The Retail-only rows (Forever port design §4.4, clients-§4): the transmog opt-in and template, the
 -- off-spec template, every row of the off-spec glow, the trade timer's warning and its Trade window
--- column, and every situation's loot rule (WoW Forever has one rule, `soulbound`, §4.6). Each
--- carries `clients = { "retail" }`.
+-- column, every situation's loot rule (WoW Forever has one rule, `soulbound`, §4.6), and the
+-- loot-spec reminder (DW-7: WoW Forever has no loot specialization). Each carries
+-- `clients = { "retail" }`.
 local function retailOnlyRow(path)
     return path == "messages.transmogAsk" or path == "messages.templates.transmog"
         or path == "messages.templates.askOffSpec" or path:match("^glow%.offSpec%.") ~= nil
         or path == "trade.warnAt" or path == "window.columns.tradeWindow" or path:match("^trade%.rules%.") ~= nil
+        or path == "lootSpecReminder"
 end
 
 -- WoW Forever's alone: the role (Forever port design §11.4). SF-DW-01's `window.itemSources` is
@@ -105,9 +107,9 @@ test("settings: no Retail-only row on the Forever panel", function()
     end
     local glowKeys = 0
     for _ in pairs(NS.C.PROFILE.glow.main) do glowKeys = glowKeys + 1 end
-    -- Three messaging rows, the off-spec glow's, the warning, the Trade window column and Retail's
-    -- ten loot rules.
-    assertEqual(seen, retail and (3 + glowKeys + 1 + 1 + 10) or 0, "the declared rows")
+    -- Three messaging rows, the off-spec glow's, the warning, the Trade window column, Retail's
+    -- ten loot rules and the loot-spec reminder (DW-7).
+    assertEqual(seen, retail and (3 + glowKeys + 1 + 1 + 10 + 1) or 0, "the declared rows")
     for _, row in ipairs(NS.addon.Settings.RowsForPage("alerts")) do
         assertTrue(retail or not retailOnlyRow(row.path or ""), "the Alerts page")
     end
@@ -779,6 +781,8 @@ local CLIENT_SKIN = ({ retail = "ka0s", forever = "forever" })[os.getenv("KA0S_K
 local PINNED_ROWS = {
     { "alpha", "number", "1" },
     { "autoOpen", "bool", "true" },
+    -- DW-7 (issue #7): Drops › Situations › Loot specialization, Retail's alone, off by default.
+    { "lootSpecReminder", "bool", "false" },
     { "comparison.compareOwned", "bool", "false" },
     { "comparison.heirloomProtect", "bool", "true" },
     { "comparison.scorer", "string", "\"auto\"" },

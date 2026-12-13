@@ -178,7 +178,10 @@ the settings rework of 2026-12-09 (options-ui-§7: two subjects on one tab). **O
 the master `autoOpen` row (Auto-open the window); on the line beneath it (`startsLine`), Auto-close the window
 (`window.autoClose.enabled`) and Close after (seconds) (`window.autoClose.seconds`, a 5 to 120
 slider), both dimmed while Auto-open the window is off and the seconds while Auto-close is off too,
-each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Tracking:** the
+each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Loot
+specialization** (Retail only, issue #7, DW-7; not registered on WoW Forever): Loot specialization
+reminder (`lootSpecReminder`, off by default), which says so in chat on entering a run when the loot
+specialization is set to a spec other than the one you play (`modules/LootSpec.lua`). **Tracking:** the
 per-situation settings as one table (feedback-8 spec §0, DW-H0), a line per situation in
 `K.SITUATIONS` order (design spec §6.1):
 

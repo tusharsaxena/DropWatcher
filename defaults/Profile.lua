@@ -354,4 +354,7 @@ do
         P.messages.templates.askOffSpec = "Hi {player}, if you don't need {item}, could I have it for my off-spec? It'd be +{mygain} for me. No worries if not!"
         P.glow.offSpec = glow(true, "proc", TONE.glowOffSpec)
     end
+    if F.lootSpec then
+        P.lootSpecReminder = false             -- say so in chat when a run starts on another loot spec (DW-7)
+    end
 end

@@ -385,6 +385,7 @@ Kit.run{
         "test_offspec_offer",
         "test_quality_gate",
         "test_situations",
+        "test_loot_spec",
         "test_trade_rules",
         "test_messaging",
         "test_restrictions",
