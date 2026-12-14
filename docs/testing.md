@@ -476,7 +476,7 @@ minimum-quality gate: each mode, the floor, empty slots, ties, both overrides), 
 (the situation classifier's truth table for every key, the per-situation settings and their spec
 defaults, the six re-evaluation events and the stand-down), `test_loot_spec` (DW-7: the loot-spec
 reminder's pure decision, the spec reads nil on WoW Forever, once per run entry, held through combat,
-a simulated entry reminding once through the seam's LootSpecID, marked `[sim]`, and silent with the row off or no other spec to name (docs/test-sim/2026-12-14 TS-3), no row on WoW Forever), `test_trade_rules` (the trade estimator:
+a simulated entry reminding once through the seam's LootSpecID, marked `[sim]`, and silent with the row off or no other spec to name (docs/test-sim/2026-12-14 TS-3), secret answers from the three spec reads (the kit's `T.secret`) reading nil and never reminding (TS-9), no row on WoW Forever), `test_trade_rules` (the trade estimator:
 every row of the Estimate table in order, the trade window, the rule per situation and the owner's
 override map), `test_messaging` (the messaging core: token expansion, the length limit, the one-ask
 guard, queueing under restriction, the flush order, cancel and a failed send's retry, and

@@ -80,6 +80,9 @@ Recorded as each row lands.
 - **TS-8 is two cases**, one per mode, each in both layouts: the mock's `IsVisible` looks at the frame
   alone, so the cases walk the parent chain to tell what is on screen. Both went red with the title-bar
   words planted under the body, then the plant was reverted.
+- **TS-9 is a characterization case, green on arrival.** Seen red by planting the defect its comment
+  names (`safeNumber` handing back the raw value): the spec read then compared a secret. It ends with
+  plain answers that do remind, so it can fail the other way too.
 
 ## Rows left for later
 
@@ -96,6 +99,6 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-5 | done | 9c57a81 |
 | TS-6 | done | a4a37a4 |
 | TS-7 | done | 8ddb67a |
-| TS-8 | done | this commit (TS-8) |
-| TS-9 | pending | |
+| TS-8 | done | ad4a2de |
+| TS-9 | done | this commit (TS-9) |
 | TS-10 | pending | |

@@ -219,3 +219,29 @@ test("loot spec: a simulated entry with the row off, or no other spec to name, s
     Sim:Stop()
     Sim:HidePanel()
 end)
+
+-- ── secret answers (docs/test-sim/2026-12-14 TS-9; client-quirks, secret values) ────────────
+
+test("loot spec: a secret spec or loot-spec answer reads nil and never reminds", function()
+    -- red under: safeNumber handing back the raw value (no plainNumber): the spec read then compares
+    -- a secret (`index <= 0`), which the kit's simulator traps
+    if T.forever then return end
+    local NS, m = live()
+    m.issecretvalue = T.isSecret
+    local Compat = NS.Compat
+    m.C_SpecializationInfo = nil
+    m.GetSpecialization = function() return T.secret(3) end
+    m.GetSpecializationInfo = function() return T.secret(SHADOW), "Shadow" end
+    m.GetLootSpecialization = function() return T.secret(DISC) end
+    assertNil(Compat.PlayerSpecID(), "a secret spec index reads nil")
+    assertNil(Compat.LootSpecID(), "a secret loot spec reads nil")
+    m.GetSpecialization = function() return 3 end
+    assertNil(Compat.PlayerSpecID(), "a secret spec id reads nil")
+    place(m, HEROIC); m.__fire("PLAYER_ENTERING_WORLD")
+    assertEqual(reminders(m), 0, "no line from a secret answer")
+    m.GetLootSpecialization = function() return DISC end
+    m.GetSpecializationInfo = function() return SHADOW, "Shadow" end
+    place(m, {}); m.__fire("ZONE_CHANGED_NEW_AREA")
+    place(m, HEROIC); m.__fire("PLAYER_ENTERING_WORLD")
+    assertEqual(reminders(m), 1, "plain answers remind again: the case can fail")
+end)

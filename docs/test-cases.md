@@ -1627,7 +1627,7 @@ Total.
 - situations: difficulty 242 is a raid on Forever
 - situations: the keystone events serve Retail alone
 
-### test_loot_spec.lua (10)
+### test_loot_spec.lua (11)
 
 - loot spec: Decide reminds only for a known loot spec other than the current one
 - loot spec: Message names both specs, or says it plainly when a name is missing
@@ -1639,6 +1639,7 @@ Total.
 - loot spec: leaving the run in combat drops a held reminder
 - loot spec: a simulated entry reminds once through the seam, marked [sim]
 - loot spec: a simulated entry with the row off, or no other spec to name, says nothing
+- loot spec: a secret spec or loot-spec answer reads nil and never reminds
 
 ### test_trade_rules.lua (26)
 
@@ -3251,7 +3252,7 @@ Total.
 | test_offspec_offer.lua | 11 |
 | test_quality_gate.lua | 26 |
 | test_situations.lua | 17 |
-| test_loot_spec.lua | 10 |
+| test_loot_spec.lua | 11 |
 | test_trade_rules.lua | 26 |
 | test_messaging.lua | 26 |
 | test_restrictions.lua | 16 |
@@ -3319,4 +3320,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2736** |
+| **Total** | **2737** |
