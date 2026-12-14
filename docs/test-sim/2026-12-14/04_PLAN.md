@@ -83,10 +83,33 @@ Recorded as each row lands.
 - **TS-9 is a characterization case, green on arrival.** Seen red by planting the defect its comment
   names (`safeNumber` handing back the raw value): the spec read then compared a secret. It ends with
   plain answers that do remind, so it can fail the other way too.
+- **TS-10 is doc lines only**: `docs/scope.md`'s test mode and simulator bullet, and a paragraph in
+  `docs/slash-dispatch.md` beside what the scenarios play. `docs/ARCHITECTURE.md`'s Documentation map
+  already names `docs/test-sim/<date>/` as a directory (the 2026-12-09 run), so it is unchanged.
 
 ## Rows left for later
 
 None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
+
+## Result
+
+- **Gate after the last fix:** `luacheck` 0 warnings / 0 errors in 275 files; `lua tests/run.lua`
+  2737 passed, 0 failed, 6 skipped on Retail and 2625 passed, 0 failed, 113 skipped under
+  `KA0S_KIT_CLIENT=forever` (2722 and 2610 at the baseline); `pytest tools/seeds` 14 passed.
+- **Matrix totals, 39 rows a client.** Retail before: 25 covered by test mode, a scenario or the
+  preview, 2 drawn wrongly, 6 headless only, 2 gaps, 4 not applicable; after: 30, 0, 5, 0, 4 (CS9 and
+  CS10 drawn rightly; LS1, LS3 and LS4 by every Retail run scenario's join; LS6 and CF12 now headless
+  cases with secrets and with combat; LS2, LS5 and MN7 stay headless). WoW Forever before: 24, 3, 1, 1,
+  10; after: 27, 0, 2, 0, 10. CS1 to CS7, CF7, CF8, MN2 and MN3 gained the cases and smoke rows that
+  pin them.
+- **Smoke rows owed (Results blank):** COMPACT-15, COMPACT-16, SIT-10 and FEED-119, new; COMPACT-13 and
+  SIT-9, amended (both were unsigned, so no sign-off was cleared).
+- **Left for later:** carry-over C-1 (the curated kind samples), deferred as `03_FIX_LIST.md` records.
+- **Upstream:** the standards evolution `03_FIX_LIST.md` names (a sample-person scan for any literal,
+  not only the `Sample…`/`Mock…` shape), to file on WowAddonStandards. No LibKa0s item.
+- **Side findings:** the fix-list ID reuse across bundles that `03_FIX_LIST.md` reports; nothing new.
+- **Release:** the next `/dev-copilot:bump-version` asks Step 1b's preview and simulation question;
+  this bundle and its ten commits are the evidence for a *Refreshed* answer.
 
 ## Ledger
 
@@ -100,5 +123,5 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-6 | done | a4a37a4 |
 | TS-7 | done | 8ddb67a |
 | TS-8 | done | ad4a2de |
-| TS-9 | done | this commit (TS-9) |
-| TS-10 | pending | |
+| TS-9 | done | ebd5761 |
+| TS-10 | done | this commit (TS-10) |

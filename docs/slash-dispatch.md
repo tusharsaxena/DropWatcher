@@ -106,5 +106,17 @@ removes a member; test mode's samples already show a looter who left). The ten-m
 your own gear or spec changing, the reload restore and the login prune are suite cases and smoke rows:
 each runs on the wall clock, on the real character, or across a `/reload` that ends a session.
 
+**The 2026-12-13 batch's four features under `test` and `sim` (docs/test-sim/2026-12-14; TS-10).** `/dw test`
+draws every Card style over its samples on Drops and History, the compact fit's overflow (the window fills to
+its tallest and the cards scroll, the TEST strip counted in the chrome) and, folded, the `TEST MODE` (`TEST`
+compact) word on the band; turning it off shows the fit's least height and the empty state. `/dw sim` draws
+the fit's growth with each loot step (the SIM strip counted), the `SIM` word on a folded band with `n new`
+counting the simulated drops, and on Retail the loot-spec reminder: each run scenario's join (`key`,
+`dungeon`, `raid`, `lfr`, `delve`) is an instance entry, and the session's seam answers the first other spec
+of your class, so one line marked `[sim]` follows; a key's start and `world` say nothing, and WoW Forever has
+no loot specialization. No scenario plays the reminder's combat hold: the simulator refuses to start in
+combat, and its join, the entry, comes before the first `pull`, so the hold is a suite case
+(`test_loot_spec`) and SIT-9 in game.
+
 With the library absent, the stub in `settings/Slash.lua` dispatches the same table, keeps the
 same live list, and the schema CLI verbs say the library is missing.
