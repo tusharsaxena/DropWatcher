@@ -42,6 +42,18 @@ Claude's calls (1 to 7), and the approval took them as written. They are not rep
 
 Recorded as each row lands.
 
+- **TS-1: the preview's looters are named only with the library present.** Without LibKa0s-Sim-1.0
+  the looter keeps a class (Mage for the ring, Warrior for the legs) and no name, as test mode's
+  members fall back to a placeholder and never to an invented person.
+- **TS-2: the stock pictures are the client's paper-doll slot textures**
+  (`Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger`, `…-Slot-Legs`), not an `INV_*` icon, because
+  every client ships them, WoW Forever included, and an icon path cannot be checked offline per
+  client. The worn gear a sample is judged against carries a level and no link, so its You tooltip
+  asks the client about nothing either. The two paths are declared in the skin-values gate's host
+  rows (`tests/run.lua`, cause A6: the game's own art). The level line of the text tooltip takes the
+  skin's `gtip.value`. COMPACT-15 owes a ring and a legs picture rather than the fix list's "plate-legs
+  picture".
+
 ## Rows left for later
 
 None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
@@ -50,8 +62,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 
 | Row | Status | Commit |
 |---|---|---|
-| TS-1 | done | this commit (TS-1) |
-| TS-2 | pending | |
+| TS-1 | done | 87f9fe3 |
+| TS-2 | done | this commit (TS-2) |
 | TS-3 | pending | |
 | TS-4 | pending | |
 | TS-5 | pending | |

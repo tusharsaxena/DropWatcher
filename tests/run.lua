@@ -288,6 +288,12 @@ Kit.skinValues = {
           why = "the Disenchant roll button's art (Retail only), the game's group-loot art players know, the same under every skin", cause = "A6" },
         { file = "modules/RollCells.lua", substring = "local CROSS =",
           why = "the Pass roll button's cross, the game's group-loot art players know, the same under every skin", cause = "A6" },
+        -- The card preview's id-less sample items (docs/test-sim/2026-12-14 TS-2): the client's own
+        -- paper-doll slot pictures stand in for an item icon, which no skin draws either.
+        { file = "settings/Editors.lua", substring = "local PREVIEW_RING =",
+          why = "the card preview's sample ring, the game's own ring-slot picture in place of an item icon", cause = "A6" },
+        { file = "settings/Editors.lua", substring = "local PREVIEW_LEGS =",
+          why = "the card preview's sample legs, the game's own legs-slot picture in place of an item icon", cause = "A6" },
         -- Kit revision 58 reads keyed { r, g, b } tables, a fallback table and return triples
         -- (LibKa0s v1.108.0). The four secondary stats' hues are a named meaning table (skinning-§9
         -- Meaning colors: "the stat ... hues where the color is the information"; the full-skinning

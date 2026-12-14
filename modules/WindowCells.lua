@@ -729,7 +729,8 @@ function WC.Append(lines, rows) return append(lines, rows) end
 --- @param drop table
 --- @return table cell, with `link`
 function WC.Item(drop)
-    local name = WC.ItemName(drop.link) or "?"
+    local sample = type(drop.sample) == "table" and drop.sample or nil   -- the card preview's (TS-2)
+    local name = WC.ItemName(drop.link) or (sample and sample.name) or "?"
     local c = cell(name, "plain", name, hint(L["Shift-click the icon to link it in chat; ctrl-click to try it on."]))
     c.link = drop.link
     return c

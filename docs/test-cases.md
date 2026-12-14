@@ -761,7 +761,7 @@ Total.
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
 - compact history: a two-word name is cut, [YOU] whole after it, and line 2 ends before the outcome
 
-### test_card_styles.lua (18)
+### test_card_styles.lua (20)
 
 - card styles: four styles, Detailed first; anything else reads Detailed; each style's line count
 - card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four
@@ -781,6 +781,8 @@ Total.
 - card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded
 - card preview: the two looters are the library's sample crowd, in the client's identity shape
 - card preview: without the library the cards name no looter
+- card preview: a slot you wear nothing in names no item id to the client
+- card preview: a slot you wear keeps your own item, its real tooltip and icon
 
 ### test_history_card.lua (17)
 
@@ -3201,7 +3203,7 @@ Total.
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
 | test_compact_history.lua | 12 |
-| test_card_styles.lua | 18 |
+| test_card_styles.lua | 20 |
 | test_history_card.lua | 17 |
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
@@ -3308,4 +3310,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2725** |
+| **Total** | **2727** |

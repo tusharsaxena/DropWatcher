@@ -239,9 +239,13 @@ end
 
 -- ── Window › Layout › Cards: the preview's sample drops (DW-9) ──────────────────────────────
 
--- The mockup's two drops (issue #9's canvas), standing in when you wear nothing in the slot.
-local PREVIEW_RING = "|cffa335ee|Hitem:0::::::::::::|h[Signet of the Hidden Door]|h|r"
-local PREVIEW_LEGS = "|cff0070dd|Hitem:0::::::::::::|h[Greaves of Quiet Water]|h|r"
+-- The mockup's two items (issue #9's canvas), standing in when you wear nothing in the slot. A
+-- sample names no item to the client (preview-mode: never an invented id; docs/test-sim/2026-12-14
+-- TS-2): no link, only its own name and the client's stock picture of the slot, which every client
+-- ships. Its item button draws that picture and a text tooltip of the name and level
+-- (WindowGroup.SetItem's `sample`).
+local PREVIEW_RING = { name = "Signet of the Hidden Door", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger" }
+local PREVIEW_LEGS = { name = "Greaves of Quiet Water", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Legs" }
 
 -- The preview's two looters (docs/test-sim/2026-12-14 TS-1): people of the library's seeded crowd,
 -- Sim.SampleCrowd at test mode's seed (preview-mode, *Sample characters*, rules 1 and 6), never a
@@ -278,8 +282,9 @@ end
 --- The preview's two sample drops, in the window's drop shape (test mode's: `test`, with their own
 --- inspect, worn gear and no ask state): a ring someone else looted, an upgrade for you and likely
 --- tradeable, and plate legs a plate wearer looted, a downgrade for you that can't be traded. Both
---- looters are the library's sample crowd (previewLooters). Your worn ring and legs lend
---- their items and levels when you wear them (so the icons are real), else the mockup's.
+--- looters are the library's sample crowd (previewLooters). Your worn ring and legs lend their
+--- items and levels when you wear them (so the icons are real). A slot you wear nothing in draws the
+--- mockup's sample (`sample`, no link), and the worn gear it is judged against carries a level alone.
 --- @param now number GetTime()
 --- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
 --- @return table drops
@@ -288,14 +293,14 @@ function E.CardPreviewDrops(now, equipped)
     local ring, legs = wornOf(equipped, S.FINGER1), wornOf(equipped, S.LEGS)
     local base = ring and ring.ilvl or 626
     local ringIlvl = base + 13
-    local myRings = { [S.FINGER1] = { link = ring and ring.link or PREVIEW_RING, ilvl = base },
-        [S.FINGER2] = { link = ring and ring.link or PREVIEW_RING, ilvl = base - 7 } }
+    local ringLink, legsLink = ring and ring.link or nil, legs and legs.link or nil
+    local myRings = { [S.FINGER1] = { link = ringLink, ilvl = base }, [S.FINGER2] = { link = ringLink, ilvl = base - 7 } }
     local legBase = legs and legs.ilvl or 640
     local legIlvl = legBase - 4
     local ringLooter, legsLooter = previewLooters()
     return {
         { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
-          link = ring and ring.link or PREVIEW_RING,
+          link = ringLink, sample = not ringLink and PREVIEW_RING or nil,
           looter = ringLooter,
           facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
           me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
@@ -305,7 +310,7 @@ function E.CardPreviewDrops(now, equipped)
           testInspect = { status = "fresh", at = now - 120, gear = { [S.FINGER1] = { ilvl = ringIlvl + 3 } } },
           testGear = myRings },
         { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
-          link = legs and legs.link or PREVIEW_LEGS,
+          link = legsLink, sample = not legsLink and PREVIEW_LEGS or nil,
           looter = legsLooter,
           facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = IC.ARMOR,
                     subClassID = K.ARMOR_SUBCLASS.PLATE },
@@ -314,6 +319,6 @@ function E.CardPreviewDrops(now, equipped)
           trade = { state = "no", reasonKey = "bonusRoll", basis = "bind" },
           inspect = { status = "fresh", at = now - 300 },
           testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = legIlvl - 24 } } },
-          testGear = { [S.LEGS] = { link = legs and legs.link or PREVIEW_LEGS, ilvl = legBase } } },
+          testGear = { [S.LEGS] = { link = legsLink, ilvl = legBase } } },
     }
 end

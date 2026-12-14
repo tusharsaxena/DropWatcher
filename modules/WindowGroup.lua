@@ -412,7 +412,8 @@ end
 -- never one assembled from facts: your own drop matched to its bag item shows that bag item (so the
 -- client's "You may trade this item..." line appears), an item you wear shows your inventory slot,
 -- anything else its link. Each place is checked against the link at hover time, so a moved item
--- falls back to its link. The addon's own line goes after the game's.
+-- falls back to its link. The addon's own line goes after the game's. The one exception is a
+-- sample that names no item (the card preview's, docs/test-sim/2026-12-14 TS-2): its own text tooltip.
 
 local function sameItemAs(link, other)
     return other ~= nil and NS.Item.ItemIDFromLink(other) == NS.Item.ItemIDFromLink(link)
@@ -452,8 +453,24 @@ end
 -- comparison tooltips further out on the same side, through the one body placement every row cell
 -- shares (modules/RowTooltip.lua, LibKa0s-Tooltip-1.0's PlaceBeside).
 
+-- A sample item's tooltip (WG.SetItem's `sample`, the card preview's id-less items): its name in its
+-- quality color and its level, as text. Nothing is asked of the client about it.
+local function sampleEnter(self, owner)
+    local s = self.sample
+    GameTooltip:SetOwner(owner, "ANCHOR_NONE")
+    local r, g, b = NS.QualityColor(s.quality)
+    GameTooltip:AddLine(s.name, r, g, b)
+    if type(s.ilvl) == "number" then
+        local vr, vg, vb = NS.Skin.Color("gtip.value")
+        GameTooltip:AddLine(L["Item level %d"]:format(s.ilvl), vr, vg, vb)
+    end
+    GameTooltip:Show()
+    NS.RowTooltip.PlaceOrFallback(GameTooltip, owner)
+end
+
 -- `owner` is the hovered frame: the button, or a name beside it (WG.ItemHover).
 local function itemEnter(self, owner)
+    if self.sample and GameTooltip then return sampleEnter(self, owner or self) end
     if not (self.link and GameTooltip) then return end
     owner = owner or self
     GameTooltip:SetOwner(owner, "ANCHOR_NONE")
@@ -503,8 +520,17 @@ local function itemButton(parent, size, opts)
 end
 
 -- `where` says where the item is, for its tooltip: { dropId } for your own drop, { unit, slot }
--- for an item worn; nil for anything else (its link).
+-- for an item worn, { sample } for a sample that names no item (WG.Where); nil for anything else
+-- (its link). A sample draws its own picture and is shown with no link at all.
 local function setItem(b, link, where)
+    b.sample = where and where.sample or nil
+    if b.sample then
+        b.link, b.ownDropId, b.worn = nil, nil, nil
+        b.art:SetTexture(b.sample.icon)
+        NS.IconStyle.Apply(b, nil)
+        b:Show()
+        return
+    end
     b.link = link
     b.ownDropId = where and where.dropId or nil
     b.worn = where and where.unit and where or nil
@@ -527,11 +553,16 @@ function WG.ItemButton(parent, size, opts) return itemButton(parent, size, opts)
 
 WG.SetItem = setItem
 
---- Where a drop's item is, for its tooltip: your own live drop's bag item (once the trade timer
---- matched it), else nil (its link).
+--- Where a drop's item is, for its tooltip: a sample that names no item (the card preview's, its
+--- `sample`: name, picture, and the drop's level and quality), your own live drop's bag item (once
+--- the trade timer matched it), else nil (its link).
 --- @param drop table
 --- @return table|nil
 function WG.Where(drop)
+    if type(drop) == "table" and type(drop.sample) == "table" then
+        local f = type(drop.facts) == "table" and drop.facts or {}
+        return { sample = { name = drop.sample.name, icon = drop.sample.icon, ilvl = f.ilvl, quality = f.quality } }
+    end
     if type(drop) ~= "table" or not drop.isMine or drop.test then return nil end
     return { dropId = drop.id }
 end

@@ -353,11 +353,14 @@ test("card preview: the sample drops are a ring upgrade likely tradeable and pla
     assertEqual(drops[1].me.verdict, "upgrade"); assertEqual(drops[1].trade.state, "likely")
     assertEqual(drops[2].me.verdict, "downgrade"); assertEqual(drops[2].trade.state, "no")
     assertTrue(drops[1].test and drops[2].test, "test mode's shape: their own inspect and worn gear")
-    assertTrue(drops[1].link:find("Signet of the Hidden Door", 1, true) ~= nil, "the mockup's item when nothing is worn")
+    assertEqual(drops[1].sample.name, "Signet of the Hidden Door", "the mockup's item when nothing is worn")
+    assertEqual(drops[1].link, nil, "a sample names no item: no link (TS-2)")
+    assertEqual(drops[2].sample.name, "Greaves of Quiet Water"); assertEqual(drops[2].link, nil)
     local worn = { [11] = { link = OLD1, ilvl = 300 }, [7] = { link = OLD2, ilvl = 280 } }
     drops = E.CardPreviewDrops(500, worn)
     assertEqual(drops[1].link, OLD1); assertEqual(drops[1].facts.ilvl, 313, "your ring's level and 13")
     assertEqual(drops[2].link, OLD2); assertEqual(drops[2].facts.ilvl, 276)
+    assertEqual(drops[1].sample, nil, "a worn item is no sample"); assertEqual(drops[2].sample, nil)
 end)
 
 -- The crowd row a preview looter's name is, in the client's identity shape (preview-mode, *Sample
@@ -409,4 +412,76 @@ test("card preview: without the library the cards name no looter", function()
     m.LibStub = real
     assertEqual(drops[1].looter.name, nil, "never an invented person")
     assertEqual(drops[2].looter.name, nil)
+end)
+
+-- Every item `m` (the mock client) is asked about, from here on: each argument handed to a C_Item
+-- member or an item global, and every game-tooltip setter (`m.tooltipSets`).
+local function itemSpy(m)
+    local asked = {}
+    local function wrap(tbl, key)
+        local real = tbl[key]
+        tbl[key] = function(...)
+            for i = 1, select("#", ...) do asked[#asked + 1] = (select(i, ...)) end
+            return real(...)
+        end
+    end
+    for key, fn in pairs(m.C_Item) do
+        if type(fn) == "function" then wrap(m.C_Item, key) end
+    end
+    for _, key in ipairs({ "GetItemInfo", "GetItemInfoInstant", "GetItemIcon", "GetDetailedItemLevelInfo" }) do
+        if type(m[key]) == "function" then wrap(m, key) end
+    end
+    m.tooltipSets = {}
+    return asked
+end
+
+-- Whether `v` names the item id 0, the one no client holds.
+local function namesItemZero(v)
+    if v == 0 then return true end
+    return type(v) == "string" and (v:find("item:0:", 1, true) ~= nil or v:find("item:0|", 1, true) ~= nil)
+end
+
+test("card preview: a slot you wear nothing in names no item id to the client", function()
+    -- red under: the `|Hitem:0::…|h` fallback links (settings/Editors.lua's PREVIEW_RING and
+    -- PREVIEW_LEGS before TS-2), which reach WG.SetItem's icon read and the item hover
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    NS.Gear.Snapshot = function() return { equipped = {} } end
+    local asked = itemSpy(m)
+    local t = openWindowPage(NS).dwCardPreview
+    local ring, legs = t.cards[1], t.cards[2]
+    for _, card in ipairs({ ring, legs }) do
+        card.icon:__fire("OnEnter")
+        card.icon:__fire("OnLeave")
+        card.cells.item.hit:__fire("OnEnter")
+        card.cells.item.hit:__fire("OnLeave")
+    end
+    for i, v in ipairs(asked) do
+        assertFalse(namesItemZero(v), "asked about an invented id: " .. tostring(v) .. " (call " .. i .. ")")
+    end
+    assertEqual(#m.tooltipSets, 0, "no game tooltip setter is handed a sample: " .. table.concat(m.tooltipSets, ", "))
+    -- still drawn: the sample's name in its quality color, a stock icon for the slot, a text tooltip
+    assertEqual(textOf(ring.cells.item.text), "Signet of the Hidden Door")
+    assertEqual(textOf(legs.cells.item.text), "Greaves of Quiet Water")
+    assertEqual(ring.icon.art:GetTexture(), "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger")
+    assertEqual(legs.icon.art:GetTexture(), "Interface\\PaperDoll\\UI-PaperDoll-Slot-Legs")
+    assertTrue(ring.icon:IsShown() and legs.icon:IsShown(), "the item buttons still show")
+    local drops = NS.addon.Settings.Editors.CardPreviewDrops(0, {})
+    ring.icon:__fire("OnEnter")
+    local lines = T.tipJoined(m.GameTooltip.__lines)
+    assertTrue(lines:find("Signet of the Hidden Door", 1, true) ~= nil, "the tooltip names the sample: " .. lines)
+    assertTrue(lines:find(tostring(drops[1].facts.ilvl), 1, true) ~= nil, "and its item level: " .. lines)
+    ring.icon:__fire("OnLeave")
+end)
+
+test("card preview: a slot you wear keeps your own item, its real tooltip and icon", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    NS.Gear.Snapshot = function()
+        return { equipped = { [11] = { link = OLD1, ilvl = 300 }, [7] = { link = OLD2, ilvl = 280 } } }
+    end
+    local t = openWindowPage(NS).dwCardPreview
+    m.tooltipSets = {}
+    t.cards[1].icon:__fire("OnEnter")
+    assertEqual(m.tooltipSets[1], "link:" .. OLD1, "your own ring's game tooltip")
+    t.cards[1].icon:__fire("OnLeave")
+    assertEqual(textOf(t.cards[1].cells.item.text), "Old Vial")
 end)
