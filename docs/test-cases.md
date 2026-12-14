@@ -630,7 +630,7 @@ Total.
 - compact: a window the player opened is never switched by a drop
 - compact: the diagnostics report names the layout, the override and each layout's geometry
 
-### test_compact_fit.lua (15)
+### test_compact_fit.lua (16)
 
 - fit: the tallest is a drag's height within compact's bounds, 900 for anything else
 - fit: the height is the chrome plus the cards, within the least and the tallest
@@ -647,6 +647,7 @@ Total.
 - fit: a fit and a queued one allocate nothing (the compact refresh pair's ceiling, tests/perf.lua)
 - fit: test mode on fills to the tallest and scrolls, the TEST strip in the chrome; off, back to the least and the empty state
 - fit: a simulation's loot step grows the window by its cards, the SIM strip counted
+- fit: a fit runs while combat answers true (the window holds no secure child)
 
 ### test_window_autoclose.lua (37)
 
@@ -3204,7 +3205,7 @@ Total.
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 9 |
 | test_window_compact.lua | 25 |
-| test_compact_fit.lua | 15 |
+| test_compact_fit.lua | 16 |
 | test_window_autoclose.lua | 37 |
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
@@ -3316,4 +3317,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2733** |
+| **Total** | **2734** |

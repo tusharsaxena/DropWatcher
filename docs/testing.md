@@ -176,7 +176,7 @@ queued per burst, History and Insights keeping the stored height, the full layou
 left alone, a corner drag setting the tallest and Reset forgetting it, the row off, and no allocation;
 test mode filling to the tallest with the TEST strip counted in the chrome and off going back to the least
 and the empty state, and a simulation's loot step growing the window with the SIM strip counted,
-docs/test-sim/2026-12-14 TS-6),
+docs/test-sim/2026-12-14 TS-6; and a fit run while combat answers true, TS-7),
 `test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops, their two looters the library's seeded crowd in the client's shape and none without the library, docs/test-sim/2026-12-14 TS-1; a slot you wear nothing in drawn from an id-less sample, its stock slot picture and a text tooltip, with no item asked of the client, TS-2; the levels your gear's average or the client's own, the legs' reason WoW Forever's soulbound rule there, TS-4), and test mode's every sample painted in each of the four styles on Drops and History, each card at its style's height with its name (TS-5), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
 (Trade on line 3, its word and short reason, You and Them on line 4: feedback-22, feedback-25) in
 every verdict, trade, inspect, ask and outcome state (line 1's item level before the name and the

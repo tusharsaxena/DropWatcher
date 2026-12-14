@@ -284,3 +284,17 @@ test("fit: a simulation's loot step grows the window by its cards, the SIM strip
     assertTrue(f:GetHeight() >= before, "it grew (or held) with the loot")
     NS.Sim:Stop("stop")
 end)
+
+test("fit: a fit runs while combat answers true (the window holds no secure child)", function()
+    -- red under: a fit gated on combat (planted: ApplyFit returning while NS.Restrictions.InCombat())
+    local NS, f, cv, m = compact()
+    m.inCombat = true
+    m.__fire("PLAYER_REGEN_DISABLED")
+    assertTrue(NS.Restrictions.InCombat(), "combat answers true")
+    cards(cv, 300)
+    NS.Window.Refresh()
+    m.advance(0.01)
+    assertEqual(f:GetHeight(), 450, "resized in combat")
+    m.inCombat = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+end)

@@ -74,6 +74,9 @@ Recorded as each row lands.
   view is the frame less a fixed chrome, less the body's offset, which the TEST or SIM strip sets. Both
   cases went red with `Window`'s `RequestFit` call planted out (the test-mode one stayed at 220, the
   simulation's missed its strip and cards), and the plant was reverted.
+- **TS-7 asserts the resize alone.** The fix list's "free of protected calls" half cannot be held
+  headless (the mock's frames answer `IsProtected` as it likes), so it stays with COMPACT-14's in-game
+  check. Seen red with `ApplyFit` planted to return while `NS.Restrictions.InCombat()`, then reverted.
 
 ## Rows left for later
 
@@ -88,8 +91,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-3 | done | 18189f8 |
 | TS-4 | done | 2066f3d |
 | TS-5 | done | 9c57a81 |
-| TS-6 | done | this commit (TS-6) |
-| TS-7 | pending | |
+| TS-6 | done | a4a37a4 |
+| TS-7 | done | this commit (TS-7) |
 | TS-8 | pending | |
 | TS-9 | pending | |
 | TS-10 | pending | |
