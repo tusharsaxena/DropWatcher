@@ -62,6 +62,11 @@ Recorded as each row lands.
   The `[sim] ` line is printed through `NS.Print`, so it carries the addon's chat prefix before it.
   The docs lines for `scope.md` and `slash-dispatch.md` land with TS-10, which writes them for all
   four features at once.
+- **TS-4: a character wearing nothing still needs levels on WoW Forever.** The fix list kept Retail's
+  626/640 for a bare Retail character and said nothing of a bare WoW Forever one, so
+  `E.PREVIEW_LEVELS.forever` gives 60 and 66 (a level-60 character's dungeon blue and raid epic). The
+  average skips a slot reading level 0, and the looter's worn legs never go under level 1. The legs'
+  reason follows `K.FEATURE.bonusRollSim` (Retail) and is `soulbound` elsewhere.
 
 ## Rows left for later
 
@@ -73,8 +78,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 |---|---|---|
 | TS-1 | done | 87f9fe3 |
 | TS-2 | done | 6d76cb4 |
-| TS-3 | done | this commit (TS-3) |
-| TS-4 | pending | |
+| TS-3 | done | 18189f8 |
+| TS-4 | done | this commit (TS-4) |
 | TS-5 | pending | |
 | TS-6 | pending | |
 | TS-7 | pending | |

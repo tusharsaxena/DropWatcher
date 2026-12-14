@@ -273,6 +273,21 @@ local function previewLooters()
     return crowdLooter(ring, client, "MAGE"), crowdLooter(legs, client, "WARRIOR")
 end
 
+-- The levels a character wearing nothing draws, per client (docs/test-sim/2026-12-14 TS-4): Retail's
+-- season (the mockup's), WoW Forever's a level-60 character's dungeon blue and raid epic. Anyone
+-- wearing something draws the average of their worn levels instead (avgLevel).
+E.PREVIEW_LEVELS = { retail = { ring = 626, legs = 640 }, forever = { ring = 60, legs = 66 } }
+
+-- The average of your snapshot's worn levels, rounded, or nil when nothing is worn.
+local function avgLevel(equipped)
+    local sum, n = 0, 0
+    for _, e in pairs(isTable(equipped) and equipped or {}) do
+        if isTable(e) and type(e.ilvl) == "number" and e.ilvl > 0 then sum, n = sum + e.ilvl, n + 1 end
+    end
+    if n == 0 then return nil end
+    return math.floor(sum / n + 0.5)
+end
+
 local function wornOf(equipped, slot)
     local e = isTable(equipped) and equipped[slot] or nil
     if isTable(e) and type(e.link) == "string" and type(e.ilvl) == "number" then return e end
@@ -285,17 +300,21 @@ end
 --- looters are the library's sample crowd (previewLooters). Your worn ring and legs lend their
 --- items and levels when you wear them (so the icons are real). A slot you wear nothing in draws the
 --- mockup's sample (`sample`, no link), and the worn gear it is judged against carries a level alone.
+--- Its level is the average of what you wear, or the client's PREVIEW_LEVELS on a character wearing
+--- nothing; the legs' trade reason is the client's own (Retail's bonus roll, WoW Forever's soulbound).
 --- @param now number GetTime()
 --- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
 --- @return table drops
 function E.CardPreviewDrops(now, equipped)
     local S, IC = K.SLOT, K.ITEM_CLASS
     local ring, legs = wornOf(equipped, S.FINGER1), wornOf(equipped, S.LEGS)
-    local base = ring and ring.ilvl or 626
+    local client = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
+    local own, bare = avgLevel(equipped), E.PREVIEW_LEVELS[client]
+    local base = ring and ring.ilvl or own or bare.ring
     local ringIlvl = base + 13
     local ringLink, legsLink = ring and ring.link or nil, legs and legs.link or nil
     local myRings = { [S.FINGER1] = { link = ringLink, ilvl = base }, [S.FINGER2] = { link = ringLink, ilvl = base - 7 } }
-    local legBase = legs and legs.ilvl or 640
+    local legBase = legs and legs.ilvl or own or bare.legs
     local legIlvl = legBase - 4
     local ringLooter, legsLooter = previewLooters()
     return {
@@ -316,9 +335,9 @@ function E.CardPreviewDrops(now, equipped)
                     subClassID = K.ARMOR_SUBCLASS.PLATE },
           me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
           them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} },
-          trade = { state = "no", reasonKey = "bonusRoll", basis = "bind" },
+          trade = { state = "no", reasonKey = K.FEATURE.bonusRollSim and "bonusRoll" or "soulbound", basis = "bind" },
           inspect = { status = "fresh", at = now - 300 },
-          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = legIlvl - 24 } } },
+          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = math.max(1, legIlvl - 24) } } },
           testGear = { [S.LEGS] = { link = legsLink, ilvl = legBase } } },
     }
 end

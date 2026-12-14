@@ -4055,8 +4055,12 @@ shows the client's ring-slot picture and `Signet of the Hidden Door` in epic pur
 picture and `Greaves of Quiet Water` in rare blue. Hover each picture and each name → a text tooltip of the
 item's name and its item level, never an empty tooltip, a question mark icon or another item's tooltip;
 shift-click and ctrl-click on them do nothing. Put a ring and your legs back on and reopen the page → your own
-items' icons and their game tooltips again. Fail: a question mark icon, an empty or wrong tooltip, a Lua
-error, or an item link in chat.
+items' icons and their game tooltips again. Both cards' item levels sit near your own gear's (about your
+average, the ring 13 above it and the legs 4 below), not Retail's 639 and 636 on a geared character (TS-4).
+WoW Forever: the legs card's Trade tooltip gives WoW Forever's own reason (`Bind on Pickup items can't
+change hands once looted.`), never "Bonus roll loot can't be traded.", and the levels are near your gear's.
+Fail: a question mark icon, an empty or wrong tooltip, a bonus-roll reason on WoW Forever, Retail's levels
+on a geared WoW Forever character, a Lua error, or an item link in chat.
 Result:
 
 ## Non-English client
@@ -5014,7 +5018,7 @@ Owed by DW-23 (2026-12-14, issue #23; Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 compact view's fit to its drops), new. An agent never marks one passed.
 
 Owed by the test and sim mode re-look (2026-12-14; `docs/test-sim/2026-12-14/`): COMPACT-13, amended (TS-1: the
-preview's looters are the library's sample people); its Result was blank and stays blank. COMPACT-15 (TS-2) and SIT-10 (TS-3), new; SIT-9, amended (TS-3: a simulation's
+preview's looters are the library's sample people); its Result was blank and stays blank. COMPACT-15 (TS-2, with TS-4's levels and WoW Forever clause) and SIT-10 (TS-3), new; SIT-9, amended (TS-3: a simulation's
 join now reminds, marked `[sim]`), its Result blank as before. An agent never marks
 one passed.
 

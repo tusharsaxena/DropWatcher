@@ -485,3 +485,29 @@ test("card preview: a slot you wear keeps your own item, its real tooltip and ic
     t.cards[1].icon:__fire("OnLeave")
     assertEqual(textOf(t.cards[1].cells.item.text), "Old Vial")
 end)
+
+test("card preview: on WoW Forever the legs' reason is the client's own rule, and with nothing worn the levels follow your gear", function()
+    -- red under: Retail's constants (626, 640) and `reasonKey = "bonusRoll"` (settings/Editors.lua's
+    -- CardPreviewDrops before TS-4 of docs/test-sim/2026-12-14)
+    local NS = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local gear = { [1] = { link = OLD1, ilvl = 70 }, [5] = { link = OLD2, ilvl = 74 } }   -- head and chest
+    local drops = E.CardPreviewDrops(500, gear)
+    assertEqual(drops[1].facts.ilvl, 72 + 13, "the ring: your gear's average and 13")
+    assertEqual(drops[2].facts.ilvl, 72 - 4, "the legs: your gear's average less 4")
+    if T.forever then
+        assertEqual(drops[2].trade.reasonKey, "soulbound", "WoW Forever's one rule, never a bonus roll")
+    else
+        assertEqual(drops[2].trade.reasonKey, "bonusRoll")
+    end
+    local bare = E.CardPreviewDrops(500, {})
+    local want = T.forever and E.PREVIEW_LEVELS.forever or E.PREVIEW_LEVELS.retail
+    assertEqual(bare[1].facts.ilvl, want.ring + 13, "a character wearing nothing: the client's own levels")
+    assertEqual(bare[2].facts.ilvl, want.legs - 4)
+    if not T.forever then
+        assertEqual(bare[1].facts.ilvl, 639); assertEqual(bare[2].facts.ilvl, 636)
+    end
+    for _, d in ipairs(drops) do
+        for _, worn in pairs(d.testInspect.gear) do assertTrue(worn.ilvl >= 1, "never a level under 1") end
+    end
+end)
