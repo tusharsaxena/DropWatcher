@@ -1,0 +1,62 @@
+# Test and sim mode re-look 2026-12-14: plan
+
+Phase 2b of `/dev-copilot:wow-test-sim-mode-data` (dev-copilot 2.30.0). `01_INVENTORY.md`,
+`02_COVERAGE.md` and `03_FIX_LIST.md` are frozen from the approval below; only this file's ledger
+moves.
+
+## Approval
+
+The owner asked on 2026-12-14 for "test mode/sim mode data for all the new features you added". The
+run lead relayed that as the approval recorded in `03_FIX_LIST.md` → `## Owner approval`: every P1
+row, and every P2 or P3 row that closes a gap on one of the 2026-12-13 batch's four features (the
+loot-spec reminder, Card style and its preview, the compact fit, the minimize). That is TS-1 to TS-10,
+all ten. Carry-over C-1 (the curated kind samples) concerns an older feature and stays deferred.
+
+The work lands on `feat/2026-12-14-test-sim`, the branch the run was started on.
+
+## Approved rows
+
+TS-1 and TS-2 (P1), TS-3 and TS-4 (P2), TS-5 to TS-10 (P3).
+
+## Answers to the open decisions
+
+No one answered them in the conversation. `03_FIX_LIST.md` → `## Calls made` decided them as
+Claude's calls (1 to 7), and the approval took them as written. They are not repeated here.
+
+## Method, per row
+
+- A characterization case first, with a `-- red under:` comment naming what turns it red, seen red
+  where the fix is additive. A characterization case that pins today's behavior (TS-5, TS-7, TS-9)
+  is seen red by planting the defect its comment names, then reverted.
+- Samples go through the live render path (the pane's own card, the real fit, the real fold).
+  Builders stay deterministic and stores stay session-only. Sample people come only from
+  `Sim.Sample` or `Sim.SampleCrowd`, labels go through the locale table, and per-client data is
+  gated with ids valid on that client.
+- The gate after each row: `ka0s-bounded luacheck .` 0/0, and `ka0s-bounded lua tests/run.lua`
+  0 failed under both `retail` and `KA0S_KIT_CLIENT=forever` (`roster_clients.py DropWatcher` →
+  `retail+forever`). Files stay under the 1500-line cap.
+- New smoke rows go into `docs/smoke-tests.md` with their Result blank. The row's commit also
+  regenerates `docs/test-cases.md` and the README badge.
+
+## Further calls made while executing
+
+Recorded as each row lands.
+
+## Rows left for later
+
+None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
+
+## Ledger
+
+| Row | Status | Commit |
+|---|---|---|
+| TS-1 | done | this commit (TS-1) |
+| TS-2 | pending | |
+| TS-3 | pending | |
+| TS-4 | pending | |
+| TS-5 | pending | |
+| TS-6 | pending | |
+| TS-7 | pending | |
+| TS-8 | pending | |
+| TS-9 | pending | |
+| TS-10 | pending | |

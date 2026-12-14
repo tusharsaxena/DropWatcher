@@ -4004,9 +4004,12 @@ Them was, or a Lua error.
 Result:
 
 **COMPACT-13. Card style's live preview on the settings page (DW-9).** Client: both. Settings › Window ›
-Layout → under Card style, one line of explanation, then two sample cards: a ring Thrallgar looted (an
-upgrade for you, Likely tradeable, glowing) and plate legs Lysaria looted (a downgrade, not tradeable). When
-you wear a ring and legs their icons are yours; otherwise the mockup's names. Pick each Card style → the
+Layout → under Card style, one line of explanation, then two sample cards: a ring one of the library's
+sample people looted (an upgrade for you, Likely tradeable, glowing) and plate legs a plate-wearing sample
+person looted (a Warrior, Paladin or Death Knight; a downgrade, not tradeable). Both looters are
+`Sample…`/`Mock…` names, `First Surname` on WoW Forever, the same two on every open, never Thrallgar or
+Lysaria (docs/test-sim/2026-12-14 TS-1). When you wear a ring and legs their icons are yours; otherwise the
+mockup's names. Pick each Card style → the
 preview redraws at once in that style and the page below moves up or down with it. Change Font size, then
 switch the skin → the preview follows. Hover the pieces → the same tooltips as on a real card; click the card,
 its item and its Ask button → nothing happens (no whisper, nothing expands in the window). Close and reopen
@@ -4984,6 +4987,10 @@ card styles) and COMPACT-13 (the settings page's live preview), new. An agent ne
 
 Owed by DW-23 (2026-12-14, issue #23; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): COMPACT-14 (the
 compact view's fit to its drops), new. An agent never marks one passed.
+
+Owed by the test and sim mode re-look (2026-12-14; `docs/test-sim/2026-12-14/`): COMPACT-13, amended (TS-1: the
+preview's looters are the library's sample people); its Result was blank and stays blank. An agent never marks
+one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step

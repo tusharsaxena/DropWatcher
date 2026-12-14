@@ -243,6 +243,32 @@ end
 local PREVIEW_RING = "|cffa335ee|Hitem:0::::::::::::|h[Signet of the Hidden Door]|h|r"
 local PREVIEW_LEGS = "|cff0070dd|Hitem:0::::::::::::|h[Greaves of Quiet Water]|h|r"
 
+-- The preview's two looters (docs/test-sim/2026-12-14 TS-1): people of the library's seeded crowd,
+-- Sim.SampleCrowd at test mode's seed (preview-mode, *Sample characters*, rules 1 and 6), never a
+-- name of this addon's. The ring's is the crowd's first person who wears no plate, the legs' its
+-- first plate wearer (Warrior, Paladin, Death Knight; WoW Forever has the first two), so "an upgrade
+-- for them" stays true. Named in the client's shape: `First Surname` on WoW Forever, the one word on
+-- Retail. Without the library nobody is named: the looter keeps a class and no name.
+local PLATE = { WARRIOR = true, PALADIN = true, DEATHKNIGHT = true }
+
+local function crowdLooter(row, client, classFile)
+    if not row then return { classFile = classFile } end
+    local name = (client == "forever" and row.surname) and (row.name .. " " .. row.surname) or row.name
+    return { name = name, classFile = row.classFile }
+end
+
+local function previewLooters()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    local client = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
+    local seed = NS.TestData and NS.TestData.CROWD_SEED or 1
+    local crowd = (Sim and Sim.SampleCrowd) and Sim.SampleCrowd(client, Sim.CROWD_MAX, seed) or {}
+    local ring, legs
+    for _, row in ipairs(crowd) do
+        if PLATE[row.classFile] then legs = legs or row else ring = ring or row end
+    end
+    return crowdLooter(ring, client, "MAGE"), crowdLooter(legs, client, "WARRIOR")
+end
+
 local function wornOf(equipped, slot)
     local e = isTable(equipped) and equipped[slot] or nil
     if isTable(e) and type(e.link) == "string" and type(e.ilvl) == "number" then return e end
@@ -251,7 +277,8 @@ end
 
 --- The preview's two sample drops, in the window's drop shape (test mode's: `test`, with their own
 --- inspect, worn gear and no ask state): a ring someone else looted, an upgrade for you and likely
---- tradeable, and plate legs, a downgrade for you that can't be traded. Your worn ring and legs lend
+--- tradeable, and plate legs a plate wearer looted, a downgrade for you that can't be traded. Both
+--- looters are the library's sample crowd (previewLooters). Your worn ring and legs lend
 --- their items and levels when you wear them (so the icons are real), else the mockup's.
 --- @param now number GetTime()
 --- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
@@ -265,10 +292,11 @@ function E.CardPreviewDrops(now, equipped)
         [S.FINGER2] = { link = ring and ring.link or PREVIEW_RING, ilvl = base - 7 } }
     local legBase = legs and legs.ilvl or 640
     local legIlvl = legBase - 4
+    local ringLooter, legsLooter = previewLooters()
     return {
         { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
           link = ring and ring.link or PREVIEW_RING,
-          looter = { name = "Thrallgar", classFile = "WARRIOR" },
+          looter = ringLooter,
           facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
           me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
           them = { verdict = "downgrade", ilvlDelta = -3, reasons = {} },
@@ -278,7 +306,7 @@ function E.CardPreviewDrops(now, equipped)
           testGear = myRings },
         { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
           link = legs and legs.link or PREVIEW_LEGS,
-          looter = { name = "Lysaria", classFile = "PALADIN" },
+          looter = legsLooter,
           facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = IC.ARMOR,
                     subClassID = K.ARMOR_SUBCLASS.PLATE },
           me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },

@@ -325,8 +325,9 @@ test("card preview: Layout › Cards draws two sample drops as compact cards in 
     assertEqual(#t.cards, 2)
     assertEqual(t.cards[1]:GetHeight(), 64); assertEqual(t.cards[1].view, t.cards[1].model, "Detailed")
     assertEqual(t.cards[1]:GetWidth(), NS.addon.Settings.PageEditors.PREVIEW_W)
-    assertEqual(textOf(t.cards[1].cells.looter.text), "Thrallgar")
-    assertEqual(textOf(t.cards[2].cells.looter.text), "Lysaria")
+    local want = NS.addon.Settings.Editors.CardPreviewDrops(0, {})   -- the library's crowd (TS-1)
+    assertEqual(textOf(t.cards[1].cells.looter.text), want[1].looter.name)
+    assertEqual(textOf(t.cards[2].cells.looter.text), want[2].looter.name)
     -- red under: a preview that keeps drawing the style it was built in
     assertTrue(NS.SchemaRuntime.Set("window.cardStyle", "two"))
     assertEqual(t.cards[1]:GetHeight(), 36, "repainted at once in the new style")
@@ -357,4 +358,55 @@ test("card preview: the sample drops are a ring upgrade likely tradeable and pla
     drops = E.CardPreviewDrops(500, worn)
     assertEqual(drops[1].link, OLD1); assertEqual(drops[1].facts.ilvl, 313, "your ring's level and 13")
     assertEqual(drops[2].link, OLD2); assertEqual(drops[2].facts.ilvl, 276)
+end)
+
+-- The crowd row a preview looter's name is, in the client's identity shape (preview-mode, *Sample
+-- characters*, rule 3): `First Surname` on WoW Forever, the one word on Retail.
+local function crowdRowNamed(crowd, name)
+    for _, row in ipairs(crowd) do
+        local shaped = (T.forever and row.surname) and (row.name .. " " .. row.surname) or row.name
+        if shaped == name then return row end
+    end
+    return nil
+end
+
+local PLATE = { WARRIOR = true, PALADIN = true, DEATHKNIGHT = true }
+
+test("card preview: the two looters are the library's sample crowd, in the client's identity shape", function()
+    -- red under: the literals Thrallgar and Lysaria (settings/Editors.lua's CardPreviewDrops before TS-1)
+    local NS, _, m = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local Sim = m.LibStub("LibKa0s-Sim-1.0")
+    local crowd = Sim.SampleCrowd(T.forever and "forever" or "retail", Sim.CROWD_MAX, 1)
+    local drops = E.CardPreviewDrops(500, {})
+    local ring = crowdRowNamed(crowd, drops[1].looter.name)
+    local legs = crowdRowNamed(crowd, drops[2].looter.name)
+    assertTrue(ring ~= nil, "the ring's looter is a crowd person: " .. tostring(drops[1].looter.name))
+    assertTrue(legs ~= nil, "the legs' looter is a crowd person: " .. tostring(drops[2].looter.name))
+    assertEqual(drops[1].looter.classFile, ring.classFile, "the ring's looter keeps the person's class")
+    assertEqual(drops[2].looter.classFile, legs.classFile, "the legs' looter keeps the person's class")
+    assertFalse(PLATE[ring.classFile] == true, "the ring's looter wears no plate")
+    assertTrue(PLATE[legs.classFile] == true, "the plate legs are an upgrade for a plate wearer")
+    if T.forever then
+        assertTrue(drops[1].looter.name:find(" ", 1, true) ~= nil, "First Surname on WoW Forever")
+    else
+        assertTrue(drops[1].looter.name:find("[ %-]") == nil, "one word on Retail")
+    end
+    local again = E.CardPreviewDrops(900, {})
+    assertEqual(again[1].looter.name, drops[1].looter.name, "deterministic: the crowd at seed 1")
+    assertEqual(again[2].looter.name, drops[2].looter.name)
+end)
+
+test("card preview: without the library the cards name no looter", function()
+    local NS, _, m = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local real = m.LibStub
+    m.LibStub = function(major, silent)
+        if major == "LibKa0s-Sim-1.0" then return nil end
+        return real(major, silent)
+    end
+    local drops = E.CardPreviewDrops(500, {})
+    m.LibStub = real
+    assertEqual(drops[1].looter.name, nil, "never an invented person")
+    assertEqual(drops[2].looter.name, nil)
 end)

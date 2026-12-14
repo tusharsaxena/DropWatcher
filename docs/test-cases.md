@@ -761,7 +761,7 @@ Total.
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
 - compact history: a two-word name is cut, [YOU] whole after it, and line 2 ends before the outcome
 
-### test_card_styles.lua (16)
+### test_card_styles.lua (18)
 
 - card styles: four styles, Detailed first; anything else reads Detailed; each style's line count
 - card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four
@@ -779,6 +779,8 @@ Total.
 - card preview: Layout › Cards draws two sample drops as compact cards in the stored style
 - card preview: a click on a preview card, its item or its button does nothing
 - card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded
+- card preview: the two looters are the library's sample crowd, in the client's identity shape
+- card preview: without the library the cards name no looter
 
 ### test_history_card.lua (17)
 
@@ -1284,10 +1286,11 @@ Total.
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
-### test_sample_names.lua (4)
+### test_sample_names.lua (5)
 
 - sample names: the scan sees the addon's code, and a planted name is caught
 - sample names: no Sample or Mock name lives in the addon's own code
+- sample names: no looter-name literal lives in the addon's own code
 - sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed
 - sample names: a running simulation's group is its seed's crowd, kept on the session
 
@@ -3198,7 +3201,7 @@ Total.
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
 | test_compact_history.lua | 12 |
-| test_card_styles.lua | 16 |
+| test_card_styles.lua | 18 |
 | test_history_card.lua | 17 |
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
@@ -3220,7 +3223,7 @@ Total.
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 31 |
 | test_test_mode_data.lua | 28 |
-| test_sample_names.lua | 4 |
+| test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
@@ -3305,4 +3308,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2722** |
+| **Total** | **2725** |
