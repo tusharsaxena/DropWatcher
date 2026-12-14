@@ -1,0 +1,7 @@
+TS review (independent, 2026-12-15): PASS, no defects; no fix commits.
+- Gate re-run: Retail 2737 passed/0 failed (6 skipped), WoW Forever 2625/0 (113 skipped), luacheck 0/0 in 275 files, tools/seeds pytest 14 passed; README badge 2737 matches.
+- Live path: TS-3 line comes from LS.Check via the seam's LootSpecID provider (Retail-gated by FEATURE.lootSpec), marked [sim]; real loot spec never read or changed (asserted after stop, Unwrapped()==0). TS-2 samples reach WG.SetItem/WC.Item/hover with no link or id; slot pictures are stock textures on both clients.
+- Samples: preview looters from Sim.SampleCrowd at TestData.CROWD_SEED, fixed pick rule (deterministic); new looter-literal scan bites on a planted line.
+- Red-without-data verified by mutation in a scratch copy: restoring the IsActive bail reddens both TS-3 cases; bonusRoll on Forever + 626 fallback reddens the TS-4 case.
+- Smoke rows COMPACT-15/16, SIT-10, FEED-119 and amended SIT-9/COMPACT-13 have blank Results; per-file and total test counts in docs correct (+15).
+- No edits under libs/ or tests/_kit/; every touched file CRLF; code files under the 1500-line cap.
