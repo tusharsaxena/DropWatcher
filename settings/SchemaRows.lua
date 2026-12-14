@@ -82,10 +82,13 @@ end
 
 -- ── the reactions ───────────────────────────────────────────────────────────────────────────
 
--- What the open window shows follows the row: its columns, its layout, its Quality label.
+-- What the open window shows follows the row: its columns, its layout, its Quality label; and
+-- Window › Layout › Cards' preview cards (DW-9), drawn in the tables' font and the card style.
 local function repaintWindow()
     local W = NS.Window
     if W and W.IsShown and W.IsShown() then W.Refresh() end
+    local PE = Settings.PageEditors
+    if PE and PE.RepaintCardPreviews then PE.RepaintCardPreviews() end
 end
 Settings.RepaintWindow = repaintWindow   -- settings/ComposedRows.lua's tables font block too
 
@@ -164,6 +167,10 @@ local CHANNELS = choices{
     "auto", L["Automatic"], "INSTANCE_CHAT", L["Instance"], "RAID", L["Raid"], "PARTY", L["Party"],
 }
 local LAYOUTS = choices{ "full", L["Full"], "compact", L["Compact"] }
+-- The compact cards' styles (DW-9; NS.CompactCards.STYLES' order), as the owner chose them.
+local CARD_STYLES = choices{
+    "detailed", L["Detailed"], "two", L["Two lines"], "three", L["Three lines"], "four", L["Four lines, no numbers"],
+}
 local RULES = choices{ "personal", L["Personal loot"], "group", L["Group loot"], "legacy", L["Legacy loot"] }
 -- Where each stacked toast after the first goes (issue #14): the shell's DOWN and UP.
 local STACK_GROW = choices{ "down", L["Down"], "up", L["Up"] }
@@ -282,6 +289,11 @@ local function situations()
     slider("window.autoClose.seconds", P.window.autoClose.seconds, 5, 120, 1, L["Close after (seconds)"],
         L["How long a window that opened by itself stays once nothing is rolling and no new drop has come. Needs Auto-close the window."],
         with(at, { disabledIf = function() return autoOpenOff() or NS.Setting("window.autoClose.enabled") ~= true end }))
+    -- The loot-spec reminder (issue #7, DW-7; modules/LootSpec.lua): Retail's alone, WoW Forever has
+    -- no loot specialization (clients-§4). Off by default; it never changes the loot spec.
+    bool(NS.LootSpec.SETTING, P.lootSpecReminder, L["Loot specialization reminder"],
+        L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."],
+        { page = "feed", group = L["Situations"], subgroup = L["Loot specialization"], clients = K.FEATURE_CLIENTS.lootSpec })
     local T = P.trade
     for _, s in ipairs(K.SITUATIONS) do
         local key, d = s.key, P.situations[s.key]
@@ -498,6 +510,16 @@ local function window()
             and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."]
             or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."],
         layout)
+    -- Fit to the drops (DW-23, issue #23; the owner's ruling 2026-12-13): the compact Drops tab's
+    -- height follows its cards (modules/WindowCompact.lua); a drag sets the tallest.
+    bool("window.compactFit", W.compactFit, L["Fit the compact view to its drops"],
+        L["On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."],
+        with(layout, { onChange = function() NS.WindowCompact.OnFitChanged() end }))
+    -- Cards (DW-9, issue #9): how much a compact card says; the preview under it is
+    -- settings/PageEditors.lua's (CardPreview, the page's afterSubgroup hook).
+    pick("window.cardStyle", W.cardStyle, CARD_STYLES, L["Card style"],
+        L["How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."],
+        with(layout, { subgroup = L["Cards"] }))
     layout = with(layout, { subgroup = L["Tables"] })
     -- The countdown bar's sentence is Retail's alone, like the Trade window column (clients-§4).
     slider("window.rowHeight", W.rowHeight, K.WINDOW.ROW_H_MIN, K.WINDOW.ROW_H_MAX, 1, L["Row height (px)"],

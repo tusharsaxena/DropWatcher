@@ -201,6 +201,14 @@ NS.C = {
             -- An auto-open inside a dungeon, raid, key or delve opens the compact layout, whatever
             -- `mode` says, until that run ends.
             compactInRuns = true,
+            -- The compact Drops tab's height follows its cards (DW-23, issue #23): a drag of the
+            -- corner sets the tallest (`geometry.compact.fitMax`), Reset position forgets it.
+            compactFit    = true,
+            -- How much a compact card says (DW-9, issue #9; owner ruling 2026-12-13): `detailed`
+            -- (every number, the cards as they were), `two`, `three` or `four` (four lines, no
+            -- numbers). The Drops and History cards both; the detail card and the tooltips keep
+            -- every number. Window › Layout › Cards, with a live preview.
+            cardStyle     = "detailed",
             -- Auto-close (rolls UX design §3.6, owner ruling 4): a window that opened by itself
             -- closes `seconds` (5 to 120) after nothing is rolling and no new drop has come; on by
             -- default on both clients. Drops › Situations, under Auto-open the window.
@@ -353,5 +361,8 @@ do
     if F.offSpec then
         P.messages.templates.askOffSpec = "Hi {player}, if you don't need {item}, could I have it for my off-spec? It'd be +{mygain} for me. No worries if not!"
         P.glow.offSpec = glow(true, "proc", TONE.glowOffSpec)
+    end
+    if F.lootSpec then
+        P.lootSpecReminder = false             -- say so in chat when a run starts on another loot spec (DW-7)
     end
 end

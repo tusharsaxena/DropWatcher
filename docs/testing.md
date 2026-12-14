@@ -163,10 +163,18 @@ the multi-select View (its values, label, grayed values and bullet tooltip), Sor
 bar's right edge with the search box ending at it and room to type at the least width (RX-24), the
 footer's composer, minimize, auto-open on every drop, the default size, 1080 x 600, as the least
 width, a tooltip on every control, the build without the Widgets library, and the pure row
-predicates), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
+predicates), `test_window_fold` (MIN-DW: the window's minimize on the library's stock mark and one
+`W.Fold`: five characterization cases green before the move (the fold and the expand, the state in
+the profile, the saved size and point untouched, the grip hidden, a profile saved folded built
+folded, a fold in combat) and four for the move (the stock mark inward of settings, its faces and
+words, the fold reading the profile, the face turned only on a state change)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
-`test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
+`test_compact_fit` (the fit to the drops, DW-23, issue #23: the pure tallest and height, every card style's
+cards fitted with no gap, the edge's fit from the top edge, a CENTER point turned TOPLEFT in place, one fit
+queued per burst, History and Insights keeping the stored height, the full layout and a minimized window
+left alone, a corner drag setting the tallest and Reset forgetting it, the row off, and no allocation),
+`test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
 (Trade on line 3, its word and short reason, You and Them on line 4: feedback-22, feedback-25) in
 every verdict, trade, inspect, ask and outcome state (line 1's item level before the name and the
 freshness bracketed right after it or left out (`FreshMark`; a pending read left out too, Them's `…`
@@ -383,6 +391,9 @@ classified body or chrome by the file that built it, each hover calling its clas
 cursor or corner anchor),
 `test_sample_names` (FB2-DW-01, LibKa0s#104: no `Sample`/`Mock` name word in the addon's own
 code, a planted one caught, the simulator's group and raiders the seed's `SampleCrowd`),
+`test_real_name` (RV-DW, LibKa0s#138: test mode's tabs, full and compact, and a simulated dungeon and
+raid draw no trace of the player's real name or realm under the kit's real-name guard, installed
+before any file loads; the sample "you" keeps your real class; no sample without the library),
 `test_test_mode_data` (test mode's sample data, pure: every Me and Them verdict, trade estimate,
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
@@ -457,7 +468,9 @@ equal, its Their eq cell `311 ▲14 Holy`, Upgrade for N and keep-hidden staying
 the Offer whisper's {gain}), `test_quality_gate` (the
 minimum-quality gate: each mode, the floor, empty slots, ties, both overrides), `test_situations`
 (the situation classifier's truth table for every key, the per-situation settings and their spec
-defaults, the six re-evaluation events and the stand-down), `test_trade_rules` (the trade estimator:
+defaults, the six re-evaluation events and the stand-down), `test_loot_spec` (DW-7: the loot-spec
+reminder's pure decision, the spec reads nil on WoW Forever, once per run entry, held through combat,
+never in a simulation, no row on WoW Forever), `test_trade_rules` (the trade estimator:
 every row of the Estimate table in order, the trade window, the rule per situation and the owner's
 override map), `test_messaging` (the messaging core: token expansion, the length limit, the one-ask
 guard, queueing under restriction, the flush order, cancel and a failed send's retry, and
@@ -923,7 +936,7 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 |---|---|
 | `NS.HasWidgets` | tells the library-absent arm from the live one |
 | `A.IsFlushing` (`modules/Asks.lua`) | reads the private flush timer |
-| `CC.Plain` (`modules/CompactCards.lua`) | reads a card's four lines as text |
+| `CC.Plain` (`modules/CompactCards.lua`) | reads a card's lines as text, in a Card style (four in the default, DW-9) |
 | `DCard.Editor` (`modules/DetailCard.lua`) | reaches the private Edit message box |
 | `RP.HasBlocks` (`modules/RollsPanel.lua`) | reads whether the panel still tracks a block, a hidden or dismissed panel's too (its shipped reader became `HoldsWindow`, RX-28) |
 | `Host.IsSimGUID` (`modules/Sim.lua`) | reads the running simulation's private GUID set |

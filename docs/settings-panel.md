@@ -178,7 +178,10 @@ the settings rework of 2026-12-09 (options-ui-§7: two subjects on one tab). **O
 the master `autoOpen` row (Auto-open the window); on the line beneath it (`startsLine`), Auto-close the window
 (`window.autoClose.enabled`) and Close after (seconds) (`window.autoClose.seconds`, a 5 to 120
 slider), both dimmed while Auto-open the window is off and the seconds while Auto-close is off too,
-each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Tracking:** the
+each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Loot
+specialization** (Retail only, issue #7, DW-7; not registered on WoW Forever): Loot specialization
+reminder (`lootSpecReminder`, off by default), which says so in chat on entering a run when the loot
+specialization is set to a spec other than the one you play (`modules/LootSpec.lua`). **Tracking:** the
 per-situation settings as one table (feedback-8 spec §0, DW-H0), a line per situation in
 `K.SITUATIONS` order (design spec §6.1):
 
@@ -375,14 +378,24 @@ the limit or an unknown token. Reset templates puts the five back.
 
 ## Window
 
-**Layout:** two subsections since item 020 (DRO-L07; the row order unchanged). **Mode:** Window
+**Layout:** three subsections: Mode and Tables since item 020 (DRO-L07; the row order unchanged), Cards between them since DW-9. **Mode:** Window
 layout (`window.mode`, `Layout` until feedback-24, the tab's own name; Full or Compact, compact
 spec §1: the window's layout, also switched by the title-bar toggle, `/dw compact` and `/dw full`) |
 Compact view when it auto-opens in a run (`Open in compact view during a run` until item 020; on by
 default: an auto-open inside a dungeon, raid, key or delve opens compact until the run ends, and the
 title-bar toggle's tooltip names it while it holds; it acts only after an auto-open, so its tooltip
-ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only). WoW Forever's **Detail card** heading and its
+ends `Needs Auto-open the window (Drops > Situations).`, options-ui-§21, wording only) | Fit the compact
+view to its drops (`window.compactFit`, DW-23, issue #23; on by default: the compact Drops tab's height
+follows its cards from the top edge, a corner drag sets the tallest, Reset position forgets it; its own line
+under the first two). WoW Forever's **Detail card** heading and its
 Show where it comes from row (`window.itemSources`, SF-DW-01) are retired (IS-DW-07, schema step 15).
+**Cards** (DW-9, issue #9; the owner's ruling of 2026-12-13): Card style (`window.cardStyle`: Detailed, the
+default, Two lines, Three lines, Four lines, no numbers; the Drops and History compact cards, the detail card
+and the tooltips unchanged), then the live preview (`Settings.PageEditors.CardPreview`, the page's
+`afterSubgroup` hook): one line of explanation and two sample drops (`Settings.Editors.CardPreviewDrops`) drawn
+as real compact cards in the stored style, at the tables' font and in the window's skin, repainted on a Card
+style or font write, Defaults, a profile switch and a skin switch; a click on them does nothing. A layout
+editor is not built here (the owner's ruling: a follow-up issue).
 **Tables:** Row height (px) (18 by default, both tabs of
 the full layout, a Drops row taller by its countdown bar's room while Trade window shows; the
 compact layout's cards size from their text), then the tables' font: the library's composed font

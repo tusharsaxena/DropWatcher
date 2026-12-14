@@ -164,10 +164,12 @@ test("situations: the global Auto-open row, then one table line per situation an
     local NS, _, m = T.enableAddon()
     local _, drawn, t = whenToShow(NS, m)
     assertTrue(find(drawn, "CheckBox", "Auto-open the window") ~= nil, "the master auto-open first")
-    -- Two subjects, two headings (options-ui-§7, settings rework 2026-12-09 D2), and none per situation.
+    -- Two subjects, two headings (options-ui-§7, settings rework 2026-12-09 D2), and none per situation;
+    -- Retail adds the loot-spec reminder's heading between them (DW-7, Retail only).
     -- red under: the rows still drawn by the flow engine, a heading and three widgets apiece; or the
     -- tab back to no headings at all
-    assertEqual(headingsOf(drawn), "Opening and closing|Tracking", "the tab's two headings, in order")
+    assertEqual(headingsOf(drawn), T.forever and "Opening and closing|Tracking"
+        or "Opening and closing|Loot specialization|Tracking", "the tab's headings, in order")
     for _, w in ipairs(drawn) do
         assertFalse(w.labelText == "Track" or w.labelText == "Quality", "no per-situation row")
         assertFalse(w.labelText == "Mythic+", "no loot rule row of its own")
@@ -989,7 +991,8 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     assertEqual(NS.SchemaRuntime.FindRow("window.rowHeight").subgroup, "Tables")
     assertEqual(NS.SchemaRuntime.FindRow("window.fontSize").subgroup, "Tables")
     -- SF-DW-01's Detail card heading (WoW Forever) is gone with its row (IS-DW-07).
-    assertEqual(headingsOf(drawn), "Mode|Tables", "the headings, in row order")
+    -- DW-9: Cards (the Card style and its live preview) between Mode and Tables.
+    assertEqual(headingsOf(drawn), "Mode|Cards|Tables", "the headings, in row order")
     -- It acts only after an auto-open, a row on the Drops page: its tooltip names where (options-ui-§21,
     -- settings rework 2026-12-09 D5). red under: the tooltip with no location tail
     local runTail = " Needs Auto-open the window (Drops > Situations)."

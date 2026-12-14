@@ -160,6 +160,7 @@ local function seenByRow(drop)
     if type(key) ~= "string" then
         return row("seenBy", L["Seen by"], DASH, "muted", L["Seen by"], TM.Row(L["Character"], L["kept before it was recorded"]))
     end
+    key = NS.CharFilter.Shown(key)   -- the sample "you" while test mode or a simulation is on (LibKa0s#138)
     local r = row("seenBy", L["Seen by"], WC.ShortName(key), "plain", L["Seen by"], TM.Row(L["Character"], key))
     r.classFile = class or nil
     return r

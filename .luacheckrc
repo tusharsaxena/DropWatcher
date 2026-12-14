@@ -65,11 +65,12 @@ files["core/Compat.lua"] = {
 }
 
 -- The character's client-variant reads (Forever port design §4.1): core/CompatClient.lua alone names
--- the realm, a spec's name, the inspected spec and the group role (the trade partner's name goes
--- through the root's UnitCharacterName).
+-- the realm, a spec's name, the inspected spec, your own spec and loot spec (DW-7) and the group
+-- role (the trade partner's name goes through the root's UnitCharacterName).
 files["core/CompatClient.lua"] = {
   read_globals = { "GetNormalizedRealmName", "GetRealmName", "GetSpecializationInfoByID",
-    "C_SpecializationInfo", "GetInspectSpecialization", "UnitGroupRolesAssigned" },
+    "C_SpecializationInfo", "GetInspectSpecialization", "UnitGroupRolesAssigned",
+    "GetSpecialization", "GetSpecializationInfo", "GetLootSpecialization" },
 }
 
 -- The loot history and the group-loot rolls (Forever port design §5.1), the loot method, the

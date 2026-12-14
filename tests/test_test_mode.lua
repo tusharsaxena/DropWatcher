@@ -223,7 +223,14 @@ test("history: test mode shows its sample groups, every outcome, and never write
     assertEqual(#NS.WindowHistory.Drawn().headers, n - 1, "Character: Current hides the alt's group (feedback-2 spec §4)")
     local listed = {}
     for _, o in ipairs(dd._options) do listed[#listed + 1] = o.value end
-    assertEqual(table.concat(listed, ","), "all,current," .. T.rosterName(NS.TestData.ALT.name) .. "," .. T.ME)
+    -- The alt is on the sample "you"'s realm (LibKa0s#138); your own row keeps your real key as its
+    -- value, and only its label is the sample's (the next case).
+    local altKey = T.forever and T.rosterName(NS.TestData.ALT.name)
+        or (NS.TestData.ALT.name .. "-" .. m.LibStub("LibKa0s-Sim-1.0").SampleYou().realm)
+    assertEqual(table.concat(listed, ","), "all,current," .. altKey .. "," .. T.ME)
+    for _, o in ipairs(dd._options) do
+        assertTrue(not tostring(o.label):find("Testchar", 1, true), "no row draws your name: " .. tostring(o.label))
+    end
     dd:ToggleSelected("all"); dd.onMultiSelect(dd._selected)
     assertEqual(#NS.WindowHistory.Drawn().headers, n, "All shows it")
     H.Clear()

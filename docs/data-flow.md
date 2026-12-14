@@ -127,7 +127,9 @@ resize (grip released) ────> the whole repaint (the table's columns take
                              under the layout's least width, its default (full 1080, compact 400;
                              feedback-4 §4, recomputed by feedback-5 §4, feedback-6 §0-§1 and feedback-23); the search box, anchored 8px after Character and
                              8px before Sort at the bar's right edge, tracks it live (WindowFilterBar.SearchWidth)
-minimize ──────────────────> the Offer panel and the Edit message box close; the anchor moves to
+minimize ──────────────────> the window's LibKa0s fold (MIN-DW): `window.minimized` written, the
+                             body and the grip hidden, the stock mark's face turned; then its
+                             onFold: the Offer panel and the Edit message box close; the anchor moves to
                              the top-left corner first, so the title bar stays where it is
 a skin switch ─────────────> NS.Skin.OnLooksChanged, after the library repainted the frames it
                              recorded: core/SkinSetup.lua first refills C.TONE and re-runs
@@ -256,7 +258,11 @@ same entries and hands them over instead of drawing the table:
 
 ```
 WindowGroup refresh ─> CompactGroup.Refresh(pane, entries, compact)   (the table's scroll hidden)
-  ├─> CompactGroup.Metrics(WindowRows.FontSize(window.fontSize))     (pure: line, card height, icon)
+  ├─> CompactGroup.Metrics(WindowRows.FontSize(window.fontSize), CompactCards.Lines(window.cardStyle))
+  │     (pure: line, card height, icon; the Card style's lines, DW-9; the Rolling now cards keep four)
+  ├─> each card's model through CompactCards.Styled(card, window.cardStyle) (DW-9: the card itself in
+  │     Detailed; Two lines, Three lines or Four lines, no numbers reshape it, the pieces left out folded
+  │     into the kept pieces' tooltips), painted by the style's layout (CompactGroup.PlaceHalves)
   ├─> NS.Pool.ReleaseAll(cards), ReleaseAll(headers) ─> Acquire in order (each card built once)
   ├─> each header: WindowGroup.NewHeader, painted with CompactCards.Header (the short form)
   ├─> each card, indented K.ROW_INDENT, its chevron (WindowGroup.RowChevron) before the item button:
@@ -1373,3 +1379,17 @@ never by a name. Without the library nobody is named: each member is the placeho
 The simulator's group and the raid's rollers (`modules/SimRoster.lua`, `R.Crowd`) are the session's
 seeded crowd: the group its first rows, the raiders the rows past it. `test_sample_names` holds the
 addon's own code (outside `tests/`, `libs/` and `docs/`) to no `Sample`/`Mock` name of its own.
+
+**The sample "you" (LibKa0s#138, LibKa0s v1.132.0, RV-DW).** Wherever test mode or a simulation would
+name the player, it names LibKa0s-Sim-1.0's sample "you" (`Sim.SampleYouAs(nil, <your classFile>, <your
+spec>)`, through `NS.SampleYou` and `NS.SampleYouName` in `core/SimSetup.lua`): `Sampleself` on Retail,
+`Sampleself Mockmirror` on WoW Forever, realm `Samplerealm`. The owner's ruling (2026-12-13): your class
+and spec stay real, so class colors and icons still show what you play. The swap is at the display edge
+only. Test mode's looter (`modules/TestMode.lua`), a simulated drop of yours (`modules/LootFeed.lua`,
+`shownLooter`, on a record made while the simulator delivers) and your row on a simulated roll table
+(`modules/SimWorld.lua`) carry the sample name. Your recorder key is drawn through `NS.CharFilter.Shown`
+(group headers, History's Seen by, the Character dropdown and Insights' Character filter), and test
+mode's alt sits on the sample realm. Every "is this me" key stays real: a looter's GUID, `isSelf` and
+`isMine` (so `[YOU]` still lands on your rows), the recorder key `seenBy`, and the roster's `isPlayer`.
+Without the library there is no sample, and the drawn label is the plain "You". `test_real_name` runs test
+mode and a simulated dungeon and raid under the test kit's real-name guard (revision 75).

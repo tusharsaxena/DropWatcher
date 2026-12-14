@@ -41,15 +41,16 @@ test("verdict setup: one instance of the library's major, on this client", funct
     assertTrue(NS.ClassData.SPECS == NS.Verdict.ClassData.ForClient(NS.Compat.ClientKey()).SPECS)
 end)
 
-test("verdict setup: the vendored minors this host is built on: Verdict 4, Sim 8", function()
+test("verdict setup: the vendored minors this host is built on: Verdict 4, Sim 9", function()
     local _, m = T.newAddon()
     -- Verdict 3: v.R's forwarders and the lazy stand-up; Sim 6: Sim:Cover (LibKa0s v1.120.0). Verdict 4
     -- and Sim 7 (LibKa0s v1.129.0) keep both: Verdict 4 renames unread receivers only (LKA-7), and
     -- Sim 7 adds the opt-in panel.onShown and panel.close fields. Sim 8 (LibKa0s v1.130.0, LG-02)
-    -- adds `panel.close = "session"` beside the booleans and moves no member.
+    -- adds `panel.close = "session"` beside the booleans and moves no member. Sim 9 (LibKa0s v1.132.0,
+    -- LibKa0s#138) adds the lib-level sample "you" (SampleYou, SampleYouAs) and moves no member.
     -- red under: a re-vendor that moves either without this host's follow-through
     assertEqual(m.LibStub("LibKa0s-Verdict-1.0").MODULES.Verdict, 4)
-    assertEqual(m.LibStub("LibKa0s-Sim-1.0").MODULES.Sim, 8)
+    assertEqual(m.LibStub("LibKa0s-Sim-1.0").MODULES.Sim, 9)
 end)
 
 test("verdict setup: the host names PlayerRole alone; every other read is the library's, at the call", function()

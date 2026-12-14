@@ -1,0 +1,360 @@
+-- tests/test_card_styles.lua — the compact cards' Card style (DW-9, issue #9; the owner's ruling of
+-- 2026-12-13): Detailed (the cards as they were, the default), Two lines, Three lines and Four lines
+-- with no numbers. First the pure reshape (NS.CompactCards.Styled and Plain: what each style says,
+-- and that every piece it leaves out is still in a tooltip), then the cards drawn headless on both
+-- tabs (their height, where the halves sit, what is hidden), then Window › Layout › Cards' live
+-- preview on the settings page.
+
+local T = _G.DW_TEST
+local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+
+local LINK = "|cffa335ee|Hitem:212::|h[Vile Vial of Volatile Venom]|h|r"
+local OLD1 = "|cffa335ee|Hitem:300::|h[Old Vial]|h|r"
+local OLD2 = "|cffa335ee|Hitem:301::|h[Older Vial]|h|r"
+local YOKE = "|cffa335ee|Hitem:230::|h[Yoke of the Charging Bear]|h|r"
+
+local NONE = {}
+local NOW = 100
+
+local function with(d, over)
+    for k, v in pairs(over or {}) do
+        if v == NONE then d[k] = nil else d[k] = v end
+    end
+    return d
+end
+
+-- test_compact_cards' spec drop: a trinket Lysandra looted, a downgrade for you (you wear 321 and
+-- 308), unusable for her, likely tradeable, inspected two minutes before NOW.
+local function groupDrop(over)
+    return with({
+        id = 7, at = 90, link = LINK, isMine = false, sources = { chat = 1 },
+        looter = { name = "Lysandra-Realm", guid = "Player-1-0000000L", classFile = "MAGE" },
+        facts = { ilvl = 295, equipLoc = "INVTYPE_TRINKET", quality = 4 },
+        me = { verdict = "downgrade", ilvlDelta = -13, either = true, reasons = {} },
+        them = { verdict = "cantUse", reasons = { { key = "classRestricted" } } },
+        trade = { state = "likely", reasonKey = "notUpgrade", args = { 295, 298 }, basis = "inspect", age = 120 },
+        inspect = { status = "fresh", at = NOW - 120 },
+    }, over)
+end
+
+local MY_GEAR = { [13] = { link = OLD1, ilvl = 321 }, [14] = { link = OLD2, ilvl = 308 } }
+local HER_GEAR = { [13] = { link = OLD1, ilvl = 298 }, [14] = { link = OLD2, ilvl = 296 } }
+
+local function groupCtx() return { now = NOW, equipped = MY_GEAR, gear = HER_GEAR, ownRealm = "Realm" } end
+
+local function has(tip, words) return T.tipPlainJoined(tip):find(words, 1, true) ~= nil end
+
+-- Plate legs: an armor type the four-line style keeps and the three-line style merges with the slot.
+local function plateLegs(NS)
+    local K = NS.Constants
+    return { ilvl = 295, equipLoc = "INVTYPE_LEGS", quality = 4, classID = K.ITEM_CLASS.ARMOR,
+        subClassID = K.ARMOR_SUBCLASS.PLATE }
+end
+
+-- ── pure ────────────────────────────────────────────────────────────────────────────────────
+
+test("card styles: four styles, Detailed first; anything else reads Detailed; each style's line count", function()
+    local C = T.newAddon().CompactCards
+    assertEqual(table.concat(C.STYLES, ","), "detailed,two,three,four")
+    assertEqual(C.Style(nil), "detailed"); assertEqual(C.Style("huge"), "detailed"); assertEqual(C.Style("three"), "three")
+    assertEqual(C.Lines("detailed"), 4); assertEqual(C.Lines("two"), 2); assertEqual(C.Lines("three"), 3)
+    assertEqual(C.Lines("four"), 4); assertEqual(C.Lines("bogus"), 4)
+end)
+
+test("card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four", function()
+    local NS = T.newAddon()
+    local row = NS.SchemaRuntime.FindRow("window.cardStyle")
+    assertTrue(row ~= nil, "a schema row")
+    assertEqual(row.default, "detailed"); assertEqual(row.page, "window"); assertEqual(row.subgroup, "Cards")
+    local values = {}
+    for i, v in ipairs(row.values) do values[i] = v.value end
+    assertEqual(table.concat(values, ","), "detailed,two,three,four", "the owner's four, in order")
+    assertFalse(row.validate("huge")); assertTrue(row.validate("four"))
+end)
+
+test("card styles: Detailed is the card itself, its four lines unchanged", function()
+    local C = T.newAddon().CompactCards
+    local card = C.Group(groupDrop(), groupCtx())
+    assertTrue(C.Styled(card, "detailed") == card, "no copy in the default style")
+    local a, b = C.Plain(card), C.Plain(card, "detailed")
+    assertEqual(#b, 4)
+    for i = 1, 4 do assertEqual(b[i], a[i]) end
+    assertEqual(b[4], "You 321 ▼26 / 308 ▼13  Them 298/296 ⊘ Can't use")
+end)
+
+test("card styles: Two lines says the item, then the looter, your verdict and Trade in words, and the action", function()
+    local C = T.newAddon().CompactCards
+    local card = C.Group(groupDrop(), groupCtx())
+    local lines = C.Plain(card, "two")
+    assertEqual(#lines, 2)
+    assertEqual(lines[1], "295 Vile Vial of Volatile Venom (2m)")
+    assertEqual(lines[2], "Lysandra  ▼ Downgrade  ↔ Likely  No action")
+    local v = C.Styled(card, "two")
+    assertTrue(v.slot == nil and v.armorType == nil and v.them == nil, "slot, type and Them are not drawn")
+    assertEqual(v.you.tone, card.you.tone, "your verdict's own tone"); assertEqual(v.trade.tone, card.trade.tone)
+    -- red under: a number a lighter card leaves out that no tooltip keeps
+    assertTrue(has(v.you.tip, "308"), "your worn levels in your verdict's tooltip")
+    assertTrue(has(v.you.tip, "For Lysandra"), "Them's tooltip folded under yours")
+    assertTrue(has(v.looter.tip, "Trinket"), "the slot in the looter's tooltip")
+    assertTrue(has(v.trade.tip, "Trade: Likely"), "Trade's own tooltip")
+    assertEqual(#card.looter.tip < #v.looter.tip, true, "the card's own tooltip is not changed")
+end)
+
+test("card styles: Three lines merges slot and type, and keeps your difference beside Trade's word", function()
+    local NS = T.newAddon()
+    local C = NS.CompactCards
+    local lines = C.Plain(C.Group(groupDrop(), groupCtx()), "three")
+    assertEqual(#lines, 3)
+    assertEqual(lines[2], "Lysandra · Trinket  No action", "a trinket's slot alone")
+    assertEqual(lines[3], "You ▼13  Trade Likely", "the verdict's own difference, no worn level")
+    local legs = C.Group(groupDrop({ facts = plateLegs(NS), me = { verdict = "upgrade", ilvlDelta = 9, reasons = {} } }),
+        groupCtx())
+    local v = C.Styled(legs, "three")
+    assertEqual(C.Plain(legs, "three")[2], "Lysandra · Plate legs  Ask", "an upgrade for you: Ask")
+    assertTrue(has(v.slot.tip, "Plate"), "the type's tooltip under the slot's")
+    assertTrue(has(v.you.tip, "For Lysandra"), "Them folded into your verdict's tooltip")
+    local cant = C.Group(groupDrop({ me = { verdict = "cantUse", reasons = {} } }), groupCtx())
+    assertEqual(C.Plain(cant, "three")[3], "You ⊘ Can't use  Trade Can't use", "a worded verdict keeps ⊘")
+end)
+
+test("card styles: Four lines has today's shape with words for numbers, an armor type alone on line 2", function()
+    local NS = T.newAddon()
+    local C = NS.CompactCards
+    local card = C.Group(groupDrop(), groupCtx())
+    local lines = C.Plain(card, "four")
+    assertEqual(#lines, 4)
+    assertEqual(lines[2], "Lysandra  No action", "a trinket: no slot, and no type that is not an armor type")
+    assertEqual(lines[3], "Trade Likely", "the estimate's word, no reason")
+    assertEqual(lines[4], "You ▼ Downgrade  Them ⊘ Can't use")
+    local v = C.Styled(card, "four")
+    assertTrue(has(v.looter.tip, "Trinket"), "the slot in the looter's tooltip")
+    assertTrue(has(v.you.tip, "308"), "your verdict's tooltip keeps the numbers")
+    assertTrue(has(v.trade.tip, "Reason: Not their upgrade"), "Trade's short reason in its tooltip")
+    local legs = C.Group(groupDrop({ facts = plateLegs(NS), them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} } }),
+        groupCtx())
+    assertEqual(C.Plain(legs, "four")[2], "Lysandra · Plate  No action")
+    assertEqual(C.Plain(legs, "four")[4], "You ▼ Downgrade  Them ▲ Upgrade")
+end)
+
+test("card styles: your own drop's Them reads ▲ Upgrade while it upgrades someone, its word otherwise", function()
+    local C = T.newAddon().CompactCards
+    local me = { name = "Me-Realm", classFile = "PALADIN" }
+    local card = C.Group(groupDrop({ isMine = true, them = NONE, looter = me }), groupCtx())
+    assertEqual(C.Plain(card, "four")[4], "You ▼ Downgrade  Them No upgrades")
+    local half = C.WordHalf("Them", { text = "Upgrade for 2", tone = "good", upgrades = 2, tip = { "Them" } })
+    assertEqual(half.glyph .. " " .. half.text, "▲ Upgrade")
+    local unread = C.WordHalf("Them", { level = "range", levelTone = "muted", text = "", tone = "muted", tip = {} })
+    assertEqual(unread.text, "range", "a verdict the gear part explains reads that word")
+end)
+
+-- ── the History card ────────────────────────────────────────────────────────────────────────
+
+local function fakeDate(fmt, at)
+    local h, m = math.floor(at / 3600) % 24, math.floor(at / 60) % 60
+    local day = 11 - math.floor((1000000 - at) / 86400)
+    return (fmt:gsub("%%H", ("%02d"):format(h)):gsub("%%M", ("%02d"):format(m)):gsub("%%b", "Oct")
+        :gsub("%%d", ("%02d"):format(day)):gsub("%%Y", "2026"):gsub("%%m", "10"))
+end
+
+local function historyCard(NS)
+    local e = { itemLink = YOKE, at = 1000000 - 120, looter = "Sàmple-Mock Haven", class = "DRUID", isMine = false,
+        ilvl = 311, equipLoc = "INVTYPE_NECK", quality = 4, outcome = "seen",
+        me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
+        them = { verdict = "sidegrade", ilvlDelta = 0, reasons = {} },
+        trade = { state = "likely", reasonKey = "notUpgrade", args = {} } }
+    return NS.CompactCards.History(NS.WindowHistory.AsDrop(e, 1), { nowEpoch = 1000000, dateFn = fakeDate })
+end
+
+test("card styles: the History card in each style; on two lines its time folds into the outcome's tooltip", function()
+    local NS = T.newAddon()
+    local C = NS.CompactCards
+    local card = historyCard(NS)
+    local clock = fakeDate("%H:%M", 1000000 - 120)
+    local two = C.Plain(card, "two")
+    assertEqual(#two, 2)
+    assertEqual(two[1], "311 Yoke of the Charging Bear")
+    assertEqual(two[2], "Sàmple  ▼ Downgrade  ↔ Likely  Seen")
+    local v = C.Styled(card, "two")
+    assertTrue(v.time == nil, "no time on a two-line card")
+    assertTrue(has(v.outcome.tip, clock), "the time in the outcome's tooltip")
+    local three = C.Plain(card, "three")
+    assertEqual(three[2], "Sàmple · Neck  Seen"); assertEqual(three[3], "You ▼4  Trade Likely  " .. clock)
+    local four = C.Plain(card, "four")
+    assertEqual(four[2], "Sàmple  Seen"); assertEqual(four[3], "Trade Likely  " .. clock)
+    assertEqual(four[4], "You ▼ Downgrade  Them ≈ Sidegrade")
+end)
+
+-- ── the cards drawn ─────────────────────────────────────────────────────────────────────────
+
+local HEAD = "|cffa335ee|Hitem:212::|h[Crown of Roaring Storms]|h|r"
+
+local function drop(over)
+    return with({
+        id = 1, at = 100, link = HEAD, isMine = false, sources = { chat = 1 },
+        looter = { name = "Seta-Otherrealm", guid = "Player-1-0000000A", classFile = "PRIEST" },
+        facts = { ilvl = 311, equipLoc = "INVTYPE_HEAD", quality = 4 },
+        me = { verdict = "upgrade", ilvlDelta = 19, reasons = {}, baseline = { link = OLD1, ilvl = 292 } },
+        them = { verdict = "downgrade", ilvlDelta = -13, reasons = {} },
+        trade = { state = "likely", reasonKey = "notUpgrade", args = { 311, 324 }, basis = "inspect", age = 40 },
+        inspect = { status = "fresh", at = 60 },
+    }, over)
+end
+
+local GROUP = { key = "enc:3", label = "Commander Ri'mok", kind = "encounter", situation = "dungeon", at = 90, drops = { 1 } }
+
+-- The Drops tab in the compact layout, one card, in `style`.
+local function shown(style)
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.__now = 100
+    m.normalizedRealm = "Testrealm"
+    local d = drop()
+    NS.LootFeed.Groups = function() return { GROUP } end
+    NS.LootFeed.Get = function(id) return id == 1 and d or nil end
+    NS.LootFeed.Drops = function() return { d } end
+    if style then assertTrue(NS.SchemaRuntime.Set("window.cardStyle", style)) end
+    NS.WindowFilterBar.Set("group", "view", "all")
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    return NS, NS.WindowGroup.Drawn().rows[1]
+end
+
+local function textOf(region) return region and region:GetText() end
+local function plain(s) return (tostring(s):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")) end
+
+test("card styles drawn: a two-line card is 36 pixels, one-line button on line 2, You and Trade after the looter", function()
+    local NS, card = shown("two")
+    local CG, c = NS.CompactGroup, card.cells
+    local m = CG.Metrics(nil, 2)
+    assertEqual(m.height, 36); assertEqual(card:GetHeight(), 36)
+    assertEqual(card.view.style, "two"); assertEqual(card.model.kind, "group", "the full card stays the model")
+    assertEqual(card.ask:GetHeight(), m.line, "the button one line tall")
+    assertEqual(select(5, card.ask:GetPoint(1)), CG.LineY(m, 2), "on line 2")
+    assertEqual(textOf(c.slot.text), ""); assertEqual(textOf(c.armorType.text), "")
+    assertFalse(c.slot.hit:IsShown()); assertFalse(c.armorType.hit:IsShown())
+    assertEqual(textOf(c.you.glyph) .. " " .. textOf(c.you.text), "▲ Upgrade"); assertEqual(textOf(c.you.level), "")
+    assertEqual(textOf(c.youLabel.text), "")
+    assertEqual(c.youLabel.text.__points[1][2], c.armorType.text, "after line 2's last piece")
+    assertEqual(textOf(c.trade.glyph) .. " " .. plain(textOf(c.trade.text)), "↔ Likely")
+    assertEqual(textOf(c.themLabel.text), ""); assertEqual(textOf(c.them.text), "")
+    assertFalse(c.them.hit:IsShown(), "Them is not drawn")
+end)
+
+test("card styles drawn: a three-line card is 50 pixels, You on line 3 and Trade after it; Them not drawn", function()
+    local NS, card = shown("three")
+    local CG, c = NS.CompactGroup, card.cells
+    local m = CG.Metrics(nil, 3)
+    assertEqual(card:GetHeight(), 50)
+    assertEqual(card.ask:GetHeight(), 2 * m.line, "the button spans lines 2 and 3 as on today's card")
+    assertEqual(plain(textOf(c.slot.text)), "· Head"); assertEqual(textOf(c.armorType.text), "")
+    local p = c.youLabel.text.__points[1]
+    assertEqual(p[2], card); assertEqual(p[5], CG.LineY(m, 3))
+    assertEqual(c.tradeLabel.text.__points[1][2], c.you.text)
+    assertEqual(textOf(c.you.glyph) .. textOf(c.you.text), "▲19")
+    assertEqual(plain(textOf(c.trade.text)), "Likely")
+    assertFalse(c.them.hit:IsShown())
+end)
+
+test("card styles drawn: a four-line card keeps today's height, with words for the numbers", function()
+    local _, card = shown("four")
+    local c = card.cells
+    assertEqual(card:GetHeight(), 64)
+    assertEqual(textOf(c.you.level), "", "no worn level")
+    assertEqual(textOf(c.you.text), "Upgrade"); assertEqual(textOf(c.them.text), "Downgrade")
+    assertEqual(textOf(c.themLabel.text), "Them"); assertTrue(c.them.hit:IsShown())
+    assertEqual(plain(textOf(c.trade.text)), "Likely", "no reason after the word")
+    assertEqual(textOf(c.slot.text), "", "a head piece of no armor type: neither slot nor type")
+end)
+
+test("card styles drawn: switching back to Detailed puts every piece back", function()
+    local NS = shown("two")
+    assertTrue(NS.SchemaRuntime.Set("window.cardStyle", "detailed"))
+    NS.Window.Refresh()
+    local card = NS.WindowGroup.Drawn().rows[1]
+    local c = card.cells
+    assertEqual(card:GetHeight(), 64)
+    assertEqual(plain(textOf(c.slot.text)), "· Head"); assertTrue(c.slot.hit:IsShown())
+    assertEqual(textOf(c.themLabel.text), "Them"); assertTrue(c.them.hit:IsShown())
+    assertEqual(textOf(c.youLabel.text), "You")
+    assertEqual(textOf(c.you.glyph) .. textOf(c.you.text), "▲19")
+    assertEqual(c.youLabel.text.__points[1][2], c.tradeLabel.text, "You back under Trade")
+end)
+
+test("card styles drawn: the History tab's cards take the style; a two-line card draws no time", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.normalizedRealm = "Testrealm"
+    local now = m.time()
+    local hist = NS.History.Store()
+    hist.groups = { { key = "new", label = "Boss New", kind = "encounter", situation = "dungeon", at = now - 120, drops = {
+        { itemLink = YOKE, at = now - 120, looter = "Brakk-Testrealm", class = "WARRIOR", isMine = false, ilvl = 610,
+          equipLoc = "INVTYPE_NECK", quality = 4, outcome = "asked",
+          me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
+          them = { verdict = "sidegrade", ilvlDelta = 0, reasons = {} },
+          trade = { state = "likely", reasonKey = "notUpgrade", args = {} } } } } }
+    assertTrue(NS.SchemaRuntime.Set("window.cardStyle", "two"))
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    NS.Window.SelectTab("history")
+    local card = NS.WindowHistory.Drawn().rows[1]
+    local c = card.cells
+    assertEqual(card:GetHeight(), 36)
+    assertEqual(textOf(c.time.text), ""); assertFalse(c.time.hit:IsShown())
+    assertEqual(textOf(c.outcome.text), "Asked")
+    local tp = c.trade.text.__points[2]
+    assertEqual(tp[1], "RIGHT"); assertEqual(tp[2], c.outcome.text, "Trade cut before the outcome")
+end)
+
+-- ── the settings page's preview ─────────────────────────────────────────────────────────────
+
+-- The page shown; its panel marked as the mock's window tree, so the preview's frames (built on the
+-- first render) record their geometry and text as the window's do.
+local function openWindowPage(NS)
+    local ctx = NS.addon.Settings.Helpers.__panelFor("window")
+    ctx.panel.__dwTree = true
+    ctx.panel:Show()
+    ctx.panel:__fire("OnShow")
+    assertEqual(ctx.activeTab, "Layout")
+    return ctx
+end
+
+test("card preview: Layout › Cards draws two sample drops as compact cards in the stored style", function()
+    local NS = T.enableAddon{ skin = "ka0s" }
+    local ctx = openWindowPage(NS)
+    local t = ctx.dwCardPreview
+    assertTrue(t ~= nil, "the preview is built")
+    assertTrue(t.host:IsShown())
+    assertEqual(#t.cards, 2)
+    assertEqual(t.cards[1]:GetHeight(), 64); assertEqual(t.cards[1].view, t.cards[1].model, "Detailed")
+    assertEqual(t.cards[1]:GetWidth(), NS.addon.Settings.PageEditors.PREVIEW_W)
+    assertEqual(textOf(t.cards[1].cells.looter.text), "Thrallgar")
+    assertEqual(textOf(t.cards[2].cells.looter.text), "Lysaria")
+    -- red under: a preview that keeps drawing the style it was built in
+    assertTrue(NS.SchemaRuntime.Set("window.cardStyle", "two"))
+    assertEqual(t.cards[1]:GetHeight(), 36, "repainted at once in the new style")
+    assertEqual(t.cards[1].view.style, "two")
+    assertEqual(t.height, 2 * (36 + NS.CompactGroup.GAP), "the placeholder takes both cards' height")
+end)
+
+test("card preview: a click on a preview card, its item or its button does nothing", function()
+    local NS = T.enableAddon{ skin = "ka0s" }
+    local t = openWindowPage(NS).dwCardPreview
+    local card = t.cards[1]
+    assertTrue(card:GetScript("OnClick") == nil)
+    assertTrue(card.ask:GetScript("OnClick") == nil, "never an ask from the settings page")
+    assertTrue(card.icon:GetScript("OnClick") == nil)
+    assertTrue(card.onPiece == nil)
+end)
+
+test("card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded", function()
+    local NS = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local drops = E.CardPreviewDrops(500, {})
+    assertEqual(#drops, 2)
+    assertEqual(drops[1].me.verdict, "upgrade"); assertEqual(drops[1].trade.state, "likely")
+    assertEqual(drops[2].me.verdict, "downgrade"); assertEqual(drops[2].trade.state, "no")
+    assertTrue(drops[1].test and drops[2].test, "test mode's shape: their own inspect and worn gear")
+    assertTrue(drops[1].link:find("Signet of the Hidden Door", 1, true) ~= nil, "the mockup's item when nothing is worn")
+    local worn = { [11] = { link = OLD1, ilvl = 300 }, [7] = { link = OLD2, ilvl = 280 } }
+    drops = E.CardPreviewDrops(500, worn)
+    assertEqual(drops[1].link, OLD1); assertEqual(drops[1].facts.ilvl, 313, "your ring's level and 13")
+    assertEqual(drops[2].link, OLD2); assertEqual(drops[2].facts.ilvl, 276)
+end)

@@ -1,7 +1,8 @@
 local _, NS = ...
 -- modules/CompactCards.lua — what compact mode's cards say (compact spec §2 and §3, DW-C1): each
 -- card's four lines of text, their tones and their tooltips, for both tabs, and the group
--- header's short form. The same data as the full tables: every piece is a full-view composer's
+-- header's short form; the lighter card styles reshape them (CC.Styled, DW-9: see the card styles
+-- below). The same data as the full tables: every piece is a full-view composer's
 -- cell (modules/WindowCells.lua, modules/SideCells.lua, modules/MineCells.lua,
 -- modules/WindowHistory.lua), reshaped, so
 -- the words, the tones and the reason tooltips never differ between the two layouts.
@@ -355,6 +356,204 @@ function CC.History(drop, ctx)
     }
 end
 
+-- ── the card styles (DW-9, issue #9) ────────────────────────────────────────────────────────
+--
+-- `window.cardStyle` picks how much a card says, on both tabs (the detail card and the tooltips
+-- never change: every number a lighter card leaves out is still in a piece's tooltip):
+--
+--   detailed  today's four lines, every number (the default)
+--   two       A: line 1 as ever; line 2 the looter, your verdict as a glyph and a word (`▲ Upgrade`)
+--             and Trade as `↔ Likely`, the action button (History: its outcome) at the right.
+--             Slot and type fold into the looter's tooltip, Them into your verdict's, History's
+--             time into its outcome's
+--   three     B: line 2 the looter and one slot token (`Plate legs`, `Finger`); line 3 your
+--             verdict with its difference and Trade's word (`You ▼4  Trade No`). Them folds into
+--             your verdict's tooltip
+--   four      C: today's shape with no numbers: line 2 the looter and an armor type alone (the slot
+--             folds into the looter's tooltip), line 3 Trade's word, line 4 `You ▲ Upgrade  Them
+--             ▼ Downgrade`
+--
+-- CC.Styled reshapes a CC.Group or CC.History card into the pieces the style draws; a piece set to
+-- nil is not drawn (slot, armorType, them, time). Detailed answers the card itself, so the default
+-- costs nothing. The words are the full view's: the verdict words (WindowCells.VERDICT_WORD) and the
+-- trade estimate's own word (WindowCells.TRADE_LABEL), in the cells' own tones.
+
+CC.STYLES = { "detailed", "two", "three", "four" }
+CC.STYLE_LINES = { detailed = 4, two = 2, three = 3, four = 4 }
+-- Trade's mark on a two-line card: JetBrains Mono has ↔ (U+2194), not the mockup's ⇄ (U+21C4).
+CC.TRADE_GLYPH = "↔"   -- drawn in the mono role, as the verdict glyphs  glyph: mono
+
+--- A stored style, or `detailed` for anything else.
+--- @param v any
+--- @return string
+function CC.Style(v)
+    return CC.STYLE_LINES[v] and v or "detailed"
+end
+
+--- A style's line count (CompactGroup.Metrics').
+--- @param style any
+--- @return number
+function CC.Lines(style)
+    return CC.STYLE_LINES[CC.Style(style)]
+end
+
+-- The verdict words by glyph (the off-spec cyan ▲ included): the full view's own words.
+local GLYPH_WORD = {}
+for v, g in pairs(WC.GLYPH) do GLYPH_WORD[g] = WC.VERDICT_WORD[v] end
+
+-- `a`'s lines, then `b`'s (a folded piece's tooltip after its host's).
+local function joinTips(a, b)
+    local out = copyTip(a)
+    for _, l in ipairs(type(b) == "table" and b or {}) do out[#out + 1] = l end
+    return out
+end
+
+-- A copy of `c` with `rows` appended to its tooltip.
+local function withRows(c, rows)
+    local out = {}
+    for k, v in pairs(c) do out[k] = v end
+    out.tip = copyTip(c.tip)
+    for _, r in ipairs(rows) do out.tip[#out.tip + 1] = r end
+    return out
+end
+
+-- A piece's text as a tooltip row, or nil for a dash (nothing known).
+local function rowOf(label, c)
+    if type(c) ~= "table" or c.text == DASH or c.text == "" then return nil end
+    return TM.Row(label, c.text)
+end
+
+local function rows(...)
+    local out = {}
+    for i = 1, select("#", ...) do
+        local r = select(i, ...)
+        if r then out[#out + 1] = r end
+    end
+    return out
+end
+
+-- What a half says when its verdict part is left out (the gear part explains it): that word.
+local function fallback(h)
+    if h.text ~= nil and h.text ~= "" then return h.text, h.tone end
+    return h.level or "?", h.levelTone or "muted"
+end
+
+--- A verdict half as a glyph and a word, no numbers (styles two and four): `▲ Upgrade`, `⊘ Can't
+--- use`, your own drop's Them `▲ Upgrade` while it upgrades someone; a verdict with no glyph keeps
+--- its word (`?`, `New`, `No upgrades`).
+--- @param label string|nil
+--- @param h table CC.Half's answer
+--- @param tip table|nil the tooltip (else the half's)
+--- @return table half { label, glyph, text, tone, tip, verdict, words = true }
+function CC.WordHalf(label, h, tip)
+    local glyph, tone = h.glyph, h.tone
+    local text
+    if glyph == CC.NO_GLYPH then
+        text = h.text
+    elseif glyph and GLYPH_WORD[glyph] then
+        text = GLYPH_WORD[glyph]
+    elseif (tonumber(h.upgrades) or 0) > 0 then
+        glyph, text = WC.GLYPH.upgrade, WC.VERDICT_WORD.upgrade
+    else
+        glyph = nil
+        text, tone = fallback(h)
+    end
+    return { label = label, glyph = glyph, text = text, tone = tone, tip = tip or h.tip, verdict = h.verdict,
+        words = true }
+end
+
+--- A verdict half as its glyph and difference, no worn level (style three): `You ▼4`; a worded
+--- verdict `You ⊘ Can't use`.
+--- @param label string
+--- @param h table CC.Half's answer
+--- @param tip table|nil
+--- @return table half
+function CC.DeltaHalf(label, h, tip)
+    local text, tone = h.text, h.tone
+    if not h.glyph then text, tone = fallback(h) end
+    return { label = label, glyph = h.glyph, text = text, tone = tone, tip = tip or h.tip, verdict = h.verdict,
+        words = h.glyph == CC.NO_GLYPH or nil }
+end
+
+--- Trade as its estimate's word alone (`Likely`, `No`; a Yes you can't use reads `Can't use`), its
+--- short reason a Reason row in its tooltip: under a `Trade` label, or with `glyph` and no label
+--- (`↔ Likely`, style two).
+--- @param t table CC.TradeHalf's answer
+--- @param glyph string|nil
+--- @return table half
+function CC.TradeWord(t, glyph)
+    local word = WC.TRADE_LABEL[t.state] or t.text
+    local reason = type(t.reason) == "string" and t.reason ~= "" and t.reason or nil
+    if t.tone == "redMuted" and reason then word, reason = reason, nil end
+    local tip = t.tip
+    if reason then
+        tip = copyTip(t.tip)
+        table.insert(tip, math.min(2, #tip + 1), TM.Row(L["Reason"], reason))
+    end
+    return { label = not glyph and L["Trade"] or nil, glyph = glyph, text = word, tone = t.tone, tip = tip,
+        state = t.state, words = glyph ~= nil or nil }
+end
+
+--- Slot and type as one token (style three): an armor piece `Plate legs`, anything else its slot
+--- (`Finger`), else its type; the tooltip both pieces'.
+--- @param slot table WindowCells.Slot's cell
+--- @param kind table WindowCells.ArmorType's cell
+--- @return table cell
+function CC.SlotType(slot, kind)
+    local text, tone = slot.text, slot.tone
+    if kind.armor and slot.text ~= DASH then
+        text, tone = ("%s %s"):format(kind.text, slot.text:lower()), "plain"
+    elseif slot.text == DASH and kind.known then
+        text, tone = kind.text, kind.tone
+    end
+    return { text = text, tone = tone, tip = joinTips(slot.tip, kind.tip) }
+end
+
+-- Your verdict's tooltip, then Them's (styles two and three leave Them out).
+local function youAndThemTip(card)
+    return joinTips(card.you.tip, card.them.tip)
+end
+
+local STYLED = {
+    two = function(v, card)
+        v.looter = withRows(card.looter, rows(rowOf(L["Slot"], card.slot), rowOf(L["Type"], card.armorType)))
+        v.slot, v.armorType, v.them = nil, nil, nil
+        v.you = CC.WordHalf(nil, card.you, youAndThemTip(card))
+        v.trade = CC.TradeWord(card.trade, CC.TRADE_GLYPH)
+        if card.kind == "history" then
+            v.outcome = withRows(card.outcome, rows(rowOf(L["Dropped"], card.time)))
+            v.time = nil
+        end
+    end,
+    three = function(v, card)
+        v.slot, v.armorType, v.them = CC.SlotType(card.slot, card.armorType), nil, nil
+        v.you = CC.DeltaHalf(L["You"], card.you, youAndThemTip(card))
+        v.trade = CC.TradeWord(card.trade)
+    end,
+    four = function(v, card)
+        v.looter = withRows(card.looter, rows(rowOf(L["Slot"], card.slot)))
+        v.slot = nil
+        v.armorType = card.armorType.armor and card.armorType or nil
+        v.you = CC.WordHalf(L["You"], card.you)
+        v.them = CC.WordHalf(L["Them"], card.them)
+        v.trade = CC.TradeWord(card.trade)
+    end,
+}
+
+--- A card as `style` draws it: the card itself for `detailed`, else a copy reshaped (STYLED above).
+--- @param card table CC.Group's or CC.History's answer
+--- @param style any `window.cardStyle`
+--- @return table view, with `style`
+function CC.Styled(card, style)
+    style = CC.Style(style)
+    if style == "detailed" then return card end
+    local v = {}
+    for k, x in pairs(card) do v[k] = x end
+    v.style = style
+    STYLED[style](v, card)
+    return v
+end
+
 -- ── the plain text of a card (the tests) ────────────────────────────────────────────────────
 
 local function looterText(c)
@@ -369,6 +568,46 @@ local function youThem(card)
     return CC.HalfText(card.you) .. "  " .. CC.HalfText(card.them)
 end
 
+-- A reshaped half's text: `▲ Upgrade` (a word after its glyph), `You ▼4`, `Trade Likely`.
+local function styledHalf(h)
+    local parts = { h.label }
+    local mark = h.glyph and (h.words and (h.glyph .. " " .. h.text) or (h.glyph .. h.text)) or h.text
+    parts[#parts + 1] = mark
+    return table.concat(parts, " ")
+end
+
+local function lineOne(card)
+    local fresh = card.kind == "group" and CC.FreshMark(card.fresh) or nil
+    return ("%s %s"):format(card.ilvl.text, card.item.text) .. (fresh and (" " .. fresh) or "")
+end
+
+-- Line 2's looter and the slot and type a style keeps, each after a dot.
+local function styledLineTwo(v)
+    local out = looterText(v.looter)
+    if v.slot then out = out .. " · " .. v.slot.text end
+    if v.armorType then out = out .. " · " .. v.armorType.text end
+    return out
+end
+
+local function rightOf(v, key) return v[key] and ("  " .. v[key].text) or "" end
+
+local STYLED_PLAIN = {
+    two = function(v)
+        local right = v.kind == "group" and v.ask or v.outcome
+        return { lineOne(v), ("%s  %s  %s  %s"):format(looterText(v.looter), styledHalf(v.you), styledHalf(v.trade),
+            right.text) }
+    end,
+    three = function(v)
+        local two = styledLineTwo(v) .. (v.kind == "group" and ("  " .. v.ask.text) or rightOf(v, "outcome"))
+        return { lineOne(v), two, styledHalf(v.you) .. "  " .. styledHalf(v.trade) .. rightOf(v, "time") }
+    end,
+    four = function(v)
+        local two = styledLineTwo(v) .. (v.kind == "group" and ("  " .. v.ask.text) or rightOf(v, "outcome"))
+        return { lineOne(v), two, styledHalf(v.trade) .. rightOf(v, "time"),
+            styledHalf(v.you) .. "  " .. styledHalf(v.them) }
+    end,
+}
+
 local PLAIN = {
     group = function(card)
         local fresh = CC.FreshMark(card.fresh)
@@ -381,11 +620,15 @@ local PLAIN = {
     end,
 }
 
---- A card's four lines as plain text, each piece in order (two spaces before a right-aligned one).
+--- A card's lines as plain text in a style (`detailed` when nil: four lines), each piece in order
+--- (two spaces before a right-aligned one).
 --- @param card table CC.Group's or CC.History's answer
---- @return table { line1, line2, line3, line4 }
-function CC.Plain(card)
-    return PLAIN[card.kind](card)
+--- @param style any `window.cardStyle`
+--- @return table { line1, line2, ... } one per CC.Lines(style)
+function CC.Plain(card, style)
+    style = CC.Style(style)
+    if style == "detailed" then return PLAIN[card.kind](card) end
+    return STYLED_PLAIN[style](CC.Styled(card, style))
 end
 
 -- ── the header's short form ─────────────────────────────────────────────────────────────────

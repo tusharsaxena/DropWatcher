@@ -520,7 +520,7 @@ Total.
 - shell: the default size is 1080 x 600, the least width every column fits (feedback-4 spec §4)
 - shell: Escape and every close path close the dropdowns' shared menu too
 - shell: the title bar is its own module, and the shell's BadgeText and TextButton are its
-- shell: minimized, the title bar wears the plus mark and the `n new` counter; expanded, neither
+- shell: minimized, the title bar wears the `n new` counter; expanded, none
 - shell: BadgeText names the restriction and counts the queued asks
 - shell: RestrictionChanged shows the badge, AskStateChanged counts the queue, its tooltip lists it
 - shell: Scan group asks the inspect broker through the shared handler, and says what it did
@@ -590,6 +590,18 @@ Total.
 - filter bar tooltip: it flips below only when the tooltip's real height has no room above
 - filter bar tooltip: near the top of the screen it opens below the control, never over it
 
+### test_window_fold.lua (9)
+
+- fold: the mark folds the window to its band and expands it, the state in the profile
+- fold: a fold and an expand leave the saved size and point as they were
+- fold: the resize grip hides while folded and comes back expanded
+- fold: a profile saved folded builds the window folded; one without the key builds it expanded
+- fold: the window hosts no secure child, so it folds and expands in combat
+- fold: the mark is the strip's stock minimize, inward of settings, not a host extra
+- fold: the mark's two faces and words follow the state
+- fold: one W.Fold lays the window, reading the profile
+- fold: a repaint does not turn the mark's face; a state change does, once
+
 ### test_window_compact.lua (25)
 
 - compact: the layout in force is the stored one, compact while a run holds it, full for junk
@@ -617,6 +629,22 @@ Total.
 - compact: the completion latch clears on leaving, so the next run opens compact again
 - compact: a window the player opened is never switched by a drop
 - compact: the diagnostics report names the layout, the override and each layout's geometry
+
+### test_compact_fit.lua (13)
+
+- fit: the tallest is a drag's height within compact's bounds, 900 for anything else
+- fit: the height is the chrome plus the cards, within the least and the tallest
+- fit: every card style's cards fit with no gap (DW-9's shorter cards measured, not counted)
+- fit: on by default, the Drops tab's window takes its cards' height and keeps its top edge
+- fit: a window stored at its center turns to TOPLEFT where it stands before it resizes
+- fit: a repaint queues one fit for the next frame, however many come
+- fit: History and Insights keep the stored height; back on Drops it fits again
+- fit: the full layout and a minimized window are left alone
+- fit: a corner drag on Drops sets the tallest and leaves the stored height; Reset forgets it
+- fit: a drag on History stores the height, as without the fit
+- fit: off, Drops keeps the stored size and a drag stores the height
+- fit: Window › Layout › Mode's row, a bool on by default
+- fit: a fit and a queued one allocate nothing (the compact refresh pair's ceiling, tests/perf.lua)
 
 ### test_window_autoclose.lua (37)
 
@@ -732,6 +760,25 @@ Total.
 - compact history: test mode's kept samples fill a card each, no piece blank
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
 - compact history: a two-word name is cut, [YOU] whole after it, and line 2 ends before the outcome
+
+### test_card_styles.lua (16)
+
+- card styles: four styles, Detailed first; anything else reads Detailed; each style's line count
+- card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four
+- card styles: Detailed is the card itself, its four lines unchanged
+- card styles: Two lines says the item, then the looter, your verdict and Trade in words, and the action
+- card styles: Three lines merges slot and type, and keeps your difference beside Trade's word
+- card styles: Four lines has today's shape with words for numbers, an armor type alone on line 2
+- card styles: your own drop's Them reads ▲ Upgrade while it upgrades someone, its word otherwise
+- card styles: the History card in each style; on two lines its time folds into the outcome's tooltip
+- card styles drawn: a two-line card is 36 pixels, one-line button on line 2, You and Trade after the looter
+- card styles drawn: a three-line card is 50 pixels, You on line 3 and Trade after it; Them not drawn
+- card styles drawn: a four-line card keeps today's height, with words for the numbers
+- card styles drawn: switching back to Detailed puts every piece back
+- card styles drawn: the History tab's cards take the style; a two-line card draws no time
+- card preview: Layout › Cards draws two sample drops as compact cards in the stored style
+- card preview: a click on a preview card, its item or its button does nothing
+- card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded
 
 ### test_history_card.lua (17)
 
@@ -1244,6 +1291,15 @@ Total.
 - sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed
 - sample names: a running simulation's group is its seed's crowd, kept on the session
 
+### test_real_name.lua (6)
+
+- real name: NS.SampleYou is the library's sample you with your real class, never your name
+- real name: without LibKa0s there is no sample you, so the callers fall back to the plain You label
+- real name: test mode's Drops, History and Insights tabs, full and compact, never draw the player's name
+- real name: test mode's message preview never names the player
+- real name: a simulated dungeon's Drops, History and Insights tabs never draw the player's name
+- real name: a simulated raid's Drops, History and Insights tabs never draw the player's name
+
 ### test_compat.lua (58)
 
 - compat: the secret guards are the library's members on a live load
@@ -1397,7 +1453,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 8
+- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 9
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -1558,6 +1614,18 @@ Total.
 - situations: Forever has no mythicPlus, delve, followerDungeon, raidLFR or scenario rows
 - situations: difficulty 242 is a raid on Forever
 - situations: the keystone events serve Retail alone
+
+### test_loot_spec.lua (9)
+
+- loot spec: Decide reminds only for a known loot spec other than the current one
+- loot spec: Message names both specs, or says it plainly when a name is missing
+- loot spec: PlayerSpecID and LootSpecID read the client on Retail, nil on Forever
+- loot spec: the row is Retail's alone and off by default
+- loot spec: entering a run reminds once, and only when it is on
+- loot spec: loot spec 0 or the current spec says nothing
+- loot spec: in combat the reminder waits for combat to end
+- loot spec: leaving the run in combat drops a held reminder
+- loot spec: a running simulation reminds nothing
 
 ### test_trade_rules.lua (26)
 
@@ -3123,11 +3191,14 @@ Total.
 | test_slash_report.lua | 6 |
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
+| test_window_fold.lua | 9 |
 | test_window_compact.lua | 25 |
+| test_compact_fit.lua | 13 |
 | test_window_autoclose.lua | 37 |
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
 | test_compact_history.lua | 12 |
+| test_card_styles.lua | 16 |
 | test_history_card.lua | 17 |
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
@@ -3150,6 +3221,7 @@ Total.
 | test_test_mode.lua | 31 |
 | test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 4 |
+| test_real_name.lua | 6 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
 | test_role_override.lua | 7 |
@@ -3165,6 +3237,7 @@ Total.
 | test_offspec_offer.lua | 11 |
 | test_quality_gate.lua | 26 |
 | test_situations.lua | 17 |
+| test_loot_spec.lua | 9 |
 | test_trade_rules.lua | 26 |
 | test_messaging.lua | 26 |
 | test_restrictions.lua | 16 |
@@ -3232,4 +3305,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2669** |
+| **Total** | **2722** |

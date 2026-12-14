@@ -52,7 +52,9 @@ test("shell: the title bar holds the centered gold title, the badge, minimize an
     assertEqual(table.concat({ r, g, b }, ","), "1,0.82,0", "ApplySkin tints the title gold")
     assertFalse(f.badge:IsShown(), "no badge while nothing is restricted")
     assertTrue(f.scanButton == nil, "Scan group is the Drops strip's, not the title bar's")
-    assertTrue(f.minimizeButton.art:IsShown() and not f.minimizeButton.glyph:IsShown(), "the catalog mark, not the glyph")
+    -- Re-pinned at MIN-DW: the mark is the library's stock minimize, its art the `minimise` face.
+    assertTrue(f.minimizeButton.icon ~= nil and f.minimizeButton.icon:IsShown(), "the catalog mark, not the glyph")
+    assertEqual(f.minimizeButton:GetArt(), "minimise")
     assertTrue(f.closeButton ~= nil)
     assertTrue(NS.HasWidgets())
 end)
@@ -151,16 +153,16 @@ test("shell: the title bar is its own module, and the shell's BadgeText and Text
     assertEqual(#tip, 4, "the chip and the banner share one four-line tooltip")
 end)
 
-test("shell: minimized, the title bar wears the plus mark and the `n new` counter; expanded, neither", function()
+-- Re-pinned at MIN-DW: the minimize mark's face is the window's fold's (tests/test_window_fold.lua);
+-- PaintMinimized paints the counter and the layout toggle alone.
+test("shell: minimized, the title bar wears the `n new` counter; expanded, none", function()
     local NS, f = shown()
     NS.WindowTitleBar.PaintMinimized(f, true, 2)
-    assertEqual(f.minimizeButton.mark, "add")
     assertTrue(f.newChip:IsShown())
     assertEqual(textOf(f.newChip.text), "2 new")
     NS.WindowTitleBar.PaintMinimized(f, true, 0)
     assertFalse(f.newChip:IsShown(), "no counter while nothing new arrived")
     NS.WindowTitleBar.PaintMinimized(f, false, 2)
-    assertTrue(f.minimizeButton.mark ~= "add", "the minimize mark again")
     assertFalse(f.newChip:IsShown())
 end)
 
@@ -869,7 +871,7 @@ test("shell: minimize collapses to the title bar, keeps the size, and counts eve
     assertFalse(f.body:IsShown())
     assertEqual(f:GetHeight(), 32)
     assertEqual(f:GetWidth(), 1080)
-    assertEqual(f.minimizeButton.mark, "add")
+    assertEqual(f.minimizeButton:GetArt(), "expand", "the stock mark's expand face (MIN-DW)")
     assertFalse(f.newChip:IsShown(), "nothing new yet")
     announce(NS, drop({ id = 7 }))
     announce(NS, drop({ id = 8, me = { verdict = "downgrade" } }))

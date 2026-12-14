@@ -66,6 +66,8 @@ local function window(out)
     local WC = NS.WindowCompact
     out:add(TAG, "window: layout=%s stored=%s run=%s compactInRuns=%s", read(WC.Mode), read(WC.StoredMode),
         State.compactRun and tostring(State.compactRun.key) or "none", NS.Setting("window.compactInRuns"))
+    out:add(TAG, "window: compactFit=%s fitting=%s fitted=%s", NS.Setting("window.compactFit"), read(WC.Fitting),
+        WC.FittedHeight() or "none")
     for _, mode in ipairs(WC.MODES) do
         local mg = WC.Geometry(mode)
         out:joined(TAG, "window: " .. mode .. " point", type(mg.point) == "table" and mg.point or { "default" })

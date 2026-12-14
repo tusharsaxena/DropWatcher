@@ -1198,9 +1198,12 @@ local function rolledOf(e, seer, members, at)
     return { at = at, allPassed = false, n = #r, w = 1, r = r }
 end
 
--- The alt as a seer: on your realm (the one in your recorder key), else realm-less.
+-- The alt as a seer: on the sample "you"'s realm (LibKa0s#138: never your real realm, which your
+-- recorder key carries) when your key has a realm, else realm-less.
 local function altSeer(you)
-    local realm = type(you.seenBy) == "string" and you.seenBy:match("%-(.+)$") or nil
+    local own = type(you.seenBy) == "string" and you.seenBy:match("%-(.+)$") or nil
+    local sample = own and NS.SampleYou and NS.SampleYou()
+    local realm = own and (sample and sample.realm or nil)
     return { name = ALT.name, classFile = ALT.classFile, isSelf = true, alt = true,
         seenBy = NS.CharFilter.Key(ALT.name, realm) }
 end

@@ -94,6 +94,8 @@ there is no second copy to keep in step. Their contracts are LibKa0s's
 | | `NotifyInspect(unit)` | `NotifyInspect`; `true` when called | `false` |
 | | `ClearInspectPlayer()` | `ClearInspectPlayer`; `true` when called | `false` |
 | | `InspectSpecID(unit)` (`core/CompatClient.lua`) | `C_SpecializationInfo.GetInspectSpecialization` → `GetInspectSpecialization` (on Retail the global exists only under a deprecation CVar); 0 (not known) and a secret answer are nil | `nil` |
+| | `PlayerSpecID()` (`core/CompatClient.lua`) | `C_SpecializationInfo.GetSpecialization` and `GetSpecializationInfo` → the globals, each in `pcall`; the active spec's id (issue #7, DW-7). Retail only: nil on WoW Forever, where the spec is the class (forever-quirks-§6). No spec, 0, a raise or a secret answer is nil | `nil` |
+| | `LootSpecID()` (`core/CompatClient.lua`) | `GetLootSpecialization` in `pcall`: a spec id, or 0 for "the current spec", kept as 0 (DW-7). Retail only: nil on WoW Forever, which has no loot specialization. A raise or a secret answer is nil | `nil` |
 | | `IsInspectFrameShown()` | `InspectFrame:IsShown()`; a secret answer is not shown | `false` |
 | | `HookNotifyInspect(fn)` | `hooksecurefunc("NotifyInspect", fn)`: anyone's call reaches `fn`, after the client's own; the hook can never be removed. `true` when installed | `false` |
 | Loot sources | `LootHistoryRolls(encounterID, key)` (`core/CompatLoot.lua`) | `C_LootHistory.GetSortedInfoForDrop`: a drop's roll table `{ link, key, startTime, duration, allPassed, isTied, myState, leader, winner, rolls }`, every field plain; a secret field drops that field, a secret row that row (a secret list answers `rolls = {}`), never the table; the key is `lootListID` (Retail) or `lootListKey` (Forever) | `nil` |
@@ -298,6 +300,7 @@ delimiter; `test_text_parse` drives the pure walk with the templates passed in.
 | `modules/InsightsRows.lua` | `ClassColor`; `ClassDisplayName` (`core/CompatCollect.lua`: the By class rows' names) |
 | `modules/WindowInsights.lua` | `ClassColor` |
 | `modules/LootParser.lua` | `FormatToPattern`, `GlobalString`, `UnitCharacterName`; `UnitGUID` (`core/CompatWorld.lua`) |
+| `modules/LootSpec.lua` | `LootSpecID`, `PlayerSpecID`, `SpecName` (`core/CompatClient.lua`) |
 | `modules/Inspect.lua` | `CanInspectUnit`, `InInspectRange`, `NotifyInspect`, `ClearInspectPlayer`, `InspectSpecID`, `IsInspectFrameShown`, `HookNotifyInspect`, `InventoryItemID`, `InventoryItemLink`, `InventoryItemLevel`; `UnitGUID`, `InstanceState` (`core/CompatWorld.lua`) |
 | `modules/LootFeed.lua` | `LootHistoryDrop` (`core/CompatLoot.lua`), `ChallengeMapName`; `InstanceState`, `InstanceInfo` (`core/CompatWorld.lua`), `UnitCharacterName` |
 | `modules/GroupPlace.lua` | `IsSecret`; `InstanceState`, `InstanceInfo`, `DifficultyName`, `KeystoneLevel` (`core/CompatWorld.lua`: a group's instance and difficulty name) |

@@ -80,10 +80,12 @@ local function newCard(content)
     return card
 end
 
--- The pieces placed against the card's lines, once per text size.
+-- The pieces placed against the card's lines, once per text size and card style (DW-9: the
+-- halves as CompactGroup.PlaceHalves places them; on a two-line card Trade is cut before the
+-- outcome, line 2's right piece, and the time is not drawn).
 local function layout(card, m)
-    if card.dwLine == m.line then return end
-    card.dwLine = m.line
+    if card.dwLine == m.line and card.dwStyle == m.style then return end
+    card.dwLine, card.dwStyle = m.line, m.style
     local CG = NS.CompactGroup
     local at, x, P, c = CG.At, CG.TextLeft(m, CG.LEAD), CG.PAD, card.cells
     local y1 = CG.LineY(m, 1)
@@ -93,9 +95,8 @@ local function layout(card, m)
     at(c.looter.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 2))
     at(c.outcome.text, "RIGHT", card, "TOPRIGHT", -P, CG.LineY(m, 2))
     at(c.time.text, "RIGHT", card, "TOPRIGHT", -P, CG.LineY(m, 3))
-    card.dwTradeBefore = c.time.text
-    at(c.tradeLabel.text, "LEFT", card, "TOPLEFT", x, CG.LineY(m, 3))
-    CG.PlaceThem(card, m)
+    card.dwTradeBefore = m.style == "two" and c.outcome.text or c.time.text
+    CG.PlaceHalves(card, m, x)
 end
 
 -- ── painting a card ─────────────────────────────────────────────────────────────────────────
@@ -111,18 +112,26 @@ local function paintCard(card, drop, width, m, st)
     WG.PaintChevron(card.chevron, open)
     card.icon.entry = drop.entry
     local cc = NS.CompactCards.History(drop, st)
-    card.model = cc
+    local v = NS.CompactCards.Styled(cc, m.style)   -- the card itself in the default style (DW-9)
+    card.model, card.view = cc, v
     WG.SetItem(card.icon, drop.link)
     card.quality:SetColorTexture(CG.QualityColor(drop))
     c.item.text:SetText(cc.item.text)
     c.item.text:SetTextColor(CG.QualityColor(drop))
     c.item.hit.tipLines = nil   -- the real item tooltip instead
-    CG.PaintText(c.ilvl, cc.ilvl)
-    CG.PaintText(c.outcome, cc.outcome)
+    CG.PaintText(c.ilvl, v.ilvl)
+    CG.PaintText(c.outcome, v.outcome)
     -- Line 2 ends CG.ASK_GAP before the outcome, line 2's right piece (rolls UX spec §3.1).
     local room = width - CG.TextLeft(m, CG.LEAD) - CG.PAD - (c.outcome.text:GetStringWidth() or 0) - CG.ASK_GAP
-    CG.PaintLineTwo(card, cc, "time", room, m)
-    CG.PaintHalves(card, cc)
+    if m.style == "two" then   -- You and Trade end line 2 (DW-9), so they are painted first and measured
+        CG.PaintHalves(card, v)
+        CG.PaintLineTwo(card, v, nil, CG.LineTwoRoom(card, room), m)
+        CG.PaintOptional(c.time, nil)
+    else
+        CG.PaintLineTwo(card, v, "time", room, m)
+        c.time.hit:Show()
+        CG.PaintHalves(card, v)
+    end
 end
 
 local function historyHeader(e, st)

@@ -637,6 +637,11 @@ modules\SimScenario.lua
 # after modules\Sim.lua's stop. The panel itself is the library's. NS.Sim, NS.SimEvents,
 # NS.SimReport, NS.LootFeed and NS.Window are read at call time.
 modules\SimPanel.lua
+# LOAD-BEARING: registers its SituationChanged and RestrictionChanged receivers on its own NS.Bus
+# target at load; its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after modules\Situations.lua's.
+# Publishes NS.LootSpec (the loot-spec reminder, DW-7; Retail's alone); reads NS.L and NS.State at
+# load. NS.WindowCompact, NS.Restrictions, NS.Setting, NS.Sim and NS.Compat are read at call time.
+modules\LootSpec.lua
 # Conventional: core\DebugLogSetup.lua's descriptor reads NS.Diagnostics at RUN time.
 modules\Diagnostics.lua
 

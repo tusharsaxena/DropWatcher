@@ -394,6 +394,11 @@ L["Window"] = "Window"
 L["Situations"] = "Situations"
 L["Opening and closing"] = "Opening and closing"
 L["Tracking"] = "Tracking"
+-- settings/SchemaRows.lua: Drops › Situations › Loot specialization (DW-7; Retail)
+L["Loot specialization"] = "Loot specialization"
+L["Loot specialization reminder"] = "Loot specialization reminder"
+L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."] =
+    "When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."
 L["Loot rule"] = "Loot rule"
 L["Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."] =
     "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."
@@ -482,3 +487,20 @@ L["Keep the panel open after the last roll (seconds, 0 = at once)"] = "Keep the 
 L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."] = "Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."
 L["Fold Pass and Waiting in a raid"] = "Fold Pass and Waiting in a raid"
 L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."] = "In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."
+
+-- settings/SchemaRows.lua: Window › Layout › Mode's fit to the drops (DW-23, issue #23)
+L["Fit the compact view to its drops"] = "Fit the compact view to its drops"
+L["On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."] =
+    "On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."
+
+-- settings/SchemaRows.lua and settings/PageEditors.lua: Window › Layout › Cards (DW-9, issue #9)
+L["Cards"] = "Cards"
+L["Card style"] = "Card style"
+L["Detailed"] = "Detailed"
+L["Two lines"] = "Two lines"
+L["Three lines"] = "Three lines"
+L["Four lines, no numbers"] = "Four lines, no numbers"
+L["How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."] =
+    "How much each card says in the compact view, on the Drops and History tabs. Detailed shows every number. Two lines, Three lines and Four lines, no numbers say less, and each piece's tooltip still has the full numbers. The preview below shows the style you pick."
+L["Two sample drops, drawn in the style above as the compact view draws them. Hover a piece for its tooltip."] =
+    "Two sample drops, drawn in the style above as the compact view draws them. Hover a piece for its tooltip."

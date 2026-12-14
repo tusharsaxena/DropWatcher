@@ -19,6 +19,9 @@ local _, NS = ...
 --   Settings.PageEditors.SituationTable  Drops › Situations' afterGroup: one table line per situation
 --                                      (Track, Auto-open, Quality, Loot rule), pooled for the session;
 --                                      ParkSituationTable takes it off its placeholder before a render.
+--   Settings.PageEditors.CardPreview   Window › Layout › Cards' afterSubgroup: two sample drops as
+--                                      compact cards in the Card style (DW-9), built once a session;
+--                                      ParkCardPreview takes it off its placeholder before a render.
 
 local DW       = NS.addon
 local Settings = DW.Settings
@@ -379,6 +382,100 @@ function P.SituationTable(ctx)
     t.host:Show()
     paintSituations(t)
     addRefresher(ctx, function() paintSituations(t) end)
+end
+
+-- ── Window › Layout › Cards: the live preview (DW-9, issue #9) ──────────────────────────────
+--
+-- Two sample drops (Editors.CardPreviewDrops) drawn as real compact cards (CompactGroup's
+-- NewPreviewCard: the pane's own card, whose clicks do nothing) in the style picked above, at the
+-- tables' font and in the window's skin, so what the row says and what a run shows are one thing.
+-- Hosted as the situations table is: a raw frame built once per page and session, re-parented to a
+-- fresh placeholder on each render and parked when the placeholder is released (options-ui-§19).
+-- Repainted on each render, on a Card style or tables' font write (SchemaRows' repaintWindow), on a
+-- profile switch or Defaults (the page's refreshers) and on a skin switch.
+
+-- The cards' width: a default-width compact window's, less the scroll gutter and a card's indent.
+local PREVIEW_W = K.WINDOW.COMPACT_WIDTH - 2 * K.WINDOW.INSET - K.WINDOW.SCROLL_W - K.WINDOW.ROW_INDENT
+P.PREVIEW_W = PREVIEW_W
+
+local previews = setmetatable({}, { __mode = "k" })
+
+-- Paint both cards in the stored style, one under the other; the placeholder takes their height.
+local function paintCardPreview(t)
+    local CG = NS.CompactGroup
+    local snap = NS.Gear.Snapshot()
+    local drops = E.CardPreviewDrops(GetTime(), snap and snap.equipped)
+    local style, y = NS.Setting("window.cardStyle"), 0
+    for i, card in ipairs(t.cards) do
+        card:ClearAllPoints()
+        card:SetPoint("TOPLEFT", t.host, "TOPLEFT", 0, -y)
+        card.stripe:SetShown(i % 2 == 0)
+        y = y + CG.PaintPreviewCard(card, drops[i], PREVIEW_W, style) + CG.GAP
+    end
+    t.height = y
+    local holder = t.holder
+    if holder and holder.frame and t.host:GetParent() == holder.frame and holder.frame:GetHeight() ~= y then
+        holder:SetHeight(y)
+        if t.scroll and t.scroll.DoLayout then t.scroll:DoLayout() end
+    end
+end
+
+--- Repaint every preview on screen (a Card style or a tables' font write, a skin switch).
+function P.RepaintCardPreviews()
+    for t in pairs(previews) do
+        if t.host:IsShown() then paintCardPreview(t) end
+    end
+end
+if NS.Skin and NS.Skin.OnLooksChanged then NS.Skin.OnLooksChanged(P.RepaintCardPreviews) end
+
+local function buildCardPreview(ctx)
+    local t = { host = CreateFrame("Frame", nil, ctx.panel), cards = {} }
+    for i = 1, 2 do t.cards[i] = NS.CompactGroup.NewPreviewCard(t.host) end
+    previews[t] = true
+    return t
+end
+
+--- Take the preview off its placeholder and park it, hidden, on the panel (the placeholder's
+--- OnRelease, and the Window page's renderer before its ClearScroll: P.ParkSituationTable's rule).
+--- @param ctx table
+function P.ParkCardPreview(ctx)
+    local t = ctx.dwCardPreview
+    if not t then return end
+    t.host:Hide()
+    t.host:SetParent(ctx.panel)
+    t.host:ClearAllPoints()
+    t.holder = nil
+end
+
+--- Window › Layout's Cards subsection tail (the flow engine's afterSubgroup seam): one line saying
+--- what the preview is, then the two sample cards in the stored Card style.
+--- @param ctx table
+--- @param group string|nil the subsection's group: the hook draws under Layout only
+function P.CardPreview(ctx, group)
+    if group ~= nil and group ~= L["Layout"] then return end
+    local h = H()
+    local scroll = h.EnsureScroll(ctx)
+    if not scroll then return end
+    h.TextRow(ctx, L["Two sample drops, drawn in the style above as the compact view draws them. Hover a piece for its tooltip."],
+        { fontObject = "GameFontHighlightSmall", gapBelow = true })
+    local t = ctx.dwCardPreview or buildCardPreview(ctx)
+    ctx.dwCardPreview = t
+    local holder = acquire("SimpleGroup")
+    holder:SetLayout(nil)
+    holder:SetFullWidth(true)
+    holder:SetHeight(t.height or 1)
+    scroll:AddChild(holder)
+    NS.SkinOnRelease(holder, function(w)
+        if t.host:GetParent() == w.frame then P.ParkCardPreview(ctx) end
+    end)
+    t.host:SetParent(holder.frame)
+    t.host:ClearAllPoints()
+    t.host:SetAllPoints(holder.frame)
+    t.host:Show()
+    t.holder, t.scroll = holder, scroll
+    paintCardPreview(t)
+    addRefresher(ctx, function() if t.host:IsShown() then paintCardPreview(t) end end)
+    h.AddSpacer(scroll, h.ROW_VSPACER)
 end
 
 -- ── Messages › Templates ────────────────────────────────────────────────────────────────────

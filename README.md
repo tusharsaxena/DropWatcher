@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2669%2F2669_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2722%2F2722_passing-green)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif)
 
@@ -52,7 +52,7 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
-Type `/dw show`, or right-click the minimap button. Often you won't need to: in dungeons, raids and solo (and on Retail keys, delves and scenarios; on WoW Forever open-world groups), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put. During a run it's a narrow column of cards (the compact view), and afterwards the full table. The button next to minimize switches between them, as do `/dw compact` and `/dw full`. The lock button on the title bar (or `/dw lock`) pins the window and hides its resize grip, and the gear opens the settings. Options → Keybindings has a key for it.
+Type `/dw show`, or right-click the minimap button. Often you won't need to: in dungeons, raids and solo (and on Retail keys, delves and scenarios; on WoW Forever open-world groups), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put. During a run it's a narrow column of cards (the compact view), and afterwards the full table. The button next to minimize switches between them, as do `/dw compact` and `/dw full`. On the Drops tab the compact view is as tall as its cards, growing as drops arrive and shrinking as they clear; drag its corner to set the tallest it gets, or untick **Fit the compact view to its drops** under Settings › Window › Layout to size it yourself. For lighter cards, pick a **Card style** under Settings › Window › Layout (Two lines, Three lines, or Four lines with no numbers; a preview shows each). The tooltips still have every number. The lock button on the title bar (or `/dw lock`) pins the window and hides its resize grip, and the gear opens the settings. The minimize button folds the window down to its title bar, where it stays across a reload, counting the drops that come in meanwhile (`2 new`); click it again or double-click the title bar to get the window back at its old size. Options → Keybindings has a key for it.
 
 **Drops** lists every drop, yours included, under the boss or key it came from.
 
@@ -107,6 +107,7 @@ Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw he
 | Does it show other people's rolls? | Yes, on both clients: everyone's Need, Greed and Pass while the roll is open, counted on a line of icons with every roll in its tooltip, then the numbers and the winner, kept in History. Settings › Drops › Rolls has the switches. |
 | Why does it show green items on WoW Forever? | The minimum quality starts at Uncommon there, because a green is still often worth a look. On Retail it starts at Rare. Change it under Settings › Drops › Quality. |
 | Can I stop the window closing by itself? | Yes. Untick Auto-close the window under Settings › Drops › Situations › Opening and closing, or set Close after to anything from 5 to 120 seconds. Only a window that opened by itself ever closes, and never while your pointer is over it or after you've clicked inside it. |
+| Can it remind me to check my loot specialization? | On Retail, yes. Turn on Loot specialization reminder under Settings › Drops › Situations › Loot specialization. When you enter a dungeon, raid, key or delve with your loot specialization set to a spec other than the one you play, it says so once in chat, after combat if you are fighting. It never changes your loot specialization. WoW Forever has no loot specialization. |
 
 ## Troubleshooting
 
