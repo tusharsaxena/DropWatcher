@@ -342,6 +342,7 @@ Kit.run{
         "test_slash_report",
         "test_window",
         "test_window_shell",
+        "test_window_fold",
         "test_window_compact",
         "test_compact_fit",
         "test_window_autoclose",

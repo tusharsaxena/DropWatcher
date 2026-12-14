@@ -127,7 +127,9 @@ resize (grip released) ────> the whole repaint (the table's columns take
                              under the layout's least width, its default (full 1080, compact 400;
                              feedback-4 §4, recomputed by feedback-5 §4, feedback-6 §0-§1 and feedback-23); the search box, anchored 8px after Character and
                              8px before Sort at the bar's right edge, tracks it live (WindowFilterBar.SearchWidth)
-minimize ──────────────────> the Offer panel and the Edit message box close; the anchor moves to
+minimize ──────────────────> the window's LibKa0s fold (MIN-DW): `window.minimized` written, the
+                             body and the grip hidden, the stock mark's face turned; then its
+                             onFold: the Offer panel and the Edit message box close; the anchor moves to
                              the top-left corner first, so the title bar stays where it is
 a skin switch ─────────────> NS.Skin.OnLooksChanged, after the library repainted the frames it
                              recorded: core/SkinSetup.lua first refills C.TONE and re-runs

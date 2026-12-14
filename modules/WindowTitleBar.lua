@@ -89,10 +89,10 @@ end
 local function minimizeTip()
     local TM = NS.TipMarks
     if NS.Window.IsMinimized() then
-        return L["Expand"], TM.Row(L["Shows"], L["the whole window again"]),
+        return L["Expand window"], TM.Row(L["Shows"], L["the whole window again"]),
             TM.Hint(L["Double-clicking the title bar does the same."])
     end
-    return L["Minimize"], TM.Row(L["Collapses"], L["the window to its title bar"]), TM.Row(L["Position"], L["kept"]),
+    return L["Minimize window"], TM.Row(L["Collapses"], L["the window to its title bar"]), TM.Row(L["Position"], L["kept"]),
         TM.Row(L["Counter"], L["the drops that arrive meanwhile"])
 end
 
@@ -357,16 +357,38 @@ end
 local function markOf(hb, key)
     if key == "close" then return hb.close end
     if key == "settings" then return hb.settings end
+    if key == "minimize" then return hb.minimize end
     return hb.extras[key]
 end
 
--- The library-absent strip: the close (none without LibKa0s-Core) and the extras as iconButton marks,
--- on HeaderButtons' pitch and in its answer's shape. No settings mark: the opener is the library's.
+-- The library-absent minimize mark: an iconButton with the stock mark's two faces (`minimise` / `expand`,
+-- or the - / + glyphs) and its SetMinimized / GetMinimized / GetArt, so the window turns either the same way.
+local function hostMinimize(bar, m)
+    local b = iconButton(bar, "minimise", "-", function(self, button)
+        if type(m.onClick) == "function" then m.onClick(self, button) end
+    end)
+    b.SetMinimized = function(self, on)
+        self.dwMinimized = on and true or false
+        if self.dwMinimized then setMark(self, "expand", "+") else setMark(self, "minimise", "-") end
+    end
+    b.GetMinimized = function(self) return self.dwMinimized == true end
+    b.GetArt = function(self) return self.mark end
+    b:SetMinimized(type(m.get) == "function" and m.get())
+    return b
+end
+
+-- The library-absent strip: the close (none without LibKa0s-Core), the minimize mark inward of it and the
+-- extras as iconButton marks, on HeaderButtons' pitch and in its answer's shape. No settings mark: the
+-- opener is the library's.
 local function hostMarks(bar, spec)
     local hb = { extras = {}, order = {}, offsets = {}, right = {} }
     local list = {}
     hb.close = spec.close ~= false and NS.MakeCloseButton(bar, spec.close) or nil
     if hb.close then list[1] = { key = "close", btn = hb.close } end
+    if type(spec.minimize) == "table" then
+        hb.minimize = hostMinimize(bar, spec.minimize)
+        list[#list + 1] = { key = "minimize", btn = hb.minimize }
+    end
     local extras = spec.extras or {}
     for i = #extras, 1, -1 do
         local x = extras[i]
@@ -385,15 +407,16 @@ local function hostMarks(bar, spec)
 end
 
 --- A window's title-bar marks (AD-86-DW, LibKa0s#86; standalone-windows, *Title-bar controls*):
---- NS.HeaderButtons, right-aligned, left to right `spec.extras` · settings · close, each extra given
+--- NS.HeaderButtons, right-aligned, left to right `spec.extras` · minimize · settings · close (the
+--- stock minimize mark where `spec.minimize` is given: HeaderButtons' own, WidgetsHeader minor 5), each extra given
 --- iconButton's fields (`art`, `glyph`, `mark`; TB.SetIconMark changes its mark) and painted in
 --- TB.MARK_REST / TB.MARK_HOT. Without the library, the host's strip on the same pitch, with no
 --- settings mark. `spec.frame.headerButtons` (else the bar's) is set to the answer, and the window
 --- keeps the settings mark as `settingsButton`. The caller attaches each mark's tooltip.
 --- @param bar table the frame the marks are parented and anchored to
 --- `spec.companion` true marks a companion window (FB-DW-01): HeaderButtons builds no settings mark.
---- @param spec table { frame, close, settings, settingsOptOut, companion, extras = { { key, icon, glyph, onClick } }, point, y }
---- @return table HeaderButtons' answer { close, settings, extras, order, offsets, right, optOut }
+--- @param spec table { frame, close, settings, settingsOptOut, companion, minimize, extras = { { key, icon, glyph, onClick } }, point, y }
+--- @return table HeaderButtons' answer { close, settings, minimize, extras, order, offsets, right, optOut }
 function TB.Marks(bar, spec)
     local extras = {}
     for i, x in ipairs(spec.extras or {}) do
@@ -497,27 +520,37 @@ end
 TB.UNLOCKED_ALPHA = 0.4
 
 -- The right-hand cluster, the strip TB.Marks builds (AD-86-DW): left to right the lock, the layout
--- toggle, minimize, settings and close. The lock (RX-08, rolls UX design §3.7) is the cluster's
+-- toggle, minimize (the library's stock mark, MIN-DW), settings and close. The lock (RX-08, rolls UX design §3.7) is the cluster's
 -- first, the same in both layouts (RX-14, the owner's smoke ruling); a click toggles `locked`
 -- through the write seam (NS.ToggleLock, the launcher's and the Lock frame checkbox's write). Not the
 -- restriction badge, which wears the same mark in the restricted tone and stands left of the cluster.
--- The layout toggle's mark follows the layout in force (compact spec §1, PaintMinimized). The
--- catalog's minimize mark's key is the library's spelling (tests/prose_waivers.lua). Settings opens
+-- The layout toggle's mark follows the layout in force (compact spec §1, PaintMinimized). Settings opens
 -- this addon's settings through the launcher's opener; the window is in the window tier, under the
 -- settings panel, so it is not hidden first.
-local function controlSpecs(W)
+local function controlSpecs()
     return {
         { key = "lock", icon = "lock", glyph = "L", onClick = function() NS.ToggleLock() end },
         { key = "mode", icon = "fullscreen-exit", glyph = "><", onClick = function() NS.ToggleWindowMode() end },
-        { key = "minimize", icon = "minimise", glyph = "-", onClick = function() W.ToggleMinimized() end },
     }
+end
+
+-- The stock minimize mark (MIN-DW; standalone-windows v2.132.0, *The minimize mark*): HeaderButtons
+-- places it inward of settings and draws its faces, `minimise` expanded and `expand` folded (both
+-- on the CLAUDE.md icon line). A click goes through Window.ToggleMinimized, the one path the
+-- double-click and the window's fold share; the window turns the face (btn:SetMinimized) when the
+-- state turns. Its tooltip is this window's (minimizeTip, titled with the stock words "Minimize
+-- window" / "Expand window"), so the library's own one-line tip is given empty and stays unshown.
+local function minimizeSpec(W)
+    return { onClick = function() W.ToggleMinimized() end, get = function() return W.IsMinimized() end,
+        tip = "", expandTip = "" }
 end
 
 local function buildControls(f, bar)
     local W = NS.Window
-    local hb = TB.Marks(bar, { frame = f, close = function() W.Close() end, extras = controlSpecs(W) })
+    local hb = TB.Marks(bar, { frame = f, close = function() W.Close() end, extras = controlSpecs(),
+        minimize = minimizeSpec(W) })
     f.closeButton = hb.close
-    f.lockButton, f.modeButton, f.minimizeButton = hb.extras.lock, hb.extras.mode, hb.extras.minimize
+    f.lockButton, f.modeButton, f.minimizeButton = hb.extras.lock, hb.extras.mode, hb.minimize
     W.AttachTooltip(f.lockButton, lockTip, "chrome")
     W.AttachTooltip(f.modeButton, modeTip, "chrome")
     W.AttachTooltip(f.minimizeButton, minimizeTip, "chrome")
@@ -595,13 +628,12 @@ function TB.PaintModeText(f)
     f.newChip:SetPoint("LEFT", (showTest and f.testText) or (showSim and f.simText) or f.title, "RIGHT", 8, 0)
 end
 
---- The minimize mark (minus, or plus while minimized), the layout toggle's mark (shrink in the full
---- layout, enlarge in compact) and the `n new` counter, shown minimized only.
+--- The layout toggle's mark (shrink in the full layout, enlarge in compact) and the `n new` counter,
+--- shown minimized only. The minimize mark's face is the window's fold's (Window.lua, turnMark).
 --- @param f table the window frame
 --- @param minimized boolean
 --- @param newCount number
 function TB.PaintMinimized(f, minimized, newCount)
-    if minimized then setMark(f.minimizeButton, "add", "+") else setMark(f.minimizeButton, "minimise", "-") end
     if NS.WindowCompact.Mode() == "compact" then
         setMark(f.modeButton, "fullscreen-enter", "<>")
     else

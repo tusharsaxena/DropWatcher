@@ -64,6 +64,9 @@ Window.TABS = { "group", "history", "insights" }
 local WT     = NS.WindowTabs   -- the tab strip, its panes and the tabs' registry (RX-27)
 
 local frame   -- built on the first show
+local fold    -- the window's one LibKa0s fold (MIN-DW, NS.Fold), built with the frame; nil without the library
+local toggling = false           -- Window.SetMinimized's own fold: the one a click, a verb or a double-click asked for
+local buildFold                  -- builds `fold` with the frame (defined with minimize, below)
 local openedByTestMode = false   -- test mode, not the player, opened the window
 local visibilityListeners = {}   -- fn(shown), told on every OnShow and OnHide of the frame
 local geometryListeners = {}     -- fn(cause), told when the frame moves, resizes, rescales or minimizes
@@ -506,6 +509,7 @@ local function build()
     -- History's (R5-WIN): its title and controls, anchored to the bar at y 0, sit on the band's middle.
     NS.Skin.Header(f, { bars = { f.titleBar } })
     makeResizable(f)
+    buildFold(f)
     NS.WindowFilterBar.Layout(f:GetWidth())
     -- Escape closes it (standalone-windows); the frame is named, so the name is what the list holds.
     if type(UISpecialFrames) == "table" then tinsert(UISpecialFrames, K.NAME) end
@@ -548,18 +552,39 @@ function Window.TabContext(tab)
     }
 end
 
-local function paintMinimized()
-    local m = isMinimized()
-    frame.body:SetShown(not m)
-    -- The grip shows only while the window can be resized: expanded and unlocked (RX-08); the
-    -- footer clears its corner only while it shows (foot:SetGrip), told only when that turns, since
-    -- W.Footer lays its marks and both lines out again on every SetGrip (RX-27).
-    local grip = not m and not isLocked()
-    if frame.resizeGrip then frame.resizeGrip:SetShown(grip) end
+-- The footer clears the grip's corner only while the grip shows (foot:SetGrip), told only when that
+-- turns, since W.Footer lays its marks and both lines out again on every SetGrip (RX-27).
+local function syncFooterGrip(grip)
     local foot = frame.footerHost
     if foot.SetGrip and foot.dwGrip ~= grip then
         foot.dwGrip = grip
         foot:SetGrip(grip)
+    end
+end
+
+-- The minimize mark's face (the stock mark's two faces, btn:SetMinimized), turned only when
+-- the state turns: a repaint never re-textures it (Multi Meters' MM-137 lesson). A tooltip open on it
+-- reads its words again (Expand window / Minimize window).
+local function turnMark(down)
+    local b = frame.minimizeButton
+    if not (b and b.SetMinimized) or b:GetMinimized() == down then return end
+    b:SetMinimized(down)
+    Window.RefreshTooltip(b)
+end
+
+local function paintMinimized()
+    local m = isMinimized()
+    -- The fold lays the body and the grip from the profile, writing nothing (fold:Apply); the grip shows
+    -- only while the window can be resized: expanded and unlocked (RX-08, the fold's gripShown). No
+    -- library fold: the same lay by hand.
+    if fold then
+        fold:Apply()
+    else
+        frame.body:SetShown(not m)
+        local grip = not m and not isLocked()
+        if frame.resizeGrip then frame.resizeGrip:SetShown(grip) end
+        syncFooterGrip(grip)
+        turnMark(m)
     end
     NS.WindowTitleBar.PaintMinimized(frame, m, newCount)
     NS.WindowTitleBar.PaintLock(frame, isLocked())
@@ -692,26 +717,70 @@ end
 
 -- ── minimize ────────────────────────────────────────────────────────────────────────────────
 
---- Collapse the window to its title bar, or expand it again. Kept in the profile; the position and
---- the expanded size are untouched. Minimizing starts the `n new` counter at zero.
+-- MIN-DW (standalone-windows v2.132.0, *The minimize mark*): the title bar's mark is the library's
+-- stock minimize (HeaderButtons' `spec.minimize`, modules/WindowTitleBar.lua) and one W.Fold (NS.Fold)
+-- lays the window. The state is the profile's `window.minimized`, the key this window always kept
+-- (absent: expanded), so an existing profile comes back as the player left it. The fold sets no
+-- height (`resize = false`): applySize gives the band's height folded and the layout's own (the
+-- stored size, or the compact fit) expanded, and nothing here writes a size, so a fold never
+-- changes the saved size or position. No secure child: the window folds in combat.
+
+-- Drop Watcher's own work on a fold or an expand the player asked for: the `n new` counter starts at
+-- zero; the menu, the Offer panel and the Edit message box close (they hang off the window, not its
+-- body, so they close with the body rather than float beside a title bar); the window grows and
+-- shrinks from its top edge; the footer ticker stops folded and starts again expanded.
+local function foldWork(down)
+    newCount = 0
+    NS.Debug(TAG, "window %s", down and "minimized" or "expanded")
+    if not frame then return end
+    NS.CloseMenu()
+    if down and NS.OfferPanel then NS.OfferPanel.Close() end
+    if down and NS.DetailCard then NS.DetailCard.CloseEditor() end
+    anchorTopLeft()
+    applySize()
+    if down then stopTicker() else startTicker() end
+    Window.Refresh()
+    notifyGeometry("minimize")
+end
+
+-- The fold's onFold, after every lay-out: the footer's grip corner always; the mark's face when the
+-- state turned; Drop Watcher's work when the lay-out is the one SetMinimized asked for (a repaint's
+-- fold:Apply, or the first lay after the build, does none of it).
+local function onFold(_, down, changed)
+    syncFooterGrip(not down and not isLocked())
+    if changed then turnMark(down) end
+    if not toggling then return end
+    toggling = false
+    foldWork(down)
+end
+
+buildFold = function(f)
+    fold = NS.Fold(f, {
+        body = f.body, grip = f.resizeGrip,
+        gripShown = function() return not isLocked() end,
+        get = function() return isMinimized() end,
+        set = function(_, down) geometry().minimized = down or nil end,
+        resize = false,
+        onFold = onFold,
+    })
+    f.fold = fold
+end
+
+--- Collapse the window to its title bar, or expand it again, through the window's fold. Kept in the
+--- profile; the position and the expanded size are untouched. Minimizing starts the `n new` counter at
+--- zero. Before the window is built (or with no library fold) the state is written and laid by hand.
 --- @param on boolean
 function Window.SetMinimized(on)
     on = on and true or false
     if on == isMinimized() then return end
+    if fold then
+        toggling = true
+        fold:Set(on)
+        toggling = false
+        return
+    end
     geometry().minimized = on or nil
-    newCount = 0
-    NS.Debug(TAG, "window %s", on and "minimized" or "expanded")
-    if not frame then return end
-    NS.CloseMenu()
-    -- The Offer panel and the Edit message box hang off the window, not its body: they close with
-    -- the body rather than float beside a title bar.
-    if on and NS.OfferPanel then NS.OfferPanel.Close() end
-    if on and NS.DetailCard then NS.DetailCard.CloseEditor() end
-    anchorTopLeft()
-    applySize()
-    if on then stopTicker() else startTicker() end
-    Window.Refresh()
-    notifyGeometry("minimize")
+    foldWork(on)
 end
 
 function Window.ToggleMinimized() Window.SetMinimized(not isMinimized()) end

@@ -286,7 +286,7 @@ can change it.
 | Key | Default | Set by | What it is |
 |---|---|---|---|
 | `window.geometry.full`, `window.geometry.compact` | absent | a drag or a resize in that layout; Reset position clears both | `{ point, relativePoint, x, y }` as `point`, and `width`, `height`: one per layout (DW-C0; before step 5, `window.point`, `.width` and `.height`). Absent, full is 1080 x 600 and compact is 400 x 560 at the full window's top right. A stored width under the layout's least (its default: full 1080, compact 400; feedback-4 spec §4, DW-D4, recomputed by feedback-5 spec §4, DW-E4, feedback-6 spec §0-§1 and feedback-23) is raised to it on load. Compact also keeps `fitMax` (DW-23): the tallest the fit to the drops grows, set by a corner drag on Drops while `window.compactFit` is on, read within 220..900 |
-| `window.minimized` | absent | the minimize button, a double-click on the title bar | the window collapsed to its title bar |
+| `window.minimized` | absent | the minimize mark (the library's stock mark, MIN-DW), a double-click on the title bar | the window folded to its title bar; read and written by the window's LibKa0s fold (`get` / `set`), kept per profile like `locked`. Absent reads expanded, so a profile from before MIN-DW keeps its state. Never a size: a fold writes no `window.geometry` |
 | `toast.point` | absent | a drag of the toast in test mode; Reset position clears it | `{ point, relativePoint, x, y }`, the offsets in UIParent's units (feedback-21 G10): a drag stores them times `toast.scale` and they are applied divided by it, so a scale change never moves the anchor; a point saved before G10 was saved at scale 1, so it reads the same |
 
 Each one's owner and every writer are named under
@@ -424,8 +424,10 @@ it is named.
   too, and redocks the simulation panel through `NS.Sim:ResetPanelPosition`). The simulation panel's
   own position is not here: LibKa0s-Sim-1.0 holds a dragged point in memory for the session, it is
   never a schema row or a SavedVariables key, and nothing a simulation does is saved (H10, DW-04).
-- `profile.window.minimized` is the minimize button's remembered view. Owner `modules/Window.lua`;
-  writer `Window.SetMinimized` alone.
+- `profile.window.minimized` is the minimize mark's remembered view (MIN-DW: the window's
+  `W.Fold`, standalone-windows v2.132.0). Owner `modules/Window.lua`; writer `Window.SetMinimized`
+  alone, through the fold's `set` (or by hand before the window is built). No schema row addresses
+  it, as before: it is geometry, and the mark, `/dw` and the title bar's double-click reach it.
 - `profile.toast.point` is the toast's position (design spec §11.5). Owner `modules/Toast.lua`;
   one writer, its `setPosition`, which LibKa0s-Toast-1.0's shell calls on a drag stop (a drag only
   test mode allows) and on `Toast.ResetPosition` (with nil). The shape is unchanged by the move to

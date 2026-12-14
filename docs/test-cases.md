@@ -520,7 +520,7 @@ Total.
 - shell: the default size is 1080 x 600, the least width every column fits (feedback-4 spec §4)
 - shell: Escape and every close path close the dropdowns' shared menu too
 - shell: the title bar is its own module, and the shell's BadgeText and TextButton are its
-- shell: minimized, the title bar wears the plus mark and the `n new` counter; expanded, neither
+- shell: minimized, the title bar wears the `n new` counter; expanded, none
 - shell: BadgeText names the restriction and counts the queued asks
 - shell: RestrictionChanged shows the badge, AskStateChanged counts the queue, its tooltip lists it
 - shell: Scan group asks the inspect broker through the shared handler, and says what it did
@@ -589,6 +589,18 @@ Total.
 - sd-dw-94: the bare footer gives a hidden mark no slot, and lays again on each show and hide
 - filter bar tooltip: it flips below only when the tooltip's real height has no room above
 - filter bar tooltip: near the top of the screen it opens below the control, never over it
+
+### test_window_fold.lua (9)
+
+- fold: the mark folds the window to its band and expands it, the state in the profile
+- fold: a fold and an expand leave the saved size and point as they were
+- fold: the resize grip hides while folded and comes back expanded
+- fold: a profile saved folded builds the window folded; one without the key builds it expanded
+- fold: the window hosts no secure child, so it folds and expands in combat
+- fold: the mark is the strip's stock minimize, inward of settings, not a host extra
+- fold: the mark's two faces and words follow the state
+- fold: one W.Fold lays the window, reading the profile
+- fold: a repaint does not turn the mark's face; a state change does, once
 
 ### test_window_compact.lua (25)
 
@@ -3179,6 +3191,7 @@ Total.
 | test_slash_report.lua | 6 |
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
+| test_window_fold.lua | 9 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 13 |
 | test_window_autoclose.lua | 37 |
@@ -3292,4 +3305,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2713** |
+| **Total** | **2722** |

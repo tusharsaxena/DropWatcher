@@ -163,7 +163,11 @@ the multi-select View (its values, label, grayed values and bullet tooltip), Sor
 bar's right edge with the search box ending at it and room to type at the least width (RX-24), the
 footer's composer, minimize, auto-open on every drop, the default size, 1080 x 600, as the least
 width, a tooltip on every control, the build without the Widgets library, and the pure row
-predicates), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
+predicates), `test_window_fold` (MIN-DW: the window's minimize on the library's stock mark and one
+`W.Fold`: five characterization cases green before the move (the fold and the expand, the state in
+the profile, the saved size and point untouched, the grip hidden, a profile saved folded built
+folded, a fold in combat) and four for the move (the stock mark inward of settings, its faces and
+words, the fold reading the profile, the face turned only on a state change)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
 `test_compact_fit` (the fit to the drops, DW-23, issue #23: the pure tallest and height, every card style's

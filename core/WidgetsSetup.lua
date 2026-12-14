@@ -85,6 +85,18 @@ function NS.HeaderButtons(bar, spec)
     return W.HeaderButtons(bar, s)
 end
 
+--- A window's fold to its header and back (the library's W.Fold, WidgetsHeader minor 5, LibKa0s#137;
+--- standalone-windows v2.132.0, *The minimize mark*): `spec` is W.Fold's (body, grip, gripShown, get,
+--- set, resize, onFold). Nil when the library, or a Widgets without Fold, is absent: the window then
+--- lays its minimize by hand (modules/Window.lua).
+--- @param frame table the window
+--- @param spec table W.Fold's spec
+--- @return table|nil the fold: IsFolded, Apply, Set, Toggle
+function NS.Fold(frame, spec)
+    if not W or type(W.Fold) ~= "function" then return nil end
+    return W.Fold(frame, spec)
+end
+
 --- Whether the dropdown seam can build anything at all.
 --- @return boolean
 function NS.HasWidgets()

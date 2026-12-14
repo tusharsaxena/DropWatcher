@@ -84,7 +84,7 @@ end
 
 -- red under: the Item Search magnifier kept first on WoW Forever's main window
 local MAIN_ORDER = { "lock", "mode", "minimize", "settings", "close" }
-local MAIN_FIELDS = { lock = "lockButton", mode = "modeButton", minimize = "minimizeButton" }
+local MAIN_FIELDS = { lock = "lockButton", mode = "modeButton" }
 
 -- The window, what its marks are, left to right, and the field each extra is kept in.
 local WINDOWS = {
@@ -101,6 +101,7 @@ local COMPANIONS = {
 local function markOf(hb, key)
     if key == "close" then return hb.close end
     if key == "settings" then return hb.settings end
+    if key == "minimize" then return hb.minimize end
     return hb.extras[key]
 end
 
@@ -194,7 +195,7 @@ test("header marks: an extra's host paint and the library's paint agree, at rest
     local TB = NS.WindowTitleBar
     assertEqual(TB.MARK_REST, "icon.tint", "the host's rest token is the library's")
     assertEqual(TB.MARK_HOT, "text.link", "the host's hover token is the library's")
-    local b = f.minimizeButton
+    local b = f.modeButton
     local function same(token, what)
         local r, g, bl = b.art:GetVertexColor()
         local er, eg, eb = NS.SkinColor(token)
@@ -219,7 +220,7 @@ test("header marks: the main window keeps its strip through minimize and the lay
     local NS, _, f = mainWindow()
     local before = f.headerButtons.offsets.minimize
     NS.Window.SetMinimized(true)
-    assertEqual(f.minimizeButton.mark, "add", "the expand mark while minimized")
+    assertEqual(f.minimizeButton:GetArt(), "expand", "the stock expand face while minimized (MIN-DW)")
     assertTrue(f.settingsButton:IsShown(), "settings stays on the bar while minimized")
     NS.Window.SetMinimized(false)
     NS.SetWindowMode("compact")
