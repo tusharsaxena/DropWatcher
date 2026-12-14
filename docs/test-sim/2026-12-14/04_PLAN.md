@@ -70,6 +70,10 @@ Recorded as each row lands.
 - **TS-5 is a characterization case, green on arrival.** It was seen red by planting the defect its
   comment names (`CC.Styled` answering nil for your own drop's card): it and one older case failed,
   and the plant was reverted. Detailed draws the card itself, whose view carries no `style`.
+- **TS-6: the mock lays nothing out**, so the cases model the client's anchor chain: the cards' scroll
+  view is the frame less a fixed chrome, less the body's offset, which the TEST or SIM strip sets. Both
+  cases went red with `Window`'s `RequestFit` call planted out (the test-mode one stayed at 220, the
+  simulation's missed its strip and cards), and the plant was reverted.
 
 ## Rows left for later
 
@@ -83,8 +87,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-2 | done | 6d76cb4 |
 | TS-3 | done | 18189f8 |
 | TS-4 | done | 2066f3d |
-| TS-5 | done | this commit (TS-5) |
-| TS-6 | pending | |
+| TS-5 | done | 9c57a81 |
+| TS-6 | done | this commit (TS-6) |
 | TS-7 | pending | |
 | TS-8 | pending | |
 | TS-9 | pending | |

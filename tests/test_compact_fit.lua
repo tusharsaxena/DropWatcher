@@ -221,3 +221,66 @@ test("fit: a fit and a queued one allocate nothing (the compact refresh pair's c
     collectgarbage("restart")
     assertTrue((after - before) - own < 1, string.format("the fit allocated %.2f KB", (after - before) - own))
 end)
+
+-- ── test mode and the simulator (docs/test-sim/2026-12-14 TS-6, TS-7) ───────────────────────
+
+-- The window shown compact on Drops, its cards' view laid out as the client lays it: the body (and
+-- the scroll view in it) moves down by the TEST or SIM strip's height (f.body's offset), so the
+-- chrome the fit measures counts the strip. The cards' height is what the pane last drew.
+local function laidOut(pre)
+    local NS, _, m = T.enableAddon()
+    if pre then pre(NS, m) end
+    NS.ShowWindow()
+    NS.SetWindowMode("compact")
+    local f = NS.Window.Frame()
+    local cv = f.panes.group.compactView
+    rawset(cv.scroll, "GetHeight", function()
+        local pt = f.body.__points[1]
+        return f:GetHeight() - CHROME + (pt and pt[5] or 0)
+    end)
+    return NS, f, cv, m
+end
+
+test("fit: test mode on fills to the tallest and scrolls, the TEST strip in the chrome; off, back to the least and the empty state", function()
+    -- red under: a test-mode switch whose repaint asks for no fit (planted: Window's RequestFit call
+    -- removed), and a strip left out of the chrome (the body not moved down by it)
+    local NS, f, cv, m = laidOut(function(_, mock) mock.seedGearJournal() end)
+    m.advance(0.01)
+    assertEqual(f:GetHeight(), 220, "no drops: the least")
+    NS.SetTestMode(true)
+    m.advance(0.01)
+    assertTrue(f.banner:IsShown(), "the TEST strip shows")
+    local strip = f.banner:GetHeight()
+    assertTrue(strip > 0)
+    assertEqual(f.body.__points[1][5], -strip, "the body, and the first card, start under the strip")
+    assertTrue(cv.content:GetHeight() > 900 - CHROME - strip, "test mode's drops overflow the tallest")
+    assertEqual(f:GetHeight(), 900, "filled to the tallest at once; the cards scroll")
+    NS.SetTestMode(false)
+    m.advance(0.01)
+    assertFalse(f.banner:IsShown())
+    assertEqual(f:GetHeight(), 220, "off: the least again")
+    assertTrue(NS.WindowGroup.Drawn().empty:IsShown(), "and the empty state")
+end)
+
+test("fit: a simulation's loot step grows the window by its cards, the SIM strip counted", function()
+    -- red under: no fit request on the simulation's repaint, or a SIM strip left out of the chrome
+    local NS, f, cv, m = laidOut(function(_, mock) mock.seedGearJournal() end)
+    assertTrue(NS.SimScenario.Start("dungeon", nil, { seed = 1 }))
+    m.advance(0.01)
+    assertTrue(f.simBanner:IsShown(), "the SIM strip shows")
+    local strip = f.simBanner:GetHeight()
+    assertEqual(f.body.__points[1][5], -strip, "the cards start under the SIM strip")
+    local before = f:GetHeight()
+    assertTrue(NS.Sim:Run(), "the timeline plays")
+    for _ = 1, 60 do
+        if #NS.LootFeed.Drops("live") > 0 then break end
+        m.advance(1)
+    end
+    assertTrue(#NS.LootFeed.Drops("live") > 0, "a loot step played")
+    m.advance(0.01)
+    local content = cv.content:GetHeight()
+    local want = math.min(900, math.max(220, CHROME + strip + content))
+    assertEqual(f:GetHeight(), want, "the chrome, the SIM strip and the cards")
+    assertTrue(f:GetHeight() >= before, "it grew (or held) with the loot")
+    NS.Sim:Stop("stop")
+end)
