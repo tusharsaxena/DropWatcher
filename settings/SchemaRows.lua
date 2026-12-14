@@ -513,7 +513,7 @@ local function window()
     -- Fit to the drops (DW-23, issue #23; the owner's ruling 2026-12-13): the compact Drops tab's
     -- height follows its cards (modules/WindowCompact.lua); a drag sets the tallest.
     bool("window.compactFit", W.compactFit, L["Fit the compact view to its drops"],
-        L["On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Reset position sets the tallest back to 900. History and Insights keep the height you give them. Off, Drops keeps that height too."],
+        L["On the Drops tab in compact view, the window is as tall as its cards: it grows when a drop arrives and shrinks when one is resolved or cleared, its top edge staying in place. Dragging the corner sets the tallest it grows; past that the cards scroll. Until you drag it, the tallest is the height the window already has. Reset position sets it back to the default. History and Insights keep the height you give them. Off, Drops keeps that height too."],
         with(layout, { onChange = function() NS.WindowCompact.OnFitChanged() end }))
     -- Cards (DW-9, issue #9): how much a compact card says; the preview under it is
     -- settings/PageEditors.lua's (CardPreview, the page's afterSubgroup hook).

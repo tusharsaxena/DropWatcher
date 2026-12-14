@@ -31,9 +31,10 @@ local function pointOf(f) return table.concat({ f:GetPoint(1) }, ",", 1, 1) .. "
 
 -- ── pure ────────────────────────────────────────────────────────────────────────────────────
 
-test("fit: the tallest is a drag's height within compact's bounds, 900 for anything else", function()
+test("fit: the tallest is a drag's height, else the stored height, else 560, within compact's bounds", function()
     local WC = T.newAddon().WindowCompact
-    assertEqual(WC.FitMax(nil), 900); assertEqual(WC.FitMax("tall"), 900)
+    assertEqual(WC.FitMax(nil), 560); assertEqual(WC.FitMax("tall"), 560)
+    assertEqual(WC.FitMax(nil, 646), 646, "the stored height"); assertEqual(WC.FitMax(600, 646), 600, "a drag wins")
     assertEqual(WC.FitMax(600), 600)
     assertEqual(WC.FitMax(1400), 900, "capped at COMPACT_MAX_H")
     assertEqual(WC.FitMax(100), 220, "raised to COMPACT_MIN_H")
@@ -80,7 +81,7 @@ test("fit: on by default, the Drops tab's window takes its cards' height and kee
     assertEqual(f:GetHeight(), 220, "no drops: the least")
     cards(cv, 4000)
     NS.WindowCompact.ApplyFit(f)
-    assertEqual(f:GetHeight(), 900, "many: the most, and the cards scroll")
+    assertEqual(f:GetHeight(), 560, "many: the stored (default) height, and the cards scroll")
     assertEqual(NS.addon.db.profile.window.geometry, nil, "the fitted height is never stored")
 end)
 
@@ -158,7 +159,25 @@ test("fit: a corner drag on Drops sets the tallest and leaves the stored height;
     assertEqual(NS.addon.db.profile.window.geometry, nil)
     cards(cv, 4000)
     NS.WindowCompact.ApplyFit(f)
-    assertEqual(f:GetHeight(), 900, "Reset: COMPACT_MAX_H again")
+    assertEqual(f:GetHeight(), 560, "Reset: the default height again")
+end)
+
+test("fit: with no tallest dragged, the window's stored height caps the fit, else its default", function()
+    -- red under: a fit whose tallest falls back to COMPACT_MAX_H (900): the owner's window, stored at
+    -- 646 before the fit existed, grew past it to 900 (owner report, 2026-12-15).
+    local NS, f, cv = compact()
+    local W = NS.addon.db.profile.window
+    W.geometry = { compact = { height = 646 } }
+    cards(cv, 4000)
+    NS.WindowCompact.ApplyFit(f)
+    assertEqual(f:GetHeight(), 646, "never past the height the player gave the window")
+    cards(cv, 100)
+    NS.WindowCompact.ApplyFit(f)
+    assertEqual(f:GetHeight(), 250, "fewer cards still shrink it")
+    W.geometry = nil
+    cards(cv, 4000)
+    NS.WindowCompact.ApplyFit(f)
+    assertEqual(f:GetHeight(), 560, "nothing stored: compact's default height")
 end)
 
 test("fit: a drag on History stores the height, as without the fit", function()
@@ -196,7 +215,7 @@ test("fit: Window › Layout › Mode's row, a bool on by default", function()
     assertEqual(row.type, "bool"); assertEqual(row.default, true)
     assertEqual(row.page, "window"); assertEqual(row.group, "Layout"); assertEqual(row.subgroup, "Mode")
     assertEqual(row.label, "Fit the compact view to its drops")
-    assertFalse(row.tooltip:find("900", 1, true) == nil, "the tooltip names the tallest Reset puts back")
+    assertFalse(row.tooltip:find("height the window already has", 1, true) == nil, "the tooltip names the tallest with no drag")
 end)
 
 test("fit: a fit and a queued one allocate nothing (the compact refresh pair's ceiling, tests/perf.lua)", function()
@@ -253,8 +272,8 @@ test("fit: test mode on fills to the tallest and scrolls, the TEST strip in the 
     local strip = f.banner:GetHeight()
     assertTrue(strip > 0)
     assertEqual(f.body.__points[1][5], -strip, "the body, and the first card, start under the strip")
-    assertTrue(cv.content:GetHeight() > 900 - CHROME - strip, "test mode's drops overflow the tallest")
-    assertEqual(f:GetHeight(), 900, "filled to the tallest at once; the cards scroll")
+    assertTrue(cv.content:GetHeight() > 560 - CHROME - strip, "test mode's drops overflow the tallest")
+    assertEqual(f:GetHeight(), 560, "filled to the tallest at once; the cards scroll")
     NS.SetTestMode(false)
     m.advance(0.01)
     assertFalse(f.banner:IsShown())
@@ -279,7 +298,7 @@ test("fit: a simulation's loot step grows the window by its cards, the SIM strip
     assertTrue(#NS.LootFeed.Drops("live") > 0, "a loot step played")
     m.advance(0.01)
     local content = cv.content:GetHeight()
-    local want = math.min(900, math.max(220, CHROME + strip + content))
+    local want = math.min(560, math.max(220, CHROME + strip + content))
     assertEqual(f:GetHeight(), want, "the chrome, the SIM strip and the cards")
     assertTrue(f:GetHeight() >= before, "it grew (or held) with the loot")
     NS.Sim:Stop("stop")

@@ -632,9 +632,9 @@ Total.
 - compact: a window the player opened is never switched by a drop
 - compact: the diagnostics report names the layout, the override and each layout's geometry
 
-### test_compact_fit.lua (16)
+### test_compact_fit.lua (17)
 
-- fit: the tallest is a drag's height within compact's bounds, 900 for anything else
+- fit: the tallest is a drag's height, else the stored height, else 560, within compact's bounds
 - fit: the height is the chrome plus the cards, within the least and the tallest
 - fit: every card style's cards fit with no gap (DW-9's shorter cards measured, not counted)
 - fit: on by default, the Drops tab's window takes its cards' height and keeps its top edge
@@ -643,6 +643,7 @@ Total.
 - fit: History and Insights keep the stored height; back on Drops it fits again
 - fit: the full layout and a minimized window are left alone
 - fit: a corner drag on Drops sets the tallest and leaves the stored height; Reset forgets it
+- fit: with no tallest dragged, the window's stored height caps the fit, else its default
 - fit: a drag on History stores the height, as without the fit
 - fit: off, Drops keeps the stored size and a drag stores the height
 - fit: Window › Layout › Mode's row, a bool on by default
@@ -3208,7 +3209,7 @@ Total.
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
 | test_window_compact.lua | 25 |
-| test_compact_fit.lua | 16 |
+| test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
@@ -3320,4 +3321,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2737** |
+| **Total** | **2738** |
