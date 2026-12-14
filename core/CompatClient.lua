@@ -210,3 +210,19 @@ function Compat.SetRoleOverride(role)
     end
     return true
 end
+
+-- ── Your class's specs (LibKa0s-Role-1.0) ───────────────────────────────────────────────────
+
+--- Your class's specialization ids in the client's order (the simulator's loot specialization,
+--- docs/test-sim/2026-12-14 TS-3): LibKa0s Role.SpecsForClass for your own class, read at run time.
+--- Retail's alone: an empty list on WoW Forever (no loot specialization) and without the library.
+--- @return table ids
+function Compat.ClassSpecIDs()
+    local out = {}
+    if Compat.IsForever() or not (RoleLib and RoleLib.SpecsForClass) then return out end
+    for _, spec in ipairs(RoleLib.SpecsForClass(nil)) do
+        local id = plainNumber(spec.id)
+        if id and id > 0 then out[#out + 1] = id end
+    end
+    return out
+end

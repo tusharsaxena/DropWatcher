@@ -42,7 +42,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | INSPECT-1..6 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2); the queue resuming when the Combat restriction lifts after the combat (INSPECT-6, DW-14) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
 | ASK-1..16 | Ask | Sending and its confirmation, the queue and its flush, cancel, a whisper during an encounter (ASK-1..4, DW-2A); your own drops, the Offer panel and Post my tradeables (ASK-5..7, DW-33; on Drops since DW-E2/DW-E3); auto-ask (ASK-8, DW-54); auto-ask after leaving an encounter (ASK-9, DW-62); a stored announce channel refused without its group (ASK-10, DW-P17); Ask on an off-spec drop sends the off-spec whisper (ASK-11, DW-O2); the Offer button toggles the Offer panel (ASK-12, feedback-21 H4); no Offer without another player in your group: solo, a delve's companion, a follower dungeon (ASK-13, DW-07); a failed send said in words (ASK-14, DW-1); auto-ask's one-click prompt (ASK-15, DW-5); Post my tradeables paced (ASK-16, DW-6) |
-| SIT-1..9 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06); the loot-spec reminder (SIT-8..9, DW-7, issue #7) |
+| SIT-1..10 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06); the loot-spec reminder (SIT-8..9, DW-7, issue #7), and in a simulation (SIT-10, docs/test-sim/2026-12-14) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
@@ -2857,10 +2857,25 @@ Result:
 **SIT-9. The loot-spec reminder waits for combat, and is absent on WoW Forever (DW-7).** Client: both.
 Retail: with the reminder on and another loot spec set, enter an instance while in combat (a follower
 dungeon pulled at the door, or a raid entered mid-fight) → no line while fighting, then the line once
-combat ends. `/dw sim start dungeon` with it on → no reminder line from the simulation. WoW Forever:
+combat ends. `/dw sim start dungeon` with it on → one line, `[sim] Your loot specialization is <another spec of
+your class>, but you are playing <yours>.`, once the group forms, and none with the row off (SIT-10;
+docs/test-sim/2026-12-14 TS-3). WoW Forever:
 Settings › Drops › Situations has no Loot specialization heading and `/dw get lootSpecReminder` says
 there is no such setting; zoning into a dungeon prints nothing about a loot specialization. Fail: a line
-in combat, a line from the simulation, the row on WoW Forever, or a Lua error.
+in combat, a simulated line without its `[sim]` mark or with the row off, the row on WoW Forever, or a Lua
+error.
+Result:
+
+**SIT-10. The loot-spec reminder in a simulation (docs/test-sim/2026-12-14 TS-3).** Client: Retail (WoW Forever
+checked silent). Settings › Drops › Situations → tick **Loot specialization reminder**; hover it → the
+tooltip ends `/dw sim start dungeon shows it.` Leave your loot specialization on Current Specialization.
+`/dw sim start dungeon` → exactly one chat line `[sim] Your loot specialization is <another spec of your
+class>, but you are playing <yours>.` when the group forms. `/dw sim stop`, `/dw sim start key` → one line
+at the join and none when the key starts. `/dw sim stop`, `/dw sim start world` → no line. After `/dw sim
+stop`, the player portrait's Loot Specialization menu still reads Current Specialization (nothing was
+changed). Untick the row and `/dw sim start dungeon` → no line. WoW Forever: `/dw sim start dungeon`, `raid`
+and `world` print nothing about a loot specialization. Fail: no line, a line without `[sim]`, more than one
+line per scenario, a line from `world`, a changed loot specialization, or a Lua error.
 Result:
 
 ## Quality
@@ -4999,7 +5014,8 @@ Owed by DW-23 (2026-12-14, issue #23; Ka0sAddonsCommonTasks `docs/2026-12-13-ISS
 compact view's fit to its drops), new. An agent never marks one passed.
 
 Owed by the test and sim mode re-look (2026-12-14; `docs/test-sim/2026-12-14/`): COMPACT-13, amended (TS-1: the
-preview's looters are the library's sample people); its Result was blank and stays blank. COMPACT-15 (TS-2), new. An agent never marks
+preview's looters are the library's sample people); its Result was blank and stays blank. COMPACT-15 (TS-2) and SIT-10 (TS-3), new; SIT-9, amended (TS-3: a simulation's
+join now reminds, marked `[sim]`), its Result blank as before. An agent never marks
 one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;

@@ -292,7 +292,7 @@ local function situations()
     -- The loot-spec reminder (issue #7, DW-7; modules/LootSpec.lua): Retail's alone, WoW Forever has
     -- no loot specialization (clients-§4). Off by default; it never changes the loot spec.
     bool(NS.LootSpec.SETTING, P.lootSpecReminder, L["Loot specialization reminder"],
-        L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends."],
+        L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends. /dw sim start dungeon shows it."],
         { page = "feed", group = L["Situations"], subgroup = L["Loot specialization"], clients = K.FEATURE_CLIENTS.lootSpec })
     local T = P.trade
     for _, s in ipairs(K.SITUATIONS) do

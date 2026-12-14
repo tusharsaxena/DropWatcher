@@ -247,6 +247,7 @@ L["The Encounter Journal gave no items, so test mode shows your own gear instead
 L["Test mode is not available while a simulation runs."] = "Test mode is not available while a simulation runs."
 L["Trade complete."] = "Trade complete."
 L["Turn test mode off before starting a simulation."] = "Turn test mode off before starting a simulation."
+L["[sim] %s"] = "[sim] %s"
 L["[sim] %s to %s: %s"] = "[sim] %s to %s: %s"
 L["[sim] %s: %s"] = "[sim] %s: %s"
 L["[sim] Would open a trade with %s."] = "[sim] Would open a trade with %s."

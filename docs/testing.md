@@ -471,7 +471,7 @@ minimum-quality gate: each mode, the floor, empty slots, ties, both overrides), 
 (the situation classifier's truth table for every key, the per-situation settings and their spec
 defaults, the six re-evaluation events and the stand-down), `test_loot_spec` (DW-7: the loot-spec
 reminder's pure decision, the spec reads nil on WoW Forever, once per run entry, held through combat,
-never in a simulation, no row on WoW Forever), `test_trade_rules` (the trade estimator:
+a simulated entry reminding once through the seam's LootSpecID, marked `[sim]`, and silent with the row off or no other spec to name (docs/test-sim/2026-12-14 TS-3), no row on WoW Forever), `test_trade_rules` (the trade estimator:
 every row of the Estimate table in order, the trade window, the rule per situation and the owner's
 override map), `test_messaging` (the messaging core: token expansion, the length limit, the one-ask
 guard, queueing under restriction, the flush order, cancel and a failed send's retry, and
@@ -821,7 +821,9 @@ and timeline; `/dw sim` through the real dispatcher with its status, usage and r
 while disabled, in combat and with test mode on; a scenario's pool, group, situation and window, a
 raid sized by its argument; the timeline waiting for the pool, a step at a time, a run a few seconds
 per step to its end, the stop and the stand-down ending a playing run; the SIM text, the footer's
-`Simulating` line, the `sim` diagnostics section and the `SIM` debug lines; and the end-to-end
+`Simulating` line, the `sim` diagnostics section and the `SIM` debug lines; every Retail run
+scenario's join reminding of the loot specialization once, marked `[sim]`, `world` and WoW Forever
+silent, the real answer back after the stop (docs/test-sim/2026-12-14 TS-3); and the end-to-end
 scenarios (spec §7): a `key` and a `raid` run headless, asserting drops parsed from the written
 lines, your verdict and the looter's after the simulated inspect, the ask held in the lockdown and
 flushed, auto-ask firing after its delay, your own drop's countdown, a simulated trade in the

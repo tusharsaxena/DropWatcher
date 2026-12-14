@@ -53,6 +53,15 @@ Recorded as each row lands.
   rows (`tests/run.lua`, cause A6: the game's own art). The level line of the text tooltip takes the
   skin's `gtip.value`. COMPACT-15 owes a ring and a legs picture rather than the fix list's "plate-legs
   picture".
+- **TS-3: `Compat.ClassSpecIDs` reads LibKa0s-Role-1.0's `SpecsForClass`**, which already walks the
+  client's class and spec list, rather than new client reads of its own; no global joins the lint
+  list. It is a Compat member in `core/CompatClient.lua`, so the seam wraps it (the e2e case asserts
+  `Unwrapped()` stays empty). The provider answers on Retail whenever a session is active, not only
+  once a group is drawn, so the headless case can drive `LS.OnSituationChanged` directly. The row's
+  tooltip sentence is the fix list's call 3, without the backticks the settings tooltips never use.
+  The `[sim] ` line is printed through `NS.Print`, so it carries the addon's chat prefix before it.
+  The docs lines for `scope.md` and `slash-dispatch.md` land with TS-10, which writes them for all
+  four features at once.
 
 ## Rows left for later
 
@@ -63,8 +72,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | Row | Status | Commit |
 |---|---|---|
 | TS-1 | done | 87f9fe3 |
-| TS-2 | done | this commit (TS-2) |
-| TS-3 | pending | |
+| TS-2 | done | 6d76cb4 |
+| TS-3 | done | this commit (TS-3) |
 | TS-4 | pending | |
 | TS-5 | pending | |
 | TS-6 | pending | |

@@ -1,7 +1,8 @@
 -- tests/test_loot_spec.lua — the loot-spec reminder (issue #7, DW-7; modules/LootSpec.lua): the
 -- pure decision (current spec only: 0 never reminds, owner ruling 2026-12-13), the compat reads
 -- (core/CompatClient.lua's PlayerSpecID and LootSpecID, nil on WoW Forever), and the edge: once per
--- run entry, opt-in, held through combat, never during a simulation, and no row on Forever.
+-- run entry, opt-in, held through combat, a simulated entry reminding through the seam, marked
+-- `[sim]` (docs/test-sim/2026-12-14 TS-3), and no row on Forever.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -167,13 +168,54 @@ test("loot spec: leaving the run in combat drops a held reminder", function()
     assertEqual(reminders(m), 0)
 end)
 
-test("loot spec: a running simulation reminds nothing", function()
+-- Your class's specs as the client lists them (LibKa0s Role.SpecsForClass's reads): `ids` in order,
+-- under the class the mock's player is.
+local function classSpecs(m, ids)
+    local _, file = m.UnitClass("player")
+    m.C_CreatureInfo = { GetClassInfo = function(i) if i == 1 then return { classFile = file, classID = 5 } end end }
+    m.GetNumClasses = function() return 1 end
+    m.GetNumSpecializationsForClassID = function(id) if id == 5 then return #ids end end
+    m.GetSpecializationInfoForClassID = function(id, i) if id == 5 then return ids[i], "Spec" .. i end end
+end
+
+test("loot spec: a simulated entry reminds once through the seam, marked [sim]", function()
+    -- red under: LS.OnSituationChanged's NS.Sim:IsActive() bail (modules/LootSpec.lua before TS-3 of
+    -- docs/test-sim/2026-12-14), and no LootSpecID provider on the seam (modules/SimWorld.lua)
     if T.forever then return end
     local NS, m = live()
-    local real = NS.Sim.IsActive
-    NS.Sim.IsActive = function() return true end
+    specs(m, SHADOW, 0)   -- the live client: loot spec "current", no mismatch
+    classSpecs(m, { DISC, 257, SHADOW })
+    local Sim = T.simBare(NS)
+    assertTrue(Sim:Start({ scenario = "test", seed = 1 }))
+    assertEqual(NS.Compat.LootSpecID(), DISC, "the session answers the first other spec of your class")
     NS.LootSpec.OnSituationChanged("dungeon", "solo")
-    NS.Sim.IsActive = real
-    assertEqual(reminders(m), 0)
-    assertNil(NS.State.lootSpecDue)
+    assertEqual(reminders(m), 1, "one line at the simulated entry")
+    local line = m.prints[#m.prints]
+    assertTrue(line:find("[sim] Your loot specialization is Discipline, but you are playing Shadow.", 1, true) ~= nil,
+        "marked [sim], naming both specs: " .. line)
+    NS.LootSpec.OnSituationChanged("key", "dungeon")
+    assertEqual(reminders(m), 1, "run to run says nothing more")
+    Sim:Stop()
+    Sim:HidePanel()
+    assertEqual(NS.Compat.LootSpecID(), 0, "your real loot specialization answers again, untouched")
+    NS.LootSpec.OnSituationChanged("solo", "key"); NS.LootSpec.OnSituationChanged("dungeon", "solo")
+    assertEqual(reminders(m), 1, "outside the simulation the live answer rules: no mismatch, no line")
+end)
+
+test("loot spec: a simulated entry with the row off, or no other spec to name, says nothing", function()
+    if T.forever then return end
+    local NS, m = live(false)
+    specs(m, SHADOW, 0)
+    classSpecs(m, { DISC, 257, SHADOW })
+    local Sim = T.simBare(NS)
+    assertTrue(Sim:Start({ scenario = "test", seed = 1 }))
+    NS.LootSpec.OnSituationChanged("dungeon", "solo")
+    assertEqual(reminders(m), 0, "the row off")
+    NS.db.profile.lootSpecReminder = true
+    classSpecs(m, { SHADOW })
+    NS.LootSpec.OnSituationChanged("solo", "dungeon"); NS.LootSpec.OnSituationChanged("dungeon", "solo")
+    assertEqual(NS.Compat.LootSpecID(), 0, "no other spec: the live answer")
+    assertEqual(reminders(m), 0, "nothing to remind")
+    Sim:Stop()
+    Sim:HidePanel()
 end)

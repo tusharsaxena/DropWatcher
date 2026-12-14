@@ -1620,7 +1620,7 @@ Total.
 - situations: difficulty 242 is a raid on Forever
 - situations: the keystone events serve Retail alone
 
-### test_loot_spec.lua (9)
+### test_loot_spec.lua (10)
 
 - loot spec: Decide reminds only for a known loot spec other than the current one
 - loot spec: Message names both specs, or says it plainly when a name is missing
@@ -1630,7 +1630,8 @@ Total.
 - loot spec: loot spec 0 or the current spec says nothing
 - loot spec: in combat the reminder waits for combat to end
 - loot spec: leaving the run in combat drops a held reminder
-- loot spec: a running simulation reminds nothing
+- loot spec: a simulated entry reminds once through the seam, marked [sim]
+- loot spec: a simulated entry with the row off, or no other spec to name, says nothing
 
 ### test_trade_rules.lua (26)
 
@@ -2756,7 +2757,7 @@ Total.
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
 
-### test_sim_scenario.lua (33)
+### test_sim_scenario.lua (34)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2791,6 +2792,7 @@ Total.
 - sim e2e key: parsed drops, both verdicts, the ask held in the lockdown and flushed, countdowns, a trade
 - sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
+- sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's start and world say nothing
 
 ### test_sim_e2e.lua (22)
 
@@ -3242,7 +3244,7 @@ Total.
 | test_offspec_offer.lua | 11 |
 | test_quality_gate.lua | 26 |
 | test_situations.lua | 17 |
-| test_loot_spec.lua | 9 |
+| test_loot_spec.lua | 10 |
 | test_trade_rules.lua | 26 |
 | test_messaging.lua | 26 |
 | test_restrictions.lua | 16 |
@@ -3288,7 +3290,7 @@ Total.
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 33 |
+| test_sim_scenario.lua | 34 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 23 |
@@ -3310,4 +3312,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2727** |
+| **Total** | **2729** |

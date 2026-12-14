@@ -15,7 +15,9 @@ local _, NS = ...
 -- a keystone starting inside its dungeon moves run to run. Leaving the run drops it. A reload
 -- inside an instance is an entry again (the situation starts from nil), so it reminds again.
 -- In combat it waits: RESTRICTION_CHANGED, sent on both combat edges, reads it again. A running
--- simulation reminds nothing (its runs are invented; the loot spec it would read is the real one).
+-- simulation plays it too (docs/test-sim/2026-12-14 TS-3): its joins are entries, and the session's
+-- seam answers another spec of your class (modules/SimWorld.lua's LootSpecID), so the line, marked
+-- `[sim] `, shows what a real mismatch prints. The real loot specialization is never read for it.
 
 NS.LootSpec = NS.LootSpec or {}
 local LS = NS.LootSpec
@@ -72,7 +74,11 @@ function LS.Check()
     local remind = LS.Decide(loot, current)
     NS.Debug(TAG, "loot spec %s, spec %s: %s", tostring(loot), tostring(current),
         remind and "reminded" or "no reminder")
-    if remind then NS.Print(LS.Message(loot, current)) end
+    if remind then
+        local line = LS.Message(loot, current)
+        if NS.Sim:IsActive() then line = L["[sim] %s"]:format(line) end
+        NS.Print(line)
+    end
     return remind
 end
 
@@ -85,7 +91,7 @@ function LS.OnSituationChanged(key, prev)
         State.lootSpecDue = nil
         return
     end
-    if WC.IsRun(prev) or not enabled() or NS.Sim:IsActive() then return end
+    if WC.IsRun(prev) or not enabled() then return end
     State.lootSpecDue = true
     LS.Check()
 end
