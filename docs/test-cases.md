@@ -590,7 +590,7 @@ Total.
 - filter bar tooltip: it flips below only when the tooltip's real height has no room above
 - filter bar tooltip: near the top of the screen it opens below the control, never over it
 
-### test_window_fold.lua (9)
+### test_window_fold.lua (11)
 
 - fold: the mark folds the window to its band and expands it, the state in the profile
 - fold: a fold and an expand leave the saved size and point as they were
@@ -601,6 +601,8 @@ Total.
 - fold: the mark's two faces and words follow the state
 - fold: one W.Fold lays the window, reading the profile
 - fold: a repaint does not turn the mark's face; a state change does, once
+- fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand
+- fold: folded during a simulation, the SIM word marks the band and n new counts the simulated drops
 
 ### test_window_compact.lua (25)
 
@@ -3203,7 +3205,7 @@ Total.
 | test_slash_report.lua | 6 |
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
-| test_window_fold.lua | 9 |
+| test_window_fold.lua | 11 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 16 |
 | test_window_autoclose.lua | 37 |
@@ -3317,4 +3319,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2734** |
+| **Total** | **2736** |

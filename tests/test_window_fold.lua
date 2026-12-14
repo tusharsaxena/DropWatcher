@@ -137,3 +137,69 @@ test("fold: a repaint does not turn the mark's face; a state change does, once",
     NS.Window.Refresh()
     assertEqual(calls, 1)
 end)
+
+-- ── the stock mark in test mode and in a simulation (docs/test-sim/2026-12-14 TS-8) ─────────
+
+-- Whether a frame is on screen: shown, and every parent shown (the mock's IsVisible looks at the
+-- frame alone).
+local function onScreen(frame)
+    while frame do
+        if not frame:IsShown() then return false end
+        frame = frame:GetParent()
+    end
+    return true
+end
+
+local function press(f) f.minimizeButton:__fire("OnClick", "LeftButton") end
+
+test("fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand", function()
+    -- red under: a fold that hides the title-bar words with the body (planted: testText parented to f.body)
+    for _, layout in ipairs({ "full", "compact" }) do
+        local NS, f, m = shown(function(ns) ns.addon.db.profile.window.mode = layout end)
+        NS.SetWindowMode(layout)
+        m.seedGearJournal()
+        NS.SetTestMode(true)
+        assertTrue(onScreen(f.banner), layout .. ": the TEST strip marks the expanded window")
+        press(f)
+        assertTrue(NS.Window.IsMinimized(), layout .. ": folded by the stock mark")
+        assertFalse(onScreen(f.banner), layout .. ": the strip goes with the body")
+        assertTrue(onScreen(f.testText), layout .. ": the word marks the band")
+        assertEqual(f.testText.text:GetText(), layout == "compact" and "TEST" or "TEST MODE")
+        press(f)
+        assertFalse(NS.Window.IsMinimized())
+        assertTrue(onScreen(f.banner), layout .. ": the strip again on expand")
+        assertFalse(onScreen(f.testText), layout .. ": the word goes")
+        NS.SetTestMode(false)
+    end
+end)
+
+test("fold: folded during a simulation, the SIM word marks the band and n new counts the simulated drops", function()
+    -- red under: a fold that hides the SIM word with the body, or a counter blind to simulated drops
+    for _, layout in ipairs({ "full", "compact" }) do
+        local NS, f, m = shown()
+        NS.SetWindowMode(layout)
+        m.seedGearJournal()
+        assertTrue(NS.SimScenario.Start("dungeon", nil, { seed = 1 }))
+        NS.ShowWindow()
+        NS.Window.Refresh()
+        assertTrue(onScreen(f.simBanner), layout .. ": the SIM strip")
+        press(f)
+        assertTrue(NS.Window.IsMinimized())
+        assertTrue(onScreen(f.simText), layout .. ": the SIM word on the band")
+        assertFalse(onScreen(f.simBanner), layout .. ": the strip goes with the body")
+        assertEqual(NS.Window.NewCount(), 0)
+        assertTrue(NS.Sim:Run())
+        for _ = 1, 60 do
+            if #NS.LootFeed.Drops("live") > 0 then break end
+            m.advance(1)
+        end
+        local n = #NS.LootFeed.Drops("live")
+        assertTrue(n > 0, layout .. ": a loot step played while folded")
+        assertEqual(NS.Window.NewCount(), n, layout .. ": n new counts the simulated drops")
+        assertTrue(NS.Window.IsMinimized(), layout .. ": still folded")
+        press(f)
+        assertTrue(onScreen(f.simBanner), layout .. ": the SIM strip again on expand")
+        assertEqual(NS.Window.NewCount(), 0, layout .. ": the counter clears")
+        NS.Sim:Stop("stop")
+    end
+end)

@@ -167,7 +167,9 @@ predicates), `test_window_fold` (MIN-DW: the window's minimize on the library's 
 `W.Fold`: five characterization cases green before the move (the fold and the expand, the state in
 the profile, the saved size and point untouched, the grip hidden, a profile saved folded built
 folded, a fold in combat) and four for the move (the stock mark inward of settings, its faces and
-words, the fold reading the profile, the face turned only on a state change)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
+words, the fold reading the profile, the face turned only on a state change), and two for test mode
+and a simulation (docs/test-sim/2026-12-14 TS-8: the stock mark's fold showing the TEST or SIM word on the
+band and the strip again on expand, in both layouts, and `n new` counting simulated drops)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
 `test_compact_fit` (the fit to the drops, DW-23, issue #23: the pure tallest and height, every card style's

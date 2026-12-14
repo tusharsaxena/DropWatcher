@@ -77,6 +77,9 @@ Recorded as each row lands.
 - **TS-7 asserts the resize alone.** The fix list's "free of protected calls" half cannot be held
   headless (the mock's frames answer `IsProtected` as it likes), so it stays with COMPACT-14's in-game
   check. Seen red with `ApplyFit` planted to return while `NS.Restrictions.InCombat()`, then reverted.
+- **TS-8 is two cases**, one per mode, each in both layouts: the mock's `IsVisible` looks at the frame
+  alone, so the cases walk the parent chain to tell what is on screen. Both went red with the title-bar
+  words planted under the body, then the plant was reverted.
 
 ## Rows left for later
 
@@ -92,7 +95,7 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-4 | done | 2066f3d |
 | TS-5 | done | 9c57a81 |
 | TS-6 | done | a4a37a4 |
-| TS-7 | done | this commit (TS-7) |
-| TS-8 | pending | |
+| TS-7 | done | 8ddb67a |
+| TS-8 | done | this commit (TS-8) |
 | TS-9 | pending | |
 | TS-10 | pending | |
