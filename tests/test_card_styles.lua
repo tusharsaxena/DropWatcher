@@ -511,3 +511,44 @@ test("card preview: on WoW Forever the legs' reason is the client's own rule, an
         for _, worn in pairs(d.testInspect.gear) do assertTrue(worn.ilvl >= 1, "never a level under 1") end
     end
 end)
+
+-- ── test mode's samples in every style (docs/test-sim/2026-12-14 TS-5) ──────────────────────
+
+test("card styles: test mode's every sample paints in each of the four styles, on Drops and History", function()
+    -- red under: a style that stops drawing a field a test sample relies on (planted: CC.Styled
+    -- answering nil for your own drop)
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.seedGearJournal()
+    NS.SetTestMode(true)
+    for _, g in ipairs(NS.LootFeed.Groups("test")) do NS.State.windowGroup.collapsed[g.key] = false end
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    local CG, CC, WC = NS.CompactGroup, NS.CompactCards, NS.WindowCells
+    local samples = NS.LootFeed.Drops("test")
+    assertTrue(#samples > 20, "test mode's samples: " .. #samples)
+    for _, style in ipairs(CC.STYLES) do
+        assertTrue(NS.SchemaRuntime.Set("window.cardStyle", style))
+        local h = CG.Metrics(NS.WindowRows.FontSize(NS.Setting("window.fontSize")), CC.STYLE_LINES[style]).height
+        NS.Window.SelectTab("group")
+        NS.Window.Refresh()
+        local rows = NS.WindowGroup.Drawn().rows
+        assertEqual(#rows, #samples, style .. ": every sample on Drops")
+        for _, card in ipairs(rows) do
+            local d = NS.LootFeed.Get(card.dropId)
+            assertEqual(card:GetHeight(), h, style .. ": Drops card " .. tostring(card.dropId))
+            assertEqual(card.view.style or "detailed", style, "Detailed draws the card itself")
+            assertEqual(textOf(card.cells.item.text), WC.ItemName(d.link), style .. ": its name on line 1")
+        end
+        NS.Window.SelectTab("history")
+        NS.Window.Refresh()
+        local hrows = NS.WindowHistory.Drawn().rows
+        assertTrue(#hrows > 0, style .. ": History draws test mode's groups")
+        for i, card in ipairs(hrows) do
+            assertEqual(card:GetHeight(), h, style .. ": History card " .. i)
+            local name = textOf(card.cells.item.text)
+            assertTrue(type(name) == "string" and name ~= "" and name ~= "?", style .. ": History card " .. i .. " named")
+        end
+    end
+    NS.Window.SelectTab("group")
+    NS.SetTestMode(false)
+end)

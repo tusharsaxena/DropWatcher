@@ -67,6 +67,9 @@ Recorded as each row lands.
   `E.PREVIEW_LEVELS.forever` gives 60 and 66 (a level-60 character's dungeon blue and raid epic). The
   average skips a slot reading level 0, and the looter's worn legs never go under level 1. The legs'
   reason follows `K.FEATURE.bonusRollSim` (Retail) and is `soulbound` elsewhere.
+- **TS-5 is a characterization case, green on arrival.** It was seen red by planting the defect its
+  comment names (`CC.Styled` answering nil for your own drop's card): it and one older case failed,
+  and the plant was reverted. Detailed draws the card itself, whose view carries no `style`.
 
 ## Rows left for later
 
@@ -79,8 +82,8 @@ None of the ten. Carry-over C-1 stays deferred, as `03_FIX_LIST.md` records.
 | TS-1 | done | 87f9fe3 |
 | TS-2 | done | 6d76cb4 |
 | TS-3 | done | 18189f8 |
-| TS-4 | done | this commit (TS-4) |
-| TS-5 | pending | |
+| TS-4 | done | 2066f3d |
+| TS-5 | done | this commit (TS-5) |
 | TS-6 | pending | |
 | TS-7 | pending | |
 | TS-8 | pending | |
