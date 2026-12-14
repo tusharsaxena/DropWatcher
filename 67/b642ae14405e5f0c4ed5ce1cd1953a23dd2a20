@@ -1,0 +1,6 @@
+M6 independent review (RV133-DW 40c7bb9, MIN-DW 67b642a): PASS, no defects, no DW-M6REV commit.
+Payload: tests/_kit identical to git archive v1.133.0 testkit/; libs/LibKa0s identical to LibKa0s/ apart from the declared prune (33 icons kept = icon line, every icon byte-equal; sounds pruned, none declared).
+Rulings: D9 console mark arrives with the copy; main window on stock spec.minimize + one W.Fold (resize=false, no Attach, face turned only on change), window.minimized key kept (absent = expanded), no secure child so it folds in combat, Rolls/Offer carved out and closed by foldWork; minimise/expand on the icon line, add dropped with no remaining use.
+Tests: with the four MIN-DW source files reverted, 7 fail (4 new fold cases + 3 re-pins), all green at HEAD.
+Nit: the library-absent hostMinimize path has no direct test.
+Gate at HEAD: Retail 2722 passed / 0 failed / 6 skipped; Forever 2610 / 0 / 113; luacheck 0/0 in 275 files; tools/seeds pytest green; Window.lua 1059 lines; CRLF eol ok.
