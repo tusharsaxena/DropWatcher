@@ -53,6 +53,22 @@ end
 local function textColor(fs) return { fs:GetTextColor() } end
 local function token(NS, name) return { NS.Skin.Color(name) } end
 
+-- The folded window's mode word (FF-3: the fold's marker, WidgetsHeader minor 6): the window folded in
+-- test mode (`kind` "test") or a simulation ("sim"), and the word the fold shows. The caller unfolds.
+local function foldedWord(NS, f, kind)
+    if kind == "test" then NS.SetTestMode(true) else NS.Sim.IsActive = function() return true end end
+    NS.Window.SetMinimized(true)
+    NS.Window.Refresh()
+    assertTrue(f.fold:MarkerShown(), kind .. ": the fold shows its word")
+    return f.fold:Marker()
+end
+
+-- The strip's color at full strength, the word's (the library paints it so).
+local function stripColor(NS, name)
+    local r, g, b = NS.Skin.Color(name)
+    return { r, g, b, 1 }
+end
+
 -- The line S.Tab drew under a selected tab (FS-DW-FIX), from the library's record of the tab.
 local function tabLine(m, tab)
     return skinOf(m).painted[tab].regions.line
@@ -71,7 +87,6 @@ local function surfaces(NS, f, m)
         { "button edge", function() return button.__backdropBorder end, "dw.btnBorder" },
         { "badge text", function() return textColor(f.badge.text) end, "dw.restricted" },
         { "badge lock", function() return f.badge.art.__vertex end, "dw.restricted" },
-        { "TEST MODE", function() return textColor(f.testText.text) end, "sem.modeTest" },
         { "column head", function() return textColor(pane.colHead.labels.item.text) end, "list.header.text" },
         { "footer rule", function() return f.footerHost.line.__colorTexture end, "divider" },
         { "detail box fill", function() return pane.card.trade.__backdropColor end, "dw.cardBg" },
@@ -89,13 +104,18 @@ test("skin chrome: under Ka0s Default the window draws the pixels it drew before
     local want = {
         ["tab underline"] = { 1, 0.82, 0, 1 }, ["active tab"] = { 1, 0.82, 0 }, ["idle tab"] = { 0.7, 0.7, 0.72 },
         ["button fill"] = { 0.12, 0.12, 0.14, 1 }, ["button edge"] = { 0.24, 0.24, 0.27, 0.85 },
-        ["badge text"] = { 1, 0.6, 0.2 }, ["badge lock"] = { 1, 0.6, 0.2 }, ["TEST MODE"] = { 1, 0.15, 0.15 },
+        ["badge text"] = { 1, 0.6, 0.2 }, ["badge lock"] = { 1, 0.6, 0.2 },
         ["column head"] = { 1, 0.82, 0 }, ["footer rule"] = { 0.24, 0.24, 0.27, 0.85 },
         ["detail box fill"] = { 0.08, 0.08, 0.10, 0.9 }, ["detail box edge"] = { 0.24, 0.24, 0.27, 0.85 },
         ["row chevron"] = { 1, 1, 1, 0.55 },
     }
     for _, s in ipairs(surfaces(NS, f, m)) do near(s[1], s[2](), want[s[1]]) end
-    near("SIM", textColor(f.simText.text), { 0.35, 0.80, 1.00, 1 })
+    -- FF-3: the folded words are the fold's, in their strips' colors at full strength (TEST MODE the
+    -- amber strip's, no longer the red sem.modeTest; SIM the cyan it always was).
+    near("TEST MODE", textColor(foldedWord(NS, f, "test")), stripColor(NS, "strip.test"))
+    NS.Window.SetMinimized(false)
+    NS.SetTestMode(false)
+    near("SIM", textColor(foldedWord(NS, f, "sim")), { 0.35, 0.80, 1.00, 1 })
 end)
 
 -- ── a skin switch ────────────────────────────────────────────────────────────────────────────
@@ -109,9 +129,11 @@ test("skin chrome: a skin switch repaints every surface in the new skin's colors
     for _, s in ipairs(list) do
         near(s[1] .. " (switched)", s[2](), token(NS, s[3]))
     end
-    -- The SIM word: the strip's cyan at full opacity, in the new skin.
-    local r, g, b = NS.Skin.Color("strip.sim")
-    near("SIM (switched)", textColor(f.simText.text), { r, g, b, 1 })
+    -- The folded word (FF-3): the fold repaints it in the new skin's strip color at full strength, the
+    -- word shown when the switch lands.
+    local word = foldedWord(NS, f, "sim")
+    toSwitch(m)
+    near("SIM (switched)", textColor(word), stripColor(NS, "strip.sim"))
     assertTrue(math.abs(tabLine(m, f.tabs.group).__colorTexture[1]) < 1e-6,
         "SWITCH inverts gold, so the underline's red channel is 0: the case compared moved values")
 end)

@@ -639,3 +639,42 @@ test("offer panel: its body tooltips open beside the window group, its footer an
         b:__fire("OnLeave")
     end
 end)
+
+-- ── the fade (LibKa0s#98, FF-2) ─────────────────────────────────────────────────────────────
+
+-- The Offer panel and the Edit message box show and hide through the fader (tests/test_window_fade.lua
+-- holds the window's cases): a fade-in to rest, a fade-out before the real Hide, logically hidden from
+-- the start of it, and a reopen during the fade-out reverses it.
+-- red under: the panel's and the box's plain Show and Hide (shown at full alpha, hidden at once)
+test("offer panel: the panel and the Edit message box fade in and out, and a reopen mid fade-out reverses it", function()
+    local NS, p, m = openPanel()
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    local panel = p.panel
+    NS.OfferPanel.Close()
+    W.FadeMode("live")
+    assertTrue(NS.OfferPanel.Open(1) ~= nil)
+    assertTrue(panel:IsShown()); assertEqual(panel:GetAlpha(), 0, "the fade-in starts at 0")
+    W.FadeStep(0.3)
+    assertEqual(panel:GetAlpha(), 1, "at rest")
+    NS.OfferPanel.Close()
+    assertTrue(panel:IsShown(), "still on screen while it fades out")
+    assertFalse(NS.OfferPanel.IsShown(), "but logically closed")
+    W.FadeStep(0.1)
+    assertTrue(NS.OfferPanel.Open(1) ~= nil)
+    assertEqual(W.FadeIsFading(panel), "in", "reversed from where it was, never hidden")
+    W.FadeStep(0.3)
+    assertTrue(panel:IsShown()); assertEqual(panel:GetAlpha(), 1)
+    NS.OfferPanel.Close()
+    W.FadeStep(0.3)
+    assertFalse(panel:IsShown(), "hidden after the fade-out")
+    assertEqual(panel:GetAlpha(), 1, "the resting alpha is back")
+    local e = NS.DetailCard.OpenEditor(1)
+    assertTrue(e:IsShown()); assertEqual(e:GetAlpha(), 0, "the box fades in")
+    W.FadeStep(0.3)
+    assertEqual(e:GetAlpha(), 1)
+    NS.DetailCard.CloseEditor()
+    assertTrue(e:IsShown(), "the box fades out")
+    W.FadeStep(0.3)
+    assertFalse(e:IsShown())
+    W.FadeMode(nil)
+end)

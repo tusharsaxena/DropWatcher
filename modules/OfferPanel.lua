@@ -486,7 +486,7 @@ function OP.Open(dropID)
     sink().dropId = dropID
     NS.WindowOwn.Reveal(dropID)
     NS.Debug("UI", "offer panel: drop %s", tostring(dropID))
-    panel:Show()
+    NS.FadeShow(panel)   -- through the fader (LibKa0s#98): a fade-out under way reverses
     if NS.Window.IsShown() then NS.Window.Refresh() else OP.Refresh() end
     besideMoved()
     return panel
@@ -495,7 +495,7 @@ end
 --- Close the panel.
 function OP.Close()
     State.offerPanel = nil
-    if panel then panel:Hide() end
+    if panel then NS.FadeHide(panel) end
     besideMoved()
 end
 
@@ -509,7 +509,7 @@ function OP.Toggle(dropID)
 end
 
 --- @return boolean
-function OP.IsShown() return panel ~= nil and panel:IsShown() == true end
+function OP.IsShown() return panel ~= nil and NS.FadeShown(panel) end   -- logical: false while fading out
 
 --- The side the shown panel is docked on (`right`, `left`, or `float` over the window), or nil
 --- while it is closed: the Rolls panel takes the other side (RX-20).

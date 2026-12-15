@@ -340,7 +340,14 @@ return function(enableAddon, withPlayer)
                 local f = window()
                 return f.badge.text, f.badge.art
             end },
-            { name = "the test mode word", build = function() return window().testText.text end },
+            -- The folded window's mode word (FF-3): the fold's marker, shown folded in test mode.
+            { name = "the test mode word", build = function()
+                local f = window()
+                NS.SetTestMode(true)
+                NS.Window.SetMinimized(true)
+                NS.Window.Refresh()
+                return f.fold:Marker()
+            end },
             { name = "a flat button", build = function()
                 local b = NS.Window.TextButton(window(), 80, "chat", "Ask", function() end)
                 return b, b.label, b.art

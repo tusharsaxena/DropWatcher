@@ -1,9 +1,10 @@
 local _, NS = ...
 -- modules/WindowTitleBar.lua — the main window's title bar (design spec §11.1, boards 01, 06 A and
 -- 06 E, as the owner's feedback spec §1 reshaped it to match Ka0s Loot History): the centered gold
--- title (no logo: the launcher and the TOC keep it), test mode's bright-red `TEST MODE` text, the
--- simulator's `SIM` text in its own color (simulator spec §6), each drawn only while minimized
--- or with no strip (the window's mode strips mark the mode otherwise), the `n new` counter, the
+-- title (no logo: the launcher and the TOC keep it), the `n new` counter after the folded window's
+-- mode word (FF-3, preview-mode's *A minimized window keeps a marker*: the window's W.Fold draws TEST
+-- MODE or SIM, TEST or SIM in compact, after the title in the strip's own color while minimized; the
+-- mode strips mark the mode while expanded; TB.ModeKind and TB.FoldWord feed it), the
 -- restriction badge, then the right-hand cluster: the lock button (RX-08, at the top right since
 -- RX-14), the layout toggle (compact spec §1), minimize, the settings mark and the close mark, one
 -- strip of LibKa0s-Widgets-1.0's HeaderButtons (TB.Marks, AD-86-DW, LibKa0s#86), which the Rolls
@@ -135,16 +136,46 @@ local function newTip()
         NS.TipMarks.Hint(L["Expand it to see them."])
 end
 
---- Test mode's text color, the skin's test-mode red (Ka0s Default: Ka0s Loot History's bright red,
---- feedback spec §1, FB-3).
-TB.TEST_TOKEN = "sem.modeTest"
-
---- The simulator's text color (simulator spec §6): the simulation strip's cyan at full opacity, its
---- rgb only (Ka0s Default 0.35, 0.80, 1.00), a cyan apart from every verdict tone.
-TB.SIM_TOKEN = "strip.sim"
-
---- The gap between the title and a mode's text, as Ka0s Loot History sets it.
+--- The gap between the title and the folded window's mode word, as Ka0s Loot History sets it.
 TB.MODE_GAP = 10
+
+--- The mode the folded window's word marks (the fold's `marker.mode`, FF-3): "test" while test mode is
+--- on, "sim" while a simulation runs (the two are exclusive, test mode first), else nil.
+--- @return string|nil
+function TB.ModeKind()
+    if NS.State.testMode == true then return "test" end
+    if NS.Sim:IsActive() then return "sim" end
+    return nil
+end
+
+--- The folded window's mode word for `kind` (the fold's `marker.word`): TEST MODE or SIM, TEST or
+--- SIM in the compact layout (NS.CompactChrome.ModeWord).
+--- @param kind string "test" or "sim"
+--- @return string
+function TB.FoldWord(kind)
+    return NS.CompactChrome.ModeWord(kind, NS.WindowCompact.Mode() == "compact")
+end
+
+--- The mode word on screen now (the fold's marker, a FontString), or nil: none while expanded, with no
+--- mode, or with no library fold.
+--- @param f table the window frame
+--- @return table|nil
+function TB.ModeWord(f)
+    local fold = f and f.fold
+    if not (fold and fold.MarkerShown and fold:MarkerShown()) then return nil end
+    return fold:Marker()
+end
+
+--- A mode word's width: its string's, else its own, else 11 px a letter (before the font loads).
+--- @param word table|nil
+--- @return number
+function TB.ModeWordWidth(word)
+    if not word then return 0 end
+    local w = word.GetStringWidth and word:GetStringWidth()
+    if type(w) ~= "number" or w <= 0 then w = word.GetWidth and word:GetWidth() end
+    if type(w) ~= "number" or w <= 0 then w = #(word:GetText() or "") * 11 end
+    return w
+end
 
 --- The SIM text's and the simulation strip's tooltip (simulator spec §6): the scenario and
 --- what the simulation never does.
@@ -477,33 +508,6 @@ local function buildBadge(bar)
     return b
 end
 
--- A mode word's color: its token's rgb at full opacity (the simulation strip's token is a wash at
--- 0.12, and the word is text), in the skin's face.
-local function paintModeText(fs)
-    local r, g, b = NS.Skin.Color(fs.dwToken)
-    if r ~= nil then fs:SetTextColor(r, g, b) end
-end
-
--- One mode's text beside the title, as Ka0s Loot History draws its TEST MODE: large text in its
--- tone (`token`), 10px right of the title, with no box or fill. A bare frame the size of the text
--- carries it so the words keep their tooltip.
-local function buildModeText(bar, title, word, token, tip)
-    local m = CreateFrame("Frame", nil, bar)
-    m:SetPoint("LEFT", title, "RIGHT", TB.MODE_GAP, 0)
-    m.text = m:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-    m.text:SetPoint("LEFT", m, "LEFT", 0, 0)
-    m.text:SetText(word)
-    NS.Skin.Font(m.text)
-    m.text.dwToken = token
-    NS.SkinPaint(m.text, paintModeText)
-    local w = m.text.GetStringWidth and m.text:GetStringWidth()
-    if type(w) ~= "number" or w <= 0 then w = #word * 11 end   -- before the font has loaded
-    m:SetSize(w, K.CONTROL_H)
-    NS.Window.AttachTooltip(m, tip, "chrome")
-    m:Hide()
-    return m
-end
-
 local function buildNewChip(f, bar)
     f.newChip = CreateFrame("Frame", nil, bar)
     f.newChip:SetSize(60, K.CONTROL_H)
@@ -558,7 +562,7 @@ local function buildControls(f, bar)
     f.badge:SetPoint("RIGHT", f.lockButton, "LEFT", -8, 0)
 end
 
---- Build the title bar into the window frame `f` (f.titleBar, f.title, f.testText, f.simText,
+--- Build the title bar into the window frame `f` (f.titleBar, f.title,
 --- f.newChip, f.lockButton, f.closeButton, f.minimizeButton, f.modeButton, f.badge, f.divider, the body's hidden
 --- anchor under the bar). The drag goes through `host`, the shell, which owns the geometry it writes.
 --- @param f table the window frame
@@ -583,8 +587,6 @@ function TB.Build(f, host)
     -- The bar's left is empty again (RX-14: the lock button joined the right-hand cluster).
     NS.Skin.TitleBar(bar, { text = f.title, place = TB.PLACE })
 
-    f.testText = buildModeText(bar, f.title, L["TEST MODE"], TB.TEST_TOKEN, TB.TestTip)
-    f.simText = buildModeText(bar, f.title, L["SIM"], TB.SIM_TOKEN, TB.SimTip)
     buildNewChip(f, bar)
     buildControls(f, bar)
 
@@ -612,20 +614,19 @@ function TB.PaintBadge(f)
     f.badge:SetShown(text ~= nil)
 end
 
---- The TEST MODE or the SIM text beside the title (the two modes are exclusive), the
---- `n new` counter after it. The word shows only while its mode is on and its strip is not on
---- screen: minimized (the strip goes with the body) or with no strip (no Widgets library).
+--- The `n new` counter's place: after the folded window's mode word while the fold shows one (FF-3),
+--- else after the title. Run after the fold's lay-out (Window.Refresh), so the word is this pass's.
+--- The word is the fold's FontString, built in GameFontNormalLarge (Window.lua's marker spec); it
+--- takes the skin's font once, the first pass that shows it, and follows a skin switch from then on.
 --- @param f table the window frame
 function TB.PaintModeText(f)
-    local test = NS.State.testMode == true
-    local sim = not test and NS.Sim:IsActive()
-    local min = NS.Window.IsMinimized()
-    local showTest = test and (min or not f.banner)
-    local showSim = sim and (min or not f.simBanner)
-    f.testText:SetShown(showTest)
-    f.simText:SetShown(showSim)
+    local word = TB.ModeWord(f)
+    if word and not word.dwStyled then
+        word.dwStyled = true
+        NS.Skin.Font(word)
+    end
     f.newChip:ClearAllPoints()
-    f.newChip:SetPoint("LEFT", (showTest and f.testText) or (showSim and f.simText) or f.title, "RIGHT", 8, 0)
+    f.newChip:SetPoint("LEFT", word or f.title, "RIGHT", 8, 0)
 end
 
 --- The layout toggle's mark (shrink in the full layout, enlarge in compact) and the `n new` counter,

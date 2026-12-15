@@ -17,7 +17,7 @@ local PAGES = {
     -- "Appearance" is the Skin tab's key (the library labels it "Skin"; tests/test_skin_setup.lua).
     -- The same on both clients since the settings rework of 2026-12-09 moved WoW Forever's Role tab
     -- to Comparison › Scoring (tests/test_role_override.lua pins where it went).
-    { key = "general",    title = "General",    strip = { "Master controls", "Simulator", "Appearance", "Keybindings" } },
+    { key = "general",    title = "General",    strip = { "Master controls", "Simulator", "Window", "Appearance", "Keybindings" } },
     -- item 020 folded the Situations page into Drops as its first tab (DRO-L01).
     { key = "feed",       title = "Drops",      strip = { "Situations", "Quality", "Items", "Item lists", "Retention", "Rolls" } },
     { key = "comparison", title = "Comparison", strip = { "Scoring", "Weights", "Unwanted types" } },

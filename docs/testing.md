@@ -906,6 +906,17 @@ DropWatcher case to library case.
 
 The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1), pins "my verdict on this item" end to end through Drop Watcher's own seams over a plain-data table, `tests/fixtures/verdict_golden.lua`: each case seeds the mock and judges a link through `NS.ItemFacts.Get` and `NS.LootFeed.JudgeMe`, your gear from `NS.Gear.Snapshot`, on its own client's profile (a declared skip on the other). Its kernel half, plain facts judged for a plain candidate, was a byte copy of LibKa0s-Verdict-1.0's own golden fixture and was dropped with the fixture's `cases` table (audit-review fixes plan, task B5, review F-002, testing-§8): the library's golden suite owns those verdicts. What `core/VerdictViews.lua` adds over the kernel is pinned in `test_verdict_setup` instead: the client in force named on every view (a client the caller names kept) and the off-spec gate, `C.FEATURE.offSpec`, that hands a candidate's `offSpecGear` to the kernel on Retail alone, whatever class list is in force. An expected value there is what the engine answers, never what it ought to: a surprise is recorded, not fixed.
 
+**The fade (LibKa0s#98, kit revision 76).** The kit's mock sets `LIBKA0S_FADE_MODE = "instant"`, so every
+`NS.FadeShow` / `NS.FadeHide` completes inside its call and a suite asserting end states needs nothing.
+The cases that test the ramp set `W.FadeMode("live")` on the suite's own `LibKa0s-Widgets-1.0`, advance
+with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `W.FadeMode(nil)`:
+`test_window_fade` (General › Window's three rows and their place in the strip, the registered config,
+and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
+reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
+across the deferred OnHide, and an opacity change), and one case each in `test_offer_panel` (the Offer
+panel and the Edit message box), `test_rolls_panel` and `test_roll_popup` (the side card and test
+mode's stand-in). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
+
 Write tests first for pure logic. Extend `tests/wow_mock.lua` for a new client API (a collection
 read in `tests/wow_mock_collect.lua`), never `tests/_kit/`.
 

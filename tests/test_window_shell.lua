@@ -79,52 +79,54 @@ test("shell: no line shows under the title bar, in any skin or without the libra
     assertFalse(g.divider:IsShown(), "without the library: no line under the title")
 end)
 
--- Feedback spec §1 (FB-3): a mode's words sit 10px right of the title in GameFontNormalLarge, in
--- their own color, with no box: the frame that carries their tooltip draws nothing.
-local function assertModeText(m, word, r, g, b, title)
-    assertEqual(m.text:GetText(), word)
-    assertEqual(m.text.__template, "GameFontNormalLarge")
-    local cr, cg, cb = m.text:GetTextColor()
-    assertEqual(table.concat({ cr, cg, cb }, ","), table.concat({ r, g, b }, ","))
-    local pt = m.__points[1]
+-- Feedback spec §1 (FB-3), FF-3: the folded window's mode word sits 10px right of the title in
+-- GameFontNormalLarge, in its strip's color at full strength, with no box: it is the fold's marker
+-- (WidgetsHeader minor 6), a FontString on the title bar.
+local function assertModeText(fs, word, rgb, title, bar)
+    assertEqual(fs:GetText(), word)
+    assertEqual(fs.__template, "GameFontNormalLarge", "the window's large word face")
+    local cr, cg, cb = fs:GetTextColor()
+    assertEqual(table.concat({ cr, cg, cb }, ","), table.concat(rgb, ","))
+    local pt = fs.__points[1]
     assertEqual(pt[1], "LEFT"); assertEqual(pt[2], title); assertEqual(pt[3], "RIGHT"); assertEqual(pt[4], 10)
-    for _, reg in ipairs(m.__regions) do
-        assertTrue(reg.__objType ~= "Texture", "no chip fill or border behind the words")
-    end
-    assertTrue(m:GetWidth() > 0, "sized to the words, so the tooltip has an area")
+    assertTrue(bar.__regions and (function()
+        for _, r in ipairs(bar.__regions) do if r == fs then return true end end
+    end)() == true, "a region of the title bar")
 end
 
 -- DW-10 (OWNER_SCOPE A): the strip marks the mode while expanded, so the word is drawn only while
--- minimized (the strip goes with the body) or with no strip (the degraded case, tests/test_window.lua).
-test("shell: TEST MODE is bright-red text beside the title, SIM the same in cyan, each shown only in its mode and only where its strip is not", function()
+-- minimized (the strip goes with the body). FF-3: the word is the fold's marker; TEST MODE takes the
+-- amber of its strip (the hand-built word's red sem.modeTest went with it), SIM the cyan it had.
+test("shell: folded, TEST MODE beside the title in the test strip's color, SIM the same in cyan, each only in its mode and only folded", function()
     local NS, f = shown()
     local TB = NS.WindowTitleBar
-    assertModeText(f.testText, "TEST MODE", 1, 0.15, 0.15, f.title)
-    assertModeText(f.simText, "SIM", 0.35, 0.8, 1, f.title)
-    assertFalse(f.testText:IsShown()); assertFalse(f.simText:IsShown())
+    assertFalse(f.fold:MarkerShown())
     NS.SetTestMode(true)
     NS.Window.Refresh()
-    -- red under: PaintModeText showing the word whenever the mode is on
-    assertFalse(f.testText:IsShown(), "expanded: the strip is the marker"); assertFalse(f.simText:IsShown())
+    -- red under: a marker shown whenever the mode is on
+    assertFalse(f.fold:MarkerShown(), "expanded: the strip is the marker")
     assertTrue(f.banner:IsShown(), "the yellow strip under the filter bar is kept")
     assertEqual(f.newChip.__points[1][2], f.title, "no word: the `n new` counter follows the title")
     NS.Window.SetMinimized(true)
-    assertTrue(f.testText:IsShown(), "minimized: the word comes back")
-    assertEqual(NS.Window.TooltipOf(f.testText)[1], "Test mode")
-    assertEqual(f.newChip.__points[1][2], f.testText, "the `n new` counter follows the mode's words")
+    assertTrue(f.fold:MarkerShown(), "minimized: the word comes back")
+    local amber = { NS.Skin.Color("strip.test") }
+    assertModeText(f.fold:Marker(), "TEST MODE", { amber[1], amber[2], amber[3] }, f.title, f.titleBar)
+    assertFalse(f.banner:IsShown(), "and the strip is hidden while folded")
+    assertEqual(f.newChip.__points[1][2], f.fold:Marker(), "the `n new` counter follows the mode's word")
     NS.Window.SetMinimized(false)
     NS.SetTestMode(false)
     NS.Sim.IsActive = function() return true end
     NS.Window.Refresh()
-    assertFalse(f.simText:IsShown(), "expanded: the sim strip is the marker"); assertFalse(f.testText:IsShown())
+    assertFalse(f.fold:MarkerShown(), "expanded: the sim strip is the marker")
     assertTrue(f.simBanner:IsShown())
     assertFalse(f.banner:IsShown())
     assertEqual(f.simBanner.kind, "sim", "the library's simulation flavor")
     assertEqual(NS.Window.TooltipOf(f.simBanner)[1], "SIM", "the strip carries SimTip")
     NS.Window.SetMinimized(true)
     TB.PaintModeText(f)
-    assertTrue(f.simText:IsShown(), "minimized in a sim: the word comes back")
-    assertEqual(f.newChip.__points[1][2], f.simText, "the `n new` counter follows the mode's words")
+    assertTrue(f.fold:MarkerShown(), "minimized in a sim: the word comes back")
+    assertModeText(f.fold:Marker(), "SIM", { 0.35, 0.8, 1 }, f.title, f.titleBar)
+    assertEqual(f.newChip.__points[1][2], f.fold:Marker(), "the `n new` counter follows the mode's word")
 end)
 
 test("shell: the default size is 1080 x 600, the least width every column fits (feedback-4 spec §4)", function()

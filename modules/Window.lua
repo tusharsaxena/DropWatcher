@@ -2,9 +2,9 @@ local addonName, NS = ...
 -- modules/Window.lua — the main window's shell (design spec §11.1, boards 01 and 06): frame, skin,
 -- title bar (centered gold title, restriction badge, compact's Scan group icon, minimize, close), the active tab
 -- and its lazily built panes, the filter bar's host, the footer's host, the mode strips (the library's
--- strip in its test and simulation flavors, anchored and tipped here; the title bar's TEST MODE /
--- SIM word stands in only while minimized or with no strip), minimize, resize, position, lock, scale, alpha
--- and the show decision.
+-- strip in its test and simulation flavors, anchored and tipped here; while minimized the fold's
+-- marker says TEST MODE / SIM after the title instead, FF-3), minimize, resize, position, lock, scale,
+-- alpha and the show decision.
 --
 -- A non-secure standalone window (standalone-windows): built lazily on the first show, skinned
 -- through LibKa0s-Core's ApplySkin, closed by Escape (UISpecialFrames) and by the shared close mark
@@ -299,9 +299,13 @@ local function applySize()
     frame:SetSize(width, isMinimized() and minimizedHeight() or height)
 end
 
+-- The Master opacity is the window's resting alpha (its fader's `alpha`, buildFader): applied at once
+-- unless a fade is under way, which ends at it.
+local function restingAlpha() return setting("alpha") or 1 end
+
 local function applyLook()
     frame:SetScale(setting("scale") or 1)
-    frame:SetAlpha(setting("alpha") or 1)
+    if not NS.FadeIsFading(frame) then frame:SetAlpha(restingAlpha()) end
 end
 
 -- ── the footer ticker ───────────────────────────────────────────────────────────────────────
@@ -468,12 +472,18 @@ end
 -- the close mark, the ladder) is the player closing it. Escape or the close mark disarms an
 -- auto-close at once (RX-29); the ladder's hide (`ladderHiding`) keeps the player's choice and the
 -- auto-open's count, which only stops while the window is off screen (the visibility listener).
+-- The ladder's hide fades out (LibKa0s#98), so its real Hide comes later: `ladderHiding` stays set
+-- from the ladder's FadeHide until that OnHide reads it, or until a show reverses the fade-out. An
+-- Escape pressed during the ladder's fade-out is read as the ladder's.
 local ladderHiding = false
 
 local function onHide(self)
     if not self:IsShown() then
-        NS.State.windowOpen = false
-        if not ladderHiding then NS.WindowAutoClose.Disarm() end
+        if not ladderHiding then
+            NS.State.windowOpen = false
+            NS.WindowAutoClose.Disarm()
+        end
+        ladderHiding = false
     end
     stopTicker()
     -- The dropdowns' popup is a process-wide singleton: hiding the window does not reach it.
@@ -497,6 +507,8 @@ local function build()
     f:EnableMouse(true)
     f:Hide()
     frame = f
+    -- Shown and hidden through the fader (LibKa0s#98), ending at the Master opacity.
+    NS.Fader(f, { alpha = restingAlpha })
     applySize()
     applyPoint()
     applyLook()
@@ -597,9 +609,9 @@ function Window.Refresh()
     local t0 = Perf.on and debugprofilestop()
     local TB = NS.WindowTitleBar
     TB.PaintBadge(frame)
-    TB.PaintModeText(frame)
     NS.CompactChrome.Paint(frame)   -- the compact layout's chrome (compact spec §4)
-    paintMinimized()
+    paintMinimized()                -- the fold's lay-out, its mode word included (FF-3)
+    TB.PaintModeText(frame)         -- after it: the `n new` counter follows this pass's word
     NS.CompactChrome.PlaceTitle(frame)   -- after the counter it may have to clear (RX-30)
     if not isMinimized() then
         local sim = NS.State.testMode ~= true and NS.Sim:IsActive()
@@ -754,6 +766,26 @@ local function onFold(_, down, changed)
     foldWork(down)
 end
 
+-- FF-3 (preview-mode, *A minimized window keeps a marker*; WidgetsHeader minor 6's `spec.marker`): the
+-- mode strips go with the body, so while folded the fold says the mode after the title, TEST MODE or
+-- SIM (TEST or SIM in compact), in the strip's own color (the owner's `strip.test` / `strip.sim`), and
+-- keeps both strips hidden; expanded the word goes and Refresh shows the strip in force. Every lay-out
+-- (each Refresh's fold:Apply) reads the mode and the layout again. The word sits on the title bar in
+-- GameFontNormalLarge, the face the window's words always had (TB.PaintModeText gives it the skin's
+-- font once). With no library fold there is no strip and no word.
+local function foldMarker(f)
+    local TB = NS.WindowTitleBar
+    local strips = {}
+    if f.banner then strips[#strips + 1] = f.banner end
+    if f.simBanner then strips[#strips + 1] = f.simBanner end
+    return {
+        mode = function() return TB.ModeKind() end,
+        word = function(_, kind) return TB.FoldWord(kind) end,
+        anchor = f.title, parent = f.titleBar, gap = TB.MODE_GAP, strips = strips, owner = addonName,
+        font = "GameFontNormalLarge",   -- the word's own large face (the fold would copy the title's)
+    }
+end
+
 buildFold = function(f)
     fold = NS.Fold(f, {
         body = f.body, grip = f.resizeGrip,
@@ -762,6 +794,7 @@ buildFold = function(f)
         set = function(_, down) geometry().minimized = down or nil end,
         resize = false,
         onFold = onFold,
+        marker = foldMarker(f),
     })
     f.fold = fold
 end
@@ -825,15 +858,17 @@ function Window.UpdateVisibility(inCombat)
     if want then
         ensureFrame()
         Window.Refresh()
-        frame:Show()
+        ladderHiding = false   -- a fade-out under way reverses: no Hide is coming
+        NS.FadeShow(frame)
         startTicker()   -- OnShow starts it too; both are idempotent
         syncCountdownTicker()
-    elseif frame and frame:IsShown() then
-        -- Hidden by the ladder, not by the player: keep the player's choice for the next show.
+    elseif frame and NS.FadeShown(frame) then
+        -- Hidden by the ladder, not by the player: keep the player's choice for the next show. The
+        -- fade-out's real Hide runs onHide later, which reads and clears `ladderHiding` (instant: now).
         local open = NS.State.windowOpen
         ladderHiding = true
-        frame:Hide()
-        ladderHiding = false
+        NS.FadeHide(frame)
+        if not frame:IsShown() then ladderHiding = false end   -- hidden at once: its OnHide has run
         stopTicker()
         NS.State.windowOpen = open
     end
@@ -877,8 +912,10 @@ function Window.AddGeometryListener(fn)
 end
 
 --- @return boolean
+--- The LOGICAL state (LibKa0s#98): false from the start of a fade-out, so a toggle pressed during one
+--- shows the window again.
 function Window.IsShown()
-    return frame ~= nil and frame:IsShown() == true
+    return frame ~= nil and NS.FadeShown(frame)
 end
 
 --- Test mode turned on or off (core/DropWatcher.lua NS.SetTestMode). On opens a closed window;

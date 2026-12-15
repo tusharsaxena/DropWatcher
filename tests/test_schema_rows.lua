@@ -1003,6 +1003,10 @@ local PINNED_ROWS = {
     -- DW-FP22: Comparison › Scoring › Role (General › Role until the settings rework of 2026-12-09),
     -- WoW Forever's alone (Forever port design §11.4), stored per character.
     { "char.role", "string", "\"auto\"" },
+    -- FF-2 (LibKa0s#98): General › Window's three fade rows, the library's O.FadeRows, new stored paths.
+    { "general.fade", "bool", "true" },
+    { "general.fadeIn", "number", "0.2" },
+    { "general.fadeOut", "number", "0.2" },
     -- The Item Search page's itemSearch.* rows went with Item Search (DropWatcher#19), their stored
     -- values deleted by schema step 19.
 }

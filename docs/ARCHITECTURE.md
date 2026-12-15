@@ -11,7 +11,7 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.133.0 payload (thirty-one majors; media/icons pruned to the declared subset,
+LibKa0s v1.134.0 payload (thirty-one majors; media/icons pruned to the declared subset,
 media/sounds to none), twenty-one wired with one setup file each, two reached directly by the
 files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`, and
 `LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`, whose minor 2 `PlaceOr` and `FollowGrowth`
@@ -56,8 +56,9 @@ Without LibKa0s-Widgets-1.0 the window draws no dropdown and no search box at al
 and `NS.MakeSearchBox` answer nil, and nothing filters by text), `NS.ContextMenu` answers nil (no
 Filters ▾ in compact; the History row menu is the client's `MenuUtil` menu), `NS.CloseMenu` is a
 no-op, and test mode and a simulation draw no strip (`NS.MakeTestStrip` answers nil, the body moves
-nothing and the `TEST MODE` / `SIM` title word marks the mode; with the library, a word shows only
-while the window is minimized, DW-10; the Rolls panel then draws no strip either and its body stays
+nothing and no title word marks the mode, since the word is the library fold's marker; with the
+library, the fold's `spec.marker` says `TEST MODE` / `SIM` after the title only while the window is
+minimized, DW-10 and FF-3; the Rolls panel then draws no strip either and its body stays
 under the band, RX-21). Each setup file holds a descriptor and a degradation stub (no library,
 `NS.MakeFooter` answers nil and the window and the Offer panel lay `NS.BareFooter`, a frame of the
 footer's height with its two lines and the same marks, plain buttons at the published size and
@@ -98,7 +99,8 @@ and the host verbs alike, and one read, `NS.Setting(path)`. The rows are `settin
 `Settings.Schema` array: the composed Master controls rows (`settings/Panel.lua`), then every
 hand-written row of design spec §12.1 (`settings/SchemaRows.lua`), then the composed blocks of the
 later pages (`settings/ComposedRows.lua`: Window › Icons' border, options-ui-§16; feedback-21 G11),
-which take SchemaRows' checks. Each row's `group` is its tab on
+which take SchemaRows' checks, with General › Window's three fade rows (the library's `O.FadeRows`,
+LibKa0s#98) put in after the last Simulator row by `settings/Panel.lua`. Each row's `group` is its tab on
 its page, a `disabledIf` predicate dims a row with nothing to do, its `default` references
 `defaults/Profile.lua`, and its `validate` refuses a value before the seam stores it. The two
 specID-keyed tables are whole-value `map` rows (architecture-§5's value route), and so are the two

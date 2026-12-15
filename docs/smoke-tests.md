@@ -69,6 +69,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ROLLS-1..22 | [Rolls](#rolls) | Everyone's loot rolls on Retail (Forever port design §5 to §7, DW-FP13 to DW-FP20): the Rolling now section live (ROLLS-1), the resolved drop's Rolls box and its History roll table (ROLLS-2), Drops › Rolls' three rows (ROLLS-3), the roll popup mark (ROLLS-4), two copies of one item (ROLLS-5), a `/reload` mid-roll (ROLLS-6), Guild Master Loot's awaiting item and Ask master looter (ROLLS-7); the rolls UX round on both clients: the icon count line and its tooltip (ROLLS-8, RX-06), the popup's side card and its flip (ROLLS-9, RX-07), the roll's time left (ROLLS-10, RX-02), lockboxes, containers and the catch-all (ROLLS-11, RX-04, RX-15); the Rolls panel (RX-17 to RX-19): the dungeon layout (ROLLS-12), the side and its flip (ROLLS-13), the linger and the hover (ROLLS-14), raid mode and the collapsers (ROLLS-15), the compact layout (ROLLS-16), a minimized or closed window, the close button and `/dw rolls` (ROLLS-17), test mode's sample in it (ROLLS-18); test mode's roll popup (ROLLS-19, RX-22); a Drops row's tooltip flush to the window unless it would cover the Rolls panel (ROLLS-20, AF-DW-TIP); the side card's Drop Watcher header (ROLLS-21, AF-DW-ROLLHDR); the countdown bar, winner wash and `[YOU]` in the skin's accent (ROLLS-22, SD-SK-DW) |
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
+| FADE-1..10 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3) |
 
 ## Before you start
 
@@ -4954,6 +4955,81 @@ DropWatcherDB.profiles.Default.itemSearch` → `nil`. On Retail, the same title 
 settings pages. Fail: any Item Search surface, ForeverDB loaded, a stored `itemSearch` table, or a
 Lua error. Result:
 
+## Fade
+
+Every window and HUD display fades in on show and out on hide (LibKa0s#98, LibKa0s v1.134.0 WidgetsFade
+minor 1; FF-2 of Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`). The defaults are on,
+0.2 s in and 0.2 s out. A fade at 0.2 s is quick: for the checks below, set both durations to **1** first
+(Settings › General › Window, or `/dw set general.fadeIn 1` and `/dw set general.fadeOut 1`) so the ramp
+and a reversal are easy to see, and put them back to 0.2 after.
+
+**FADE-1. General › Window (FF-2).** Client: both. Settings → Ka0s Drop Watcher → General → the strip reads
+Master controls, Simulator, Window, Skin, Keybindings. Window holds **Fade windows and displays** (ticked),
+**Fade-in duration (s)** and **Fade-out duration (s)** (each 0.2, a slider from 0 to 1 in steps of 0.05).
+Hover each → its tooltip. Untick the switch → both sliders dim; tick it → they come back. `/dw get
+general.fadeIn` → 0.2. The header's Defaults puts all three back. Fail: no Window tab, the tab in another
+place, a slider that stays live with the switch off, or a Lua error. Result:
+
+**FADE-2. The main window fades in and out (FF-2).** Client: both. Durations at 1 s. `/dw show` → the window
+fades in over about a second to the Master opacity: set the Master opacity to 60% first, and it
+stops at 60%, never at full (or `/dw set alpha 0.6`). `/dw hide` (or the close mark) → it fades out over about a second, then is
+gone. Press Escape with the window shown → it goes at once (Escape is the client's own close, no fade).
+Fail: a window that pops in or out, one that fades in to full opacity past the Master setting, or a Lua
+error. Result:
+
+**FADE-3. A second toggle during a fade-out reverses it (FF-2).** Client: both. Durations at 1 s, the window
+shown. Press the Show window key (or `/dw toggle`) → the fade-out starts; press it again before the
+window is gone → it fades back in from where it was, never vanishing first, and stays open; `/reload` →
+it comes back open. Fail: the second press hides the window or leaves it closed, a flicker to nothing,
+or a Lua error. Result:
+
+**FADE-4. 0 s and the switch off are instant (FF-2).** Client: both. Fade-in and Fade-out at 0 → `/dw show`
+and `/dw hide` show and hide the window at once. Durations back at 1, untick Fade windows and displays →
+the same, at once. Tick it again → the fade is back. Fail: any fade with 0 s or the switch off. Result:
+
+**FADE-5. The Offer panel and the Edit message box (FF-2).** Client: both. Durations at 1 s. Test mode on
+(`/dw test`), the Drops tab: press a drop of your own's Offer → the Offer panel fades in beside the window;
+its close → it fades out. Press Offer again, then close the panel and press Offer again before it is gone
+→ it fades back in from where it was. Messages › Sending › Edit before sending on, press an Offer in the
+panel → the Edit message box fades in; Cancel, Escape and its close mark → it fades out. With the
+durations at 0, or the switch off, each appears and goes at once. Fail: a pop in or out, a panel left
+invisible but in the way, or a Lua error. Result:
+
+**FADE-6. The Rolls panel (FF-2).** Client: both. Durations at 1 s, the window shown and a group roll open
+(`/dw sim` and its dungeon run, or a real one) → the Rolls panel fades in beside the window. `/dw rolls` →
+it fades out; `/dw rolls` twice quickly → the second reverses the fade-out and the panel stays. Its close
+mark → it fades out. At 0 s, or the switch off → at once. Fail: a pop in or out, a second `/dw rolls` that
+leaves the panel closed, or a Lua error. Result:
+
+**FADE-7. The roll popup's side card and the stand-ins (FF-2).** Client: both. Durations at 1 s. Test mode
+on → each simulated popup stand-in and its side card fade in; test mode off → both fade out. In a real
+group roll → the side card beside Blizzard's popup fades in while Blizzard's popup itself appears at
+once, and fades out after you roll (Blizzard's popup goes at once). At 0 s, or the switch off → at once.
+Fail: Blizzard's popup fading, a card that pops, or a Lua error. Result:
+
+**FADE-8. The library's windows follow the setting (FF-1, FF-2).** Client: both. Durations at 1 s.
+`/dw debug` → the debug console fades in; its close → fades out. Its Copy → the copy window fades in and
+out the same way. `/dw sim` → the Simulation step panel fades in; its close → fades out. Switch off →
+each at once. Fail: any of them at the library's 0.2 s defaults whatever Drop Watcher says, or a Lua
+error. Result:
+
+**FADE-9. The combat ladder (FF-2).** Client: both. Durations at 1 s, `/dw set visibility outOfCombat` (show out of
+combat only), the window open. Pull a training dummy →
+the window goes, at once or in a quick fade (a fade-out under way finishes when combat starts), and no
+Lua error or blocked-action message. Leave combat → the window fades back in by itself: your choice to
+have it open was kept. Fail: the window stays closed after combat, a taint or blocked-action message,
+or a Lua error. Result:
+
+**FADE-10. The folded window's mode word (FF-3).** Client: both. `/dw test on`, the window shown, full
+layout. Expanded: the yellow test strip under the filter bar, no word after the title. Minimize → the
+strip goes with the body and `TEST MODE` shows after the title, in the strip's amber (no longer red),
+with the `n new` counter after it. Switch to compact → the word reads `TEST`, and the title and the
+word center together. Expand → the word goes and the strip is back. `/dw test off`, `/dw sim start
+raid 10`, minimize → `SIM` in cyan after the title; `/dw sim stop` → the word goes. Switch the skin in
+Settings → Appearance with the window folded → the word recolors to the new skin's strip color, no
+reload. Fail: the word shows while expanded, both a strip and the word at once, a red word, or a Lua
+error. Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17
@@ -5045,6 +5121,10 @@ card styles) and COMPACT-13 (the settings page's live preview), new. An agent ne
 
 Owed by DW-23 (2026-12-14, issue #23; Ka0sAddonsCommonTasks `docs/2026-12-13-ISSUE_BATCH/`): COMPACT-14 (the
 compact view's fit to its drops), new. An agent never marks one passed.
+
+Owed by the fade and folded-marker rollout (2026-12-15; `docs/revendor/2026-12-15-v1.134.0/`, FF-1 to FF-3 of
+Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`): FADE-1..9 (FF-2) and FADE-10 (FF-3, the folded
+mode word is the fold's marker), new. Results blank. An agent never marks one passed.
 
 Owed by the fit-ceiling fix (2026-12-15, owner report: the fit grew past the window's height): COMPACT-17, new;
 COMPACT-14 and COMPACT-16, their 900 amended to the window's height. Results blank. An agent never marks one passed.

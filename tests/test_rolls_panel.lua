@@ -1271,3 +1271,33 @@ test("rolls panel: the window names the panel among its docked frames, for its r
     local docks = NS.Window.Frame().tipDocks
     assertTrue(docks ~= nil and docks.rolls == NS.RollsPanel.Drawn().panel, "the window's row tooltips go beside it")
 end)
+
+-- ── the fade (LibKa0s#98, FF-2) ─────────────────────────────────────────────────────────────
+
+-- The Rolls panel shows and hides through the fader; its every repaint's show keeps a fade-in going
+-- and reverses a fade-out, and `/dw rolls` reads the logical state.
+-- red under: the panel's plain Show and Hide (shown at full alpha, hidden at once)
+test("rolls panel: it fades in on a roll, out on its close, and /dw rolls twice during the fade-out reverses it", function()
+    local NS, m = shown()
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeMode("live")
+    rollOpens(m)
+    local p = NS.RollsPanel.Drawn().panel
+    assertTrue(p:IsShown()); assertEqual(p:GetAlpha(), 0, "the fade-in starts at 0")
+    NS.RollsPanel.Refresh()
+    assertEqual(W.FadeIsFading(p), "in", "a repaint keeps the fade-in going")
+    W.FadeStep(0.3)
+    assertEqual(p:GetAlpha(), 1, "at rest")
+    assertFalse(NS.RollsPanel.Toggle(), "the first press closes it")
+    assertTrue(p:IsShown(), "still on screen while it fades out")
+    assertFalse(NS.RollsPanel.IsShown(), "but logically closed")
+    W.FadeStep(0.1)
+    assertTrue(NS.RollsPanel.Toggle(), "the second press shows it again")
+    assertEqual(W.FadeIsFading(p), "in", "reversed, never hidden")
+    W.FadeStep(0.3)
+    assertTrue(p:IsShown()); assertEqual(p:GetAlpha(), 1)
+    NS.RollsPanel.Close()
+    W.FadeStep(0.3)
+    assertFalse(p:IsShown(), "hidden after the fade-out")
+    W.FadeMode(nil)
+end)
