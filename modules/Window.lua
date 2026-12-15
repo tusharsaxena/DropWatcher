@@ -2,9 +2,9 @@ local addonName, NS = ...
 -- modules/Window.lua — the main window's shell (design spec §11.1, boards 01 and 06): frame, skin,
 -- title bar (centered gold title, restriction badge, compact's Scan group icon, minimize, close), the active tab
 -- and its lazily built panes, the filter bar's host, the footer's host, the mode strips (the library's
--- strip in its test and simulation flavors, anchored and tipped here; the title bar's TEST MODE /
--- SIM word stands in only while minimized or with no strip), minimize, resize, position, lock, scale, alpha
--- and the show decision.
+-- strip in its test and simulation flavors, anchored and tipped here; while minimized the fold's
+-- marker says TEST MODE / SIM after the title instead, FF-3), minimize, resize, position, lock, scale,
+-- alpha and the show decision.
 --
 -- A non-secure standalone window (standalone-windows): built lazily on the first show, skinned
 -- through LibKa0s-Core's ApplySkin, closed by Escape (UISpecialFrames) and by the shared close mark
@@ -609,9 +609,9 @@ function Window.Refresh()
     local t0 = Perf.on and debugprofilestop()
     local TB = NS.WindowTitleBar
     TB.PaintBadge(frame)
-    TB.PaintModeText(frame)
     NS.CompactChrome.Paint(frame)   -- the compact layout's chrome (compact spec §4)
-    paintMinimized()
+    paintMinimized()                -- the fold's lay-out, its mode word included (FF-3)
+    TB.PaintModeText(frame)         -- after it: the `n new` counter follows this pass's word
     NS.CompactChrome.PlaceTitle(frame)   -- after the counter it may have to clear (RX-30)
     if not isMinimized() then
         local sim = NS.State.testMode ~= true and NS.Sim:IsActive()
@@ -766,6 +766,26 @@ local function onFold(_, down, changed)
     foldWork(down)
 end
 
+-- FF-3 (preview-mode, *A minimized window keeps a marker*; WidgetsHeader minor 6's `spec.marker`): the
+-- mode strips go with the body, so while folded the fold says the mode after the title, TEST MODE or
+-- SIM (TEST or SIM in compact), in the strip's own color (the owner's `strip.test` / `strip.sim`), and
+-- keeps both strips hidden; expanded the word goes and Refresh shows the strip in force. Every lay-out
+-- (each Refresh's fold:Apply) reads the mode and the layout again. The word sits on the title bar in
+-- GameFontNormalLarge, the face the window's words always had (TB.PaintModeText gives it the skin's
+-- font once). With no library fold there is no strip and no word.
+local function foldMarker(f)
+    local TB = NS.WindowTitleBar
+    local strips = {}
+    if f.banner then strips[#strips + 1] = f.banner end
+    if f.simBanner then strips[#strips + 1] = f.simBanner end
+    return {
+        mode = function() return TB.ModeKind() end,
+        word = function(_, kind) return TB.FoldWord(kind) end,
+        anchor = f.title, parent = f.titleBar, gap = TB.MODE_GAP, strips = strips, owner = addonName,
+        font = "GameFontNormalLarge",   -- the word's own large face (the fold would copy the title's)
+    }
+end
+
 buildFold = function(f)
     fold = NS.Fold(f, {
         body = f.body, grip = f.resizeGrip,
@@ -774,6 +794,7 @@ buildFold = function(f)
         set = function(_, down) geometry().minimized = down or nil end,
         resize = false,
         onFold = onFold,
+        marker = foldMarker(f),
     })
     f.fold = fold
 end

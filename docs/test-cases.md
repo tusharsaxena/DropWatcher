@@ -504,7 +504,7 @@ Total.
 - window: the chrome heights are the library's, never copied into the constants file
 - window: the body moves down by the strip in force, and back when it hides
 - compact chrome: the full layout's text has a RIGHT point and no wrap; compact wraps
-- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and the title word shows
+- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and no word shows
 - window: combat ends test mode, and test mode cannot start in combat
 - window: with test mode on, Close and Toggle still change what is shown
 - window: turning test mode off closes the window only when test mode opened it
@@ -516,7 +516,7 @@ Total.
 
 - shell: the title bar holds the centered gold title, the badge, minimize and close, and no logo
 - shell: no line shows under the title bar, in any skin or without the library
-- shell: TEST MODE is bright-red text beside the title, SIM the same in cyan, each shown only in its mode and only where its strip is not
+- shell: folded, TEST MODE beside the title in the test strip's color, SIM the same in cyan, each only in its mode and only folded
 - shell: the default size is 1080 x 600, the least width every column fits (feedback-4 spec §4)
 - shell: Escape and every close path close the dropdowns' shared menu too
 - shell: the title bar is its own module, and the shell's BadgeText and TextButton are its

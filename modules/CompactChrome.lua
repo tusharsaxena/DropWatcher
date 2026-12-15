@@ -365,17 +365,8 @@ end
 
 -- ── the layout (frame edge) ─────────────────────────────────────────────────────────────────
 
-local function fitWord(m, word)
-    m.text:SetText(word)
-    local w = m.text.GetStringWidth and m.text:GetStringWidth()
-    if type(w) ~= "number" or w <= 0 then w = #word * 11 end
-    m:SetWidth(w)
-end
-
 local function layoutTitleBar(f, compact)
     f.title:SetText(compact and L["Drop Watcher"] or NS.BRAND)
-    fitWord(f.testText, CC.ModeWord("test", compact))
-    fitWord(f.simText, CC.ModeWord("sim", compact))
     f.badge:ClearAllPoints()
     if compact then
         f.badge:SetWidth(CC.BADGE_W)
@@ -471,7 +462,7 @@ local function reserve(f, compact, word, align)
     local right = TB.ClusterWidth(f) + TB.TITLE_RESERVE
     if badge and not compact then right = right + 8 + widthOf(f.badge, 0) end
     if align == "RIGHT" then
-        if word then right = right + TB.MODE_GAP + widthOf(word, 0) end
+        if word then right = right + TB.MODE_GAP + TB.ModeWordWidth(word) end
         if f.newChip:IsShown() then right = right + 8 + widthOf(f.newChip, 0) end
     end
     place.right = right
@@ -496,7 +487,7 @@ local function centerShift(f, x, word)
     if type(barW) ~= "number" or barW <= 0 then barW = (f:GetWidth() or 0) - 2 end
     local title = widthOf(f.title, 0)
     if f.title.GetUnboundedStringWidth then title = f.title:GetUnboundedStringWidth() or title end
-    local reach = x + title / 2 + (word and TB.MODE_GAP + widthOf(word, 0) or 0)
+    local reach = x + title / 2 + (word and TB.MODE_GAP + TB.ModeWordWidth(word) or 0)
     local room = barW / 2 - TB.ClusterWidth(f) - TB.TITLE_RESERVE
     return reach > room and room - reach or 0
 end
@@ -507,7 +498,7 @@ end
 local function titleX(f, compact, word, align)
     if align == "CENTER" then
         local x = 0
-        if compact and word then x = -(NS.WindowTitleBar.MODE_GAP + (word:GetWidth() or 0)) / 2 end
+        if compact and word then x = -(NS.WindowTitleBar.MODE_GAP + NS.WindowTitleBar.ModeWordWidth(word)) / 2 end
         return x + centerShift(f, x, word)
     end
     local place = reserve(f, compact, word, align)
@@ -515,7 +506,7 @@ local function titleX(f, compact, word, align)
 end
 
 local function placeTitle(f, compact)
-    local word = (f.testText:IsShown() and f.testText) or (f.simText:IsShown() and f.simText) or nil
+    local word = NS.WindowTitleBar.ModeWord(f)   -- the fold's marker while it shows (FF-3)
     local align = titleAlign()
     local x = titleX(f, compact, word, align)
     if f.titleX == x and f.titleAlign == align then return end

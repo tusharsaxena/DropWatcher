@@ -97,12 +97,12 @@ test("window: test mode shows the banner (not the TEST MODE text), and its rows 
     local f = NS.Window.Frame()
     local empty = NS.WindowGroup.Drawn().empty
     assertTrue(f.banner:IsShown())
-    assertFalse(f.testText:IsShown(), "the strip is the marker (DW-10)")
+    assertFalse(f.fold:MarkerShown(), "the strip is the marker (DW-10)")
     assertFalse(empty:IsShown())
     NS.SetTestMode(false)
     NS.ShowWindow()
     assertFalse(f.banner:IsShown())
-    assertFalse(f.testText:IsShown())
+    assertFalse(f.fold:MarkerShown())
     assertTrue(empty:IsShown())
 end)
 
@@ -197,7 +197,7 @@ test("compact chrome: the full layout's text has a RIGHT point and no wrap; comp
     assertTrue(hasRight())
 end)
 
-test("window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and the title word shows", function()
+test("window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and no word shows", function()
     local skip = {}
     for _, rel in ipairs(T.loadAddon.libFiles) do
         if rel:find("/Widgets") then skip[#skip + 1] = rel end
@@ -213,19 +213,21 @@ test("window: with no Widgets the window builds, test mode on raises nothing, f.
     assertTrue(f.simBanner == nil, "no sim strip")
     NS.SetTestMode(true)
     assertTrue(NS.State.testMode == true)
-    assertTrue(f.testText:IsShown(), "the TEST MODE title word still marks the mode")
+    -- FF-3: the folded word is the library fold's marker, so with no library there is no strip, no fold
+    -- and no word (the hand-built title word went with the move).
+    assertTrue(f.fold == nil, "no library fold, so no mode word")
     local K = NS.Constants.WINDOW
     assertEqual(NS.CompactChrome.BannerH(), 0)
     assertEqual(f.panes.group.__points[1][5], -(K.TAB_H + 4 + K.FILTER_H), "no reserve")
     NS.SetWindowMode("compact")
     NS.Window.Refresh()
     assertEqual(NS.CompactChrome.BannerH(), 0)
-    assertTrue(f.testText:IsShown())
+    assertEqual(f.newChip.__points[#f.newChip.__points][2], f.title, "the counter follows the title alone")
     NS.SetTestMode(false)
     NS.SetWindowMode("full")
     NS.Sim.IsActive = function() return true end
     NS.Window.Refresh()
-    assertTrue(f.simText:IsShown(), "the SIM title word marks a sim with no strip")
+    assertTrue(f.simBanner == nil and f.fold == nil, "no sim strip and no word either")
     assertEqual(NS.CompactChrome.BannerH(), 0)
     assertEqual(f.panes.group.__points[1][5], -(K.TAB_H + 4 + K.FILTER_H), "no reserve in a sim either")
 end)

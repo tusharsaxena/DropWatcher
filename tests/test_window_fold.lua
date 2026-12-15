@@ -153,7 +153,8 @@ end
 local function press(f) f.minimizeButton:__fire("OnClick", "LeftButton") end
 
 test("fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand", function()
-    -- red under: a fold that hides the title-bar words with the body (planted: testText parented to f.body)
+    -- red under: a fold that hides the title-bar word with the body, or no marker on the fold (FF-3: the
+    -- word is the fold's own, WidgetsHeader minor 6's spec.marker)
     for _, layout in ipairs({ "full", "compact" }) do
         local NS, f, m = shown(function(ns) ns.addon.db.profile.window.mode = layout end)
         NS.SetWindowMode(layout)
@@ -163,12 +164,12 @@ test("fold: the stock mark in test mode and during a simulation shows the TEST /
         press(f)
         assertTrue(NS.Window.IsMinimized(), layout .. ": folded by the stock mark")
         assertFalse(onScreen(f.banner), layout .. ": the strip goes with the body")
-        assertTrue(onScreen(f.testText), layout .. ": the word marks the band")
-        assertEqual(f.testText.text:GetText(), layout == "compact" and "TEST" or "TEST MODE")
+        assertTrue(f.fold:MarkerShown() and onScreen(f.titleBar), layout .. ": the word marks the band")
+        assertEqual(f.fold:Marker():GetText(), layout == "compact" and "TEST" or "TEST MODE")
         press(f)
         assertFalse(NS.Window.IsMinimized())
         assertTrue(onScreen(f.banner), layout .. ": the strip again on expand")
-        assertFalse(onScreen(f.testText), layout .. ": the word goes")
+        assertFalse(f.fold:MarkerShown(), layout .. ": the word goes")
         NS.SetTestMode(false)
     end
 end)
@@ -185,7 +186,8 @@ test("fold: folded during a simulation, the SIM word marks the band and n new co
         assertTrue(onScreen(f.simBanner), layout .. ": the SIM strip")
         press(f)
         assertTrue(NS.Window.IsMinimized())
-        assertTrue(onScreen(f.simText), layout .. ": the SIM word on the band")
+        assertTrue(f.fold:MarkerShown() and onScreen(f.titleBar), layout .. ": the SIM word on the band")
+        assertEqual(f.fold:Marker():GetText(), "SIM")
         assertFalse(onScreen(f.simBanner), layout .. ": the strip goes with the body")
         assertEqual(NS.Window.NewCount(), 0)
         assertTrue(NS.Sim:Run())

@@ -114,43 +114,41 @@ test("chrome: compact shows the short title; in test mode the strip marks it, so
     local NS, f = shown("compact")
     assertEqual(textOf(f.title), "Drop Watcher")
     NS.SetTestMode(true)
-    -- red under: PaintModeText showing TEST beside the title while the strip is on screen
-    assertFalse(f.testText:IsShown(), "the strip is the marker (DW-10)")
+    -- red under: the fold's word showing TEST beside the title while the strip is on screen
+    assertFalse(f.fold:MarkerShown(), "the strip is the marker (DW-10)")
     assertTrue(f.banner:IsShown())
-    assertEqual(textOf(f.testText.text), "TEST")
-    assertEqual(f.testText.text:GetTextColor(), 1, "the same red (sem.modeTest)")
+    assertEqual(NS.WindowTitleBar.FoldWord("test"), "TEST", "the folded word compact would say")
     local pt = f.title.__points[1]
     assertEqual(pt[1], "CENTER"); assertEqual(pt[4], 0, "no word: the title alone, centered")
     NS.SetTestMode(false)
     assertEqual(f.title.__points[1][4], 0, "alone, the title is centered")
     NS.SetWindowMode("full")
     assertEqual(textOf(f.title), NS.BRAND)
-    assertEqual(textOf(f.testText.text), "TEST MODE")
-    assertEqual(textOf(f.simText.text), "SIM")
+    assertEqual(NS.WindowTitleBar.FoldWord("test"), "TEST MODE")
+    assertEqual(NS.WindowTitleBar.FoldWord("sim"), "SIM")
 end)
 
 test("chrome: compact and minimized in test mode, TEST shows beside the title and the two center together", function()
     local NS, f = shown("compact")
     NS.SetTestMode(true)
     NS.Window.SetMinimized(true)
-    assertTrue(f.testText:IsShown(), "minimized: the strip is gone with the body, the word comes back")
-    assertEqual(textOf(f.testText.text), "TEST")
+    assertTrue(f.fold:MarkerShown(), "minimized: the strip is gone with the body, the word comes back")
+    assertEqual(textOf(f.fold:Marker()), "TEST")
     local pt = f.title.__points[1]
     assertEqual(pt[1], "CENTER"); assertTrue(pt[4] < 0, "shifted left by half the word")
     NS.Window.SetMinimized(false)
-    assertFalse(f.testText:IsShown())
+    assertFalse(f.fold:MarkerShown())
     assertEqual(f.title.__points[1][4], 0)
     NS.SetTestMode(false)
 end)
 
 test("chrome: a simulation reads SIM in compact, in its cyan; expanded, the sim strip marks it with the short wrapped line", function()
     local NS, f = shown("compact")
-    assertEqual(textOf(f.simText.text), "SIM")
-    assertEqual(f.simText.text:GetTextColor(), 0.35, "the strip's cyan, opaque (strip.sim's rgb)")
+    assertEqual(NS.WindowTitleBar.FoldWord("sim"), "SIM", "the folded word (its cyan: tests/test_window_shell.lua)")
     assertTrue(T.simBare(NS):Start({ scenario = "test" }))
     NS.Window.Refresh()
     -- red under: no sim strip, the SIM word beside the title as the marker
-    assertFalse(f.simText:IsShown(), "the sim strip is the marker (DW-10)")
+    assertFalse(f.fold:MarkerShown(), "the sim strip is the marker (DW-10)")
     assertTrue(f.simBanner:IsShown())
     assertFalse(f.banner:IsShown())
     assertEqual(textOf(f.simBanner.text), "SIM: a made-up session. Nothing is sent. /dw sim stop ends it.")
@@ -266,10 +264,10 @@ test("chrome: at the minimum width the cluster's buttons do not overlap and the 
         -- width), no longer where centering alone would put it: it moves left as far as it must.
         NS.SetTestMode(true)
         NS.Window.SetMinimized(true)
-        f.testText:SetWidth(word)
+        f.fold:Marker().GetStringWidth = function() return word end
         f.titleX = nil
         NS.CompactChrome.PlaceTitle(f)
-        assertTrue(f.testText:IsShown(), mode .. ": the word beside the title")
+        assertTrue(f.fold:MarkerShown(), mode .. ": the word beside the title")
         local p = f.title.__points[#f.title.__points]
         assertEqual(p[1], "CENTER", mode .. ": centered")
         local gap = NS.WindowTitleBar.MODE_GAP

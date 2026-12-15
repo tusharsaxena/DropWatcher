@@ -56,8 +56,9 @@ Without LibKa0s-Widgets-1.0 the window draws no dropdown and no search box at al
 and `NS.MakeSearchBox` answer nil, and nothing filters by text), `NS.ContextMenu` answers nil (no
 Filters ▾ in compact; the History row menu is the client's `MenuUtil` menu), `NS.CloseMenu` is a
 no-op, and test mode and a simulation draw no strip (`NS.MakeTestStrip` answers nil, the body moves
-nothing and the `TEST MODE` / `SIM` title word marks the mode; with the library, a word shows only
-while the window is minimized, DW-10; the Rolls panel then draws no strip either and its body stays
+nothing and no title word marks the mode, since the word is the library fold's marker; with the
+library, the fold's `spec.marker` says `TEST MODE` / `SIM` after the title only while the window is
+minimized, DW-10 and FF-3; the Rolls panel then draws no strip either and its body stays
 under the band, RX-21). Each setup file holds a descriptor and a degradation stub (no library,
 `NS.MakeFooter` answers nil and the window and the Offer panel lay `NS.BareFooter`, a frame of the
 footer's height with its two lines and the same marks, plain buttons at the published size and
