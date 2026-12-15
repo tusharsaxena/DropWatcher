@@ -349,6 +349,7 @@ Kit.run{
         "test_window",
         "test_window_shell",
         "test_window_fold",
+        "test_window_grip_lock",
         "test_window_fade",
         "test_window_compact",
         "test_compact_fit",

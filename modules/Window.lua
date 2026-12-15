@@ -444,12 +444,13 @@ local function makeResizable(f)
         -- The owner's icon.grip tints the grip's art, live (Core minor 14): the tool windows' grips
         -- and this one wear one skin; under Ka0s Default and WoW Default it is the client's art.
         owner        = addonName,
-        -- In the footer's bottom-right corner (LibKa0s Widgets' Footer, RX-09); hidden while locked or
-        -- minimized (paintMinimized, RX-08).
+        -- In the footer's bottom-right corner (LibKa0s Widgets' Footer, RX-09); hidden while minimized
+        -- (the fold, RX-08) or locked (Core 22's isLocked hides it and refuses a press first, R8B-GRIP).
         gripParent   = f.footerHost,
+        isLocked     = isLocked,
         -- A drag that starts holds off the compact fit until it stops (DW-23).
         canResize    = function()
-            local ok = not isLocked() and not isMinimized()
+            local ok = not isMinimized()
             if ok then NS.WindowCompact.SetSizing(true) end
             return ok
         end,
@@ -564,10 +565,11 @@ function Window.TabContext(tab)
     }
 end
 
--- The footer clears the grip's corner only while the grip shows (foot:SetGrip), told only when that
--- turns, since W.Footer lays its marks and both lines out again on every SetGrip (RX-27).
-local function syncFooterGrip(grip)
-    local foot = frame.footerHost
+-- The footer clears the grip's corner only while the grip shows (foot:SetGrip: the grip is not its
+-- `opts.resize`), told only when that turns, since W.Footer lays its marks and lines again each SetGrip (RX-27).
+local function syncFooterGrip()
+    local foot, g = frame.footerHost, frame.resizeGrip
+    local grip = g ~= nil and g:IsShown() == true
     if foot.SetGrip and foot.dwGrip ~= grip then
         foot.dwGrip = grip
         foot:SetGrip(grip)
@@ -587,15 +589,15 @@ end
 local function paintMinimized()
     local m = isMinimized()
     -- The fold lays the body and the grip from the profile, writing nothing (fold:Apply); the grip shows
-    -- only while the window can be resized: expanded and unlocked (RX-08, the fold's gripShown). No
-    -- library fold: the same lay by hand.
+    -- only while the window can be resized: expanded (RX-08) and unlocked (the grip's own isLocked, read
+    -- by the fold, WidgetsHeader 7). No library fold: the same lay by hand.
     if fold then
         fold:Apply()
     else
         frame.body:SetShown(not m)
         local grip = not m and not isLocked()
         if frame.resizeGrip then frame.resizeGrip:SetShown(grip) end
-        syncFooterGrip(grip)
+        syncFooterGrip()
         turnMark(m)
     end
     NS.WindowTitleBar.PaintMinimized(frame, m, newCount)
@@ -759,7 +761,7 @@ end
 -- state turned; Drop Watcher's work when the lay-out is the one SetMinimized asked for (a repaint's
 -- fold:Apply, or the first lay after the build, does none of it).
 local function onFold(_, down, changed)
-    syncFooterGrip(not down and not isLocked())
+    syncFooterGrip()
     if changed then turnMark(down) end
     if not toggling then return end
     toggling = false
@@ -789,8 +791,7 @@ end
 
 buildFold = function(f)
     fold = NS.Fold(f, {
-        body = f.body, grip = f.resizeGrip,
-        gripShown = function() return not isLocked() end,
+        body = f.body, grip = f.resizeGrip,   -- no gripShown: the grip's isLocked holds it (R8B-GRIP)
         get = function() return isMinimized() end,
         set = function(_, down) geometry().minimized = down or nil end,
         resize = false,
@@ -943,10 +944,11 @@ function Window.ApplyLayout()
     end
 end
 
---- Window.ApplyLayout, then the show decision. Run at stand-up, on a profile change and by the
---- Master controls rows' reactions.
+--- Window.ApplyLayout, the grip's lock re-read (R8B-GRIP: every lock route lands here; the footer's corner
+--- follows), then the show decision. Run at stand-up, on a profile change and by the Master controls' reactions.
 function Window.ApplySettings()
     Window.ApplyLayout()
+    if frame and frame.resizeGrip and frame.resizeGrip.Sync then frame.resizeGrip:Sync(); syncFooterGrip() end
     Window.UpdateVisibility()
 end
 
