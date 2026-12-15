@@ -80,11 +80,16 @@ test("shell: no line shows under the title bar, in any skin or without the libra
 end)
 
 -- Feedback spec §1 (FB-3), FF-3: the folded window's mode word sits 10px right of the title in
--- GameFontNormalLarge, in its strip's color at full strength, with no box: it is the fold's marker
--- (WidgetsHeader minor 6), a FontString on the title bar.
+-- the title's own font and size (R8-DW1: no larger face than the title), in its strip's color at
+-- full strength, with no box: it is the fold's marker (WidgetsHeader minor 6), a FontString on the
+-- title bar.
 local function assertModeText(fs, word, rgb, title, bar)
     assertEqual(fs:GetText(), word)
-    assertEqual(fs.__template, "GameFontNormalLarge", "the window's large word face")
+    assertTrue(fs.__template ~= "GameFontNormalLarge", "R8-DW1: never the large face")
+    local tPath, tSize = title:GetFont()
+    local wPath, wSize = fs:GetFont()
+    assertEqual(wPath, tPath, "R8-DW1: the title's face")
+    assertEqual(wSize, tSize, "R8-DW1: the title's size")
     local cr, cg, cb = fs:GetTextColor()
     assertEqual(table.concat({ cr, cg, cb }, ","), table.concat(rgb, ","))
     local pt = fs.__points[1]

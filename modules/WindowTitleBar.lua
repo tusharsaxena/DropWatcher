@@ -616,8 +616,9 @@ end
 
 --- The `n new` counter's place: after the folded window's mode word while the fold shows one (FF-3),
 --- else after the title. Run after the fold's lay-out (Window.Refresh), so the word is this pass's.
---- The word is the fold's FontString, built in GameFontNormalLarge (Window.lua's marker spec); it
---- takes the skin's font once, the first pass that shows it, and follows a skin switch from then on.
+--- The word is the fold's FontString, built in the title's font and size (Window.lua's marker spec
+--- names none, so the fold copies the title's, R8-DW1); it takes the skin's font once, the first
+--- pass that shows it, and follows a skin switch from then on.
 --- @param f table the window frame
 function TB.PaintModeText(f)
     local word = TB.ModeWord(f)
