@@ -85,6 +85,9 @@ if not lib then
     H.AppearanceRows       = function() return nil end
     H.SkinPicker           = function() return nil end
     H.HideSkinPicker       = function() end
+    -- The General › Window tab's fade rows (LibKa0s v1.134.0, OptionsAppearance minor 9, O.FadeRows):
+    -- without the library there is no fader, so no rows and no tab.
+    H.FadeRows             = function() return {} end
     -- The reserved `/dw skin` verb's act (LibKa0s v1.82.0, OptionsSkinPicker minor 3, O.SkinVerb):
     -- without the library there is no picker, so it answers nil, "absent" and NS.RunSkinVerb prints
     -- the library-absent line.
