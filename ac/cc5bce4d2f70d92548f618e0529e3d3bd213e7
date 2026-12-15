@@ -1,0 +1,7 @@
+FF-REV (independent review of master..accc5bc): PASS, no fix commits.
+Gate: Retail 2748/2748 (6 skipped), Forever 2636 passed/0 failed/113 skipped, luacheck 0/0 in 276 files; no file over 1500 lines; changed files CRLF; libs/LibKa0s + tests/_kit identical to LibKa0s v1.134.0 (only icon/sound prunes, as on master).
+Routing: main window (Fader, resting alpha = Master opacity), Offer panel, Edit message box, Rolls panel, roll-popup side cards and stand-ins all go through NS.FadeShow/FadeHide; toggles read the logical state; no secure frames; pooled rows/cards and in-window panes are left plain (C8). Mutation check: going back to the physical IsShown and dropping PaintModeText turns 3 cases red.
+Window tab: General, after Simulator and before Skin; library labels, defaults and paths (general.fade/fadeIn/fadeOut); pinned in the schema and page-strip tests. Smoke FADE-1..10 Results are blank. Badge and test-cases total are 2748.
+nit: the folded mode word (the fold's marker) has no tooltip; the old testText/simText showed TB.TestTip/TB.SimTip.
+nit: an Escape pressed during the ladder's 0.2 s fade-out counts as the ladder's hide, so windowOpen is kept (documented in Window.lua).
+nit: on a degraded install with no Widgets library, nothing marks the mode at all (the old hand-built word showed there).
