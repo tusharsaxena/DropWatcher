@@ -771,8 +771,10 @@ end
 -- SIM (TEST or SIM in compact), in the strip's own color (the owner's `strip.test` / `strip.sim`), and
 -- keeps both strips hidden; expanded the word goes and Refresh shows the strip in force. Every lay-out
 -- (each Refresh's fold:Apply) reads the mode and the layout again. The word sits on the title bar in
--- GameFontNormalLarge, the face the window's words always had (TB.PaintModeText gives it the skin's
--- font once). With no library fold there is no strip and no word.
+-- the title's own font and size: the spec names no font, so the fold copies the title's (R8-DW1 of
+-- Ka0sAddonsCommonTasks docs/2026-12-15-OWNER_FEEDBACK_ROUND8: GameFontNormalLarge drew it larger
+-- than the title). TB.PaintModeText gives it the skin's font once. With no library fold there is no
+-- strip and no word.
 local function foldMarker(f)
     local TB = NS.WindowTitleBar
     local strips = {}
@@ -782,7 +784,6 @@ local function foldMarker(f)
         mode = function() return TB.ModeKind() end,
         word = function(_, kind) return TB.FoldWord(kind) end,
         anchor = f.title, parent = f.titleBar, gap = TB.MODE_GAP, strips = strips, owner = addonName,
-        font = "GameFontNormalLarge",   -- the word's own large face (the fold would copy the title's)
     }
 end
 

@@ -69,7 +69,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ROLLS-1..22 | [Rolls](#rolls) | Everyone's loot rolls on Retail (Forever port design §5 to §7, DW-FP13 to DW-FP20): the Rolling now section live (ROLLS-1), the resolved drop's Rolls box and its History roll table (ROLLS-2), Drops › Rolls' three rows (ROLLS-3), the roll popup mark (ROLLS-4), two copies of one item (ROLLS-5), a `/reload` mid-roll (ROLLS-6), Guild Master Loot's awaiting item and Ask master looter (ROLLS-7); the rolls UX round on both clients: the icon count line and its tooltip (ROLLS-8, RX-06), the popup's side card and its flip (ROLLS-9, RX-07), the roll's time left (ROLLS-10, RX-02), lockboxes, containers and the catch-all (ROLLS-11, RX-04, RX-15); the Rolls panel (RX-17 to RX-19): the dungeon layout (ROLLS-12), the side and its flip (ROLLS-13), the linger and the hover (ROLLS-14), raid mode and the collapsers (ROLLS-15), the compact layout (ROLLS-16), a minimized or closed window, the close button and `/dw rolls` (ROLLS-17), test mode's sample in it (ROLLS-18); test mode's roll popup (ROLLS-19, RX-22); a Drops row's tooltip flush to the window unless it would cover the Rolls panel (ROLLS-20, AF-DW-TIP); the side card's Drop Watcher header (ROLLS-21, AF-DW-ROLLHDR); the countdown bar, winner wash and `[YOU]` in the skin's accent (ROLLS-22, SD-SK-DW) |
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
-| FADE-1..10 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3) |
+| FADE-1..11 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1) |
 
 ## Before you start
 
@@ -5030,6 +5030,13 @@ Settings → Appearance with the window folded → the word recolors to the new 
 reload. Fail: the word shows while expanded, both a strip and the word at once, a red word, or a Lua
 error. Result:
 
+**FADE-11. The folded window's mode word is the title's size (R8-DW1).** Client: both. `/dw test on`, the
+window shown, full layout, minimize → `TEST MODE` after the title is the same height and face as the
+`Drop Watcher` title, never larger. Switch to compact → `TEST`, the same size, and the title, the word and
+the `n new` counter fit between the bar's controls without overlapping them. Switch the skin to two
+others in Settings → Appearance while folded → the word stays no larger than the title in each. Fail: the
+word in a bigger font than the title, the word overlapping a title-bar control, or a Lua error. Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17
@@ -5125,6 +5132,10 @@ compact view's fit to its drops), new. An agent never marks one passed.
 Owed by the fade and folded-marker rollout (2026-12-15; `docs/revendor/2026-12-15-v1.134.0/`, FF-1 to FF-3 of
 Ka0sAddonsCommonTasks `docs/2026-12-15-FADE_AND_FOLDED_MARKER/`): FADE-1..9 (FF-2) and FADE-10 (FF-3, the folded
 mode word is the fold's marker), new. Results blank. An agent never marks one passed.
+
+Owed by the owner's feedback round 8 (2026-12-15, R8-DW1 of Ka0sAddonsCommonTasks
+`docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): FADE-11 (the folded mode word in the title's size), new. Result blank.
+An agent never marks one passed.
 
 Owed by the fit-ceiling fix (2026-12-15, owner report: the fit grew past the window's height): COMPACT-17, new;
 COMPACT-14 and COMPACT-16, their 900 amended to the window's height. Results blank. An agent never marks one passed.
