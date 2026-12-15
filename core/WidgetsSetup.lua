@@ -31,6 +31,13 @@ local addonName, NS = ...
 -- 16): the library paints the dropdown and the menu it drops, the search box and the mode strips
 -- for the owner core/SkinSetup.lua registered, so they wear the player's skin and follow a switch.
 -- On Ka0s Default each is the widget it always was; without the Skin major the field is ignored.
+--
+-- THE FADE (LibKa0s#98, WidgetsFade minor 1): every window and HUD display this addon builds shows
+-- and hides through NS.FadeShow / NS.FadeHide, which fade it in to its resting alpha and out before
+-- the real Hide, for this addon's config (General › Window, `general.fade`, `general.fadeIn`,
+-- `general.fadeOut`, registered below and read at every fade). NS.FadeShown is the LOGICAL state (false
+-- from the start of a fade-out), which every toggle reads. Without the library each is the plain Show,
+-- Hide or IsShown.
 
 local W = LibStub and LibStub("LibKa0s-Widgets-1.0", true)
 
@@ -262,4 +269,68 @@ end
 --- ever opened, and a no-op on a degraded install.
 function NS.CloseMenu()
     if W then W.CloseMenu() end
+end
+
+-- ── the fade ────────────────────────────────────────────────────────────────────────────────
+
+-- This addon's fade config: the profile's `general` table (General › Window's three rows), read at
+-- every show and hide, so a settings write or a profile switch needs nothing more. Before the store
+-- exists it answers nil and the library's defaults apply.
+if W and W.RegisterFade then
+    W.RegisterFade(addonName, function()
+        local db = NS.addon and NS.addon.db
+        return db and db.profile and db.profile.general
+    end)
+end
+
+--- Attach (or update) `frame`'s fader for this addon: `spec` is W.Fader's (`alpha`, the resting alpha
+--- or fn(host) -> it, which a window with an opacity setting states; `secure`; `host`). Nil without
+--- the library.
+--- @param frame table
+--- @param spec table|nil
+--- @return table|nil
+function NS.Fader(frame, spec)
+    if not (W and W.Fader) then return nil end
+    local s = { owner = addonName }
+    for k, v in pairs(spec or {}) do s[k] = v end
+    return W.Fader(frame, s)
+end
+
+--- Show `frame` with a fade-in (a fade-out under way reverses from its alpha now).
+--- @param frame table
+function NS.FadeShow(frame)
+    if W and W.FadeShow then return W.FadeShow(frame, addonName) end
+    frame:Show()
+end
+
+--- Hide `frame` after a fade-out (the real Hide at its end).
+--- @param frame table
+function NS.FadeHide(frame)
+    if W and W.FadeHide then return W.FadeHide(frame, addonName) end
+    frame:Hide()
+end
+
+--- NS.FadeShow when `on`, else NS.FadeHide.
+--- @param frame table
+--- @param on boolean
+function NS.FadeSetShown(frame, on)
+    if on then return NS.FadeShow(frame) end
+    return NS.FadeHide(frame)
+end
+
+--- Whether `frame` is LOGICALLY shown: shown and not fading out.
+--- @param frame table|nil
+--- @return boolean
+function NS.FadeShown(frame)
+    if frame == nil then return false end
+    if W and W.FadeShown then return W.FadeShown(frame) end
+    return frame:IsShown() == true
+end
+
+--- "in" or "out" while `frame` fades, else nil.
+--- @param frame table|nil
+--- @return string|nil
+function NS.FadeIsFading(frame)
+    if frame == nil or not (W and W.FadeIsFading) then return nil end
+    return W.FadeIsFading(frame)
 end

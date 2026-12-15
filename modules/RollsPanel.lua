@@ -754,7 +754,7 @@ local function stopTicker()
 end
 
 local function syncTicker()
-    local want = panel ~= nil and panel:IsShown() and anyOpen()
+    local want = panel ~= nil and NS.FadeShown(panel) and anyOpen()
     if want and not ticker then
         ticker = C_Timer.NewTicker(RP.TICK, function() paint() end)
     elseif not want then
@@ -771,7 +771,7 @@ end
 
 paint = function()
     if not wanted() then
-        if panel then panel:Hide() end
+        if panel then NS.FadeHide(panel) end
         return syncTicker()
     end
     local win = NS.Window.Frame()
@@ -792,10 +792,10 @@ paint = function()
     if #blocks == 0 then y = y + RP.LINE_H + 4 end
     panel:SetSize(view.w, fit(panel, y, view.w, geom(win, "GetHeight"), top))
     if not dock(panel, win, view.w) then
-        panel:Hide()   -- the Offer panel holds the one side with room: back when it closes or moves
+        NS.FadeHide(panel)   -- the Offer panel holds the one side with room: back when it closes or moves
         return syncTicker()
     end
-    panel:Show()
+    NS.FadeShow(panel)   -- through the fader (LibKa0s#98): a fade-in goes on, a fade-out reverses
     syncTicker()
 end
 
@@ -862,13 +862,13 @@ function RP.HasBlocks() return #blocks > 0 end
 function RP.HoldsWindow() return #blocks > 0 and not dismissed end
 
 --- @return boolean
-function RP.IsShown() return panel ~= nil and panel:IsShown() == true end
+function RP.IsShown() return panel ~= nil and NS.FadeShown(panel) end   -- logical: false while fading out
 
 --- The close button: hidden until the next roll starts (a hand-shown panel too).
 function RP.Close()
     manual, dismissed = false, true
     stopTicker()
-    if panel then panel:Hide() end
+    if panel then NS.FadeHide(panel) end
 end
 
 --- `/dw rolls`: hide a shown panel, or show it by hand beside the shown window (empty, it reads
@@ -946,7 +946,7 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     clear()
     manual, dismissed = false, false
     stopTicker()
-    if panel then panel:Hide() end
+    if panel then NS.FadeHide(panel) end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not NS.Bus.tracked then listen() end

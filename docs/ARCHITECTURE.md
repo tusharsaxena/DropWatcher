@@ -98,7 +98,8 @@ and the host verbs alike, and one read, `NS.Setting(path)`. The rows are `settin
 `Settings.Schema` array: the composed Master controls rows (`settings/Panel.lua`), then every
 hand-written row of design spec §12.1 (`settings/SchemaRows.lua`), then the composed blocks of the
 later pages (`settings/ComposedRows.lua`: Window › Icons' border, options-ui-§16; feedback-21 G11),
-which take SchemaRows' checks. Each row's `group` is its tab on
+which take SchemaRows' checks, with General › Window's three fade rows (the library's `O.FadeRows`,
+LibKa0s#98) put in after the last Simulator row by `settings/Panel.lua`. Each row's `group` is its tab on
 its page, a `disabledIf` predicate dims a row with nothing to do, its `default` references
 `defaults/Profile.lua`, and its `validate` refuses a value before the seam stores it. The two
 specID-keyed tables are whole-value `map` rows (architecture-§5's value route), and so are the two

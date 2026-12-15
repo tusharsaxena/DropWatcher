@@ -99,6 +99,11 @@ NS.C = {
         locked     = false,      -- Lock frame: the window cannot be dragged or resized
         autoOpen   = true,       -- master auto-open: false keeps every situation from opening the window
 
+        -- General › Window (LibKa0s#98): every window and HUD display fades in on show and out on
+        -- hide; seconds, 0 to 1, 0 is no fade. The library's three rows (O.FadeRows) and its
+        -- defaults (W.FADE_DEFAULTS); core/WidgetsSetup.lua registers the table as the fade config.
+        general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+
         -- Where Drop Watcher is active (design spec §6.1), keyed like C.SITUATIONS (SITUATIONS above).
         situations = SITUATIONS[CLIENT],
 

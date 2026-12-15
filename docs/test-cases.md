@@ -251,7 +251,7 @@ Total.
 - Skin seam: /dw set refuses a skin that is not registered and applies one that is, once
 - Skin seam: /dw set reaches an exception and an override, each its own half
 - Skin seam: the write seam writes every half through NS.SchemaRuntime.Set
-- Skin seam: the Skin tab sits after Simulator and before Keybindings, labeled Skin
+- Skin seam: the Skin tab sits after Simulator and Window and before Keybindings, labeled Skin
 - Skin seam: one tab pick is one effective SetChoice, one repaint, and lands in the profile
 - Skin seam: the profile's skin, scope and overrides are applied right after AceDB exists
 - Skin seam: a profile switch, copy and reset each apply the incoming profile's skin
@@ -603,6 +603,16 @@ Total.
 - fold: a repaint does not turn the mark's face; a state change does, once
 - fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand
 - fold: folded during a simulation, the SIM word marks the band and n new counts the simulated drops
+
+### test_window_fade.lua (7)
+
+- fade: General › Window holds the three fade rows after Simulator and before the Skin tab
+- fade: the rows are this addon's fade config, read at every fade
+- fade: the window fades in to the Master opacity on open and out before its real Hide on close
+- fade: a second toggle during the fade-out reverses it, and the window stays open
+- fade: a duration of 0 and the switch off show and hide the window at once
+- fade: the ladder's hide (out of combat only) fades the window out and keeps the player's choice
+- fade: a Master opacity change while the window is shown takes at once and is the next fade's end
 
 ### test_window_compact.lua (25)
 
@@ -1126,7 +1136,7 @@ Total.
 - footer row: the History toggle in both layouts, and each tab keeps its own collapsed state
 - footer row: the panes reach the footer, whose corner holds the grip; locked still hides it (RX-24)
 
-### test_offer_panel.lua (29)
+### test_offer_panel.lua (30)
 
 - offer panel: Offer opens it docked right, the candidates ranked with Their eq in the Them look
 - offer panel: no class bar; every second row striped as the main window's; the name in its class color
@@ -1157,6 +1167,7 @@ Total.
 - offer panel: a test drop's panel carries the test strip under its title band, a simulated one the sim strip
 - offer panel: its foot is the library's Footer, the order note on its right line, Announce its mark
 - offer panel: its body tooltips open beside the window group, its footer and the Edit box's are chrome
+- offer panel: the panel and the Edit message box fade in and out, and a reopen mid fade-out reverses it
 
 ### test_offer_alone.lua (16)
 
@@ -2032,7 +2043,7 @@ Total.
 - detail card: the score row names a best-of-class scale, and the looter's spec row names theirs
 - detail card: the shipped card asks ScoreFor for both scores
 
-### test_roll_popup.lua (24)
+### test_roll_popup.lua (25)
 
 - roll popup: an upgrade roll shows the mark on GroupLootFrame1
 - roll popup: a lockbox reads Lockbox, a reagent Reagent and a quest item Item, never Unknown
@@ -2058,8 +2069,9 @@ Total.
 - roll popup: a simulated roll's stand-in and side card carry the sim strip, stacked clear of it
 - rx30: StandInY keeps the whole stack of stand-ins on the screen, the first at STAND_IN_Y while it fits
 - rx30: a stand-in is clamped to the screen and drags, its card taking the side the screen leaves
+- roll popup: the side card and the test-mode stand-in fade in and out
 
-### test_rolls_panel.lua (66)
+### test_rolls_panel.lua (67)
 
 - rolls panel: the defaults are on, docked right, 10 seconds, fold in a raid
 - rolls panel: four rows on Drops > Rolls > Panel, the sub-rows naming the switch they need
@@ -2127,6 +2139,7 @@ Total.
 - rolls panel: a Font size change resizes the shown panel at once
 - rolls panel: the mode strip wraps to two lines when its words do not fit, as the compact window's
 - rolls panel: the window names the panel among its docked frames, for its row tooltips
+- rolls panel: it fades in on a roll, out on its close, and /dw rolls twice during the fade-out reverses it
 
 ### test_feed_counts.lua (10)
 
@@ -3208,6 +3221,7 @@ Total.
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
+| test_window_fade.lua | 7 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3229,7 +3243,7 @@ Total.
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
 | test_footer_row.lua | 17 |
-| test_offer_panel.lua | 29 |
+| test_offer_panel.lua | 30 |
 | test_offer_alone.lua | 16 |
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
@@ -3269,8 +3283,8 @@ Total.
 | test_ask_ml.lua | 12 |
 | test_roll_cells.lua | 11 |
 | test_window_pending.lua | 13 |
-| test_roll_popup.lua | 24 |
-| test_rolls_panel.lua | 66 |
+| test_roll_popup.lua | 25 |
+| test_rolls_panel.lua | 67 |
 | test_feed_counts.lua | 10 |
 | test_collect_feed.lua | 18 |
 | test_item_lists.lua | 12 |
@@ -3321,4 +3335,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2738** |
+| **Total** | **2748** |

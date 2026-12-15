@@ -78,6 +78,22 @@ end
 Settings.StampClosureRows(MASTER_ROWS)
 NS.SchemaRuntime.AddRows(MASTER_ROWS, 1)
 
+-- General › Window (LibKa0s#98, options-ui v2.133.0): the library's three fade rows over the profile's
+-- `general` table, which core/WidgetsSetup.lua registers as this addon's fade config (read at every
+-- fade, so no row needs a reaction). The tab sits after Master controls and Simulator, the schema-drawn
+-- tabs, and before Skin and Keybindings: the rows go in right after the last Simulator row. The stub's
+-- FadeRows answers no rows: no tab.
+local function windowRowsAt()
+    local at
+    for i, row in ipairs(Settings.Schema) do
+        if row.page == "general" and row.group == L["Simulator"] then at = i + 1 end
+    end
+    return at
+end
+local WINDOW_ROWS = Helpers.FadeRows{ base = "general" } or {}
+Settings.StampClosureRows(WINDOW_ROWS)
+NS.SchemaRuntime.AddRows(WINDOW_ROWS, windowRowsAt())
+
 -- Master controls closes with the composer's reset pair.
 local AFTER_GROUP = {}
 if Helpers.MASTER_GROUP then AFTER_GROUP[Helpers.MASTER_GROUP] = MASTER_TAIL end

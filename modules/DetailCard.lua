@@ -687,7 +687,7 @@ local SEND_TIP = {
 local function sendEditor(e)
     local text = textOf(e)
     if #text == 0 or #text > C.MESSAGE_MAX_LEN then return end
-    e:Hide()
+    NS.FadeHide(e)
     SENDERS[e.kind](e, { text = text })
 end
 
@@ -699,7 +699,7 @@ local function editorButtons(e)
         for _, r in ipairs(SEND_TIP[e.kind] or {}) do out[#out + 1] = NS.TipMarks.Row(r[1], r[2]) end
         return unpack(out)
     end, "chrome")
-    e.cancel = NS.Window.TextButton(e, 80, "cancel", L["Cancel"], function() e:Hide() end)
+    e.cancel = NS.Window.TextButton(e, 80, "cancel", L["Cancel"], function() NS.FadeHide(e) end)
     e.cancel:SetPoint("RIGHT", e.send, "LEFT", -6, 0)
     NS.Window.AttachTooltip(e.cancel, function()
         return L["Cancel"], NS.TipMarks.Row(L["Closes"], L["the box, without sending"])
@@ -721,7 +721,7 @@ local function editorBox(e)
     NS.Skin.Font(e.box)
     NS.SkinPaint(e.box, function(eb) eb:SetTextColor(NS.SkinColor("input.text")) end)
     e.box:SetScript("OnTextChanged", function() refreshEditor(e) end)
-    e.box:SetScript("OnEscapePressed", function() e:Hide() end)
+    e.box:SetScript("OnEscapePressed", function() NS.FadeHide(e) end)
     e.box:SetScript("OnEnterPressed", function() sendEditor(e) end)
 end
 
@@ -743,7 +743,7 @@ local function buildEditor()
     -- (a modal compose box over it, opened from a drop's row, closed by Send, Cancel or Escape), so it
     -- carries no settings mark and owes no waiver (FB-DW-01; standard v2.119.0, W.HeaderButtons'
     -- companion = true, WidgetsHeader 2).
-    local hb = NS.WindowTitleBar.Marks(e, { frame = e, point = "TOPRIGHT", y = -6, close = function() e:Hide() end,
+    local hb = NS.WindowTitleBar.Marks(e, { frame = e, point = "TOPRIGHT", y = -6, close = function() NS.FadeHide(e) end,
         companion = true })
     e.closeButton = hb.close
     -- Its title and close on the band S.Shell draws (R5-WIN), as the Offer panel's.
@@ -800,13 +800,13 @@ function DCard.OpenEditor(dropID, kind, target)
         end
         editor.counter:SetText(REFUSAL_LINE[kind]:format(words))
     end
-    editor:Show()
+    NS.FadeShow(editor)   -- through the fader (LibKa0s#98)
     return editor
 end
 
 --- Close the Edit message box without sending (the window minimizing takes it down).
 function DCard.CloseEditor()
-    if editor then editor:Hide() end
+    if editor then NS.FadeHide(editor) end
 end
 
 --- The Edit message box, or nil before its first use. For the suites.

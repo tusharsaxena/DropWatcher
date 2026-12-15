@@ -3,7 +3,7 @@
 -- What this addon owes the skin engine, and nothing the library pins itself: the owner is
 -- registered under the folder name with this addon's read and write seams and its owner tokens;
 -- the skin.* keys default to Ka0s Default and are skip-render schema rows on General's Skin tab,
--- which sits after Simulator and before Keybindings; the profile's skin is applied right after
+-- which sits after Simulator and Window and before Keybindings; the profile's skin is applied right after
 -- AceDB exists and again on every profile event; one pick, from the tab or a bare `/dw set`, is ONE
 -- effective SetChoice (one OnLooksChanged); and every library factory this addon calls is handed the
 -- owner. Each case builds its own addon, so no skin outlives a case.
@@ -308,7 +308,7 @@ local function clickTab(m, ctx, key)
     assertTrue(false, "no tab keyed " .. key)
 end
 
-test("Skin seam: the Skin tab sits after Simulator and before Keybindings, labeled Skin", function()
+test("Skin seam: the Skin tab sits after Simulator and Window and before Keybindings, labeled Skin", function()
     -- skinning-§3 and options-ui-§20: Master controls first, Keybindings last.
     local NS, _, m = T.enableAddon()
     local ctx = openGeneral(NS)
@@ -319,7 +319,7 @@ test("Skin seam: the Skin tab sits after Simulator and before Keybindings, label
     end
     -- The same on both clients since the settings rework of 2026-12-09 moved WoW Forever's Role tab
     -- to Comparison › Scoring (tests/test_role_override.lua).
-    assertEqual(table.concat(keys, "|"), "Master controls|Simulator|Appearance|Keybindings")
+    assertEqual(table.concat(keys, "|"), "Master controls|Simulator|Window|Appearance|Keybindings")
     clickTab(m, ctx, "Appearance")
     assertEqual(ctx.activeTab, "Appearance")
 end)

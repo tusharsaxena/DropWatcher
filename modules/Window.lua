@@ -299,9 +299,13 @@ local function applySize()
     frame:SetSize(width, isMinimized() and minimizedHeight() or height)
 end
 
+-- The Master opacity is the window's resting alpha (its fader's `alpha`, buildFader): applied at once
+-- unless a fade is under way, which ends at it.
+local function restingAlpha() return setting("alpha") or 1 end
+
 local function applyLook()
     frame:SetScale(setting("scale") or 1)
-    frame:SetAlpha(setting("alpha") or 1)
+    if not NS.FadeIsFading(frame) then frame:SetAlpha(restingAlpha()) end
 end
 
 -- ── the footer ticker ───────────────────────────────────────────────────────────────────────
@@ -468,12 +472,18 @@ end
 -- the close mark, the ladder) is the player closing it. Escape or the close mark disarms an
 -- auto-close at once (RX-29); the ladder's hide (`ladderHiding`) keeps the player's choice and the
 -- auto-open's count, which only stops while the window is off screen (the visibility listener).
+-- The ladder's hide fades out (LibKa0s#98), so its real Hide comes later: `ladderHiding` stays set
+-- from the ladder's FadeHide until that OnHide reads it, or until a show reverses the fade-out. An
+-- Escape pressed during the ladder's fade-out is read as the ladder's.
 local ladderHiding = false
 
 local function onHide(self)
     if not self:IsShown() then
-        NS.State.windowOpen = false
-        if not ladderHiding then NS.WindowAutoClose.Disarm() end
+        if not ladderHiding then
+            NS.State.windowOpen = false
+            NS.WindowAutoClose.Disarm()
+        end
+        ladderHiding = false
     end
     stopTicker()
     -- The dropdowns' popup is a process-wide singleton: hiding the window does not reach it.
@@ -497,6 +507,8 @@ local function build()
     f:EnableMouse(true)
     f:Hide()
     frame = f
+    -- Shown and hidden through the fader (LibKa0s#98), ending at the Master opacity.
+    NS.Fader(f, { alpha = restingAlpha })
     applySize()
     applyPoint()
     applyLook()
@@ -825,15 +837,17 @@ function Window.UpdateVisibility(inCombat)
     if want then
         ensureFrame()
         Window.Refresh()
-        frame:Show()
+        ladderHiding = false   -- a fade-out under way reverses: no Hide is coming
+        NS.FadeShow(frame)
         startTicker()   -- OnShow starts it too; both are idempotent
         syncCountdownTicker()
-    elseif frame and frame:IsShown() then
-        -- Hidden by the ladder, not by the player: keep the player's choice for the next show.
+    elseif frame and NS.FadeShown(frame) then
+        -- Hidden by the ladder, not by the player: keep the player's choice for the next show. The
+        -- fade-out's real Hide runs onHide later, which reads and clears `ladderHiding` (instant: now).
         local open = NS.State.windowOpen
         ladderHiding = true
-        frame:Hide()
-        ladderHiding = false
+        NS.FadeHide(frame)
+        if not frame:IsShown() then ladderHiding = false end   -- hidden at once: its OnHide has run
         stopTicker()
         NS.State.windowOpen = open
     end
@@ -877,8 +891,10 @@ function Window.AddGeometryListener(fn)
 end
 
 --- @return boolean
+--- The LOGICAL state (LibKa0s#98): false from the start of a fade-out, so a toggle pressed during one
+--- shows the window again.
 function Window.IsShown()
-    return frame ~= nil and frame:IsShown() == true
+    return frame ~= nil and NS.FadeShown(frame)
 end
 
 --- Test mode turned on or off (core/DropWatcher.lua NS.SetTestMode). On opens a closed window;

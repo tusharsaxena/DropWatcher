@@ -381,7 +381,7 @@ end
 
 local function hideKey(key)
     local o = overlays[key]
-    if o then o:Hide() end
+    if o then NS.FadeHide(o) end   -- through the fader (LibKa0s#98)
     drawn[key] = nil
 end
 
@@ -420,7 +420,7 @@ local function paint(key, rollID)
         (num(o.header.title:GetStringWidth()) or 0) + 2 * inset)
     o:SetSize(math.max(RP.WIDTH, w + 2 * RP.PAD), RP.CardHeight(lines, inset))
     place(key, o)
-    o:Show()
+    NS.FadeShow(o)   -- a fade-in goes on, a fade-out reverses (LibKa0s#98)
     drawn[key] = rollID
 end
 
@@ -458,10 +458,10 @@ refresh = function()
         local key, rollID = RP.StandInKey(n), standInRolls[n]
         if rollID and allowed(key) then
             paint(key, rollID)
-            standIns[n]:Show()
+            NS.FadeShow(standIns[n])
         else
             hideKey(key)
-            if standIns[n] then standIns[n]:Hide() end
+            if standIns[n] then NS.FadeHide(standIns[n]) end
             rollID = nil
         end
         showStrips(standIns[n], rollID)
@@ -608,7 +608,7 @@ function RP.OnCancelRoll(rollID)
     for n = 1, RP.STAND_INS do
         if standInRolls[n] == rollID then
             standInRolls[n] = nil
-            if standIns[n] then standIns[n]:Hide() end
+            if standIns[n] then NS.FadeHide(standIns[n]) end
         end
     end
     for key, id in pairs(drawn) do
@@ -658,7 +658,7 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     generation = generation + 1
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
     for key in pairs(overlays) do hideKey(key) end
-    for _, f in pairs(standIns) do f:Hide() end
+    for _, f in pairs(standIns) do NS.FadeHide(f) end
     cache, drawn, standInRolls = {}, {}, {}
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
