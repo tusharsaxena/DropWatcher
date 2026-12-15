@@ -62,6 +62,35 @@ test("sample names: no Sample or Mock name lives in the addon's own code", funct
     assertEqual(table.concat(bad, "; "), "", "every sample name is the library's (Sim.Sample, Sim.SampleCrowd)")
 end)
 
+-- Each string literal a sample's looter is named by in `text`: `looter = { name = "<literal>"`
+-- (docs/test-sim/2026-12-14 TS-1). A person literal of any shape breaks preview-mode's sample
+-- characters rules 1 and 6, not only a `Sample*`/`Mock*` one, which the scan above is blind past.
+local function looterLiterals(text)
+    local out = {}
+    for word in text:gmatch('looter%s*=%s*{%s*name%s*=%s*"([^"]*)"') do out[#out + 1] = word end
+    return out
+end
+
+test("sample names: no looter-name literal lives in the addon's own code", function()
+    -- red under: settings/Editors.lua's Thrallgar and Lysaria (the card preview's looters before TS-1)
+    assertEqual(table.concat(looterLiterals('looter = { name = "Plantedname", classFile = "MAGE" },'), ","),
+        "Plantedname", "a planted line is caught")
+    assertEqual(#looterLiterals("looter = { name = row.name, classFile = row.classFile }"), 0, "a crowd row is no literal")
+    local bad = {}
+    for _, path in ipairs(ownCode()) do
+        local fh = io.open(path, "rb")
+        if fh then
+            local n = 0
+            for line in fh:lines() do
+                n = n + 1
+                for _, word in ipairs(looterLiterals(line)) do bad[#bad + 1] = path .. ":" .. n .. " " .. word end
+            end
+            fh:close()
+        end
+    end
+    assertEqual(table.concat(bad, "; "), "", "every looter a sample names is the library's")
+end)
+
 test("sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed", function()
     -- red under: SimRoster's NAMES, RAID_NAMES, REALMS and SURNAMES
     local NS, _, m = T.newAddon()

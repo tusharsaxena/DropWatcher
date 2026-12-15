@@ -167,14 +167,19 @@ predicates), `test_window_fold` (MIN-DW: the window's minimize on the library's 
 `W.Fold`: five characterization cases green before the move (the fold and the expand, the state in
 the profile, the saved size and point untouched, the grip hidden, a profile saved folded built
 folded, a fold in combat) and four for the move (the stock mark inward of settings, its faces and
-words, the fold reading the profile, the face turned only on a state change)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
+words, the fold reading the profile, the face turned only on a state change), and two for test mode
+and a simulation (docs/test-sim/2026-12-14 TS-8: the stock mark's fold showing the TEST or SIM word on the
+band and the strip again on expand, in both layouts, and `n new` counting simulated drops)), `test_window_compact` (compact mode's switch, DW-C0: the pure layout, run, size, bounds
 and corner reads, schema step 5, the title-bar toggle, each layout's own size and point on the one
 frame, the Layout row, and the run override taken on an auto-open and let go when the run ends),
 `test_compact_fit` (the fit to the drops, DW-23, issue #23: the pure tallest and height, every card style's
 cards fitted with no gap, the edge's fit from the top edge, a CENTER point turned TOPLEFT in place, one fit
 queued per burst, History and Insights keeping the stored height, the full layout and a minimized window
-left alone, a corner drag setting the tallest and Reset forgetting it, the row off, and no allocation),
-`test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
+left alone, a corner drag setting the tallest and Reset forgetting it, the row off, and no allocation;
+test mode filling to the tallest with the TEST strip counted in the chrome and off going back to the least
+and the empty state, and a simulation's loot step growing the window with the SIM strip counted,
+docs/test-sim/2026-12-14 TS-6; and a fit run while combat answers true, TS-7),
+`test_card_styles` (the Card style, DW-9, issue #9: each style's lines on both tabs and that every piece a lighter style leaves out is still in a tooltip (pure), the cards drawn in each style (their height, the one-line button on a two-line card, where the halves sit, Them and History's time hidden, switching back), and Window › Layout › Cards' live preview: drawn in the stored style, repainted on a write, inert to clicks, its sample drops, their two looters the library's seeded crowd in the client's shape and none without the library, docs/test-sim/2026-12-14 TS-1; a slot you wear nothing in drawn from an id-less sample, its stock slot picture and a text tooltip, with no item asked of the client, TS-2; the levels your gear's average or the client's own, the legs' reason WoW Forever's soulbound rule there, TS-4), and test mode's every sample painted in each of the four styles on Drops and History, each card at its style's height with its name (TS-5), `test_compact_cards` (compact mode's cards, DW-C1, pure: each Drops and History card's four lines
 (Trade on line 3, its word and short reason, You and Them on line 4: feedback-22, feedback-25) in
 every verdict, trade, inspect, ask and outcome state (line 1's item level before the name and the
 freshness bracketed right after it or left out (`FreshMark`; a pending read left out too, Them's `…`
@@ -390,7 +395,8 @@ classified body or chrome by the file that built it, each hover calling its clas
 `ANCHOR_NONE`; the Insights charts' `host.group`; a source guard holding the addon's code to no
 cursor or corner anchor),
 `test_sample_names` (FB2-DW-01, LibKa0s#104: no `Sample`/`Mock` name word in the addon's own
-code, a planted one caught, the simulator's group and raiders the seed's `SampleCrowd`),
+code, a planted one caught, no looter named by a string literal of any shape (docs/test-sim/2026-12-14
+TS-1), the simulator's group and raiders the seed's `SampleCrowd`),
 `test_real_name` (RV-DW, LibKa0s#138: test mode's tabs, full and compact, and a simulated dungeon and
 raid draw no trace of the player's real name or realm under the kit's real-name guard, installed
 before any file loads; the sample "you" keeps your real class; no sample without the library),
@@ -470,7 +476,7 @@ minimum-quality gate: each mode, the floor, empty slots, ties, both overrides), 
 (the situation classifier's truth table for every key, the per-situation settings and their spec
 defaults, the six re-evaluation events and the stand-down), `test_loot_spec` (DW-7: the loot-spec
 reminder's pure decision, the spec reads nil on WoW Forever, once per run entry, held through combat,
-never in a simulation, no row on WoW Forever), `test_trade_rules` (the trade estimator:
+a simulated entry reminding once through the seam's LootSpecID, marked `[sim]`, and silent with the row off or no other spec to name (docs/test-sim/2026-12-14 TS-3), secret answers from the three spec reads (the kit's `T.secret`) reading nil and never reminding (TS-9), no row on WoW Forever), `test_trade_rules` (the trade estimator:
 every row of the Estimate table in order, the trade window, the rule per situation and the owner's
 override map), `test_messaging` (the messaging core: token expansion, the length limit, the one-ask
 guard, queueing under restriction, the flush order, cancel and a failed send's retry, and
@@ -820,7 +826,9 @@ and timeline; `/dw sim` through the real dispatcher with its status, usage and r
 while disabled, in combat and with test mode on; a scenario's pool, group, situation and window, a
 raid sized by its argument; the timeline waiting for the pool, a step at a time, a run a few seconds
 per step to its end, the stop and the stand-down ending a playing run; the SIM text, the footer's
-`Simulating` line, the `sim` diagnostics section and the `SIM` debug lines; and the end-to-end
+`Simulating` line, the `sim` diagnostics section and the `SIM` debug lines; every Retail run
+scenario's join reminding of the loot specialization once, marked `[sim]`, `world` and WoW Forever
+silent, the real answer back after the stop (docs/test-sim/2026-12-14 TS-3); and the end-to-end
 scenarios (spec §7): a `key` and a `raid` run headless, asserting drops parsed from the written
 lines, your verdict and the looter's after the simulated inspect, the ask held in the lockdown and
 flushed, auto-ask firing after its delay, your own drop's countdown, a simulated trade in the

@@ -105,7 +105,13 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   and nothing saved: the scenarios `key`, `dungeon`, `raid`, `lfr`, `delve` and `world` on Retail,
   `dungeon`, `raid` and `world` on WoW Forever, and the host verbs `trade`, `roll`, `raid`, `ml` and
   `drop` for what a timeline does not play. Why each of those is a verb and not a step, and what no
-  scenario plays, is in `docs/slash-dispatch.md` (TS-6).
+  scenario plays, is in `docs/slash-dispatch.md` (TS-6). Of the 2026-12-13 batch's four features
+  (docs/test-sim/2026-12-14), test mode draws every Card style over its samples, the compact fit's
+  overflow (it fills to the tallest and scrolls) and the folded window's `TEST MODE` / `TEST` word;
+  the simulator draws the fit's growth with each loot step, the `SIM` word on a folded band with
+  `n new` counting simulated drops, and, on Retail, the loot-spec reminder once at each run
+  scenario's join, marked `[sim]`. The Card style's settings-page preview draws two sample drops of
+  its own: its looters the library's sample crowd, its items your own or id-less samples.
 - **The standard surfaces.** The settings pages (General, Drops, Comparison, Messages, Window,
   Alerts and Profiles; feedback-24, with Situations a Drops tab since item 020), the `/dw` command with the feature verbs of design spec §12.3, the launcher, the
   debug console and the diagnostics report, the performance harness and the stand-down latch.

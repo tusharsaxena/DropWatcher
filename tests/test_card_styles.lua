@@ -325,8 +325,9 @@ test("card preview: Layout › Cards draws two sample drops as compact cards in 
     assertEqual(#t.cards, 2)
     assertEqual(t.cards[1]:GetHeight(), 64); assertEqual(t.cards[1].view, t.cards[1].model, "Detailed")
     assertEqual(t.cards[1]:GetWidth(), NS.addon.Settings.PageEditors.PREVIEW_W)
-    assertEqual(textOf(t.cards[1].cells.looter.text), "Thrallgar")
-    assertEqual(textOf(t.cards[2].cells.looter.text), "Lysaria")
+    local want = NS.addon.Settings.Editors.CardPreviewDrops(0, {})   -- the library's crowd (TS-1)
+    assertEqual(textOf(t.cards[1].cells.looter.text), want[1].looter.name)
+    assertEqual(textOf(t.cards[2].cells.looter.text), want[2].looter.name)
     -- red under: a preview that keeps drawing the style it was built in
     assertTrue(NS.SchemaRuntime.Set("window.cardStyle", "two"))
     assertEqual(t.cards[1]:GetHeight(), 36, "repainted at once in the new style")
@@ -352,9 +353,202 @@ test("card preview: the sample drops are a ring upgrade likely tradeable and pla
     assertEqual(drops[1].me.verdict, "upgrade"); assertEqual(drops[1].trade.state, "likely")
     assertEqual(drops[2].me.verdict, "downgrade"); assertEqual(drops[2].trade.state, "no")
     assertTrue(drops[1].test and drops[2].test, "test mode's shape: their own inspect and worn gear")
-    assertTrue(drops[1].link:find("Signet of the Hidden Door", 1, true) ~= nil, "the mockup's item when nothing is worn")
+    assertEqual(drops[1].sample.name, "Signet of the Hidden Door", "the mockup's item when nothing is worn")
+    assertEqual(drops[1].link, nil, "a sample names no item: no link (TS-2)")
+    assertEqual(drops[2].sample.name, "Greaves of Quiet Water"); assertEqual(drops[2].link, nil)
     local worn = { [11] = { link = OLD1, ilvl = 300 }, [7] = { link = OLD2, ilvl = 280 } }
     drops = E.CardPreviewDrops(500, worn)
     assertEqual(drops[1].link, OLD1); assertEqual(drops[1].facts.ilvl, 313, "your ring's level and 13")
     assertEqual(drops[2].link, OLD2); assertEqual(drops[2].facts.ilvl, 276)
+    assertEqual(drops[1].sample, nil, "a worn item is no sample"); assertEqual(drops[2].sample, nil)
+end)
+
+-- The crowd row a preview looter's name is, in the client's identity shape (preview-mode, *Sample
+-- characters*, rule 3): `First Surname` on WoW Forever, the one word on Retail.
+local function crowdRowNamed(crowd, name)
+    for _, row in ipairs(crowd) do
+        local shaped = (T.forever and row.surname) and (row.name .. " " .. row.surname) or row.name
+        if shaped == name then return row end
+    end
+    return nil
+end
+
+local PLATE = { WARRIOR = true, PALADIN = true, DEATHKNIGHT = true }
+
+test("card preview: the two looters are the library's sample crowd, in the client's identity shape", function()
+    -- red under: the literals Thrallgar and Lysaria (settings/Editors.lua's CardPreviewDrops before TS-1)
+    local NS, _, m = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local Sim = m.LibStub("LibKa0s-Sim-1.0")
+    local crowd = Sim.SampleCrowd(T.forever and "forever" or "retail", Sim.CROWD_MAX, 1)
+    local drops = E.CardPreviewDrops(500, {})
+    local ring = crowdRowNamed(crowd, drops[1].looter.name)
+    local legs = crowdRowNamed(crowd, drops[2].looter.name)
+    assertTrue(ring ~= nil, "the ring's looter is a crowd person: " .. tostring(drops[1].looter.name))
+    assertTrue(legs ~= nil, "the legs' looter is a crowd person: " .. tostring(drops[2].looter.name))
+    assertEqual(drops[1].looter.classFile, ring.classFile, "the ring's looter keeps the person's class")
+    assertEqual(drops[2].looter.classFile, legs.classFile, "the legs' looter keeps the person's class")
+    assertFalse(PLATE[ring.classFile] == true, "the ring's looter wears no plate")
+    assertTrue(PLATE[legs.classFile] == true, "the plate legs are an upgrade for a plate wearer")
+    if T.forever then
+        assertTrue(drops[1].looter.name:find(" ", 1, true) ~= nil, "First Surname on WoW Forever")
+    else
+        assertTrue(drops[1].looter.name:find("[ %-]") == nil, "one word on Retail")
+    end
+    local again = E.CardPreviewDrops(900, {})
+    assertEqual(again[1].looter.name, drops[1].looter.name, "deterministic: the crowd at seed 1")
+    assertEqual(again[2].looter.name, drops[2].looter.name)
+end)
+
+test("card preview: without the library the cards name no looter", function()
+    local NS, _, m = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local real = m.LibStub
+    m.LibStub = function(major, silent)
+        if major == "LibKa0s-Sim-1.0" then return nil end
+        return real(major, silent)
+    end
+    local drops = E.CardPreviewDrops(500, {})
+    m.LibStub = real
+    assertEqual(drops[1].looter.name, nil, "never an invented person")
+    assertEqual(drops[2].looter.name, nil)
+end)
+
+-- Every item `m` (the mock client) is asked about, from here on: each argument handed to a C_Item
+-- member or an item global, and every game-tooltip setter (`m.tooltipSets`).
+local function itemSpy(m)
+    local asked = {}
+    local function wrap(tbl, key)
+        local real = tbl[key]
+        tbl[key] = function(...)
+            for i = 1, select("#", ...) do asked[#asked + 1] = (select(i, ...)) end
+            return real(...)
+        end
+    end
+    for key, fn in pairs(m.C_Item) do
+        if type(fn) == "function" then wrap(m.C_Item, key) end
+    end
+    for _, key in ipairs({ "GetItemInfo", "GetItemInfoInstant", "GetItemIcon", "GetDetailedItemLevelInfo" }) do
+        if type(m[key]) == "function" then wrap(m, key) end
+    end
+    m.tooltipSets = {}
+    return asked
+end
+
+-- Whether `v` names the item id 0, the one no client holds.
+local function namesItemZero(v)
+    if v == 0 then return true end
+    return type(v) == "string" and (v:find("item:0:", 1, true) ~= nil or v:find("item:0|", 1, true) ~= nil)
+end
+
+test("card preview: a slot you wear nothing in names no item id to the client", function()
+    -- red under: the `|Hitem:0::…|h` fallback links (settings/Editors.lua's PREVIEW_RING and
+    -- PREVIEW_LEGS before TS-2), which reach WG.SetItem's icon read and the item hover
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    NS.Gear.Snapshot = function() return { equipped = {} } end
+    local asked = itemSpy(m)
+    local t = openWindowPage(NS).dwCardPreview
+    local ring, legs = t.cards[1], t.cards[2]
+    for _, card in ipairs({ ring, legs }) do
+        card.icon:__fire("OnEnter")
+        card.icon:__fire("OnLeave")
+        card.cells.item.hit:__fire("OnEnter")
+        card.cells.item.hit:__fire("OnLeave")
+    end
+    for i, v in ipairs(asked) do
+        assertFalse(namesItemZero(v), "asked about an invented id: " .. tostring(v) .. " (call " .. i .. ")")
+    end
+    assertEqual(#m.tooltipSets, 0, "no game tooltip setter is handed a sample: " .. table.concat(m.tooltipSets, ", "))
+    -- still drawn: the sample's name in its quality color, a stock icon for the slot, a text tooltip
+    assertEqual(textOf(ring.cells.item.text), "Signet of the Hidden Door")
+    assertEqual(textOf(legs.cells.item.text), "Greaves of Quiet Water")
+    assertEqual(ring.icon.art:GetTexture(), "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger")
+    assertEqual(legs.icon.art:GetTexture(), "Interface\\PaperDoll\\UI-PaperDoll-Slot-Legs")
+    assertTrue(ring.icon:IsShown() and legs.icon:IsShown(), "the item buttons still show")
+    local drops = NS.addon.Settings.Editors.CardPreviewDrops(0, {})
+    ring.icon:__fire("OnEnter")
+    local lines = T.tipJoined(m.GameTooltip.__lines)
+    assertTrue(lines:find("Signet of the Hidden Door", 1, true) ~= nil, "the tooltip names the sample: " .. lines)
+    assertTrue(lines:find(tostring(drops[1].facts.ilvl), 1, true) ~= nil, "and its item level: " .. lines)
+    ring.icon:__fire("OnLeave")
+end)
+
+test("card preview: a slot you wear keeps your own item, its real tooltip and icon", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    NS.Gear.Snapshot = function()
+        return { equipped = { [11] = { link = OLD1, ilvl = 300 }, [7] = { link = OLD2, ilvl = 280 } } }
+    end
+    local t = openWindowPage(NS).dwCardPreview
+    m.tooltipSets = {}
+    t.cards[1].icon:__fire("OnEnter")
+    assertEqual(m.tooltipSets[1], "link:" .. OLD1, "your own ring's game tooltip")
+    t.cards[1].icon:__fire("OnLeave")
+    assertEqual(textOf(t.cards[1].cells.item.text), "Old Vial")
+end)
+
+test("card preview: on WoW Forever the legs' reason is the client's own rule, and with nothing worn the levels follow your gear", function()
+    -- red under: Retail's constants (626, 640) and `reasonKey = "bonusRoll"` (settings/Editors.lua's
+    -- CardPreviewDrops before TS-4 of docs/test-sim/2026-12-14)
+    local NS = T.newAddon()
+    local E = NS.addon.Settings.Editors
+    local gear = { [1] = { link = OLD1, ilvl = 70 }, [5] = { link = OLD2, ilvl = 74 } }   -- head and chest
+    local drops = E.CardPreviewDrops(500, gear)
+    assertEqual(drops[1].facts.ilvl, 72 + 13, "the ring: your gear's average and 13")
+    assertEqual(drops[2].facts.ilvl, 72 - 4, "the legs: your gear's average less 4")
+    if T.forever then
+        assertEqual(drops[2].trade.reasonKey, "soulbound", "WoW Forever's one rule, never a bonus roll")
+    else
+        assertEqual(drops[2].trade.reasonKey, "bonusRoll")
+    end
+    local bare = E.CardPreviewDrops(500, {})
+    local want = T.forever and E.PREVIEW_LEVELS.forever or E.PREVIEW_LEVELS.retail
+    assertEqual(bare[1].facts.ilvl, want.ring + 13, "a character wearing nothing: the client's own levels")
+    assertEqual(bare[2].facts.ilvl, want.legs - 4)
+    if not T.forever then
+        assertEqual(bare[1].facts.ilvl, 639); assertEqual(bare[2].facts.ilvl, 636)
+    end
+    for _, d in ipairs(drops) do
+        for _, worn in pairs(d.testInspect.gear) do assertTrue(worn.ilvl >= 1, "never a level under 1") end
+    end
+end)
+
+-- ── test mode's samples in every style (docs/test-sim/2026-12-14 TS-5) ──────────────────────
+
+test("card styles: test mode's every sample paints in each of the four styles, on Drops and History", function()
+    -- red under: a style that stops drawing a field a test sample relies on (planted: CC.Styled
+    -- answering nil for your own drop)
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.seedGearJournal()
+    NS.SetTestMode(true)
+    for _, g in ipairs(NS.LootFeed.Groups("test")) do NS.State.windowGroup.collapsed[g.key] = false end
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    local CG, CC, WC = NS.CompactGroup, NS.CompactCards, NS.WindowCells
+    local samples = NS.LootFeed.Drops("test")
+    assertTrue(#samples > 20, "test mode's samples: " .. #samples)
+    for _, style in ipairs(CC.STYLES) do
+        assertTrue(NS.SchemaRuntime.Set("window.cardStyle", style))
+        local h = CG.Metrics(NS.WindowRows.FontSize(NS.Setting("window.fontSize")), CC.STYLE_LINES[style]).height
+        NS.Window.SelectTab("group")
+        NS.Window.Refresh()
+        local rows = NS.WindowGroup.Drawn().rows
+        assertEqual(#rows, #samples, style .. ": every sample on Drops")
+        for _, card in ipairs(rows) do
+            local d = NS.LootFeed.Get(card.dropId)
+            assertEqual(card:GetHeight(), h, style .. ": Drops card " .. tostring(card.dropId))
+            assertEqual(card.view.style or "detailed", style, "Detailed draws the card itself")
+            assertEqual(textOf(card.cells.item.text), WC.ItemName(d.link), style .. ": its name on line 1")
+        end
+        NS.Window.SelectTab("history")
+        NS.Window.Refresh()
+        local hrows = NS.WindowHistory.Drawn().rows
+        assertTrue(#hrows > 0, style .. ": History draws test mode's groups")
+        for i, card in ipairs(hrows) do
+            assertEqual(card:GetHeight(), h, style .. ": History card " .. i)
+            local name = textOf(card.cells.item.text)
+            assertTrue(type(name) == "string" and name ~= "" and name ~= "?", style .. ": History card " .. i .. " named")
+        end
+    end
+    NS.Window.SelectTab("group")
+    NS.SetTestMode(false)
 end)

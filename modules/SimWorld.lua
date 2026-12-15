@@ -770,6 +770,20 @@ function P.LootSlots(live)
     return { { slot = 1, link = loot.link, quality = loot.quality, locked = true, sourceGUID = loot.sourceGUID } }
 end
 
+-- The loot specialization (docs/test-sim/2026-12-14 TS-3): on Retail a session answers the first spec
+-- of your class (the client's order) that is not the one you play, so each run scenario's join, an
+-- instance entry, plays the loot-spec reminder (modules/LootSpec.lua, marked `[sim]`). Your real loot
+-- specialization is never read for it nor changed. With no other spec to name (the class's list
+-- unread), the client's own answer stands; WoW Forever has no loot specialization.
+function P.LootSpecID(live)
+    if not NS.Constants.FEATURE.lootSpec then return live() end
+    local current = NS.Compat.PlayerSpecID()
+    for _, id in ipairs(NS.Compat.ClassSpecIDs()) do
+        if id ~= current then return id end
+    end
+    return live()
+end
+
 -- The roll popups and the gamepad switch (DW-FP20): a simulation invents no Blizzard popup (its
 -- roll is drawn on modules/RollPopup.lua's stand-ins, one per open roll, stacked), so the client's
 -- own frames, their right edges (RX-07) and its input mode answer while one runs.

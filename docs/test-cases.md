@@ -590,7 +590,7 @@ Total.
 - filter bar tooltip: it flips below only when the tooltip's real height has no room above
 - filter bar tooltip: near the top of the screen it opens below the control, never over it
 
-### test_window_fold.lua (9)
+### test_window_fold.lua (11)
 
 - fold: the mark folds the window to its band and expands it, the state in the profile
 - fold: a fold and an expand leave the saved size and point as they were
@@ -601,6 +601,8 @@ Total.
 - fold: the mark's two faces and words follow the state
 - fold: one W.Fold lays the window, reading the profile
 - fold: a repaint does not turn the mark's face; a state change does, once
+- fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand
+- fold: folded during a simulation, the SIM word marks the band and n new counts the simulated drops
 
 ### test_window_compact.lua (25)
 
@@ -630,9 +632,9 @@ Total.
 - compact: a window the player opened is never switched by a drop
 - compact: the diagnostics report names the layout, the override and each layout's geometry
 
-### test_compact_fit.lua (13)
+### test_compact_fit.lua (17)
 
-- fit: the tallest is a drag's height within compact's bounds, 900 for anything else
+- fit: the tallest is a drag's height, else the stored height, else 560, within compact's bounds
 - fit: the height is the chrome plus the cards, within the least and the tallest
 - fit: every card style's cards fit with no gap (DW-9's shorter cards measured, not counted)
 - fit: on by default, the Drops tab's window takes its cards' height and keeps its top edge
@@ -641,10 +643,14 @@ Total.
 - fit: History and Insights keep the stored height; back on Drops it fits again
 - fit: the full layout and a minimized window are left alone
 - fit: a corner drag on Drops sets the tallest and leaves the stored height; Reset forgets it
+- fit: with no tallest dragged, the window's stored height caps the fit, else its default
 - fit: a drag on History stores the height, as without the fit
 - fit: off, Drops keeps the stored size and a drag stores the height
 - fit: Window › Layout › Mode's row, a bool on by default
 - fit: a fit and a queued one allocate nothing (the compact refresh pair's ceiling, tests/perf.lua)
+- fit: test mode on fills to the tallest and scrolls, the TEST strip in the chrome; off, back to the least and the empty state
+- fit: a simulation's loot step grows the window by its cards, the SIM strip counted
+- fit: a fit runs while combat answers true (the window holds no secure child)
 
 ### test_window_autoclose.lua (37)
 
@@ -761,7 +767,7 @@ Total.
 - history: your own entry's looter reads Name [YOU] in both layouts, the mark in gold (feedback-7 spec §2)
 - compact history: a two-word name is cut, [YOU] whole after it, and line 2 ends before the outcome
 
-### test_card_styles.lua (16)
+### test_card_styles.lua (22)
 
 - card styles: four styles, Detailed first; anything else reads Detailed; each style's line count
 - card styles: the stored default is Detailed, and the seam refuses a style that is not one of the four
@@ -779,6 +785,12 @@ Total.
 - card preview: Layout › Cards draws two sample drops as compact cards in the stored style
 - card preview: a click on a preview card, its item or its button does nothing
 - card preview: the sample drops are a ring upgrade likely tradeable and plate legs that can't be traded
+- card preview: the two looters are the library's sample crowd, in the client's identity shape
+- card preview: without the library the cards name no looter
+- card preview: a slot you wear nothing in names no item id to the client
+- card preview: a slot you wear keeps your own item, its real tooltip and icon
+- card preview: on WoW Forever the legs' reason is the client's own rule, and with nothing worn the levels follow your gear
+- card styles: test mode's every sample paints in each of the four styles, on Drops and History
 
 ### test_history_card.lua (17)
 
@@ -1284,10 +1296,11 @@ Total.
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
-### test_sample_names.lua (4)
+### test_sample_names.lua (5)
 
 - sample names: the scan sees the addon's code, and a planted name is caught
 - sample names: no Sample or Mock name lives in the addon's own code
+- sample names: no looter-name literal lives in the addon's own code
 - sample names: the simulator's group and raiders are the session's seeded crowd, the same per seed
 - sample names: a running simulation's group is its seed's crowd, kept on the session
 
@@ -1615,7 +1628,7 @@ Total.
 - situations: difficulty 242 is a raid on Forever
 - situations: the keystone events serve Retail alone
 
-### test_loot_spec.lua (9)
+### test_loot_spec.lua (11)
 
 - loot spec: Decide reminds only for a known loot spec other than the current one
 - loot spec: Message names both specs, or says it plainly when a name is missing
@@ -1625,7 +1638,9 @@ Total.
 - loot spec: loot spec 0 or the current spec says nothing
 - loot spec: in combat the reminder waits for combat to end
 - loot spec: leaving the run in combat drops a held reminder
-- loot spec: a running simulation reminds nothing
+- loot spec: a simulated entry reminds once through the seam, marked [sim]
+- loot spec: a simulated entry with the row off, or no other spec to name, says nothing
+- loot spec: a secret spec or loot-spec answer reads nil and never reminds
 
 ### test_trade_rules.lua (26)
 
@@ -2751,7 +2766,7 @@ Total.
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
 
-### test_sim_scenario.lua (33)
+### test_sim_scenario.lua (34)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2786,6 +2801,7 @@ Total.
 - sim e2e key: parsed drops, both verdicts, the ask held in the lockdown and flushed, countdowns, a trade
 - sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
+- sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's start and world say nothing
 
 ### test_sim_e2e.lua (22)
 
@@ -3191,14 +3207,14 @@ Total.
 | test_slash_report.lua | 6 |
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
-| test_window_fold.lua | 9 |
+| test_window_fold.lua | 11 |
 | test_window_compact.lua | 25 |
-| test_compact_fit.lua | 13 |
+| test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
 | test_compact_cards.lua | 27 |
 | test_compact_group.lua | 27 |
 | test_compact_history.lua | 12 |
-| test_card_styles.lua | 16 |
+| test_card_styles.lua | 22 |
 | test_history_card.lua | 17 |
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
@@ -3220,7 +3236,7 @@ Total.
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 31 |
 | test_test_mode_data.lua | 28 |
-| test_sample_names.lua | 4 |
+| test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
@@ -3237,7 +3253,7 @@ Total.
 | test_offspec_offer.lua | 11 |
 | test_quality_gate.lua | 26 |
 | test_situations.lua | 17 |
-| test_loot_spec.lua | 9 |
+| test_loot_spec.lua | 11 |
 | test_trade_rules.lua | 26 |
 | test_messaging.lua | 26 |
 | test_restrictions.lua | 16 |
@@ -3283,7 +3299,7 @@ Total.
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
 | test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 33 |
+| test_sim_scenario.lua | 34 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 23 |
@@ -3305,4 +3321,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2722** |
+| **Total** | **2738** |

@@ -34,7 +34,7 @@ local _, NS = ...
 -- is COMPACT_MIN_H and the empty state. The tallest is the player's: with the fit on, a drag of the
 -- corner on Drops stores its height as `window.geometry.compact.fitMax` (within the bounds) and leaves
 -- `height` alone, so History and Insights keep the height last given them; Reset position forgets
--- it, back to COMPACT_MAX_H (the owner's ruling, 2026-12-13). Past the tallest the cards scroll.
+-- it, back to the stored height or the default (owner, 2026-12-15). Past the tallest the cards scroll.
 -- The fitted height is transient (never stored). Every repaint asks for one fit on the next frame
 -- (RequestFit: a burst of loot is one resize, and the frame's layout is settled by then); it grows
 -- and shrinks from the top edge, a point that is not TOP* turned into TOPLEFT at the same place
@@ -136,13 +136,16 @@ function WC.ClampSize(mode, width, height)
     return clamp(num(width) or dw, minW, maxW), clamp(num(height) or dh, minH, maxH)
 end
 
---- The tallest the fit grows (DW-23): the height a drag stored (`fitMax`) within compact's bounds,
---- COMPACT_MAX_H for anything not a number.
---- @param stored any
+--- The tallest the fit grows (DW-23): the height a drag on Drops stored (`fitMax`), else the
+--- window's stored `height`, else compact's default height, within compact's bounds. The fit never
+--- grows a window past the height the player gave it (owner report, 2026-12-15: a height stored
+--- before the fit existed was passed over for COMPACT_MAX_H).
+--- @param stored any `fitMax`
+--- @param height any the stored `height`
 --- @return number
-function WC.FitMax(stored)
+function WC.FitMax(stored, height)
     local _, minH, _, maxH = WC.Bounds("compact")
-    return clamp(num(stored) or maxH, minH, maxH)
+    return clamp(num(stored) or num(height) or select(2, WC.DefaultSize("compact")), minH, maxH)
 end
 
 --- The fitted height (DW-23): the chrome over the cards plus the cards' height, within
@@ -287,7 +290,7 @@ function WC.Measure(f)
     if not (cv and cv.scroll:IsShown()) then return nil end
     local fh, sh = num(f:GetHeight()), num(cv.scroll:GetHeight())
     if not (fh and sh) or sh <= 0 then return nil end
-    return WC.FitHeight(fh - sh, cv.content:GetHeight(), WC.FitMax(WC.Geometry("compact").fitMax))
+    return WC.FitHeight(fh - sh, cv.content:GetHeight(), WC.FitMax(WC.Geometry("compact").fitMax, WC.Geometry("compact").height))
 end
 
 local TOP_POINT = { TOPLEFT = true, TOP = true, TOPRIGHT = true }

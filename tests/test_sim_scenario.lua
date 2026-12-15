@@ -822,3 +822,41 @@ test("sim e2e raid: a large roster, auto-ask after its delay, a trade received, 
     assertEqual(NS.Roster.Count(), 1)
     assertEqual(NS.Situations.Current(), "solo")
 end)
+
+-- ── the loot-spec reminder at a scenario's join (docs/test-sim/2026-12-14 TS-3) ─────────────
+
+-- The player plays Shadow (the client's third Priest spec) with loot spec "current" (0): no real
+-- mismatch, so a line can only come from the session's answer.
+local function playingShadow(m)
+    local _, file = m.UnitClass("player")
+    m.C_SpecializationInfo = nil
+    m.GetSpecialization = function() return 3 end
+    m.GetSpecializationInfo = function(i) return ({ 256, 257, 258 })[i], "Spec" end
+    m.GetLootSpecialization = function() return 0 end
+    m.C_CreatureInfo = { GetClassInfo = function(i) if i == 1 then return { classFile = file, classID = 5 } end end }
+    m.GetNumClasses = function() return 1 end
+    m.GetNumSpecializationsForClassID = function(id) if id == 5 then return 3 end end
+    m.GetSpecializationInfoForClassID = function(id, i) if id == 5 then return ({ 256, 257, 258 })[i], "Spec" end end
+end
+
+test("sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's start and world say nothing", function()
+    -- red under: no LootSpecID provider on the seam (the live answer, 0, never reminds), or
+    -- LootSpec's NS.Sim:IsActive() bail (modules/LootSpec.lua before TS-3)
+    local want = T.forever and { { "dungeon", 0 }, { "raid", 0 }, { "world", 0 } }
+        or { { "dungeon", 1 }, { "key", 1 }, { "raid", 1 }, { "lfr", 1 }, { "delve", 1 }, { "world", 0 } }
+    for _, case in ipairs(want) do
+        local name, n = case[1], case[2]
+        local NS, m = addon()
+        playingShadow(m)
+        NS.db.profile.lootSpecReminder = true   -- on WoW Forever the row does not exist: still silent
+        m.prints = {}
+        slash(NS, "sim start " .. name)
+        m.advance(NS.SimScenario.STEP_DELAY * (NS.SimScenario.Status().steps + 2) + 30)
+        assertEqual(printed(m, "[sim] Your loot specialization is Discipline, but you are playing Shadow."), n,
+            name .. ": the join's line")
+        assertEqual(printed(m, "loot specialization"), n, name .. ": nothing more, a key's start included")
+        slash(NS, "sim stop")
+        assertEqual(NS.Compat.LootSpecID(), not T.forever and 0 or nil, name .. ": the real answer again")
+        assertEqual(#NS.SimSeam:Unwrapped(), 0, "nothing escapes the seam")
+    end
+end)

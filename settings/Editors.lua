@@ -239,9 +239,54 @@ end
 
 -- ── Window › Layout › Cards: the preview's sample drops (DW-9) ──────────────────────────────
 
--- The mockup's two drops (issue #9's canvas), standing in when you wear nothing in the slot.
-local PREVIEW_RING = "|cffa335ee|Hitem:0::::::::::::|h[Signet of the Hidden Door]|h|r"
-local PREVIEW_LEGS = "|cff0070dd|Hitem:0::::::::::::|h[Greaves of Quiet Water]|h|r"
+-- The mockup's two items (issue #9's canvas), standing in when you wear nothing in the slot. A
+-- sample names no item to the client (preview-mode: never an invented id; docs/test-sim/2026-12-14
+-- TS-2): no link, only its own name and the client's stock picture of the slot, which every client
+-- ships. Its item button draws that picture and a text tooltip of the name and level
+-- (WindowGroup.SetItem's `sample`).
+local PREVIEW_RING = { name = "Signet of the Hidden Door", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Finger" }
+local PREVIEW_LEGS = { name = "Greaves of Quiet Water", icon = "Interface\\PaperDoll\\UI-PaperDoll-Slot-Legs" }
+
+-- The preview's two looters (docs/test-sim/2026-12-14 TS-1): people of the library's seeded crowd,
+-- Sim.SampleCrowd at test mode's seed (preview-mode, *Sample characters*, rules 1 and 6), never a
+-- name of this addon's. The ring's is the crowd's first person who wears no plate, the legs' its
+-- first plate wearer (Warrior, Paladin, Death Knight; WoW Forever has the first two), so "an upgrade
+-- for them" stays true. Named in the client's shape: `First Surname` on WoW Forever, the one word on
+-- Retail. Without the library nobody is named: the looter keeps a class and no name.
+local PLATE = { WARRIOR = true, PALADIN = true, DEATHKNIGHT = true }
+
+local function crowdLooter(row, client, classFile)
+    if not row then return { classFile = classFile } end
+    local name = (client == "forever" and row.surname) and (row.name .. " " .. row.surname) or row.name
+    return { name = name, classFile = row.classFile }
+end
+
+local function previewLooters()
+    local Sim = LibStub and LibStub("LibKa0s-Sim-1.0", true)
+    local client = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
+    local seed = NS.TestData and NS.TestData.CROWD_SEED or 1
+    local crowd = (Sim and Sim.SampleCrowd) and Sim.SampleCrowd(client, Sim.CROWD_MAX, seed) or {}
+    local ring, legs
+    for _, row in ipairs(crowd) do
+        if PLATE[row.classFile] then legs = legs or row else ring = ring or row end
+    end
+    return crowdLooter(ring, client, "MAGE"), crowdLooter(legs, client, "WARRIOR")
+end
+
+-- The levels a character wearing nothing draws, per client (docs/test-sim/2026-12-14 TS-4): Retail's
+-- season (the mockup's), WoW Forever's a level-60 character's dungeon blue and raid epic. Anyone
+-- wearing something draws the average of their worn levels instead (avgLevel).
+E.PREVIEW_LEVELS = { retail = { ring = 626, legs = 640 }, forever = { ring = 60, legs = 66 } }
+
+-- The average of your snapshot's worn levels, rounded, or nil when nothing is worn.
+local function avgLevel(equipped)
+    local sum, n = 0, 0
+    for _, e in pairs(isTable(equipped) and equipped or {}) do
+        if isTable(e) and type(e.ilvl) == "number" and e.ilvl > 0 then sum, n = sum + e.ilvl, n + 1 end
+    end
+    if n == 0 then return nil end
+    return math.floor(sum / n + 0.5)
+end
 
 local function wornOf(equipped, slot)
     local e = isTable(equipped) and equipped[slot] or nil
@@ -251,24 +296,31 @@ end
 
 --- The preview's two sample drops, in the window's drop shape (test mode's: `test`, with their own
 --- inspect, worn gear and no ask state): a ring someone else looted, an upgrade for you and likely
---- tradeable, and plate legs, a downgrade for you that can't be traded. Your worn ring and legs lend
---- their items and levels when you wear them (so the icons are real), else the mockup's.
+--- tradeable, and plate legs a plate wearer looted, a downgrade for you that can't be traded. Both
+--- looters are the library's sample crowd (previewLooters). Your worn ring and legs lend their
+--- items and levels when you wear them (so the icons are real). A slot you wear nothing in draws the
+--- mockup's sample (`sample`, no link), and the worn gear it is judged against carries a level alone.
+--- Its level is the average of what you wear, or the client's PREVIEW_LEVELS on a character wearing
+--- nothing; the legs' trade reason is the client's own (Retail's bonus roll, WoW Forever's soulbound).
 --- @param now number GetTime()
 --- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
 --- @return table drops
 function E.CardPreviewDrops(now, equipped)
     local S, IC = K.SLOT, K.ITEM_CLASS
     local ring, legs = wornOf(equipped, S.FINGER1), wornOf(equipped, S.LEGS)
-    local base = ring and ring.ilvl or 626
+    local client = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
+    local own, bare = avgLevel(equipped), E.PREVIEW_LEVELS[client]
+    local base = ring and ring.ilvl or own or bare.ring
     local ringIlvl = base + 13
-    local myRings = { [S.FINGER1] = { link = ring and ring.link or PREVIEW_RING, ilvl = base },
-        [S.FINGER2] = { link = ring and ring.link or PREVIEW_RING, ilvl = base - 7 } }
-    local legBase = legs and legs.ilvl or 640
+    local ringLink, legsLink = ring and ring.link or nil, legs and legs.link or nil
+    local myRings = { [S.FINGER1] = { link = ringLink, ilvl = base }, [S.FINGER2] = { link = ringLink, ilvl = base - 7 } }
+    local legBase = legs and legs.ilvl or own or bare.legs
     local legIlvl = legBase - 4
+    local ringLooter, legsLooter = previewLooters()
     return {
         { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
-          link = ring and ring.link or PREVIEW_RING,
-          looter = { name = "Thrallgar", classFile = "WARRIOR" },
+          link = ringLink, sample = not ringLink and PREVIEW_RING or nil,
+          looter = ringLooter,
           facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
           me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
           them = { verdict = "downgrade", ilvlDelta = -3, reasons = {} },
@@ -277,15 +329,15 @@ function E.CardPreviewDrops(now, equipped)
           testInspect = { status = "fresh", at = now - 120, gear = { [S.FINGER1] = { ilvl = ringIlvl + 3 } } },
           testGear = myRings },
         { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
-          link = legs and legs.link or PREVIEW_LEGS,
-          looter = { name = "Lysaria", classFile = "PALADIN" },
+          link = legsLink, sample = not legsLink and PREVIEW_LEGS or nil,
+          looter = legsLooter,
           facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = IC.ARMOR,
                     subClassID = K.ARMOR_SUBCLASS.PLATE },
           me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
           them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} },
-          trade = { state = "no", reasonKey = "bonusRoll", basis = "bind" },
+          trade = { state = "no", reasonKey = K.FEATURE.bonusRollSim and "bonusRoll" or "soulbound", basis = "bind" },
           inspect = { status = "fresh", at = now - 300 },
-          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = legIlvl - 24 } } },
-          testGear = { [S.LEGS] = { link = legs and legs.link or PREVIEW_LEGS, ilvl = legBase } } },
+          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = math.max(1, legIlvl - 24) } } },
+          testGear = { [S.LEGS] = { link = legsLink, ilvl = legBase } } },
     }
 end
