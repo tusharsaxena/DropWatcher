@@ -776,7 +776,7 @@ end
 -- the title's own font and size: the spec names no font, so the fold copies the title's (R8-DW1 of
 -- Ka0sAddonsCommonTasks docs/2026-12-15-OWNER_FEEDBACK_ROUND8: GameFontNormalLarge drew it larger
 -- than the title). TB.PaintModeText gives it the skin's font once. With no library fold there is no
--- strip and no word.
+-- strip either, so the title bar draws its own word whenever a mode is live (TB.PaintNoFoldWord, TS2-1).
 local function foldMarker(f)
     local TB = NS.WindowTitleBar
     local strips = {}

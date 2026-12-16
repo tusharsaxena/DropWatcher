@@ -203,6 +203,7 @@ NS.SKIN_FALLBACK = {
     ["sem.modeTest"]     = { 1, 0.15, 0.15, 1 },
     ["sem.badAlt"]       = { 1, 0.25, 0.25, 1 },
     ["strip.sim"]        = { 0.35, 0.8, 1, 0.12 },
+    ["strip.test"]       = { 1, 0.65, 0.15, 0.12 },   -- TS2-1: the no-fold title word's amber
     -- Insights' kept drops (modules/InsightsRows.lua), with the skin's own answering nil.
     ["chart.other"]      = { 0.55, 0.62, 0.72, 1 },
     -- The Edit message box's typed text (modules/DetailCard.lua; the owner's U-19, SD-SK-DW).

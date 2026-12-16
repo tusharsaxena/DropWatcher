@@ -155,7 +155,9 @@ unheaded row after a subsection for the flow engine to report (LibKa0s v1.130.0,
 with a planted row proving the walk can fail), `test_role_override` (WoW Forever's
 `char.role` on Comparison › Scoring, last, on its closure row, the Comparison strip unchanged, the
 page's Defaults keeping it and saying so, `/dw reset char.role` reaching it, and the Automatic
-sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`,
+sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`
+(the show decision, geometry, lock and test mode, and on a load with no Widgets library the title
+word that marks test mode and a simulation, TS2-1),
 `test_window_shell` (the window's chrome built headless: the title bar (no Scan group since
 feedback-16: the Drops footer's mark, in both layouts, feedback-7 spec §4, RX-24), the restriction
 badge, the tabs and their lazy panes, the filter bar's per-tab state and its Loot History flat skin,

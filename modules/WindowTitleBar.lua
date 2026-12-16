@@ -4,7 +4,8 @@ local _, NS = ...
 -- title (no logo: the launcher and the TOC keep it), the `n new` counter after the folded window's
 -- mode word (FF-3, preview-mode's *A minimized window keeps a marker*: the window's W.Fold draws TEST
 -- MODE or SIM, TEST or SIM in compact, after the title in the strip's own color while minimized; the
--- mode strips mark the mode while expanded; TB.ModeKind and TB.FoldWord feed it), the
+-- mode strips mark the mode while expanded; TB.ModeKind and TB.FoldWord feed it; on a load with no
+-- LibKa0s-Widgets, no strip and no fold, the title bar's own word in the strip's color, TS2-1), the
 -- restriction badge, then the right-hand cluster: the lock button (RX-08, at the top right since
 -- RX-14), the layout toggle (compact spec §1), minimize, the settings mark and the close mark, one
 -- strip of LibKa0s-Widgets-1.0's HeaderButtons (TB.Marks, AD-86-DW, LibKa0s#86), which the Rolls
@@ -156,14 +157,61 @@ function TB.FoldWord(kind)
     return NS.CompactChrome.ModeWord(kind, NS.WindowCompact.Mode() == "compact")
 end
 
---- The mode word on screen now (the fold's marker, a FontString), or nil: none while expanded, with no
---- mode, or with no library fold.
+--- The mode word on screen now, or nil. With the library fold: the fold's marker (a FontString), shown
+--- only while folded with a mode live. With no library fold: the title bar's own word (f.modeWord,
+--- TB.PaintNoFoldWord), shown whenever a mode is live.
 --- @param f table the window frame
 --- @return table|nil
 function TB.ModeWord(f)
     local fold = f and f.fold
-    if not (fold and fold.MarkerShown and fold:MarkerShown()) then return nil end
+    if not fold then
+        local own = f and f.modeWord
+        if own and own:IsShown() then return own end
+        return nil
+    end
+    if not (fold.MarkerShown and fold:MarkerShown()) then return nil end
     return fold:Marker()
+end
+
+-- The no-fold word's color: its kind's strip token (`strip.test` amber, `strip.sim` cyan) at full
+-- strength, as the fold's marker paints it.
+local function paintNoFoldWord(fs)
+    local kind = fs.dwKind or "test"
+    local r, g, b = NS.Skin.Color(kind == "sim" and "strip.sim" or "strip.test")
+    if type(r) == "number" then fs:SetTextColor(r, g, b, 1) end
+end
+
+-- The no-fold word's FontString, built once on the title bar in the title's face and size, LEFT at
+-- the title's RIGHT + MODE_GAP, as the fold places its marker.
+local function noFoldWord(f)
+    if f.modeWord then return f.modeWord end
+    local fs = f.titleBar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local path, size, flags = f.title:GetFont()
+    if type(path) == "string" and type(size) == "number" then fs:SetFont(path, size, flags) end
+    fs:SetPoint("LEFT", f.title, "RIGHT", TB.MODE_GAP, 0)
+    fs:Hide()
+    f.modeWord = fs
+    NS.SkinPaint(fs, paintNoFoldWord)   -- a skin switch repaints it in the new skin's strip color
+    return fs
+end
+
+--- TS2-1 (preview-mode, *One marker per mode*: "a load with no Widgets library" keeps the header word;
+--- anti-pattern #97): with no LibKa0s-Widgets there is no strip and no fold, so the title says the mode
+--- itself, expanded and minimized alike: TEST MODE or SIM (TEST or SIM in compact, TB.FoldWord), in
+--- the strip's amber or cyan. Built only on that path, so it never sits beside the fold's marker.
+--- @param f table the window frame
+function TB.PaintNoFoldWord(f)
+    if f.fold then return end
+    local kind = TB.ModeKind()
+    if not kind then
+        if f.modeWord then f.modeWord:Hide() end
+        return
+    end
+    local fs = noFoldWord(f)
+    fs.dwKind = kind
+    fs:SetText(TB.FoldWord(kind))
+    paintNoFoldWord(fs)
+    fs:Show()
 end
 
 --- A mode word's width: its string's, else its own, else 11 px a letter (before the font loads).
@@ -615,12 +663,14 @@ function TB.PaintBadge(f)
 end
 
 --- The `n new` counter's place: after the folded window's mode word while the fold shows one (FF-3),
---- else after the title. Run after the fold's lay-out (Window.Refresh), so the word is this pass's.
+--- or after the no-fold word (painted here first, TS2-1), else after the title. Run after the fold's
+--- lay-out (Window.Refresh), so the word is this pass's.
 --- The word is the fold's FontString, built in the title's font and size (Window.lua's marker spec
 --- names none, so the fold copies the title's, R8-DW1); it takes the skin's font once, the first
 --- pass that shows it, and follows a skin switch from then on.
 --- @param f table the window frame
 function TB.PaintModeText(f)
+    TB.PaintNoFoldWord(f)
     local word = TB.ModeWord(f)
     if word and not word.dwStyled then
         word.dwStyled = true

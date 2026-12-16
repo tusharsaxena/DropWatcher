@@ -489,7 +489,7 @@ Total.
 - slash report: `scan` is an action with a one-line answer, not a report
 - slash report: library-absent, the stub streams the report to chat with no pointer
 
-### test_window.lua (20)
+### test_window.lua (21)
 
 - window: built lazily, on the first show, and not before
 - window: a tooltip shows on a disabled button too, so the gray No action says why
@@ -504,7 +504,8 @@ Total.
 - window: the chrome heights are the library's, never copied into the constants file
 - window: the body moves down by the strip in force, and back when it hides
 - compact chrome: the full layout's text has a RIGHT point and no wrap; compact wraps
-- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and no word shows
+- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil and the panes reserve 0
+- window: with no Widgets, test mode and a simulation mark the title with their word, expanded and minimized, in both layouts
 - window: combat ends test mode, and test mode cannot start in combat
 - window: with test mode on, Close and Toggle still change what is shown
 - window: turning test mode off closes the window only when test mode opened it
@@ -3231,7 +3232,7 @@ Total.
 | test_skin_settings.lua | 10 |
 | test_slash.lua | 28 |
 | test_slash_report.lua | 6 |
-| test_window.lua | 20 |
+| test_window.lua | 21 |
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
@@ -3349,4 +3350,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2758** |
+| **Total** | **2759** |
