@@ -9,6 +9,8 @@ suite green on one and red on the other is a failing suite (clients-§6):
 ```sh
 lua tests/run.lua                               # the headless suite, Lua 5.1, the Retail profile (the default)
 KA0S_KIT_CLIENT=forever lua tests/run.lua       # the same suite as WoW Forever (1.60.1, interface 16001)
+lua tests/run.lua --jobs auto                   # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and on WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .  # 0 warnings / 0 errors
 ```
 
@@ -956,6 +958,27 @@ The offline perf scenario `insightsCompute` (`lua tests/perf.lua`, [`performance
 [`test-cases.md`](test-cases.md), and its Total is the README's `[tests]` badge. Regenerate both in
 the change that moves the count (testing-§5). Both are the default (Retail) profile's run; the
 Forever run lists the same cases and skips more of them.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same
+runner, each with `--shard I/N` (`tests/_kit/framework.lua`). Every shard loads every suite file, so
+what a suite publishes at load time is there, but runs only its own contiguous slice of the suite
+list in `tests/run.lua`. `auto` picks N from the machine (CPUs, capped by memory), so the slice
+boundaries move from one machine, or one load, to the next, and **every suite has to stand on its
+own**: it may not lean on state an earlier suite left behind, and it must not leave behind state a
+later one would trip on.
+
+Drop Watcher needs no helper for it. Each case builds its own instance with `T.newAddon`,
+`T.bootAddon` or `T.enableAddon` (a fresh mock and a fresh load, `OnEnable` included where the case
+asks for it), and the one instance shared across cases (`T.LibStub`, the surface-parity load) is
+only read, so a suite's outcome does not depend on which suites ran before it. Keep it that way: a new
+suite sets up what it needs and restores what it moves; there is no before-suite hook.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the suite list in `tests/run.lua` (143 today) and I the suite's place in it.
+Sweeping every I on both profiles, and `--jobs 2, 3, 4, 5, 7, auto`, was green when this note was
+written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new order dependency.
 
 ## Members only the suites call
 
