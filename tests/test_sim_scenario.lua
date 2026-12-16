@@ -1,8 +1,9 @@
 -- tests/test_sim_scenario.lua — the simulator's scenarios, timeline and controls (simulator spec
 -- §4, §6, §7): the pure verb parser and timeline; `/dw sim` through the real dispatcher (status,
 -- usage, the refusals, refused while disabled); the SIM text, the footer and the diagnostics
--- section; and the end-to-end scenarios: a `key` and a `raid` run headless through the mock,
--- asserting only what the real engine produced (modules/SimScenario.lua, settings/SimVerbs.lua).
+-- section; the end-to-end scenarios: a `key` and a `raid` run headless through the mock,
+-- asserting only what the real engine produced (modules/SimScenario.lua, settings/SimVerbs.lua);
+-- and the window a scenario's join opens, under the live fade (TS2-3).
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -859,4 +860,26 @@ test("sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's
         assertEqual(NS.Compat.LootSpecID(), not T.forever and 0 or nil, name .. ": the real answer again")
         assertEqual(#NS.SimSeam:Unwrapped(), 0, "nothing escapes the seam")
     end
+end)
+
+-- ── the fade (TS2-3 of docs/test-sim/2026-12-16; LibKa0s#98, FF-2) ───────────────────────────
+
+test("sim start: a scenario's join opens the window with a fade-in, under the sim strip", function()
+    -- red under: the join's NS.ShowWindow reaching the window's bare Show (at full alpha at once)
+    local NS, m = addon()
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeMode("live")
+    assertFalse(NS.Window.IsShown(), "closed to start")
+    slash(NS, "sim start dungeon")
+    assertTrue(NS.SimScenario.Status().ready, "the pool is ready and the group joined")
+    local f = NS.Window.Frame()
+    assertTrue(f:IsShown(), "the join opened it")
+    assertTrue(NS.Window.IsShown(), "logically shown at once")
+    assertEqual(f:GetAlpha(), 0, "the fade-in starts at 0")
+    W.FadeStep(0.3)
+    assertEqual(f:GetAlpha(), 1, "at rest at the Master opacity")
+    assertTrue(f.simBanner ~= nil and f.simBanner:IsShown(), "the sim strip")
+    NS.Sim:Stop("stop")
+    W.FadeFinish()
+    W.FadeMode(nil)
 end)

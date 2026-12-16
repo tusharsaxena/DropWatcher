@@ -40,6 +40,6 @@ The four rows `03_FIX_LIST.md` approved, in its order. Each lands as one `TS2-<n
 | Row | Status | Commit | Gate (Retail / Forever / luacheck) |
 |---|---|---|---|
 | TS-1 | Done | a122aa7 | 2759 passed, 0 failed, 6 skipped / 2647 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
-| TS-2 | Done | TS2-2 (this commit) | 2761 passed, 0 failed, 6 skipped / 2649 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
-| TS-3 | Open | | |
+| TS-2 | Done | 442692e | 2761 passed, 0 failed, 6 skipped / 2649 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
+| TS-3 | Done | TS2-3 (this commit) | 2763 passed, 0 failed, 6 skipped / 2651 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
 | TS-4 | Open | | |

@@ -925,7 +925,9 @@ across the deferred OnHide, an opacity change, and the window test mode opens: i
 fade-out, test mode off then on inside the fade-out keeping it open, and combat ending test mode
 leaving no half-faded window, TS2-2), and one case each in `test_offer_panel` (the Offer
 panel and the Edit message box), `test_rolls_panel` and `test_roll_popup` (the side card and test
-mode's stand-in). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
+mode's stand-in), `test_sim_events` (a simulated roll's stand-in and side card, with the sim strip,
+fading out on the roll's cancel and at the stop, TS2-3) and `test_sim_scenario` (the window a
+scenario's join opens, TS2-3). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
 
 Write tests first for pure logic. Extend `tests/wow_mock.lua` for a new client API (a collection
 read in `tests/wow_mock_collect.lua`), never `tests/_kit/`.

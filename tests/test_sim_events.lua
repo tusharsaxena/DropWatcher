@@ -5,8 +5,9 @@
 -- boss pulls and kills with their combat edge and restriction, the ask queued meanwhile and
 -- flushed after; a keystone run; your own drops' trade windows read by the trade timer; a
 -- simulated completed trade settled by the history's own reader; the item kinds (issue #13): one
--- burst line in eight from the pool's extras and `drop <kind>`; and the stop that ends what the
--- drivers raised (modules/SimWorld.lua, modules/SimEvents.lua, core/CompatWorld.lua).
+-- burst line in eight from the pool's extras and `drop <kind>`; the stop that ends what the
+-- drivers raised (modules/SimWorld.lua, modules/SimEvents.lua, core/CompatWorld.lua); and a
+-- simulated roll's stand-in and side card under the live fade (TS2-3).
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil =
@@ -903,4 +904,53 @@ test("sim: the stop takes a finished simulated roll out of the Rolls panel, thou
     m.advance(0)
     assertFalse(NS.RollsPanel.HasBlocks(), "and leaves with the stop")
     assertFalse(NS.RollsPanel.IsShown())
+end)
+
+-- ── the fade (TS2-3 of docs/test-sim/2026-12-16; LibKa0s#98, FF-2) ───────────────────────────
+
+-- A simulated roll's stand-in popup and its side card show and hide through the fader, as test
+-- mode's do (tests/test_roll_popup.lua), and carry the cyan sim strip, never the test strip.
+test("sim: a simulated roll's stand-in and side card fade in with the SIM strip, and fade out on its cancel and at the stop", function()
+    -- red under: the stand-in's bare Show in modules/RollPopup.lua's refresh (at full alpha at once)
+    local NS, m = sim({ mock = function(mock) mock.__decorateUIParent = true end })
+    local RP = NS.RollPopup
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    W.FadeMode("live")
+    NS.addon:OnSlashCommand("sim roll")
+    m.advance(0)
+    local s, card = RP.StandIn(1), RP.Overlay(RP.StandInKey(1))
+    assertTrue(s ~= nil and s:IsShown(), "the stand-in is up")
+    assertEqual(s:GetAlpha(), 0, "the stand-in fades in")
+    assertTrue(card:IsShown(), "its side card")
+    assertEqual(card:GetAlpha(), 0, "the card fades in")
+    assertTrue(s.simStrip ~= nil and s.simStrip:IsShown(), "the stand-in's SIM strip")
+    assertFalse(s.testStrip ~= nil and s.testStrip:IsShown(), "never the test strip")
+    assertTrue(card.simStrip ~= nil and card.simStrip:IsShown(), "the card's SIM strip")
+    W.FadeStep(0.3)
+    assertEqual(s:GetAlpha(), 1); assertEqual(card:GetAlpha(), 1)
+    -- The roll's cancel fades both out.
+    local rolls = NS.Compat.ActiveLootRolls()
+    assertEqual(#rolls, 1)
+    m.__fire("CANCEL_LOOT_ROLL", rolls[1])
+    assertTrue(s:IsShown(), "the stand-in fades out after the cancel")
+    assertEqual(W.FadeIsFading(s), "out")
+    W.FadeStep(0.3)
+    assertFalse(s:IsShown()); assertFalse(card:IsShown())
+    assertEqual(s:GetAlpha(), 1, "the resting alpha is back")
+    -- A second roll, then the stop: what remains fades out, and nothing is left shown.
+    NS.addon:OnSlashCommand("sim roll")
+    m.advance(0)
+    W.FadeFinish()
+    s = RP.StandIn(1)
+    assertTrue(s:IsShown()); assertEqual(s:GetAlpha(), 1)
+    NS.Sim:Stop("stop")
+    m.advance(0)
+    assertEqual(W.FadeIsFading(s), "out", "the stop fades the stand-in out")
+    W.FadeStep(0.3)
+    for n = 1, RP.STAND_INS do
+        local each = RP.StandIn(n)
+        assertFalse(each ~= nil and each:IsShown(), "stand-in " .. n .. " gone")
+        assertFalse(RP.Overlay(RP.StandInKey(n)) ~= nil and RP.Overlay(RP.StandInKey(n)):IsShown(), "card " .. n .. " gone")
+    end
+    W.FadeMode(nil)
 end)

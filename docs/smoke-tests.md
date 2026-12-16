@@ -69,7 +69,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ROLLS-1..22 | [Rolls](#rolls) | Everyone's loot rolls on Retail (Forever port design §5 to §7, DW-FP13 to DW-FP20): the Rolling now section live (ROLLS-1), the resolved drop's Rolls box and its History roll table (ROLLS-2), Drops › Rolls' three rows (ROLLS-3), the roll popup mark (ROLLS-4), two copies of one item (ROLLS-5), a `/reload` mid-roll (ROLLS-6), Guild Master Loot's awaiting item and Ask master looter (ROLLS-7); the rolls UX round on both clients: the icon count line and its tooltip (ROLLS-8, RX-06), the popup's side card and its flip (ROLLS-9, RX-07), the roll's time left (ROLLS-10, RX-02), lockboxes, containers and the catch-all (ROLLS-11, RX-04, RX-15); the Rolls panel (RX-17 to RX-19): the dungeon layout (ROLLS-12), the side and its flip (ROLLS-13), the linger and the hover (ROLLS-14), raid mode and the collapsers (ROLLS-15), the compact layout (ROLLS-16), a minimized or closed window, the close button and `/dw rolls` (ROLLS-17), test mode's sample in it (ROLLS-18); test mode's roll popup (ROLLS-19, RX-22); a Drops row's tooltip flush to the window unless it would cover the Rolls panel (ROLLS-20, AF-DW-TIP); the side card's Drop Watcher header (ROLLS-21, AF-DW-ROLLHDR); the countdown bar, winner wash and `[YOU]` in the skin's accent (ROLLS-22, SD-SK-DW) |
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
-| FADE-1..12 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2) |
+| FADE-1..12 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3) |
 
 ## Before you start
 
@@ -5050,13 +5050,18 @@ the `n new` counter fit between the bar's controls without overlapping them. Swi
 others in Settings → Appearance while folded → the word stays no larger than the title in each. Fail: the
 word in a bigger font than the title, the word overlapping a title-bar control, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
-**FADE-12. What test mode opens fades (TS2-2).** Client: both. Durations at 1 s, the window closed.
+**FADE-12. What test mode and a simulation open fades (TS2-2, TS2-3).** Client: both. Durations at 1 s, the window closed.
 `/dw test` → the window fades in over about a second with the yellow TEST strip; `/dw test` → it fades
 out and is gone. `/dw test` again, wait for the window, then `/dw test` twice quickly → the second turns
 test mode back on before the window is gone, and it fades back in from where it was and stays, with the
 strip. Test mode on, pull a training dummy → test mode ends and the window goes, at once or in a quick
 fade, with no Lua error or blocked-action message. Fail: a window that pops in or out, a second
-`/dw test` that leaves it closed or half faded, a window left on screen in combat, or a Lua error. Result:
+`/dw test` that leaves it closed or half faded, a window left on screen in combat, or a Lua error.
+Simulation: durations at 1 s, test mode off, the window closed. `/dw sim start dungeon` → the window fades
+in when the group forms, with the cyan SIM strip. During the session `/dw sim roll` → the stand-in popup
+and its side card fade in, each with the cyan SIM strip (never the yellow TEST one); `/dw sim stop` →
+they fade out and nothing is left on screen. Fail: a window, stand-in or card that pops in or out, a
+TEST strip on a simulated roll, a stand-in or card left behind after the stop, or a Lua error. Result:
 
 ## Pending sign-off
 
@@ -5170,8 +5175,8 @@ preview's looters are the library's sample people); its Result was blank and sta
 join now reminds, marked `[sim]`), its Result blank as before. An agent never marks
 one passed.
 
-Owed by the test and sim mode re-look (2026-12-16; `docs/test-sim/2026-12-16/`): FADE-12 (TS2-2, what
-test mode opens fades in and out), new. Result blank. An agent never marks one passed.
+Owed by the test and sim mode re-look (2026-12-16; `docs/test-sim/2026-12-16/`): FADE-12 (TS2-2 and TS2-3, what
+test mode and a simulation open fade in and out), new. Result blank. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step

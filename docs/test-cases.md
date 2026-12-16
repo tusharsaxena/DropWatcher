@@ -2755,7 +2755,7 @@ Total.
 - sim roster: the content's level is the median of the pool's drops
 - sim roster: Create draws the group from the session's pool and the stop forgets it
 
-### test_sim_events.lua (37)
+### test_sim_events.lua (38)
 
 - sim lines: every LOOT_ITEM* shape is written from its GlobalString and read back by the parser
 - sim lines: a locale that reorders its arguments is written in its own order
@@ -2794,8 +2794,9 @@ Total.
 - sim: /dw sim roll's open roll shows its countdown bar under the item header
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
+- sim: a simulated roll's stand-in and side card fade in with the SIM strip, and fade out on its cancel and at the stop
 
-### test_sim_scenario.lua (34)
+### test_sim_scenario.lua (35)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2831,6 +2832,7 @@ Total.
 - sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
 - sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's start and world say nothing
+- sim start: a scenario's join opens the window with a fade-in, under the sim strip
 
 ### test_sim_e2e.lua (22)
 
@@ -3329,8 +3331,8 @@ Total.
 | test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
-| test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 34 |
+| test_sim_events.lua | 38 |
+| test_sim_scenario.lua | 35 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 23 |
@@ -3352,4 +3354,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2761** |
+| **Total** | **2763** |
