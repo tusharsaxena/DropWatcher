@@ -618,7 +618,7 @@ Total.
 - grip lock: the library's re-sync alone hides and shows it, by the addon's owner
 - grip lock: the fold carries no lock of its own, and the lock is not canResize's
 
-### test_window_fade.lua (7)
+### test_window_fade.lua (9)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
 - fade: the rows are this addon's fade config, read at every fade
@@ -627,6 +627,8 @@ Total.
 - fade: a duration of 0 and the switch off show and hide the window at once
 - fade: the ladder's hide (out of combat only) fades the window out and keeps the player's choice
 - fade: a Master opacity change while the window is shown takes at once and is the next fade's end
+- fade: test mode opens the window with a fade-in and closes it with a fade-out, and off then on inside the fade-out keeps it open
+- fade: combat ending test mode leaves no window half-faded
 
 ### test_window_compact.lua (25)
 
@@ -3236,7 +3238,7 @@ Total.
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
-| test_window_fade.lua | 7 |
+| test_window_fade.lua | 9 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3350,4 +3352,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2759** |
+| **Total** | **2761** |

@@ -921,7 +921,9 @@ with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `
 `test_window_fade` (General › Window's three rows and their place in the strip, the registered config,
 and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
 reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
-across the deferred OnHide, and an opacity change), and one case each in `test_offer_panel` (the Offer
+across the deferred OnHide, an opacity change, and the window test mode opens: its fade-in and
+fade-out, test mode off then on inside the fade-out keeping it open, and combat ending test mode
+leaving no half-faded window, TS2-2), and one case each in `test_offer_panel` (the Offer
 panel and the Edit message box), `test_rolls_panel` and `test_roll_popup` (the side card and test
 mode's stand-in). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
 
