@@ -29,7 +29,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
 | PANEL-1..13 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
-| STATE-1..15 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138) |
+| STATE-1..16 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138); a locked window's grip hidden through the library on every lock route, a fold and expand and a show (STATE-16, R8B-GRIP) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
 | COMBAT-1..4 | Combat | Loot reads mid-encounter, restrictions, test mode ended by combat; both combat edges announced under the Combat restriction (COMBAT-4, DW-I11) |
 | DIAG-1..5 | Diagnostics | The debug console, the report, perf and the perf-hold refusal (DIAG-1..2); the State and Scoring sections of design spec §13 (DIAG-3, DW-43); the perf nesting confirmed by a capture (DIAG-4, DW-P24); the debug console's minimize mark and fold (DIAG-5, RV133-DW, LibKa0s v1.133.0) |
@@ -663,6 +663,19 @@ the same. Settings › Messages → a template preview's looter is the sample na
 `/dw test` again to end it → your real character's name is back on the Character dropdown. Fail: your
 character's name or realm anywhere while test mode is on, `[YOU]` missing from your own drops, the wrong class
 color, or a Lua error.
+Result:
+
+**STATE-16. A locked window hides its resize grip, through the library (R8B-GRIP, LibKa0s v1.135.0).** Client:
+both. The main window is the addon's one lockable resizable window. `/dw show`, full layout, unlocked → the grip
+in the footer's bottom-right corner. (1) Lock it with the title bar's lock mark → the grip is gone at once, the
+footer's corner mark moves into the corner, and a press and drag on that corner does not resize the window.
+Unlock with `/dw unlock` → the grip is back and the corner resizes again; lock with Settings → General → Master
+controls → Lock frame and with the minimap menu's Locked → the same each time. (2) Locked, minimize the window
+→ no grip; expand it → still no grip while locked; unlock → the grip is back. (3) `/dw hide`, `/dw lock`, `/dw
+show` → the window opens with no grip. (4) Unlocked, hover Lock frame → its tooltip reads "Stop the frame being
+dragged or resized." `/dw compact` and repeat (1) → the same. Fail: a grip drawn on a locked window, a corner that
+resizes while locked, a grip back on an expand while locked, the footer's corner left empty with the grip
+shown, or a Lua error.
 Result:
 
 ## Compat
@@ -5136,6 +5149,10 @@ mode word is the fold's marker), new. Results blank. An agent never marks one pa
 Owed by the owner's feedback round 8 (2026-12-15, R8-DW1 of Ka0sAddonsCommonTasks
 `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): FADE-11 (the folded mode word in the title's size), new. Result blank.
 An agent never marks one passed.
+
+Owed by the owner's feedback round 8b (2026-12-16, R8B-GRIP of Ka0sAddonsCommonTasks
+`docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`; `docs/revendor/2026-12-16-v1.135.0/`): STATE-16 (a locked window hides
+its resize grip, through the library), new. Result blank. An agent never marks one passed.
 
 Owed by the fit-ceiling fix (2026-12-15, owner report: the fit grew past the window's height): COMPACT-17, new;
 COMPACT-14 and COMPACT-16, their 900 amended to the window's height. Results blank. An agent never marks one passed.

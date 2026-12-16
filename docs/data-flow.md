@@ -127,6 +127,9 @@ resize (grip released) ────> the whole repaint (the table's columns take
                              under the layout's least width, its default (full 1080, compact 400;
                              feedback-4 §4, recomputed by feedback-5 §4, feedback-6 §0-§1 and feedback-23); the search box, anchored 8px after Character and
                              8px before Sort at the bar's right edge, tracks it live (WindowFilterBar.SearchWidth)
+lock (any route) ──────────> Window.ApplySettings: the grip's `grip:Sync()` (LibKa0s Core 22's
+                             `isLocked`, R8B-GRIP) hides it locked and shows it unlocked, never
+                             folded; the footer's corner follows the grip; then the repaint
 minimize ──────────────────> the window's LibKa0s fold (MIN-DW): `window.minimized` written, the
                              body and the grip hidden, the stock mark's face turned; then its
                              onFold: the Offer panel and the Edit message box close; the anchor moves to

@@ -604,6 +604,19 @@ Total.
 - fold: the stock mark in test mode and during a simulation shows the TEST / SIM word on the band, the strip on expand
 - fold: folded during a simulation, the SIM word marks the band and n new counts the simulated drops
 
+### test_window_grip_lock.lua (10)
+
+- grip lock: locked, the grip is hidden and a corner press is refused; unlocked, it is back and sizes
+- grip lock: every lock route hides it: the lock mark, the slash verbs and the launcher's toggle
+- grip lock: a fold and an expand while locked keep the grip hidden
+- grip lock: an unlock while folded keeps the grip hidden until the expand
+- grip lock: a lock taken while the window is closed holds when it opens
+- grip lock: a profile switch to a locked profile hides the grip, and back shows it
+- grip lock: the footer gives the grip's corner back while it is hidden
+- grip lock: the grip is built lock-aware, answering the stored lock
+- grip lock: the library's re-sync alone hides and shows it, by the addon's owner
+- grip lock: the fold carries no lock of its own, and the lock is not canResize's
+
 ### test_window_fade.lua (7)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
@@ -3221,6 +3234,7 @@ Total.
 | test_window.lua | 20 |
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
+| test_window_grip_lock.lua | 10 |
 | test_window_fade.lua | 7 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
@@ -3335,4 +3349,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2748** |
+| **Total** | **2758** |
