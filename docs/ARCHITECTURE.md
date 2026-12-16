@@ -56,7 +56,8 @@ Without LibKa0s-Widgets-1.0 the window draws no dropdown and no search box at al
 and `NS.MakeSearchBox` answer nil, and nothing filters by text), `NS.ContextMenu` answers nil (no
 Filters ▾ in compact; the History row menu is the client's `MenuUtil` menu), `NS.CloseMenu` is a
 no-op, and test mode and a simulation draw no strip (`NS.MakeTestStrip` answers nil, the body moves
-nothing and no title word marks the mode, since the word is the library fold's marker; with the
+nothing, and with no library fold the title bar says `TEST MODE` / `SIM` beside the title itself,
+expanded and minimized, in the strip's amber or cyan, TS2-1; with the
 library, the fold's `spec.marker` says `TEST MODE` / `SIM` after the title only while the window is
 minimized, DW-10 and FF-3; the Rolls panel then draws no strip either and its body stays
 under the band, RX-21). Each setup file holds a descriptor and a degradation stub (no library,
@@ -304,7 +305,7 @@ like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored Retail catalog block (client-quirks-§1), then the addon's own Retail client-version workarounds; `core/Compat.lua` carries the addon's own client-version workarounds (secret guards on tooltip and gate answers, the deprecated-global fallbacks, enums by name, the trade-time decode) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own Forever workarounds (the WoW Forever table: spec, Pawn, ranged slot, `lootListKey`) |
-| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 99 on 2026-12-02 (`core/Compat.lua` 42, `core/CompatClient.lua` 10, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW) |
+| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 102 on 2026-12-16 (`core/Compat.lua` 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW; up from 99 with the loot-spec reminder's `PlayerSpecID` and `LootSpecID`, DW-7, and the simulator's `ClassSpecIDs`, TS-3) |
 | `message-bus.md` | Present | More than ten messages are defined: `grep -cE '^    [A-Z_]+ += "Ka0s_DropWatcher_' core/Bus.lua` (the `NS.MSG` catalog) answered 11 on 2026-12-08 (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
 | `known-limitations.md` | Present | Known Limitations passed roughly 60 lines in this hub and spilled there |
 | `taint.md` | Present | Taint Notes passed roughly 60 lines in this hub (65 on 2026-12-08) and spilled there |

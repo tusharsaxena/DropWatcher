@@ -11,6 +11,8 @@
 --
 -- The kit runs every fade instantly (LIBKA0S_FADE_MODE = "instant", kit revision 76); these cases step
 -- the ramp with W.FadeMode("live") and W.FadeStep, and put the mode back with W.FadeMode(nil).
+-- Test mode's window (TS2-2 of docs/test-sim/2026-12-16): the window test mode opens fades in and out,
+-- test mode off then on inside the fade-out keeps it, and combat ending test mode leaves no fade running.
 -- The Offer panel, the Edit message box, the Rolls panel and the roll-popup cards have their own cases
 -- in tests/test_offer_panel.lua, tests/test_rolls_panel.lua and tests/test_roll_popup.lua.
 
@@ -173,5 +175,60 @@ test("fade: a Master opacity change while the window is shown takes at once and 
     NS.Window.Open()
     W.FadeFinish()
     near(f:GetAlpha(), 0.6, "the fade-in ends at the new opacity")
+    done(W)
+end)
+
+-- ── test mode (TS2-2 of docs/test-sim/2026-12-16) ───────────────────────────────────────────
+
+test("fade: test mode opens the window with a fade-in and closes it with a fade-out, and off then on inside the fade-out keeps it open", function()
+    -- red under: Window.UpdateVisibility showing and hiding with bare Show / Hide (shown at full
+    -- alpha at once, hidden at once, so the reversal has nothing to reverse)
+    local NS, W = live(function(ns) ns.SchemaRuntime.Set("alpha", 0.8) end)
+    assertFalse(NS.Window.IsShown(), "closed to start")
+    NS.SetTestMode(true)
+    local f = NS.Window.Frame()
+    assertTrue(f:IsShown(), "on screen")
+    near(f:GetAlpha(), 0, "the fade-in starts at 0")
+    assertTrue(NS.Window.IsShown(), "logically shown at once")
+    W.FadeStep(0.3)
+    near(f:GetAlpha(), 0.8, "it rests at the Master opacity")
+    assertTrue(f.banner:IsShown(), "the TEST strip")
+    NS.SetTestMode(false)
+    assertFalse(NS.Window.IsShown(), "logically hidden at once")
+    assertTrue(f:IsShown(), "still on screen while it fades out")
+    W.FadeStep(0.3)
+    assertFalse(f:IsShown(), "hidden at the end of the fade-out")
+    -- Off, then on again before the fade-out ends: the fade reverses and the window stays.
+    NS.SetTestMode(true)
+    W.FadeFinish()
+    NS.SetTestMode(false)
+    W.FadeStep(0.1)
+    near(f:GetAlpha(), 0.4, "half way out")
+    NS.SetTestMode(true)
+    assertTrue(NS.Window.IsShown(), "shown again")
+    assertEqual(W.FadeIsFading(f), "in", "from where it was")
+    W.FadeStep(0.3)
+    assertTrue(f:IsShown(), "never hidden")
+    near(f:GetAlpha(), 0.8, "back at rest")
+    assertTrue(f.banner:IsShown(), "with the TEST strip")
+    NS.SetTestMode(false)
+    W.FadeFinish()
+    done(W)
+end)
+
+test("fade: combat ending test mode leaves no window half-faded", function()
+    -- red under: a fade-out left running past combat start (the fader's combat finish skipped)
+    local NS, W, m = live()
+    NS.SetTestMode(true)
+    W.FadeFinish()
+    local f = NS.Window.Frame()
+    near(f:GetAlpha(), 1)
+    m.inCombat = true
+    m.__fire("PLAYER_REGEN_DISABLED")
+    assertFalse(NS.State.testMode == true, "combat ended test mode")
+    assertFalse(NS.Window.IsShown(), "the window test mode opened goes")
+    assertTrue(W.FadeIsFading(f) == nil, "no fade left running into combat")
+    assertFalse(f:IsShown(), "hidden before the lockdown")
+    near(f:GetAlpha(), 1, "at its resting alpha")
     done(W)
 end)

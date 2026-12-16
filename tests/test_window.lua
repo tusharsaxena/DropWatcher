@@ -197,13 +197,18 @@ test("compact chrome: the full layout's text has a RIGHT point and no wrap; comp
     assertTrue(hasRight())
 end)
 
-test("window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and no word shows", function()
+-- The loaded files minus LibKa0s-Widgets-1.0's, for a load with no Widgets library.
+local function noWidgets()
     local skip = {}
     for _, rel in ipairs(T.loadAddon.libFiles) do
         if rel:find("/Widgets") then skip[#skip + 1] = rel end
     end
     assertTrue(#skip >= 1)
-    local NS, _, m = T.enableAddon({ skip = skip })
+    return skip
+end
+
+test("window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil and the panes reserve 0", function()
+    local NS, _, m = T.enableAddon({ skip = noWidgets() })
     assertFalse(NS.HasWidgets())
     assertTrue(NS.MakeTestStrip(m.UIParent, "x") == nil, "the seam answers nil")
     NS.ShowWindow()
@@ -213,23 +218,67 @@ test("window: with no Widgets the window builds, test mode on raises nothing, f.
     assertTrue(f.simBanner == nil, "no sim strip")
     NS.SetTestMode(true)
     assertTrue(NS.State.testMode == true)
-    -- FF-3: the folded word is the library fold's marker, so with no library there is no strip, no fold
-    -- and no word (the hand-built title word went with the move).
-    assertTrue(f.fold == nil, "no library fold, so no mode word")
+    assertTrue(f.fold == nil, "no library fold")
     local K = NS.Constants.WINDOW
     assertEqual(NS.CompactChrome.BannerH(), 0)
     assertEqual(f.panes.group.__points[1][5], -(K.TAB_H + 4 + K.FILTER_H), "no reserve")
     NS.SetWindowMode("compact")
     NS.Window.Refresh()
     assertEqual(NS.CompactChrome.BannerH(), 0)
-    assertEqual(f.newChip.__points[#f.newChip.__points][2], f.title, "the counter follows the title alone")
     NS.SetTestMode(false)
     NS.SetWindowMode("full")
     NS.Sim.IsActive = function() return true end
     NS.Window.Refresh()
-    assertTrue(f.simBanner == nil and f.fold == nil, "no sim strip and no word either")
+    assertTrue(f.simBanner == nil and f.fold == nil, "no sim strip and no fold either")
     assertEqual(NS.CompactChrome.BannerH(), 0)
     assertEqual(f.panes.group.__points[1][5], -(K.TAB_H + 4 + K.FILTER_H), "no reserve in a sim either")
+end)
+
+test("window: with no Widgets, test mode and a simulation mark the title with their word, expanded and minimized, in both layouts", function()
+    -- TS2-1 (preview-mode, *One marker per mode*: "a load with no Widgets library" keeps the header
+    -- word; anti-pattern #97). No strip and no fold on this path, so the title word is the one marker.
+    local NS = T.enableAddon({ skip = noWidgets() })
+    NS.ShowWindow()
+    local f = NS.Window.Frame()
+    local TB = NS.WindowTitleBar
+    local function word() return TB.ModeWord(f) end
+    local function counterAnchor() return f.newChip.__points[#f.newChip.__points][2] end
+    NS.SetTestMode(true)
+    -- red under: FF-3's no-fold path (no strip, no fold and no word: test data drawn unmarked)
+    assertTrue(word() ~= nil and word():IsShown(), "full, expanded: a word beside the title")
+    assertEqual(word():GetText(), "TEST MODE")
+    local onBar = false
+    for _, region in ipairs(f.titleBar.__regions) do if region == word() then onBar = true end end
+    assertTrue(onBar, "a region of the title bar")
+    local r, g, b = word():GetTextColor()
+    assertTrue(math.abs(r - 1) < 1e-6 and math.abs(g - 0.65) < 1e-6 and math.abs(b - 0.15) < 1e-6,
+        "the test strip's amber at full strength: " .. tostring(r) .. "," .. tostring(g) .. "," .. tostring(b))
+    local fp, fs = word():GetFont()
+    local tp, ts = f.title:GetFont()
+    assertEqual(fp, tp, "the title's face"); assertEqual(fs, ts, "the title's size")
+    NS.SetWindowMode("compact")
+    NS.Window.Refresh()
+    assertEqual(word():GetText(), "TEST", "compact: the short word")
+    NS.Window.SetMinimized(true)
+    NS.Window.Refresh()
+    assertTrue(word() ~= nil and word():IsShown(), "compact, minimized: still marked")
+    NS.SetWindowMode("full")
+    NS.Window.Refresh()
+    assertEqual(word():GetText(), "TEST MODE", "full, minimized")
+    assertTrue(counterAnchor() == word(), "the `n new` counter follows the word")
+    NS.Window.SetMinimized(false)
+    NS.SetTestMode(false)
+    NS.Sim.IsActive = function() return true end
+    NS.Window.Refresh()
+    assertTrue(word() ~= nil and word():IsShown(), "a simulation: marked")
+    assertEqual(word():GetText(), "SIM")
+    r, g, b = word():GetTextColor()
+    assertTrue(math.abs(r - 0.35) < 1e-6 and math.abs(g - 0.8) < 1e-6 and math.abs(b - 1) < 1e-6, "the sim strip's cyan")
+    NS.Sim.IsActive = function() return false end
+    NS.Window.Refresh()
+    assertTrue(word() == nil, "neither mode: no word")
+    assertFalse(f.modeWord:IsShown())
+    assertTrue(counterAnchor() == f.title, "the counter follows the title alone")
 end)
 
 test("window: combat ends test mode, and test mode cannot start in combat", function()

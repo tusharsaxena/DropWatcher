@@ -9,6 +9,8 @@ suite green on one and red on the other is a failing suite (clients-§6):
 ```sh
 lua tests/run.lua                               # the headless suite, Lua 5.1, the Retail profile (the default)
 KA0S_KIT_CLIENT=forever lua tests/run.lua       # the same suite as WoW Forever (1.60.1, interface 16001)
+lua tests/run.lua --jobs auto                   # sharded: every suite stands on its own (Retail)
+KA0S_KIT_CLIENT=forever lua tests/run.lua --jobs auto  # and on WoW Forever
 ~/.claude/dev-copilot/bin/ka0s-bounded luacheck .  # 0 warnings / 0 errors
 ```
 
@@ -155,7 +157,9 @@ unheaded row after a subsection for the flow engine to report (LibKa0s v1.130.0,
 with a planted row proving the walk can fail), `test_role_override` (WoW Forever's
 `char.role` on Comparison › Scoring, last, on its closure row, the Comparison strip unchanged, the
 page's Defaults keeping it and saying so, `/dw reset char.role` reaching it, and the Automatic
-sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`,
+sentence rewritten on each render and tab click; Retail has no row), `test_slash`, `test_window`
+(the show decision, geometry, lock and test mode, and on a load with no Widgets library the title
+word that marks test mode and a simulation, TS2-1),
 `test_window_shell` (the window's chrome built headless: the title bar (no Scan group since
 feedback-16: the Drops footer's mark, in both layouts, feedback-7 spec §4, RX-24), the restriction
 badge, the tabs and their lazy panes, the filter bar's per-tab state and its Loot History flat skin,
@@ -919,9 +923,13 @@ with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `
 `test_window_fade` (General › Window's three rows and their place in the strip, the registered config,
 and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
 reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
-across the deferred OnHide, and an opacity change), and one case each in `test_offer_panel` (the Offer
+across the deferred OnHide, an opacity change, and the window test mode opens: its fade-in and
+fade-out, test mode off then on inside the fade-out keeping it open, and combat ending test mode
+leaving no half-faded window, TS2-2), and one case each in `test_offer_panel` (the Offer
 panel and the Edit message box), `test_rolls_panel` and `test_roll_popup` (the side card and test
-mode's stand-in). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
+mode's stand-in), `test_sim_events` (a simulated roll's stand-in and side card, with the sim strip,
+fading out on the roll's cancel and at the stop, TS2-3) and `test_sim_scenario` (the window a
+scenario's join opens, TS2-3). The mock fires no OnHide on Hide, so a case that needs the window's OnHide fires it.
 
 Write tests first for pure logic. Extend `tests/wow_mock.lua` for a new client API (a collection
 read in `tests/wow_mock_collect.lua`), never `tests/_kit/`.
@@ -950,6 +958,27 @@ The offline perf scenario `insightsCompute` (`lua tests/perf.lua`, [`performance
 [`test-cases.md`](test-cases.md), and its Total is the README's `[tests]` badge. Regenerate both in
 the change that moves the count (testing-§5). Both are the default (Retail) profile's run; the
 Forever run lists the same cases and skips more of them.
+
+## Suite order and `--jobs`
+
+`lua tests/run.lua --jobs N` (or `--jobs auto`) fans the suites out to N child runs of the same
+runner, each with `--shard I/N` (`tests/_kit/framework.lua`). Every shard loads every suite file, so
+what a suite publishes at load time is there, but runs only its own contiguous slice of the suite
+list in `tests/run.lua`. `auto` picks N from the machine (CPUs, capped by memory), so the slice
+boundaries move from one machine, or one load, to the next, and **every suite has to stand on its
+own**: it may not lean on state an earlier suite left behind, and it must not leave behind state a
+later one would trip on.
+
+Drop Watcher needs no helper for it. Each case builds its own instance with `T.newAddon`,
+`T.bootAddon` or `T.enableAddon` (a fresh mock and a fresh load, `OnEnable` included where the case
+asks for it), and the one instance shared across cases (`T.LibStub`, the surface-parity load) is
+only read, so a suite's outcome does not depend on which suites ran before it. Keep it that way: a new
+suite sets up what it needs and restores what it moves; there is no before-suite hook.
+
+To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
+number of entries in the suite list in `tests/run.lua` (143 today) and I the suite's place in it.
+Sweeping every I on both profiles, and `--jobs 2, 3, 4, 5, 7, auto`, was green when this note was
+written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new order dependency.
 
 ## Members only the suites call
 

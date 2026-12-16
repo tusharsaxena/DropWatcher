@@ -489,7 +489,7 @@ Total.
 - slash report: `scan` is an action with a one-line answer, not a report
 - slash report: library-absent, the stub streams the report to chat with no pointer
 
-### test_window.lua (20)
+### test_window.lua (21)
 
 - window: built lazily, on the first show, and not before
 - window: a tooltip shows on a disabled button too, so the gray No action says why
@@ -504,7 +504,8 @@ Total.
 - window: the chrome heights are the library's, never copied into the constants file
 - window: the body moves down by the strip in force, and back when it hides
 - compact chrome: the full layout's text has a RIGHT point and no wrap; compact wraps
-- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil, the panes reserve 0 and no word shows
+- window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil and the panes reserve 0
+- window: with no Widgets, test mode and a simulation mark the title with their word, expanded and minimized, in both layouts
 - window: combat ends test mode, and test mode cannot start in combat
 - window: with test mode on, Close and Toggle still change what is shown
 - window: turning test mode off closes the window only when test mode opened it
@@ -617,7 +618,7 @@ Total.
 - grip lock: the library's re-sync alone hides and shows it, by the addon's owner
 - grip lock: the fold carries no lock of its own, and the lock is not canResize's
 
-### test_window_fade.lua (7)
+### test_window_fade.lua (9)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
 - fade: the rows are this addon's fade config, read at every fade
@@ -626,6 +627,8 @@ Total.
 - fade: a duration of 0 and the switch off show and hide the window at once
 - fade: the ladder's hide (out of combat only) fades the window out and keeps the player's choice
 - fade: a Master opacity change while the window is shown takes at once and is the next fade's end
+- fade: test mode opens the window with a fade-in and closes it with a fade-out, and off then on inside the fade-out keeps it open
+- fade: combat ending test mode leaves no window half-faded
 
 ### test_window_compact.lua (25)
 
@@ -2752,7 +2755,7 @@ Total.
 - sim roster: the content's level is the median of the pool's drops
 - sim roster: Create draws the group from the session's pool and the stop forgets it
 
-### test_sim_events.lua (37)
+### test_sim_events.lua (38)
 
 - sim lines: every LOOT_ITEM* shape is written from its GlobalString and read back by the parser
 - sim lines: a locale that reorders its arguments is written in its own order
@@ -2791,8 +2794,9 @@ Total.
 - sim: /dw sim roll's open roll shows its countdown bar under the item header
 - sim: the stop takes an open simulated roll out of the Rolls panel at once
 - sim: the stop takes a finished simulated roll out of the Rolls panel, though none is open
+- sim: a simulated roll's stand-in and side card fade in with the SIM strip, and fade out on its cancel and at the stop
 
-### test_sim_scenario.lua (34)
+### test_sim_scenario.lua (35)
 
 - sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing its arguments
 - sim timeline: a boss is pull, lockdown, kill, loot, lockdown lifted; a key ends with its completion
@@ -2828,6 +2832,7 @@ Total.
 - sim e2e: a whole session leaves DropWatcherDB and DropWatcherPerfDB byte-identical
 - sim e2e raid: a large roster, auto-ask after its delay, a trade received, nothing sent or saved
 - sim e2e: each Retail run scenario's join reminds once, marked [sim]; key's start and world say nothing
+- sim start: a scenario's join opens the window with a fade-in, under the sim strip
 
 ### test_sim_e2e.lua (22)
 
@@ -3231,11 +3236,11 @@ Total.
 | test_skin_settings.lua | 10 |
 | test_slash.lua | 28 |
 | test_slash_report.lua | 6 |
-| test_window.lua | 20 |
+| test_window.lua | 21 |
 | test_window_shell.lua | 75 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
-| test_window_fade.lua | 7 |
+| test_window_fade.lua | 9 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3326,8 +3331,8 @@ Total.
 | test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
-| test_sim_events.lua | 37 |
-| test_sim_scenario.lua | 34 |
+| test_sim_events.lua | 38 |
+| test_sim_scenario.lua | 35 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
 | test_sim_panel.lua | 23 |
@@ -3349,4 +3354,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2758** |
+| **Total** | **2763** |

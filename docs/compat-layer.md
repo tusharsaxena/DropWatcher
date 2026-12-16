@@ -18,16 +18,17 @@ at call time, guards them, and passes them in; its members of the same names are
 delegators and stay counted below. `test_text_parse` drives the parsers with the strings passed
 in; `test_compat` drives them through the shims.
 
-**Ninety-nine shims** across the family, counted the way documentation-§3 counts them
-(`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answers `99`): the
-root `core/Compat.lua` publishes 42, `core/CompatClient.lua` 10, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18,
+**A hundred and two shims** across the family, counted the way documentation-§3 counts them
+(`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answers `102`): the
+root `core/Compat.lua` publishes 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18,
 `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5 and `core/CompatCollect.lua` 3. The three
 secret guards, `IsSecret`, `CanAccess` and `IsSafeKey`, and the four client helpers, `IsForever`,
 `IsRetail`, `ClientKey` and `ForClient` (clients-§3, DW-FP02), are `LibKa0s-Compat-1.0`'s members, wired
 by assignment and not counted: their contract and their library-absent bodies are LibKa0s
 `docs/api/Compat/version-1-docs.md`. The major's six spell and spec readers are not published as
-members, and `test_surface_parity` lists them as unwired on purpose: nothing here reads a spell or
-the player's spec.
+members, and `test_surface_parity` lists them as unwired on purpose: nothing here reads a spell, and
+the one read of the player's spec, `PlayerSpecID` (the loot-spec reminder, DW-7), is
+`core/CompatClient.lua`'s own.
 
 **The verdict engine's reads are not here.** LibKa0s-Verdict-1.0's instance (`core/VerdictSetup.lua`)
 reads through its own `lib.Reads`, resolved at each call through `v.R`'s forwarders, and the host
@@ -85,6 +86,7 @@ there is no second copy to keep in step. Their contracts are LibKa0s's
 | | `PlayerRole()` (`core/CompatClient.lua`) | LibKa0s-Role-1.0's `Resolve(RoleStore())`: role, source, detail. Library absent: the override, then `UnitGroupRolesAssigned("player")` | `nil` |
 | | `AutomaticRole()` (`core/CompatClient.lua`) | what Automatic answers now, whatever the player picked: `PlayerRole`'s ladder over a copy of the store holding only its last answer, so the override stays set and the saved answer is not rewritten (Comparison › Scoring › Role's tooltip, `settings/SchemaRows.lua`) | `nil` |
 | | `SetRoleOverride(role)` (`core/CompatClient.lua`) | LibKa0s-Role-1.0's `SetOverride` on the store (`TANK`, `HEALER`, `DAMAGER`, or nil for Automatic); false with no store or another role | `false` |
+| | `ClassSpecIDs()` (`core/CompatClient.lua`) | LibKa0s-Role-1.0's `SpecsForClass` for your own class: its specialization ids in the client's order, read at run time (the simulator's loot specialization, TS-3). Retail only: an empty list on WoW Forever, which has no loot specialization | `{}` |
 | Inventory | `InventoryItemLink(unit, slot)` | `GetInventoryItemLink`; a secret answer is nil | `nil` |
 | | `BagSlotCount(bag)` | `C_Container.GetContainerNumSlots`; a secret answer is 0 | `0` |
 | | `BagItemLink(bag, slot)` | `C_Container.GetContainerItemLink`; a secret answer is nil | `nil` |
@@ -208,7 +210,9 @@ answers the inspect members (`NotifyInspect`, guarded, schedules the reply; `Inv
 `InventoryItemID`, `InventoryItemLevel` (the roster's worn level) and `InspectSpecID` answer until
 `ClearInspectPlayer`),
 the bag members for your simulated drops (`BagSlotCount`, `BagItemLink`, `GetBagItemGUID`,
-`TradeTimeRemaining`, `core/CompatItem.lua`'s `TooltipBagItem`, and the verdict engine's own `BagItemLevelQuality` read under the seam's cover), `InTradeRange`, `ChallengeMapName`, `KeystoneLevel` (the simulated run's level) and the trade window's members
+`TradeTimeRemaining`, `core/CompatItem.lua`'s `TooltipBagItem`, and the verdict engine's own `BagItemLevelQuality` read under the seam's cover), `LootSpecID` (on Retail
+the first spec of your class that is not the one you play, so a run's join plays the loot-spec reminder;
+the real loot specialization is never read for it), `InTradeRange`, `ChallengeMapName`, `KeystoneLevel` (the simulated run's level) and the trade window's members
 (`TradePartnerName`, `TradeItemLinks`, `IsTradeCompleteMessage`). `test_sim_events` holds these.
 
 ## The tooltip setters
@@ -332,7 +336,7 @@ delimiter; `test_text_parse` drives the pure walk with the templates passed in.
 | `modules/Sim.lua` | `RestrictionTypes` |
 | `modules/SimPool.lua` | `JournalSelection`, `JournalSelect`, `JournalInstances`, `JournalEncounterName`, `JournalLoot`; `ItemEquipLoc`, `GetDetailedItemLevel`, `GetItemInfo` (the entries' facts); `IsCosmeticItem`, `ItemLinkByID` (`core/CompatCollect.lua`: plain gear, a curated sample's link); `InventoryItemLink`, `BagSlotCount`, `BagItemLink` (the own-items fallback, read past the seam) |
 | `modules/SimRoster.lua` | `NameRealm` (who shares your realm), `ClientKey` (Forever's surnames) |
-| `modules/SimWorld.lua` | `NameRealm`, `BagSlotCount` (read past the seam); `GetDetailedItemLevel` (a member's slot level); `InstanceGroupCategory`. Its providers answer the members listed under the world reads; `TooltipHyperlink` (`core/CompatItem.lua`: a member's item level read off the tooltip) |
+| `modules/SimWorld.lua` | `NameRealm`, `BagSlotCount` (read past the seam); `PlayerSpecID`, `ClassSpecIDs` (`core/CompatClient.lua`: the session's loot specialization); `GetDetailedItemLevel` (a member's slot level); `InstanceGroupCategory`. Its providers answer the members listed under the world reads; `TooltipHyperlink` (`core/CompatItem.lua`: a member's item level read off the tooltip) |
 | `modules/SimEvents.lua` | `GroupSize`, `UnitCharacterName`, `UnitGUID`, `NameRealm`, `GlobalString`, `InCombatLockdown` (the encounter's group size, your own loot line, who shares your realm, the `LOOT_ITEM*` lines, the stop's combat check). Its providers answer `InCombatLockdown` and `PlayerInCombat` |
 
 The secret guards (`IsSecret`, `IsSafeKey`) are read by most of the edges above on every client

@@ -68,6 +68,12 @@ the code reads every case the design leaves open, module by module, is in
   tradeables, Reset filters, Announce to group), so an install missing LibKa0s-Widgets-1.0 draws a
   bare footer of the same height with the words and the same marks as plain buttons: no hairline,
   no resize-grip corner and no hover tint on a mark.
+- **The mode marker without LibKa0s-Widgets** (TS2-1). Test mode's and the simulator's strips and
+  the window's fold are the library's, so an install missing LibKa0s-Widgets-1.0 marks either mode
+  with a word beside the title instead: TEST MODE or SIM (TEST or SIM in compact), in the strip's
+  amber or cyan, expanded and minimized alike. There is no strip to right-click, so the word ends
+  no mode; `/dw test` and `/dw sim stop` still do. No in-game check covers it, since a player cannot
+  reach a load without the vendored library; `tests/test_window.lua` pins it.
 - **The toast without LibKa0s** (AT-A2). The toast's shell is LibKa0s-Toast-1.0; an install
   missing LibKa0s shows no toast at all (the seam's stub), where before it drew one without its
   close mark. The shell is shared: when another addon registered an earlier copy of the same minor
