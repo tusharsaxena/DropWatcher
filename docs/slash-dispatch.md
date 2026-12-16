@@ -108,7 +108,7 @@ each runs on the wall clock, on the real character, or across a `/reload` that e
 
 **The 2026-12-13 batch's four features under `test` and `sim` (docs/test-sim/2026-12-14; TS-10).** `/dw test`
 draws every Card style over its samples on Drops and History, the compact fit's overflow (the window fills to
-its tallest and the cards scroll, the TEST strip counted in the chrome) and, folded, the `TEST MODE` (`TEST`
+its own height, 560 after Reset and never past it, and the cards scroll, the TEST strip counted in the chrome) and, folded, the `TEST MODE` (`TEST`
 compact) word on the band; turning it off shows the fit's least height and the empty state. `/dw sim` draws
 the fit's growth with each loot step (the SIM strip counted), the `SIM` word on a folded band with `n new`
 counting the simulated drops, and on Retail the loot-spec reminder: each run scenario's join (`key`,
@@ -117,6 +117,15 @@ of your class, so one line marked `[sim]` follows; a key's start and `world` say
 no loot specialization. No scenario plays the reminder's combat hold: the simulator refuses to start in
 combat, and its join, the entry, comes before the first `pull`, so the hold is a suite case
 (`test_loot_spec`) and SIT-9 in game.
+
+**After that batch, under `test` and `sim` (docs/test-sim/2026-12-16).** What either verb opens fades in
+and out at General › Window's speed: `/dw test` and `/dw test` again fade the window in and out (a second
+press inside the fade-out turns it back), a scenario's join fades it in, and `/dw sim roll` fades its
+stand-in popup and side card in, then out on the roll's end or `/dw sim stop`; combat ending test mode
+leaves nothing half faded (FADE-12). The folded word is the fold's marker, `TEST MODE` (`TEST` compact)
+in the strip's amber or `SIM` in its cyan, at the title's own size. Without LibKa0s-Widgets the same word
+sits beside the title whenever a mode is live, expanded or minimized, since there is no strip or fold
+(TS2-1; `docs/known-limitations.md`).
 
 With the library absent, the stub in `settings/Slash.lua` dispatches the same table, keeps the
 same live list, and the schema CLI verbs say the library is missing.

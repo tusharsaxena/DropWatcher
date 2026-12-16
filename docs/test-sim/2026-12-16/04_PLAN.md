@@ -41,5 +41,23 @@ The four rows `03_FIX_LIST.md` approved, in its order. Each lands as one `TS2-<n
 |---|---|---|---|
 | TS-1 | Done | a122aa7 | 2759 passed, 0 failed, 6 skipped / 2647 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
 | TS-2 | Done | 442692e | 2761 passed, 0 failed, 6 skipped / 2649 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
-| TS-3 | Done | TS2-3 (this commit) | 2763 passed, 0 failed, 6 skipped / 2651 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
-| TS-4 | Open | | |
+| TS-3 | Done | a2b5d91 | 2763 passed, 0 failed, 6 skipped / 2651 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
+| TS-4 | Done | TS2-4 (this commit) | 2763 passed, 0 failed, 6 skipped / 2651 passed, 0 failed, 113 skipped / 0 warnings, 0 errors |
+
+## The matrix after the run
+
+The 21 rows a client, the same on Retail and WoW Forever:
+
+| | Before | After |
+|---|---|---|
+| Covered by test mode or a scenario | 18 | 20 (FM6 now drawn right by the no-fold title word; FD3 played from test mode by FADE-12's combat clause) |
+| Drawn wrongly against the standard | 1 (FM6) | 0 |
+| Headless cases only | 1 (FD3) | 0 (FD3 also has a live-fade case now) |
+| Not covered | 0 | 0 |
+| Not applicable | 1 (GL1) | 1 (GL1) |
+
+FD1, FD2, FD7 and FD8 gained live-fade cases and FADE-12's clauses. FM6's in-game column stays n/a:
+no player route reaches a load without the vendored library.
+
+Smoke owed: FADE-12 (both clients), its test-mode clause (TS2-2) and its simulation clause (TS2-3),
+Result blank.
