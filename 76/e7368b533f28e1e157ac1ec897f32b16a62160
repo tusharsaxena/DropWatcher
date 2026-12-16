@@ -1,0 +1,8 @@
+TS2 independent review (2026-12-16): PASS, no fix commits.
+- Gate re-run: Retail 2763 passed/0 failed/6 skipped; Forever 2651/0/113; --jobs auto same on both (16 shards); luacheck 0 warnings/0 errors in 277 files.
+- Red-without checked by planted mutations in a scratch copy: TS2-1 case red with PaintNoFoldWord removed; TS2-2 open/reversal case and TS2-3 join case red with the window's bare Show; TS2-3 stand-in case red with the stand-in's bare Show; TS2-2 combat case red with the fader's combat finish skipped.
+- Render path: the no-fold word is a title-bar FontString painted in Window.Refresh (TB.PaintModeText), read by placeTitle and the n-new anchor; shows expanded and minimized, both layouts.
+- strip.test fallback equals libs/LibKa0s/SkinDefs.lua Ka0s Default; surface-parity case holds it.
+- No new data sets, names or ids; nothing one-client; FADE-12 Result blank; test-cases.md matches run.lua --list exactly; badge 2763; no libs/ or tests/_kit/ edits; CRLF intact; files under the cap.
+- nit: FADE-12 calls the test strip yellow where most rows and the docs say amber.
+- nit: docs/module-map.md row 71 still glosses ModeWord as the fold marker only, and names GameFontNormalLarge (pre-existing, R8-DW1 moved it to the title's font).
