@@ -663,7 +663,7 @@ the same. Settings › Messages → a template preview's looter is the sample na
 `/dw test` again to end it → your real character's name is back on the Character dropdown. Fail: your
 character's name or realm anywhere while test mode is on, `[YOU]` missing from your own drops, the wrong class
 color, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **STATE-16. A locked window hides its resize grip, through the library (R8B-GRIP, LibKa0s v1.135.0).** Client:
 both. The main window is the addon's one lockable resizable window. `/dw show`, full layout, unlocked → the grip
@@ -676,7 +676,7 @@ show` → the window opens with no grip. (4) Unlocked, hover Lock frame → its 
 dragged or resized." `/dw compact` and repeat (1) → the same. Fail: a grip drawn on a locked window, a corner that
 resizes while locked, a grip back on an expand while locked, the footer's corner left empty with the grip
 shown, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Compat
 
@@ -783,7 +783,7 @@ its art is on the icon line). Hover it → "Minimize window". Click it → the c
 title bar where it stood: the log, the scroll bar, the footer and the resize grip go, the bar still
 drags it. The mark now draws the expand face (never blank: `expand` is on the icon line) and hovers
 "Expand window". Click it again → the log comes back at the height it had, a size you set with the grip
-first included. Fail: a blank mark, a console that moves or loses its size, or a Lua error. Result:
+first included. Fail: a blank mark, a console that moves or loses its size, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Degraded
 
@@ -2256,7 +2256,7 @@ minimized, `/dw test` → the `TEST MODE` word shows beside the title, and in a 
 the `n new` chip; click the mark (or double-click the title bar) → the window expands to the size it
 had, the chip goes and the footer's `Last loot …` age ticks again. Do both in combat (no Lua error;
 the window holds no secure button, so neither is refused). Fail: a blank mark, a glyph `-` or `+` in
-place of the art, a window that moves or changes width, or a Lua error. Result:
+place of the art, a window that moves or changes width, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FEED-118. The folded state is kept like Lock, and a fold never changes the saved size or position
 (MIN-DW).** Client: both. Drag the window somewhere new and resize it with the grip, then minimize it
@@ -2267,7 +2267,7 @@ back → minimized again, and its expand gives the first profile's size. Lock th
 and expand it → no resize grip (the lock keeps it hidden); unlock → the grip comes back. A profile from
 before this change (`window.minimized` absent) opens expanded, and one saved minimized before it opens
 minimized. Fail: a window that opens expanded after being left minimized, a size or point that moved, or
-a grip shown while locked or minimized. Result:
+a grip shown while locked or minimized. Result: pass (owner-marked 2026-12-16)
 
 **FEED-119. Folding through the stock mark in test mode and in a simulation (docs/test-sim/2026-12-14 TS-8).**
 Client: both. `/dw test`, full layout, then press the minimize mark → the window folds to its band, the TEST
@@ -2276,7 +2276,7 @@ back under the title bar and the word is gone. `/dw compact` and repeat → the 
 off, `/dw sim start dungeon`, press the mark → the band reads `SIM`; let a loot step play while folded → the
 `n new` chip counts the simulated drops; press the mark → the SIM strip again and the chip gone. Repeat in the
 compact layout. Nothing is whispered at any point. Fail: a folded band with no TEST or SIM word, a strip left
-on the band, `n new` not counting simulated drops, a whisper, or a Lua error. Result:
+on the band, `n new` not counting simulated drops, a whisper, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Roster
 
@@ -2875,7 +2875,7 @@ Set it to **Current Specialization** (and then to your own spec by name) and zon
 row and zone in with another spec set → no line. The loot specialization is never changed by the addon.
 Fail: no line, a line on Current Specialization or your own spec, more than one line per entry, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SIT-9. The loot-spec reminder waits for combat, and is absent on WoW Forever (DW-7).** Client: both.
 Retail: with the reminder on and another loot spec set, enter an instance while in combat (a follower
@@ -2887,7 +2887,7 @@ Settings › Drops › Situations has no Loot specialization heading and `/dw ge
 there is no such setting; zoning into a dungeon prints nothing about a loot specialization. Fail: a line
 in combat, a simulated line without its `[sim]` mark or with the row off, the row on WoW Forever, or a Lua
 error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **SIT-10. The loot-spec reminder in a simulation (docs/test-sim/2026-12-14 TS-3).** Client: Retail (WoW Forever
 checked silent). Settings › Drops › Situations → tick **Loot specialization reminder**; hover it → the
@@ -2899,7 +2899,7 @@ stop`, the player portrait's Loot Specialization menu still reads Current Specia
 changed). Untick the row and `/dw sim start dungeon` → no line. WoW Forever: `/dw sim start dungeon`, `raid`
 and `world` print nothing about a loot specialization. Fail: no line, a line without `[sim]`, more than one
 line per scenario, a line from `world`, a changed loot specialization, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Quality
 
@@ -3876,7 +3876,7 @@ read the sample name (`Sampleself-Samplerealm` on Retail), and Insights' Charact
 Current still shows the run. `/dw sim stop` → nothing of the run is left, and a real drop afterwards names your
 real character. Fail: your character's name or realm anywhere while the simulation runs, `[YOU]` missing from
 your own drops or roll row, the wrong class color, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Compact
 
@@ -4039,7 +4039,7 @@ the right of line 2, there is no time, and the outcome's tooltip has the Dropped
 → the cards follow. `/reload` → the style is kept. Fail: a card in a lighter style that is not shorter where
 it should be, text running under the button, a piece's number missing from every tooltip, an empty gap where
 Them was, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **COMPACT-13. Card style's live preview on the settings page (DW-9).** Client: both. Settings › Window ›
 Layout → under Card style, one line of explanation, then two sample cards: a ring one of the library's
@@ -4054,7 +4054,7 @@ its item and its Ask button → nothing happens (no whisper, nothing expands in 
 the panel, switch to another Window tab and back → the preview is drawn once, never doubled or left behind on
 another tab. Fail: a preview in the wrong style, one that does not redraw, a click that sends or expands, a
 preview left on another tab, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **COMPACT-14. Fit the compact view to its drops (DW-23, issue #23).** Client: both. Settings › Window ›
 Layout › Mode → **Fit the compact view to its drops**, ticked on a fresh profile. `/dw compact` on the Drops
@@ -4070,7 +4070,7 @@ old profile) → the first fit keeps it where it is. Loot arriving in combat res
 no blocked-action message. Untick the row → Drops keeps the size you drag it to, as before this build; tick
 it → it fits again. `/reload` keeps the row and the tallest. Fail: a gap under the cards, the title bar
 jumping, a re-fit missed after a card or group change, History resized by Drops' fit, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **COMPACT-17. The fit never grows past the window's own height (owner report, 2026-12-15).** Client: both.
 On a profile whose compact window was resized before the fit existed (no drag on Drops since), or after Reset
@@ -4079,7 +4079,7 @@ Reset) and the cards scroll; it is never taller than that. Fewer drops still shr
 that becomes the tallest, as before. Hover the Fit the compact view to its drops row → its tooltip says the
 tallest is the height the window already has until you drag it. Fail: the window growing past its height, toward
 900, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **COMPACT-15. The card preview's sample items name no item to the client (docs/test-sim/2026-12-14 TS-2).**
 Client: both. Unequip both rings and your legs, then open Settings › Window › Layout → under Cards, the ring card
@@ -4093,7 +4093,7 @@ WoW Forever: the legs card's Trade tooltip gives WoW Forever's own reason (`Bind
 change hands once looted.`), never "Bonus roll loot can't be traded.", and the levels are near your gear's.
 Fail: a question mark icon, an empty or wrong tooltip, a bonus-roll reason on WoW Forever, Retail's levels
 on a geared WoW Forever character, a Lua error, or an item link in chat.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 **COMPACT-16. The compact fit under test mode and a simulation (docs/test-sim/2026-12-14 TS-6).** Client: both.
 Settings › Window › Layout › Mode → Fit the compact view to its drops ticked (the default), no drops this
@@ -4104,7 +4104,7 @@ scrolls fully into view above the footer. `/dw test` again (off) → back to 220
 step's cards, its top edge still; `/dw sim drop mount` adds one card's height; the SIM strip never covers a
 card. `/dw sim stop` → back to 220. Fail: a window that stays short in test mode, a card under a strip, a gap
 under the last card, a top edge that moves, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-16)
 
 ## Non-English client
 
@@ -4981,24 +4981,24 @@ Master controls, Simulator, Window, Skin, Keybindings. Window holds **Fade windo
 **Fade-in duration (s)** and **Fade-out duration (s)** (each 0.2, a slider from 0 to 1 in steps of 0.05).
 Hover each → its tooltip. Untick the switch → both sliders dim; tick it → they come back. `/dw get
 general.fadeIn` → 0.2. The header's Defaults puts all three back. Fail: no Window tab, the tab in another
-place, a slider that stays live with the switch off, or a Lua error. Result:
+place, a slider that stays live with the switch off, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-2. The main window fades in and out (FF-2).** Client: both. Durations at 1 s. `/dw show` → the window
 fades in over about a second to the Master opacity: set the Master opacity to 60% first, and it
 stops at 60%, never at full (or `/dw set alpha 0.6`). `/dw hide` (or the close mark) → it fades out over about a second, then is
 gone. Press Escape with the window shown → it goes at once (Escape is the client's own close, no fade).
 Fail: a window that pops in or out, one that fades in to full opacity past the Master setting, or a Lua
-error. Result:
+error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-3. A second toggle during a fade-out reverses it (FF-2).** Client: both. Durations at 1 s, the window
 shown. Press the Show window key (or `/dw toggle`) → the fade-out starts; press it again before the
 window is gone → it fades back in from where it was, never vanishing first, and stays open; `/reload` →
 it comes back open. Fail: the second press hides the window or leaves it closed, a flicker to nothing,
-or a Lua error. Result:
+or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-4. 0 s and the switch off are instant (FF-2).** Client: both. Fade-in and Fade-out at 0 → `/dw show`
 and `/dw hide` show and hide the window at once. Durations back at 1, untick Fade windows and displays →
-the same, at once. Tick it again → the fade is back. Fail: any fade with 0 s or the switch off. Result:
+the same, at once. Tick it again → the fade is back. Fail: any fade with 0 s or the switch off. Result: pass (owner-marked 2026-12-16)
 
 **FADE-5. The Offer panel and the Edit message box (FF-2).** Client: both. Durations at 1 s. Test mode on
 (`/dw test`), the Drops tab: press a drop of your own's Offer → the Offer panel fades in beside the window;
@@ -5006,32 +5006,32 @@ its close → it fades out. Press Offer again, then close the panel and press Of
 → it fades back in from where it was. Messages › Sending › Edit before sending on, press an Offer in the
 panel → the Edit message box fades in; Cancel, Escape and its close mark → it fades out. With the
 durations at 0, or the switch off, each appears and goes at once. Fail: a pop in or out, a panel left
-invisible but in the way, or a Lua error. Result:
+invisible but in the way, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-6. The Rolls panel (FF-2).** Client: both. Durations at 1 s, the window shown and a group roll open
 (`/dw sim` and its dungeon run, or a real one) → the Rolls panel fades in beside the window. `/dw rolls` →
 it fades out; `/dw rolls` twice quickly → the second reverses the fade-out and the panel stays. Its close
 mark → it fades out. At 0 s, or the switch off → at once. Fail: a pop in or out, a second `/dw rolls` that
-leaves the panel closed, or a Lua error. Result:
+leaves the panel closed, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-7. The roll popup's side card and the stand-ins (FF-2).** Client: both. Durations at 1 s. Test mode
 on → each simulated popup stand-in and its side card fade in; test mode off → both fade out. In a real
 group roll → the side card beside Blizzard's popup fades in while Blizzard's popup itself appears at
 once, and fades out after you roll (Blizzard's popup goes at once). At 0 s, or the switch off → at once.
-Fail: Blizzard's popup fading, a card that pops, or a Lua error. Result:
+Fail: Blizzard's popup fading, a card that pops, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-8. The library's windows follow the setting (FF-1, FF-2).** Client: both. Durations at 1 s.
 `/dw debug` → the debug console fades in; its close → fades out. Its Copy → the copy window fades in and
 out the same way. `/dw sim` → the Simulation step panel fades in; its close → fades out. Switch off →
 each at once. Fail: any of them at the library's 0.2 s defaults whatever Drop Watcher says, or a Lua
-error. Result:
+error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-9. The combat ladder (FF-2).** Client: both. Durations at 1 s, `/dw set visibility outOfCombat` (show out of
 combat only), the window open. Pull a training dummy →
 the window goes, at once or in a quick fade (a fade-out under way finishes when combat starts), and no
 Lua error or blocked-action message. Leave combat → the window fades back in by itself: your choice to
 have it open was kept. Fail: the window stays closed after combat, a taint or blocked-action message,
-or a Lua error. Result:
+or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-10. The folded window's mode word (FF-3).** Client: both. `/dw test on`, the window shown, full
 layout. Expanded: the yellow test strip under the filter bar, no word after the title. Minimize → the
@@ -5041,14 +5041,14 @@ word center together. Expand → the word goes and the strip is back. `/dw test 
 raid 10`, minimize → `SIM` in cyan after the title; `/dw sim stop` → the word goes. Switch the skin in
 Settings → Appearance with the window folded → the word recolors to the new skin's strip color, no
 reload. Fail: the word shows while expanded, both a strip and the word at once, a red word, or a Lua
-error. Result:
+error. Result: pass (owner-marked 2026-12-16)
 
 **FADE-11. The folded window's mode word is the title's size (R8-DW1).** Client: both. `/dw test on`, the
 window shown, full layout, minimize → `TEST MODE` after the title is the same height and face as the
 `Drop Watcher` title, never larger. Switch to compact → `TEST`, the same size, and the title, the word and
 the `n new` counter fit between the bar's controls without overlapping them. Switch the skin to two
 others in Settings → Appearance while folded → the word stays no larger than the title in each. Fail: the
-word in a bigger font than the title, the word overlapping a title-bar control, or a Lua error. Result:
+word in a bigger font than the title, the word overlapping a title-bar control, or a Lua error. Result: pass (owner-marked 2026-12-16)
 
 ## Pending sign-off
 
