@@ -37,7 +37,8 @@ Start here, then read the docs:
   live in `docs/superpowers/` (frozen; read as evidence, never edited).
 
 Green gate before every commit: `lua tests/run.lua`, `KA0S_KIT_CLIENT=forever lua tests/run.lua`
-(Retail and WoW Forever, both 0 failed; clients-§6) and
+(Retail and WoW Forever, both 0 failed; clients-§6), the same two with `--jobs auto` (every suite
+stands on its own, `docs/testing.md` -> `## Suite order and --jobs`) and
 `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` (0/0; the kit bounds the suite on load, and
 `luacheck` loads no kit, so it runs through the bounded runner, testing-§15) and
 `python3 -m pytest -q tools/seeds` (the seed contract's own tests, as `docs/validate-seeds.md` ->

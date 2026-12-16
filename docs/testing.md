@@ -1006,7 +1006,7 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 | Suite | Command | Commit / run | Release (the tag) |
 |---|---|---|---|
 | `lint` | `~/.claude/dev-copilot/bin/ka0s-bounded luacheck .` | **gates** | gates |
-| `tests` | `lua tests/run.lua` (the runner's run, the Retail profile; the commit gate adds `KA0S_KIT_CLIENT=forever lua tests/run.lua`) | **gates** | gates |
+| `tests` | `lua tests/run.lua` (the runner's run, the Retail profile; the commit gate adds `KA0S_KIT_CLIENT=forever lua tests/run.lua` and the `--jobs auto` run of each; see *Suite order and `--jobs`*) | **gates** | gates |
 | `perf` | `lua tests/perf.lua` (offline scenarios; see [`performance.md`](performance.md)) | recorded, never fails a run or blocks a commit | gates |
 | `complexity` | `bash tests/_kit/run-automated-tests.sh --suite complexity` (the sighted shadow) | recorded, never fails a run or blocks a commit | gates, with zero functions above CCN 15 and `blindFiles` 0, and no crashed run (a crashed or bounded lizard run is a fail, its files listed as crashedFiles) |
 
