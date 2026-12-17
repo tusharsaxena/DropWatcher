@@ -55,14 +55,8 @@ local function state(out)
         p.enabled ~= false, key, NS.State.testMode == true, snap.reason or "none", NS.Asks.Stats().queued)
 end
 
--- The window's show decision and its inputs, so "why is the window not showing" is one read.
-local function window(out)
-    local W, State, p = NS.Window, NS.State, profile()
-    out:add(TAG, "window: built=%s shown=%s shouldShow=%s", W.Frame() ~= nil, read(W.IsShown),
-        read(W.ShouldShow))
-    out:add(TAG, "window: open=%s testMode=%s visibility=%s locked=%s", State.windowOpen,
-        State.testMode, p.visibility, p.locked)
-    local g = type(p.window) == "table" and p.window or {}
+-- window()'s compact-layout lines: the mode, the run, the fit and each mode's stored geometry.
+local function windowCompact(out, State)
     local WC = NS.WindowCompact
     out:add(TAG, "window: layout=%s stored=%s run=%s compactInRuns=%s", read(WC.Mode), read(WC.StoredMode),
         State.compactRun and tostring(State.compactRun.key) or "none", NS.Setting("window.compactInRuns"))
@@ -73,7 +67,10 @@ local function window(out)
         out:joined(TAG, "window: " .. mode .. " point", type(mg.point) == "table" and mg.point or { "default" })
         out:add(TAG, "window: %s size=%sx%s", mode, mg.width or "default", mg.height or "default")
     end
-    out:add(TAG, "window: tab=%s minimized=%s new=%s", read(W.ActiveTab), g.minimized == true, read(W.NewCount))
+end
+
+-- window()'s toast lines: the toast's switch, its anchor, its stack and what it holds.
+local function windowToast(out)
     local t = NS.Toast.Stats()
     out:add(TAG, "toast: enabled=%s built=%s shown=%s drop=%s waiting=%s held=%s", NS.Setting("toast.enabled"),
         t.built, t.shown, t.dropId or "none", t.waiting, t.held)
@@ -81,6 +78,19 @@ local function window(out)
     out:add(TAG, "toast: stack=%s grow=%s visible=%d", t.stack, t.grow, #t.visible)
     if #t.visible > 0 then out:joined(TAG, "toast: on screen", t.visible) end
     if t.waiting > 0 then out:joined(TAG, "toast: queue", t.queue) end
+end
+
+-- The window's show decision and its inputs, so "why is the window not showing" is one read.
+local function window(out)
+    local W, State, p = NS.Window, NS.State, profile()
+    out:add(TAG, "window: built=%s shown=%s shouldShow=%s", W.Frame() ~= nil, read(W.IsShown),
+        read(W.ShouldShow))
+    out:add(TAG, "window: open=%s testMode=%s visibility=%s locked=%s", State.windowOpen,
+        State.testMode, p.visibility, p.locked)
+    local g = type(p.window) == "table" and p.window or {}
+    windowCompact(out, State)
+    out:add(TAG, "window: tab=%s minimized=%s new=%s", read(W.ActiveTab), g.minimized == true, read(W.NewCount))
+    windowToast(out)
 end
 
 -- The situation's two input lines, per client (clients-§4, as settings/SlashVerbs.lua's
