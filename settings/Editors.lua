@@ -294,6 +294,44 @@ local function wornOf(equipped, slot)
     return nil
 end
 
+-- CardPreviewDrops' first drop: the ring someone else looted, an upgrade for you, likely tradeable.
+-- `ring` is your worn ring (or nil) and `base` the level it is judged against.
+local function previewRingDrop(now, ring, base, looter)
+    local S = K.SLOT
+    local ringIlvl = base + 13
+    local ringLink = ring and ring.link or nil
+    local myRings = { [S.FINGER1] = { link = ringLink, ilvl = base }, [S.FINGER2] = { link = ringLink, ilvl = base - 7 } }
+    return { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
+          link = ringLink, sample = not ringLink and PREVIEW_RING or nil,
+          looter = looter,
+          facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
+          me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
+          them = { verdict = "downgrade", ilvlDelta = -3, reasons = {} },
+          trade = { state = "likely", reasonKey = "notUpgrade", basis = "inspect", age = 120 },
+          inspect = { status = "fresh", at = now - 120 },
+          testInspect = { status = "fresh", at = now - 120, gear = { [S.FINGER1] = { ilvl = ringIlvl + 3 } } },
+          testGear = myRings }
+end
+
+-- CardPreviewDrops' second drop: plate legs a plate wearer looted, a downgrade for you, untradeable.
+-- `legs` is your worn legs (or nil) and `legBase` the level they are judged against.
+local function previewLegsDrop(now, legs, legBase, looter)
+    local S = K.SLOT
+    local legIlvl = legBase - 4
+    local legsLink = legs and legs.link or nil
+    return { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
+          link = legsLink, sample = not legsLink and PREVIEW_LEGS or nil,
+          looter = looter,
+          facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = K.ITEM_CLASS.ARMOR,
+                    subClassID = K.ARMOR_SUBCLASS.PLATE },
+          me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
+          them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} },
+          trade = { state = "no", reasonKey = K.FEATURE.bonusRollSim and "bonusRoll" or "soulbound", basis = "bind" },
+          inspect = { status = "fresh", at = now - 300 },
+          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = math.max(1, legIlvl - 24) } } },
+          testGear = { [S.LEGS] = { link = legsLink, ilvl = legBase } } }
+end
+
 --- The preview's two sample drops, in the window's drop shape (test mode's: `test`, with their own
 --- inspect, worn gear and no ask state): a ring someone else looted, an upgrade for you and likely
 --- tradeable, and plate legs a plate wearer looted, a downgrade for you that can't be traded. Both
@@ -306,38 +344,15 @@ end
 --- @param equipped table|nil your gear snapshot's `equipped`, keyed by inventory slot
 --- @return table drops
 function E.CardPreviewDrops(now, equipped)
-    local S, IC = K.SLOT, K.ITEM_CLASS
+    local S = K.SLOT
     local ring, legs = wornOf(equipped, S.FINGER1), wornOf(equipped, S.LEGS)
     local client = NS.Compat.ClientKey() == "forever" and "forever" or "retail"
     local own, bare = avgLevel(equipped), E.PREVIEW_LEVELS[client]
     local base = ring and ring.ilvl or own or bare.ring
-    local ringIlvl = base + 13
-    local ringLink, legsLink = ring and ring.link or nil, legs and legs.link or nil
-    local myRings = { [S.FINGER1] = { link = ringLink, ilvl = base }, [S.FINGER2] = { link = ringLink, ilvl = base - 7 } }
     local legBase = legs and legs.ilvl or own or bare.legs
-    local legIlvl = legBase - 4
     local ringLooter, legsLooter = previewLooters()
     return {
-        { id = "dwPreview1", test = true, at = now - 120, isMine = false, sources = { chat = 1 },
-          link = ringLink, sample = not ringLink and PREVIEW_RING or nil,
-          looter = ringLooter,
-          facts = { ilvl = ringIlvl, equipLoc = "INVTYPE_FINGER", quality = 4 },
-          me = { verdict = "upgrade", ilvlDelta = 20, either = true, baseline = myRings[S.FINGER2], reasons = {} },
-          them = { verdict = "downgrade", ilvlDelta = -3, reasons = {} },
-          trade = { state = "likely", reasonKey = "notUpgrade", basis = "inspect", age = 120 },
-          inspect = { status = "fresh", at = now - 120 },
-          testInspect = { status = "fresh", at = now - 120, gear = { [S.FINGER1] = { ilvl = ringIlvl + 3 } } },
-          testGear = myRings },
-        { id = "dwPreview2", test = true, at = now - 300, isMine = false, sources = { chat = 1 },
-          link = legsLink, sample = not legsLink and PREVIEW_LEGS or nil,
-          looter = legsLooter,
-          facts = { ilvl = legIlvl, equipLoc = "INVTYPE_LEGS", quality = 3, classID = IC.ARMOR,
-                    subClassID = K.ARMOR_SUBCLASS.PLATE },
-          me = { verdict = "downgrade", ilvlDelta = -4, reasons = {} },
-          them = { verdict = "upgrade", ilvlDelta = 24, reasons = {} },
-          trade = { state = "no", reasonKey = K.FEATURE.bonusRollSim and "bonusRoll" or "soulbound", basis = "bind" },
-          inspect = { status = "fresh", at = now - 300 },
-          testInspect = { status = "fresh", at = now - 300, gear = { [S.LEGS] = { ilvl = math.max(1, legIlvl - 24) } } },
-          testGear = { [S.LEGS] = { link = legsLink, ilvl = legBase } } },
+        previewRingDrop(now, ring, base, ringLooter),
+        previewLegsDrop(now, legs, legBase, legsLooter),
     }
 end

@@ -1,0 +1,15 @@
+Ka0s Drop Watcher — offline perf  (v2.0.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+refreshCaptureOff            1000     0.14916       0.00     11216.0
+refreshCaptureOn             1000     0.16239       1.00     11216.0
+refreshCompactCaptureOff     1000     0.15092       0.00      6864.0
+refreshCompactCaptureOn      1000     0.13870       1.00      6864.0
+showDecisionStoodDown        1000     0.00061       0.00         0.0
+parseCaptureOff              1000     0.02145       0.00       664.0
+parseCaptureOn               1000     0.01538       1.00       664.0
+insightsCompute                20    33.08395       0.00   4957904.0
+rollsPanelRaid                200     1.36431       0.00     79488.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20261217-223427/perf.json
