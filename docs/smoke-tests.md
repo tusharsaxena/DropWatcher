@@ -5061,7 +5061,7 @@ Simulation: durations at 1 s, test mode off, the window closed. `/dw sim start d
 in when the group forms, with the cyan SIM strip. During the session `/dw sim roll` → the stand-in popup
 and its side card fade in, each with the cyan SIM strip (never the yellow TEST one); `/dw sim stop` →
 they fade out and nothing is left on screen. Fail: a window, stand-in or card that pops in or out, a
-TEST strip on a simulated roll, a stand-in or card left behind after the stop, or a Lua error. Result:
+TEST strip on a simulated roll, a stand-in or card left behind after the stop, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
 ## Pending sign-off
 
