@@ -366,7 +366,8 @@ end
 -- ── the layout (frame edge) ─────────────────────────────────────────────────────────────────
 
 local function layoutTitleBar(f, compact)
-    f.title:SetText(compact and L["Drop Watcher"] or NS.BRAND)
+    -- One title in both layouts: the plain name, without "Ka0s" (WT-DW, the owner's ruling of 2026-12-18).
+    f.title:SetText(NS.BRAND_SHORT)
     f.badge:ClearAllPoints()
     if compact then
         f.badge:SetWidth(CC.BADGE_W)

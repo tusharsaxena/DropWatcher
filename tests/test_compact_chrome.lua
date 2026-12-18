@@ -123,7 +123,7 @@ test("chrome: compact shows the short title; in test mode the strip marks it, so
     NS.SetTestMode(false)
     assertEqual(f.title.__points[1][4], 0, "alone, the title is centered")
     NS.SetWindowMode("full")
-    assertEqual(textOf(f.title), NS.BRAND)
+    assertEqual(textOf(f.title), "Drop Watcher", "the full title reads no Ka0s either (WT-DW)")
     assertEqual(NS.WindowTitleBar.FoldWord("test"), "TEST MODE")
     assertEqual(NS.WindowTitleBar.FoldWord("sim"), "SIM")
 end)

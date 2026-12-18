@@ -631,7 +631,7 @@ function TB.Build(f, host)
     -- the skin's `title.height` and `title.align` (FS-DW-FIX, cause L9), clear of the controls.
     f.title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     f.title:SetPoint("CENTER", bar, "CENTER", 0, 0)
-    f.title:SetText(NS.BRAND)
+    f.title:SetText(NS.BRAND_SHORT)   -- the plain name, without "Ka0s" (WT-DW)
     -- The bar's left is empty again (RX-14: the lock button joined the right-hand cluster).
     NS.Skin.TitleBar(bar, { text = f.title, place = TB.PLACE })
 
