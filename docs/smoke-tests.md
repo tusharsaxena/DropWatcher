@@ -5076,7 +5076,7 @@ the step panel reads `Drop Watcher - SIM`. `/dw debug` → the console reads `Dr
 `/dw perf start`, then `/dw perf cancel` → the panel reads `Drop Watcher — Perf Run`. Then the brand's
 places: Settings → AddOns, Options → Keybindings, the minimap button's tooltip and `/dw diagnostics`'s
 markers still read `Ka0s Drop Watcher`. Fail: `Ka0s` in any title bar, or the brand gone from a listed
-place. Result:
+place. Result: pass (owner-marked 2026-12-19)
 
 ## Pending sign-off
 
