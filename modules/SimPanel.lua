@@ -129,7 +129,7 @@ function SP.StepTip(step)
     return lines
 end
 
-F.title = function() return L["%s - SIM"]:format(NS.BRAND) end
+F.title = function() return L["%s - SIM"]:format(NS.BRAND_SHORT) end   -- the plain name (WT-DW)
 F.stepLabel = SP.StepLabel
 F.stepTip = SP.StepTip
 F.startTip = START_TIP

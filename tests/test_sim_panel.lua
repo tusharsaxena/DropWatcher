@@ -90,7 +90,8 @@ test("sim panel: the descriptor carries DropWatcher's presentation fields, the s
     -- (Sim minor 7): the window's shown edge re-reads an open settings page.
     -- close = "session" (Sim minor 8): pinned while a session runs, see its own case below.
     assertEqual(table.concat(keys, ","), "anchorTo,check,close,onShown,startTip,stepLabel,stepTip,stopTip,title")
-    assertEqual(F.title(), "Ka0s Drop Watcher - SIM")
+    -- WT-DW: the plain name, the sim word kept. red under: L["%s - SIM"]:format(NS.BRAND)
+    assertEqual(F.title(), "Drop Watcher - SIM")
     assertEqual(F.check, NS.Icon("confirm"), "the done tick is the catalog's confirm icon")
     assertNil(F.anchorTo(), "no window shown: the panel floats")
 end)
@@ -168,7 +169,7 @@ test("sim panel: `/dw sim` opens it with DropWatcher's title, `/dw sim panel` to
     local NS, m = addon()
     slash(NS, "sim")
     assertTrue(NS.Sim:IsPanelShown())
-    assertEqual(m.simPanel.title:GetText(), "Ka0s Drop Watcher - SIM")
+    assertEqual(m.simPanel.title:GetText(), "Drop Watcher - SIM")
     slash(NS, "sim panel")
     assertFalse(NS.Sim:IsPanelShown())
     slash(NS, "sim panel")

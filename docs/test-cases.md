@@ -513,8 +513,9 @@ Total.
 - window: a resize saves the anchor with the size, so a settings repaint does not move it
 - window: the least width is the sum of Drops' columns, their gaps, the row lead and the chrome (feedback-5 §4, feedback-6 §1)
 
-### test_window_shell.lua (75)
+### test_window_shell.lua (76)
 
+- shell: the library windows' titles read the plain name, without Ka0s (WT-DW)
 - shell: the title bar holds the centered gold title, the badge, minimize and close, and no logo
 - shell: no line shows under the title bar, in any skin or without the library
 - shell: folded, TEST MODE beside the title in the test strip's color, SIM the same in cyan, each only in its mode and only folded
@@ -3237,7 +3238,7 @@ Total.
 | test_slash.lua | 28 |
 | test_slash_report.lua | 6 |
 | test_window.lua | 21 |
-| test_window_shell.lua | 75 |
+| test_window_shell.lua | 76 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
 | test_window_fade.lua | 9 |
@@ -3354,4 +3355,4 @@ Total.
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | Skipped | 6 |
-| **Total** | **2763** |
+| **Total** | **2764** |

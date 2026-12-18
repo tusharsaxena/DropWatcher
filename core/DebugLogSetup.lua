@@ -100,7 +100,7 @@ end
 NS.DebugLog = lib:New({
     name      = addonName,          -- seeds the frame globals
     addonName = addonName,          -- the folder the shared marks' texture paths are built from
-    title     = NS.BRAND,
+    title     = NS.BRAND_SHORT,  -- the plain name: a title bar reads no "Ka0s" (WT-DW)
     font      = NS.Constants.FONT_MONO,
     slash     = NS.SLASH,
 

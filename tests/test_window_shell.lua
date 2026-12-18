@@ -36,6 +36,23 @@ local function textOf(region) return region and region:GetText() end
 
 -- ── the title bar ───────────────────────────────────────────────────────────────────────────
 
+test("shell: the library windows' titles read the plain name, without Ka0s (WT-DW)", function()
+    -- The owner's ruling of 2026-12-18: every window title bar reads the addon's name without the
+    -- brand word. NS.BRAND keeps "Ka0s Drop Watcher" for the launcher, the key-binding header, the
+    -- settings category and the diagnostics markers; the title bars read NS.BRAND_SHORT.
+    -- red under: title = NS.BRAND in core/DebugLogSetup.lua or core/PerfSetup.lua
+    local NS = T.enableAddon({ skin = "ka0s" })
+    assertEqual(NS.BRAND_SHORT, "Drop Watcher", "the plain name constant")
+    assertEqual(NS.BRAND, "Ka0s Drop Watcher", "the brand stays for the listed surfaces")
+    NS.DebugLog:Show()
+    local console = NS.DebugLog._frameForTest
+    NS.DebugLog:Hide()
+    assertTrue(console ~= nil, "the library did not expose the console frame")
+    assertEqual(console.titleText, "Drop Watcher \226\128\148 Debug")
+    -- The perf panel composes its bar as `P.title .. " — Perf Run"` (libs/LibKa0s/PerfPanel.lua).
+    assertEqual(NS.Perf.title, "Drop Watcher", "the perf panel's title")
+end)
+
 test("shell: the title bar holds the centered gold title, the badge, minimize and close, and no logo", function()
     local NS, f = shown()
     assertEqual(f.logo, nil, "no logo in the title bar: the launcher and the TOC keep it")
@@ -43,7 +60,9 @@ test("shell: the title bar holds the centered gold title, the badge, minimize an
         local tex = r.__objType == "Texture" and r:GetTexture()
         assertTrue(not (type(tex) == "string" and tex:find("logo", 1, true)), "no logo texture on the bar")
     end
-    assertEqual(textOf(f.title), "Ka0s Drop Watcher")
+    -- WT-DW (the owner's ruling of 2026-12-18): a window title bar reads the name without "Ka0s".
+    -- red under: f.title:SetText(NS.BRAND) in modules/WindowTitleBar.lua
+    assertEqual(textOf(f.title), "Drop Watcher")
     assertEqual(f.title.__template, "GameFontNormal")
     local pt = f.title.__points[1]
     assertEqual(#f.title.__points, 1, "one anchor")
