@@ -559,6 +559,7 @@ local function build(pane)
     local bar = rawget(scroll, "ScrollBar")
     if bar then NS.Skin.ScrollBar(bar) end   -- the skin's corridor and knob (D2)
     pane.rowPool, pane.headPool = NS.Pool.New(), NS.Pool.New()
+    NS.WindowSpan.Watch(scroll, pane, function() WH.RedrawBand(pane) end)
     pane.card = NS.HistoryCard.Build(content)
     pane.entries = {}
 end
@@ -600,25 +601,36 @@ local function drawCard(pane, drop, y, width)
     return h
 end
 
+-- Every entry is laid out; only those crossing the band (modules/WindowSpan.lua) take a pooled
+-- frame, so Expand all over the whole log builds frames for the viewport alone. The open entry's
+-- card is always painted: the rows under it need its height.
 local function drawEntries(pane, entries, layout, width, now)
     local y, metrics = 0, NS.WindowRows.Metrics()
     local expanded = view().expanded
+    local Span = NS.WindowSpan
+    local lo, hi = Span.Band(pane.scroll)
+    pane.makeRow = pane.makeRow or function() return newRow(pane.content) end
+    pane.makeHeader = pane.makeHeader or function() return newHeader(pane.content) end
     for i, e in ipairs(entries) do
-        local pool, make, h = pane.rowPool, newRow, metrics.height
-        if e.kind == "header" then pool, make, h = pane.headPool, newHeader, K.GROUP_H end
-        local f = NS.Pool.Acquire(pool, function() return make(pane.content) end)
-        if e.kind == "header" then
-            place(f, pane.content, y, width)
-            paintHeader(f, e, now)
-        else
-            place(f, pane.content, y, width, K.ROW_INDENT)
-            f.stripe:SetShown(i % 2 == 0)
-            paintRow(f, e.drop, layout, metrics)
+        local header = e.kind == "header"
+        local h = header and K.GROUP_H or metrics.height
+        if Span.Shows(lo, hi, y, h) then
+            if header then
+                local f = NS.Pool.Acquire(pane.headPool, pane.makeHeader)
+                place(f, pane.content, y, width)
+                paintHeader(f, e, now)
+            else
+                local f = NS.Pool.Acquire(pane.rowPool, pane.makeRow)
+                place(f, pane.content, y, width, K.ROW_INDENT)
+                f.stripe:SetShown(i % 2 == 0)
+                paintRow(f, e.drop, layout, metrics)
+            end
         end
         y = y + h
-        if e.kind ~= "header" and e.drop.entry == expanded then y = y + drawCard(pane, e.drop, y, width) end
+        if not header and e.drop.entry == expanded then y = y + drawCard(pane, e.drop, y, width) end
     end
     pane.content:SetSize(width, max(y, 1))
+    Span.Drawn(pane, lo, hi)
 end
 
 -- The kept-history line and the toggle, handed to the window's footer (RX-24), in both layouts.
@@ -642,7 +654,23 @@ local function drawTable(pane, entries)
     local layout, kept = NS.WindowGroup.Layout(WH.COLUMNS, width - NS.WindowGroup.LEAD)   -- after the indent and chevron
     paintHeads(pane, layout)
     drawEntries(pane, entries, layout, width, time())
-    pane.columns = kept
+    pane.columns, pane.layout, pane.drawWidth = kept, layout, width
+end
+
+--- Draw the shown table again over the band its scroll now shows (modules/WindowSpan.lua's
+--- redraw; a suite drives it after moving the offset). No log walk: the entries the last repaint kept.
+--- @param pane table|nil the History pane (the shown one by default)
+function WH.RedrawBand(pane)
+    if not pane then
+        local f = NS.Window.Frame()
+        pane = f and f.panes.history
+    end
+    if not (pane and pane.layout) or NS.WindowGroup.IsCompact() then return end
+    NS.Pool.ReleaseAll(pane.rowPool)
+    NS.Pool.ReleaseAll(pane.headPool)
+    pane.card:Hide()
+    pane.cardEntry = nil
+    drawEntries(pane, pane.entries, pane.layout, pane.drawWidth, time())
 end
 
 -- The table, or (compact) the cards over the same entries (modules/CompactHistory.lua, DW-C3).

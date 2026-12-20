@@ -1,0 +1,221 @@
+-- tests/test_window_span.lua — visible rows first (modules/WindowSpan.lua; PL-R-DropWatcher VIRT,
+-- Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, the audit's ranks 1, 4, 6, 9 and 11):
+-- the band's arithmetic (pure), then the Drops table at its 200-drop cap, History's Expand all
+-- over a long log and the compact cards, each drawing pooled frames for the viewport alone and
+-- drawing the band again on a scroll that leaves it. A frame the client has not laid out (and the
+-- harness's, which answer only a height a case set) has no height: every entry draws, as before.
+
+local T = _G.DW_TEST
+local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
+
+local LINK = "|cffa335ee|Hitem:212::|h[Crown of Roaring Storms]|h|r"
+local VIEW = 300   -- the viewport a case gives its scroll frame, px
+
+local function drop(id)
+    return {
+        id = id, at = 100, link = LINK, isMine = false, sources = { chat = 1 },
+        looter = { name = "Seta-Realm", guid = "Player-1-0000000A", classFile = "PRIEST" },
+        facts = { ilvl = 311, equipLoc = "INVTYPE_HEAD", quality = 4 },
+        me = { verdict = "upgrade", ilvlDelta = 19, reasons = {} },
+        them = { verdict = "downgrade", ilvlDelta = -13, reasons = {} },
+        trade = { state = "likely", reasonKey = "notUpgrade", args = { 311, 324 } },
+        inspect = { status = "fresh", at = 60 },
+    }
+end
+
+-- The feed seeded with `n` drops in one open group (as tests/test_compact_group.lua seeds it).
+local function seedFeed(NS, n)
+    local drops, byId, ids = {}, {}, {}
+    for i = 1, n do
+        local d = drop(i)
+        drops[i], byId[i], ids[i] = d, d, i
+    end
+    local group = { key = "enc:1", label = "Boss", kind = "encounter", situation = "dungeon", at = 90, drops = ids }
+    NS.LootFeed.Groups = function() return { group } end
+    NS.LootFeed.Get = function(id) return byId[id] end
+    NS.LootFeed.Drops = function() return drops end
+    return drops
+end
+
+-- The scroll frame laid out as the client lays it out: a height, and an offset a case moves.
+local function layOut(scroll, h)
+    scroll:SetHeight(h)
+    local offset = 0
+    rawset(scroll, "GetVerticalScroll", function() return offset end)
+    rawset(scroll, "SetVerticalScroll", function(self, v)
+        offset = v
+        self:__fire("OnVerticalScroll", v)
+    end)
+end
+
+local function poolSize(pool) return #pool.active + #pool.free end
+
+local function bound(h) return math.ceil((h + 2 * 120) / 18) + 1 end   -- 18 px: the least row height
+
+local function yOf(frame) return -select(5, frame:GetPoint(1)) end
+
+-- Where each drop sits in the drawn entries (1 is the group's header).
+local function places(d)
+    local at = {}
+    for i, e in ipairs(d.entries) do if e.drop then at[e.drop.id] = i end end
+    return at
+end
+
+-- ── pure ────────────────────────────────────────────────────────────────────────────────────
+
+test("span: an entry draws when it crosses the band, and every entry draws with no band", function()
+    local S = T.newAddon().WindowSpan
+    assertTrue(S.Shows(nil, nil, 99999, 18), "no band: everything")
+    assertTrue(S.Shows(0, 100, 90, 18)); assertTrue(S.Shows(0, 100, -10, 18))
+    assertTrue(not S.Shows(0, 100, 100, 18), "starts at the band's end")
+    assertTrue(not S.Shows(0, 100, -18, 18), "ends at the band's start")
+    assertTrue(S.Covers(nil, nil, 5000, 300))
+    assertTrue(S.Covers(-120, 420, 0, 300)); assertTrue(S.Covers(-120, 420, 120, 300))
+    assertTrue(not S.Covers(-120, 420, 121, 300), "the viewport's bottom left the band")
+end)
+
+test("span: the band is the viewport and the overscan past each edge, and nil with no height", function()
+    local S = T.newAddon().WindowSpan
+    local h, top = 0, 0
+    local scroll = { GetHeight = function() return h end, GetVerticalScroll = function() return top end }
+    assertEqual(select("#", S.Band(scroll)), 2)
+    assertTrue(S.Band(scroll) == nil, "no height yet")
+    h, top = 300, 500
+    local lo, hi = S.Band(scroll)
+    assertEqual(lo, 500 - S.OVERSCAN); assertEqual(hi, 800 + S.OVERSCAN)
+end)
+
+-- ── Drops ───────────────────────────────────────────────────────────────────────────────────
+
+local function shownDrops(n, h)
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.__now = 100
+    NS.WindowFilterBar.Set("group", "view", "all")
+    NS.ShowWindow()   -- empty: the scroll frame is laid out before the first rows draw, as in the client
+    local pane = NS.Window.Frame().panes.group
+    if h then layOut(pane.scroll, h) end
+    seedFeed(NS, n)
+    NS.Window.Refresh()
+    return NS, pane, m
+end
+
+test("span: with no height every Drops row draws, as before the band", function()
+    local NS = shownDrops(40)
+    assertEqual(#NS.WindowGroup.Drawn().rows, 40)
+end)
+
+test("span: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them", function()
+    local NS, pane = shownDrops(200, VIEW)
+    local d = NS.WindowGroup.Drawn()
+    assertTrue(#d.rows >= 10 and #d.rows <= bound(VIEW), "rows drawn: " .. #d.rows)
+    assertEqual(d.rows[1].drop.id, d.entries[2].drop.id, "the first row is the first drop")
+    assertTrue(poolSize(pane.rowPool) <= bound(VIEW), "the pool never grew past the viewport")
+    local pitch = yOf(d.rows[2]) - yOf(d.rows[1])
+    assertTrue(pane.content:GetHeight() >= 200 * pitch, "the scroll child holds every row")
+    assertEqual(#d.entries, 201, "every drop is still an entry: the filter and the footer read them all")
+end)
+
+test("span: a Drops scroll past the band draws the rows there, from the same pool", function()
+    local NS, pane = shownDrops(200, VIEW)
+    local d = NS.WindowGroup.Drawn()
+    local at = places(d)
+    local y0, pitch = yOf(d.rows[1]), yOf(d.rows[2]) - yOf(d.rows[1])
+    pane.scroll:SetVerticalScroll(50 * pitch)   -- the band's overscan above the viewport now holds rows too
+    local built = poolSize(pane.rowPool)
+    assertTrue(built <= bound(VIEW))
+    pane.scroll:SetVerticalScroll(100 * pitch)
+    d = NS.WindowGroup.Drawn()
+    local first, last = at[d.rows[1].drop.id], at[d.rows[#d.rows].drop.id]
+    assertTrue(first > 2 and first <= 101 and last >= 101 + math.floor(VIEW / pitch), ("entries %d..%d"):format(first, last))
+    assertEqual(poolSize(pane.rowPool), built, "no frame made")
+    for _, row in ipairs(d.rows) do assertEqual(yOf(row), y0 + (at[row.drop.id] - 2) * pitch, "each row at its own place") end
+end)
+
+test("span: a Drops scroll inside the band draws nothing again", function()
+    local NS, pane = shownDrops(200, VIEW)
+    local lo = pane.spanLo
+    local first = NS.WindowGroup.Drawn().rows[1]
+    pane.scroll:SetVerticalScroll(60)
+    assertEqual(pane.spanLo, lo, "the band drawn is the same")
+    assertTrue(NS.WindowGroup.Drawn().rows[1] == first)
+end)
+
+test("span: the open detail card keeps its place under its row wherever the band is", function()
+    local NS, pane = shownDrops(200, VIEW)
+    local d = NS.WindowGroup.Drawn()
+    local at = places(d)
+    local id = d.entries[151].drop.id   -- the 150th row, past the band
+    NS.WindowGroup.ToggleExpand(id)
+    local card = NS.WindowGroup.Drawn().card
+    assertTrue(card:IsShown(), "the card is painted though its row is past the band")
+    local pitch = yOf(d.rows[2]) - yOf(d.rows[1])
+    pane.scroll:SetVerticalScroll((at[id] - 2) * pitch - 40)
+    d = NS.WindowGroup.Drawn()
+    local row
+    for _, r in ipairs(d.rows) do if r.drop.id == id then row = r end end
+    assertTrue(row ~= nil, "its row is drawn")
+    assertEqual(yOf(card), yOf(row) + pitch, "the card sits under its row")
+    assertEqual(d.cardDropId, id)
+end)
+
+-- ── History ─────────────────────────────────────────────────────────────────────────────────
+
+local function seedHistory(NS, groups, per)
+    local out = {}
+    for gi = 1, groups do
+        local g = { key = "g" .. gi, label = "Boss " .. gi, kind = "encounter", situation = "dungeon", at = 1000 + gi * 100,
+            seenBy = "Testchar-Testrealm", drops = {} }
+        for di = 1, per do
+            g.drops[di] = { itemLink = LINK, itemID = 212, looter = "M" .. di .. "-Realm", class = "WARRIOR", outcome = "seen",
+                at = g.at + di, quality = 4, equipLoc = "INVTYPE_HEAD", ilvl = 311, me = { verdict = "upgrade", ilvlDelta = 3 } }
+        end
+        out[gi] = g
+    end
+    NS.addon.db.global.history = { groups = out }
+end
+
+test("span: History's Expand all over 1,000 kept drops draws frames for the viewport alone", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.__nowEpoch = 1000 + 21 * 100
+    NS.ShowWindow()
+    NS.Window.SelectTab("history")
+    local pane = NS.Window.Frame().panes.history
+    layOut(pane.scroll, VIEW)
+    seedHistory(NS, 20, 50)
+    NS.Window.Refresh()
+    NS.WindowHistory.FoldAll(NS.WindowHistory.Drawn().entries, false)
+    m.advance(0)
+    local d = NS.WindowHistory.Drawn()
+    assertEqual(#d.entries, 1020, "every group open, every drop an entry")
+    assertTrue(#d.rows + #d.headers <= bound(VIEW), "frames drawn: " .. (#d.rows + #d.headers))
+    assertTrue(poolSize(pane.rowPool) + poolSize(pane.headPool) <= bound(VIEW) + 1, "the pools stay at the viewport")
+    pane.scroll:SetVerticalScroll(8000)
+    d = NS.WindowHistory.Drawn()
+    assertTrue(#d.rows > 0 and d.rows[1].entry ~= nil, "the rows at the new offset are drawn")
+    assertTrue(poolSize(pane.rowPool) + poolSize(pane.headPool) <= bound(VIEW) + 2)
+end)
+
+-- ── the compact cards ───────────────────────────────────────────────────────────────────────
+
+test("span: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.__now = 100
+    NS.WindowFilterBar.Set("group", "view", "all")
+    NS.LootFeed.Groups = function() return {} end
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    local cv = NS.Window.Frame().panes.group.compactView
+    layOut(cv.scroll, VIEW)
+    seedFeed(NS, 200)
+    NS.Window.Refresh()
+    local d = NS.WindowGroup.Drawn()
+    assertTrue(d.compact and #d.rows >= 2 and #d.rows <= 12, "cards drawn: " .. #d.rows)
+    cv.scroll:SetVerticalScroll(2000)   -- the band's overscan above the viewport now holds cards too
+    local built = poolSize(cv.cardPool)
+    cv.scroll:SetVerticalScroll(5000)
+    d = NS.WindowGroup.Drawn()
+    local at = places(d)
+    assertTrue(#d.rows >= 2 and at[d.rows[1].dropId] > 50, "the cards at the new offset: from entry " .. tostring(at[d.rows[1].dropId]))
+    assertEqual(poolSize(cv.cardPool), built, "the pool stays at the viewport")
+    assertTrue(built <= 12)
+end)

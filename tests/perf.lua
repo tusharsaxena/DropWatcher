@@ -307,14 +307,19 @@ end
 -- The window, its transitions, test and sim starts, the settings pages and the report verbs, each
 -- held to the owner's frame budgets through the kit's tests/_kit/perf_budget.lua, on a fresh addon
 -- of their own (tests/perf_budgets.lua). A breach fails the run like a failed assertion.
-local budgets, finishBudgets = dofile("tests/perf_budgets.lua")(loadAddon)
-local budgetsOver = finishBudgets()
-if budgetsOver > 0 then
-    for _, rec in ipairs(budgets:results()) do
-        if not rec.ok then
-            failures[#failures + 1] = ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", "))
+-- Then the same checks at the data ceilings (the feed at its cap, the History log at its ceiling;
+-- tests/perf_ceilings.lua), each landed with the fix that brought it under.
+for _, file in ipairs({ "tests/perf_budgets.lua", "tests/perf_ceilings.lua" }) do
+    local budgets, finishBudgets = dofile(file)(loadAddon)
+    local budgetsOver = finishBudgets()
+    if budgetsOver > 0 then
+        for _, rec in ipairs(budgets:results()) do
+            if not rec.ok then
+                failures[#failures + 1] = ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", "))
+            end
         end
     end
+    collectgarbage("collect")
 end
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────
