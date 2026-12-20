@@ -195,6 +195,30 @@ calls each handler in TOC order under `pcall`. The simulator replays the same ro
 error rule and the simulator's host contract (H1-H10) spilled to
 [`data-flow.md`](data-flow.md#event-subscriptions) (documentation-§3).
 
+## Frame budgets at the data ceilings
+
+The owner's budgets (a window's first open 50 ms, a transition and any other frame 16 ms, a stepped
+step 5 ms; performance-§13) hold at the addon's ceilings (200 live drops, 5,000 kept entries) through
+four mechanisms (PL-R-DropWatcher, [`performance.md`](performance.md#at-the-ceilings-pl-r-dropwatcher)):
+
+- **Visible rows first.** `modules/WindowSpan.lua` gives the Drops table, the History table and the
+  compact cards a band (the viewport plus 120 px): every row is laid out, only the band's are drawn,
+  and a scroll or resize past the band draws again.
+- **Caches keyed by what moves them.** History keeps its entries per group, keyed by the log and the
+  filter's signature; Insights keeps the log's rows and each row's reads. `HistoryChanged` carries
+  the entry it is about when it is one ([`message-bus.md`](message-bus.md)), so one group, or one
+  row, is read again; a change naming none reads everything again.
+- **Warms on the window's show.** Shown on another tab, the window warms History's groups and then
+  Insights' rows a step at a time (LibKa0s-Stepper-1.0, paused in combat, canceled at the hide and the
+  stand-down), so the first switch to either tab builds none.
+- **Stepped judging.** A gear change re-judges the drops newest first, and a reload restores the
+  session's drops oldest first, a step a frame (never in the PLAYER_ENTERING_WORLD frame); the feed's
+  judge keeps your scorer and candidate per gear snapshot (LibKa0s#152), and `FeedJudge.WarmScorer`
+  values your worn items ahead of the drops. The login prune waits out combat.
+
+`NS.Timed` writes a TIMING line for the window's open and its heavy transitions; `/dw diagnostics`
+ends with the `timing` section (each timed label, each stepped build's last run, `large loads: none`).
+
 ## Tooltip placement
 
 Every tooltip the addon places goes through `LibKa0s-Tooltip-1.0`, by where the hovered element

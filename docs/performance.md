@@ -142,6 +142,7 @@ WoW Forever kit profile). The 5200000 ceiling is unmoved.
 The owner's frame budgets (performance-§13; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
 a window's first open 50 ms, a tab switch, fold, filter or sort repaint and every other frame 16 ms,
 one step of stepped work 5 ms. `tests/perf.lua` ends with 59 checks from `tests/perf_budgets.lua`
+and 21 at the ceilings from `tests/perf_ceilings.lua` (below)
 (not a suite), run through the kit's `tests/_kit/perf_budget.lua` on a fresh addon of their own, the
 gear journal seeded so test mode fills from real-looking items. Each prints one `budget:` line.
 
@@ -240,6 +241,73 @@ Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero fi
 | `reportProfile` | frame | 0.1 / 32 | bytes=2076 api=4 lines=3 |
 | `reportWhitelist` | frame | 0.2 / 32 | bytes=3705 api=5 lines=3 |
 | `reportBlacklist` | frame | 0.2 / 32 | bytes=3708 api=5 lines=3 |
+
+## At the ceilings (PL-R-DropWatcher)
+
+`tests/perf.lua` runs `tests/perf_ceilings.lua` after `tests/perf_budgets.lua` (21 checks; not a
+suite): the audit's rows that were over budget only at the addon's data ceilings, each landed with
+its fix (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, `01_AUDIT.md` section 5). Same
+kit and judging as above; every ScrollFrame there is 440 px tall, the default window's viewport.
+Figures are offline, ms the largest iteration on a machine under load (load average about 20), so
+they spread; the deterministic figures are the ceilings.
+
+| Fix | Scenario | Before | After |
+|---|---|---|---|
+| VIRT: the Drops table and compact cards draw the viewport's rows alone (`modules/WindowSpan.lua`) | `drops200Repaint` (200 drops, one group) | 66-70 ms, 4.4 MB | 6-8 ms, 28 rows |
+| | `drops200Search` / `drops200Card` | 68 / 66-81 ms | 6-9 / 6-7 ms |
+| | `compact200First` (open) / `compact200Repaint` | 365-436 ms, 2673 frames / 74-77 ms | 18-19 ms, 164 frames / 6 ms |
+| | `full200Switch`; Expand all at 5,000 | 70-101 ms; 6252 ms, 59400 frames | 8 ms; 38 ms |
+| CACHE: History keeps its entries per group (log, filter signature); a warm on the window's show | `history5000TabFirst` (open) | 100-111 ms, 786 frames | 36-52 ms, 447 frames (the pane's build) |
+| | `history5000Repaint` / `Search` | 36-42 / 42-50 ms | 4-9 / 15-19 ms |
+| | `history5000ExpandAll` / `Collapse` / `Changed` | 38 / 27 ms / - | 7-12 / 2-6 / 5-9 ms |
+| | `history5000Warm` (stepped) | - | 7-9 steps, at most 5.3-6.8 ms |
+| CACHE+GC+IDLE: Insights keeps its rows, each row's reads packed onto it; a warm | `insights5000First` (open) | 46 ms, 8.6 MB | 19-41 ms, 3.8-3.9 MB |
+| | `insights5000Pick` / `Reset` / `Changed` | 64 / 58 / 69 ms, 5.2-5.8 MB | 21-34 / 16-29 / 16-25 ms, 0.5-1.1 MB |
+| | `insightsPickKept` (pure pass, `perf.lua`) vs `insightsCompute` | 4958064 bytes a pass | 409136 bytes a pick (the cold build unchanged, once per log move) |
+| STEP: the gear re-judge and the reload's restore a step at a time; LibKa0s#152's caches on the feed's judge | `gear50Step` (50 gear drops, a ~20 ms-a-judge stand-in scorer) | 730 ms in one frame | 38-44 steps, at most 7.5 ms |
+| | `restore50Step` | 628 ms in the PLAYER_ENTERING_WORLD frame | 52-58 steps, at most 7.9 ms, none in that frame |
+| COMBAT: the login prune waits out combat | - | ran in combat, its HistoryChanged rebuilding the open History pane | none in combat; 0-5 s after the fight |
+
+DEBOUNCE (the audit's item 3) needed no change here: the search boxes are LibKa0s-Widgets'
+`SearchBox`, whose own debounce landed with the library (`d740445`).
+
+**What a single step cannot split.** A step is one judge at least, and on the stand-in a drop's own
+valuation is 7 ms: over the 5 ms step budget, under the offline 10 ms limit. `FeedJudge.WarmScorer`
+values the items you wear first, a budget at a time, so no step pays for them all.
+
+**Recorded, not done (deviations of PL-R-DropWatcher):**
+
+- **Variable row heights, no VirtualList.** The tables' rows are not one height (a card, a Rolls
+  box, a wrapped reason), so `modules/WindowSpan.lua` bands the host's own layout (an overscan of
+  120 px) instead of LibKa0s-Widgets' fixed-height VirtualList.
+- **A DropUpdated repaints the tab, not the one row.** The banding makes that repaint cheap (the
+  viewport's rows), so a single-row path was not added.
+- **Warms on the window's show, not the idle slot after login.** LibKa0s-Stepper's `WhenIdle`
+  registers PLAYER_ENTERING_WORLD on a library frame and its timer outlives a stand-down; the warm
+  starts when the window shows on another tab instead, so a player who never opens it pays nothing.
+- **A change naming no entry rebuilds every History group and every Insights row** (a completed
+  trade's settle, a purge, a prune, test mode): rare, out of combat, about the old full pass.
+- **A History search is a full pass over the kept groups** (15-19 ms offline at 5,000): every filter
+  but Search is read once per entry and kept, so a new search text reads the text alone.
+- **Insights' cold row build stays ~4.96 MB** (a row's eleven facets fill a sixteen-slot hash), once
+  per log move, in the warm's steps.
+- **Loot bursts are not stepped.** A drop is judged as it is received; LibKa0s#152's cache (one
+  scorer per gear snapshot, so worn items are valued once) is what serves a boss's 5-6 drops.
+- **Restored rows arrive judged, a step at a time,** oldest first, rather than unjudged first with a
+  judging marker: the feed's add path judges as it admits. `FeedRestore.Progress()` answers done and
+  total while it runs.
+- **Test mode's start** (39-56 ms and about 297 frames offline, measured in this run's scratch
+  baseline; no scenario holds it yet, `testModeOff` covers its end) is over the transition budget: a
+  new finding of this run, left for a follow-up.
+- **The PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED handlers left** are each event's own meaning
+  (the situation and session reads, the inspect queue's resume, a queued toast): the restore and the
+  prune, the two that walked the log, are off those frames now.
+
+**In game:** `NS.Timed` puts one TIMING line in the debug console for the window's open, a tab
+click, the layout switch and Expand all / Collapse all (LibKa0s-DebugLog-1.0's OpenTimer, against
+the 50 ms open and 16 ms transition budgets), and `/dw diagnostics` ends with a `timing` section:
+each timed label, each stepped build's last run (the History and Insights warms, the gear re-judge,
+the feed restore) and "large loads: none".
 
 ## Item Search
 
