@@ -128,11 +128,30 @@ end
 function IF.Rows(groups)
     local out, memo = {}, {}
     for _, g in ipairs(type(groups) == "table" and groups or {}) do
-        for _, e in ipairs(type(g) == "table" and type(g.drops) == "table" and g.drops or {}) do
-            if type(e) == "table" then out[#out + 1] = rowOf(e, g, memo) end -- nil appends nothing
-        end
+        IF.RowsInto(out, g, memo)
     end
     return out
+end
+
+--- One group's rows appended to `out` (IF.Rows a group at a time, for a stepped build); `memo` is
+--- the pass's midnights, one table for every group of a pass.
+--- @param out table
+--- @param g table a History group
+--- @param memo table
+--- @return table out
+function IF.RowsInto(out, g, memo)
+    for _, e in ipairs(type(g) == "table" and type(g.drops) == "table" and g.drops or {}) do
+        if type(e) == "table" then out[#out + 1] = rowOf(e, g, memo) end -- nil appends nothing
+    end
+    return out
+end
+
+--- One kept drop's row read again (its entry changed in place), or nil when it has no time.
+--- @param e table
+--- @param g table its group
+--- @return table|nil
+function IF.Row(e, g)
+    return rowOf(e, g, {})
 end
 
 -- ── the dates ───────────────────────────────────────────────────────────────────────────────
@@ -210,12 +229,27 @@ end
 --- @param f table|nil the picks (DEFAULTS when nil)
 --- @param now number
 --- @return table
+-- The keys a pick narrows (not All), in ORDER: a row is read against these alone. At the log's
+-- ceiling most passes narrow one or none, so each row costs a key or two, not seven.
+local function active(f)
+    local out = {}
+    for _, key in ipairs(IF.ORDER) do
+        local want = f[key]
+        if want ~= nil and want ~= "all" then out[#out + 1] = key end
+    end
+    return out
+end
+
 function IF.Filter(rows, f, now)
     f = f or IF.DEFAULTS
-    local since, out = IF.Since(f.date, now), {}
+    local since, out, keys = IF.Since(f.date, now), {}, active(f)
+    if #keys == 0 then
+        for i, r in ipairs(rows) do out[i] = r end
+        return out
+    end
     for _, r in ipairs(rows) do
         local ok = true
-        for _, key in ipairs(IF.ORDER) do
+        for _, key in ipairs(keys) do
             if not passes(r, key, f, since) then ok = false; break end
         end
         if ok then out[#out + 1] = r end
@@ -226,9 +260,9 @@ end
 -- ── the options ─────────────────────────────────────────────────────────────────────────────
 
 -- The one filter a row fails, `true` when it fails none, false when it fails two or more.
-local function missedSlot(row, f, since)
+local function missedSlot(row, f, since, keys)
     local missed
-    for _, key in ipairs(IF.ORDER) do
+    for _, key in ipairs(keys) do
         if not passes(row, key, f, since) then
             if missed then return false end
             missed = key
@@ -339,19 +373,41 @@ local function optionRow(key, value, count, opts, class)
 end
 
 -- The counts each dropdown sees: { [key] = { total, values = { [v] = n }, class = { [v] = class } } }.
+-- ORDER less `date`, whose count is its rows' times.
+local VALUE_KEYS = {}
+for _, key in ipairs(IF.ORDER) do
+    if key ~= "date" then VALUE_KEYS[#VALUE_KEYS + 1] = key end
+end
+
+local function count(c, key, r, ats)
+    c.total = c.total + 1
+    if key == "date" then
+        ats[#ats + 1] = r.at
+        return
+    end
+    local v = r[key]
+    c.values[v] = (c.values[v] or 0) + 1
+    if key == "char" and r.charClass then c.class[r.char] = r.charClass end
+end
+
 local function tally(rows, f, now)
-    local since, t, ats = IF.Since(f.date, now), {}, {}
+    local since, t, ats, keys = IF.Since(f.date, now), {}, {}, active(f)
     for _, key in ipairs(IF.ORDER) do t[key] = { total = 0, values = {}, class = {} } end
     for _, r in ipairs(rows) do
-        local slot = missedSlot(r, f, since)
-        for _, key in ipairs(IF.ORDER) do
-            if slot == true or slot == key then
-                local c = t[key]
+        local slot = missedSlot(r, f, since, keys)
+        if slot == true then
+            -- In every dropdown's count: each value key's, then the date's (its times).
+            for i = 1, #VALUE_KEYS do
+                local key = VALUE_KEYS[i]
+                local c, v = t[key], r[key]
                 c.total = c.total + 1
-                if key ~= "date" then c.values[r[key]] = (c.values[r[key]] or 0) + 1 end
-                if key == "char" and r.charClass then c.class[r.char] = r.charClass end
-                if key == "date" then ats[#ats + 1] = r.at end
+                c.values[v] = (c.values[v] or 0) + 1
             end
+            if r.charClass then t.char.class[r.char] = r.charClass end
+            t.date.total = t.date.total + 1
+            ats[#ats + 1] = r.at
+        elseif slot then
+            count(t[slot], slot, r, ats)
         end
     end
     return t, ats

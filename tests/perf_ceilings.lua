@@ -38,6 +38,12 @@ local CEIL = {
     history5000ExpandAll = { bytes = 577700, api = 323, rows = 30, frames = 0 },
     history5000Collapse  = { bytes = 130900, api = 488, rows = 0, frames = 0 },
     history5000Changed   = { bytes = 137600, api = 489, rows = 0, frames = 0 },
+    -- CACHE+IDLE (Insights keeps its rows and each row's reads; the warm)
+    insights5000Warm     = { bytes = 5300000, api = 3000, frames = 0 },  -- its step count (and so these) follows the clock
+    insights5000First    = { bytes = 4020000, api = 651, frames = 94 },
+    insights5000Pick     = { bytes = 1090000, api = 418, frames = 18 },
+    insights5000Reset    = { bytes = 482100, api = 228, frames = 0 },
+    insights5000Changed  = { bytes = 496000, api = 264, frames = 0 },
 }
 
 return function(loadAddon)
@@ -179,6 +185,31 @@ return function(loadAddon)
             e.outcome = e.outcome == "asked" and "seen" or "asked"
             NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
         end), spec("history5000Changed", { iters = 5 }))
+    end
+    -- ── CACHE+IDLE: Insights over the same log ──
+    -- Its first switch (the pane's build and the first pass), a filter pick, Reset, and the pass a
+    -- recorded drop's HistoryChanged moves once the burst settles.
+    local WI = NS.WindowInsights
+    W.SelectTab("group"); flush()
+    -- The warm, as the window shown on Drops runs it once the History tab's is done.
+    B:stepped("insights5000Warm", WI.WarmStep, spec("insights5000Warm", {
+        start = function()
+            NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED); flush()
+            if WH.Warmer() then WH.Warmer():Cancel() end
+        end }))
+    B:open("insights5000First", function() W.SelectTab("insights"); flush() end, spec("insights5000First"))
+    B:repaint("insights5000Pick", function() WI.SetFilter("date", "14"); flush() end, spec("insights5000Pick", {
+        iters = 5, setup = function() WI.SetFilter("date", "all"); flush() end }))
+    B:repaint("insights5000Reset", function() WI.ResetFilters(); flush() end, spec("insights5000Reset", {
+        iters = 5, setup = function() WI.SetFilter("date", "14"); flush() end }))
+    do
+        local groups = NS.History.Store().groups
+        local e = groups[#groups].drops[1]
+        B:repaint("insights5000Changed", function()
+            e.outcome = e.outcome == "asked" and "seen" or "asked"
+            NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+            m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1); m.__fireTimers(); flush()
+        end, spec("insights5000Changed", { iters = 5 }))
     end
     W.SelectTab("group"); flush()
 

@@ -311,3 +311,28 @@ test("insights stats: one pass: each reducer sees each row once", function()
         for _, row in ipairs(rows) do assertEqual(seen[i][row], 1, "reducer " .. i) end
     end
 end)
+
+test("insights stats: each row's reads are made once and kept on the row; a second pass reads none (PL-R-DropWatcher CACHE)", function()
+    local NS, F, S = load()
+    local rows = F.Rows({ group(nil, { drop({ outcome = "received", looter = "Brakk-Testrealm",
+        me = { verdict = "upgrade", ilvlDelta = 4 }, askedAt = NOW - 100 }), drop({ isMine = true,
+        outcome = "offered", offeredAt = NOW - 50 }), drop() }) })
+    local reads, real = 0, NS.History.WasAsked
+    NS.History.WasAsked = function(...) reads = reads + 1; return real(...) end
+    local first = S.Compute(rows, F.Period(rows, 30, "all", NOW))
+    local afterFirst = reads
+    local second = S.Compute(rows, F.Period(rows, 30, "all", NOW))
+    NS.History.WasAsked = real
+    assertTrue(afterFirst > 0, "the first pass reads each row")
+    assertEqual(reads, afterFirst, "the second pass reads the kept facts alone")
+    assertEqual(second.totals.asks, first.totals.asks)
+    assertEqual(second.totals.upgrades, first.totals.upgrades)
+    assertEqual(second.totals.offers, first.totals.offers)
+    assertEqual(#second.received, #first.received)
+    -- A fresh row (what a moved revision builds) is read again.
+    local fresh = F.Rows({ group(nil, { drop({ outcome = "asked" }) }) })
+    NS.History.WasAsked = function(...) reads = reads + 1; return real(...) end
+    S.Compute(fresh)
+    NS.History.WasAsked = real
+    assertTrue(reads > afterFirst, "a fresh row is read")
+end)

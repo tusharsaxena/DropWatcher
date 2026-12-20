@@ -170,6 +170,52 @@ test("insights tab: an unrelated repaint computes nothing; HistoryChanged and te
     assertTrue(d.empty:IsShown())
 end)
 
+test("insights tab: a pick and Reset read the kept rows; only a moved log builds them (PL-R-DropWatcher CACHE)", function()
+    local NS, _, m, d = insights({ samples = true })
+    local WI = NS.WindowInsights
+    local built, rows = WI.RowsBuilt(), d.data.rows
+    assertTrue(#rows > 0, "the samples")
+    WI.SetFilter("date", "14")
+    WI.ResetFilters()
+    assertEqual(WI.RowsBuilt(), built, "a pick and Reset build no row")
+    assertTrue(WI.Drawn().data.rows == rows, "the same rows")
+    -- One kept entry changed: its row alone is read again, in place.
+    local row = rows[1]
+    row.e.outcome = "received"
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, row.e)
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built, "an entry named: no rebuild")
+    assertTrue(WI.Drawn().data.rows[1] ~= row and WI.Drawn().data.rows[1].e == row.e, "its row read again")
+    assertEqual(#WI.Drawn().data.rows, #rows)
+    -- No entry (a purge, a prune, a completed trade): every row is built again.
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built + 1, "a moved log builds the rows")
+    -- An entry the rows do not hold (a new drop) builds them too.
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, { itemLink = "new" })
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built + 2)
+end)
+
+test("insights tab: the window's show on another tab builds the rows a step at a time; the tab's first show builds none (PL-R-DropWatcher IDLE)", function()
+    local NS, _, m = T.enableAddon({})
+    m.seedGearJournal()
+    NS.SetTestMode(true)
+    NS.ShowWindow()
+    NS.Window.SelectTab("group")
+    local f = NS.Window.Frame()
+    f:Hide(); f:__fire("OnHide"); f:Show(); f:__fire("OnShow")
+    local WI = NS.WindowInsights
+    local warm = WI.Warmer()
+    assertTrue(warm ~= nil and warm:IsRunning(), "the show starts the warm")
+    m.advance(1); m.__fireTimers(); m.advance(1); m.__fireTimers()
+    assertTrue(not warm:IsRunning(), "the warm ends")
+    local built = WI.RowsBuilt()
+    NS.Window.SelectTab("insights")
+    assertEqual(WI.RowsBuilt(), built, "the first show reads the warmed rows")
+    assertTrue(#WI.Drawn().data.rows > 0)
+end)
+
 test("insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)", function()
     local NS, _, m, d = insights({ samples = true })
     local WI, n = NS.WindowInsights, d.computes
