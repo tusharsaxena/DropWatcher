@@ -39,6 +39,10 @@ marked as such rather than listed as a requirement.
   DropWatcher#19), so Drop Watcher no longer names ForeverDB or Auctionator in `## OptionalDeps:`
   or `.pkgmeta` and reads none of the three. The vendored LibKa0s-ForeverDB-1.0 and
   LibKa0s-WaypointArrow-1.0 load and are never called.
+- **Large data: none.** Drop Watcher loads no load-on-demand data addon and no data module (the
+  vendored LibKa0s-ForeverDB-1.0 is never called). Its largest data is its own SavedVariables, the
+  History log, at most `NS.History.CEILING` (5,000) entries; the diagnostics' `timing` section
+  says "large loads: none" (performance-§13).
 - **Optional: EllesmereUI.** Named in `## OptionalDeps:` so it loads first when installed (skinning-§5).
   When it can skin this addon, Settings → General → Skin offers it as the skin source, through
   LibKa0s-Skin-1.0's own EllesmereUI provider; this addon calls no EllesmereUI API. Without it the

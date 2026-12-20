@@ -15,7 +15,7 @@ test("diagnostics: the sections are the addon's, in report order", function()
     local NS = T.newAddon()
     local names = {}
     for i, s in ipairs(NS.Diagnostics.Sections()) do names[i] = s[1] end
-    assertEqual(table.concat(names, ","), "identity,state,settings,window,situation,restrictions,roster,inspect,gear,feed,drops,trade,scoring,messaging,sim,registration,integrations")
+    assertEqual(table.concat(names, ","), "identity,state,settings,window,situation,restrictions,roster,inspect,gear,feed,drops,trade,scoring,messaging,sim,registration,integrations,timing")
 end)
 
 test("diagnostics: the report names the schema, the profile, the holds and the window decision", function()
@@ -257,4 +257,21 @@ test("diagnostics: the situation inputs name a keystone, a delve and a follower 
     end
     assertTrue(text:find("situation inputs: inInstance=", 1, true) ~= nil, text)
     assertTrue(text:find("group=false raid=false pvp=false", 1, true) ~= nil, text)
+end)
+
+test("diagnostics: the timing section names each timed open and transition, each stepped build and the large loads (PL-R-DropWatcher MEASURE)", function()
+    local NS = T.enableAddon()
+    NS.ShowWindow()
+    NS.Window.Frame().tabs.history:__fire("OnClick")
+    NS.SetWindowMode("compact")
+    local labels = {}
+    for _, t in ipairs(NS.DebugLog:Timings()) do labels[#labels + 1] = t.label end
+    local got = table.concat(labels, ",")
+    for _, want in ipairs({ "window open", "tab history", "layout compact" }) do
+        assertTrue(got:find(want, 1, true) ~= nil, want .. " timed: " .. got)
+    end
+    local text = report(NS)
+    assertTrue(text:find("tab history", 1, true) ~= nil, "a timed label in the report")
+    assertTrue(text:find("steps: gear re-judge", 1, true) ~= nil, "each stepped build")
+    assertTrue(text:find("large loads: none", 1, true) ~= nil, "the large loads")
 end)

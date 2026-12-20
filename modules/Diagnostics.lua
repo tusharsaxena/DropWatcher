@@ -488,6 +488,34 @@ local function integrations(out)
     out:add(TAG, "transmog: source=%s", NS.Compat.TransmogSource())
 end
 
+-- The timed opens and transitions (NS.Timed, LibKa0s-DebugLog-1.0's TimingSection), each stepped
+-- build's last run (LibKa0s-Stepper-1.0's Stats) and the large loads: none, so it says so
+-- (performance-§13, PL-R-DropWatcher MEASURE).
+local STEPPERS = {
+    { "history warm", function() return NS.WindowHistory.Warmer() end },
+    { "insights warm", function() return NS.WindowInsights.Warmer() end },
+    { "gear re-judge", function() return NS.LootFeed.GearRejudge() end },
+    { "feed restore", function() return NS.FeedRestore.Stepper() end },
+}
+
+local function timing(out)
+    local D = NS.DebugLog
+    if D and D.TimingSection then D.TimingSection(out) end
+    for _, s in ipairs(STEPPERS) do
+        local st = s[2]()
+        local stats = st and st.Stats and st:Stats()
+        if stats then
+            out:add(TAG, "steps: %s state=%s runs=%s steps=%s ms=%s largest=%s over=%s skipped=%s", s[1],
+                tostring(stats.state), tostring(stats.runs), tostring(stats.steps), tostring(stats.ms),
+                tostring(stats.largest), tostring(stats.over), tostring(stats.skipped))
+        else
+            out:add(TAG, "steps: %s not run", s[1])
+        end
+    end
+    out:add(TAG, "large loads: none (no load-on-demand data; the History log is SavedVariables, at most %d entries)",
+        NS.History.CEILING)
+end
+
 --- The sections, in report order. Read at RUN time by core/DebugLogSetup.lua's descriptor.
 --- @return table
 function NS.Diagnostics.Sections()
@@ -509,5 +537,6 @@ function NS.Diagnostics.Sections()
         { "sim",          sim },
         { "registration", registration },
         { "integrations", integrations },
+        { "timing",       timing },
     }
 end

@@ -150,8 +150,10 @@ end
 --- @param entries table|nil the drawn entries (WH.Entries')
 --- @param collapse boolean
 function WH.FoldAll(entries, collapse)
-    NS.FooterRow.FoldAll(entries, view().collapsed, collapse)
-    repaint()
+    NS.Timed(collapse and "history collapse all" or "history expand all", "transition", function()
+        NS.FooterRow.FoldAll(entries, view().collapsed, collapse)
+        repaint()
+    end)
 end
 
 --- Collapse or expand one kept group.

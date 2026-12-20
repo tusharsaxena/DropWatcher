@@ -9,6 +9,22 @@ local addonName, NS = ...
 
 local lib = LibStub and LibStub("LibKa0s-DebugLog-1.0", true)
 
+--- Run `fn(...)` under one open timer (LibKa0s-DebugLog-1.0's OpenTimer, PL-R-DropWatcher MEASURE):
+--- a TIMING line in the console for the window's opens and its heavy transitions, checked against
+--- the owner's open (50 ms) or transition (16 ms) budget, and kept for the diagnostics' timing
+--- section whether logging is on or not. The library-absent stand-in times nothing.
+--- @param label string
+--- @param kind string "open" | "transition"
+--- @param fn function
+--- @return any fn's first two answers
+function NS.Timed(label, kind, fn, ...)
+    local D = NS.DebugLog
+    local t = D and D.OpenTimer and D:OpenTimer(label, kind)
+    local a, b = fn(...)
+    if t then t:Done() end
+    return a, b
+end
+
 if not lib then
     -- Degrade, never error. The stub answers every member the addon calls; SetEnabled still flips
     -- the addon's own flag and still acknowledges. What is lost is the window, said once.
@@ -147,3 +163,4 @@ NS.Debug         = NS.DebugLog.Debug
 NS.DebugOnce     = NS.DebugLog.DebugOnce
 NS.DebugChanged  = NS.DebugLog.DebugChanged
 NS.DebugAtEnable = NS.DebugLog.DebugAtEnable
+

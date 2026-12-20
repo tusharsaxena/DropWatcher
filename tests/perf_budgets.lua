@@ -54,7 +54,9 @@
 local CEIL = {
     windowFirstOpen               = { bytes = 4156000, api = 927, rows = 0, frames = 118, widgets = 0 },
     windowHide                    = { bytes = 800, api = 2, frames = 0, widgets = 0 },
-    windowReshow                  = { bytes = 14200, api = 32, rows = 0, frames = 0, widgets = 0 },
+    -- PL-R-DropWatcher MEASURE: the reshow runs under the open timer (a clock and a heap read, one
+    -- TIMING line), 14200 bytes and 32 API calls before.
+    windowReshow                  = { bytes = 15500, api = 35, rows = 0, frames = 0, widgets = 0 },
     testModeOff                   = { bytes = 41900, api = 92, rows = 0, frames = 0, widgets = 0 },
     dropsRepaint                  = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
     dropsSearch                   = { bytes = 267600, api = 428, rows = 10, frames = 0, widgets = 0 },
@@ -105,7 +107,9 @@ local CEIL = {
     page_window_Icons             = { bytes = 277100, api = 7, frames = 0, widgets = 28 },
     page_alerts                   = { bytes = 253500, api = 12, frames = 4, widgets = 21 },
     page_alerts_Upgradeglow       = { bytes = 683100, api = 3, frames = 0, widgets = 46 },
-    reportDiagnostics             = { bytes = 390600, api = 214, frames = 18, widgets = 0, lines = 104 },
+    -- PL-R-DropWatcher MEASURE: the timing section (the timed labels, the four stepped builds, the
+    -- large loads), 390600 bytes, 214 API calls and 104 lines before.
+    reportDiagnostics             = { bytes = 404400, api = 224, frames = 18, widgets = 0, lines = 111 },
     reportSituation               = { bytes = 6000, api = 12, frames = 0, widgets = 0, lines = 5 },
     reportList                    = { bytes = 132500, api = 210, frames = 0, widgets = 0, lines = 209 },
     reportProfile                 = { bytes = 2200, api = 5, frames = 0, widgets = 0, lines = 4 },
