@@ -46,6 +46,7 @@ local TAG = "FEED"
 R.DAY = 86400
 R.DEFAULT_DAYS = 30
 R.CLEANUP_DELAY = 5
+R.COMBAT_RETRY = 5    -- seconds between looks while the login prune waits out combat
 R.POPUP = "DROPWATCHER_HISTORY_RETENTION"
 R.PATH = "global.history.retentionDays"
 
@@ -210,6 +211,13 @@ end
 function R.LoginPrune()
     timer = nil
     if loginDone then return end
+    -- It walks the whole log (up to 5,000 entries): never in combat, and never in the frame combat
+    -- ends in (PLAYER_REGEN_ENABLED's, the performance standard's §14); it looks again COMBAT_RETRY
+    -- seconds on, the stand-down taking that timer back as it does this one.
+    if NS.Compat.InCombatLockdown() then
+        timer = C_Timer.NewTimer(R.COMBAT_RETRY, R.LoginPrune)
+        return
+    end
     loginDone = true
     local hist, days = NS.History.Store(), R.Days()
     if not hist then return end
