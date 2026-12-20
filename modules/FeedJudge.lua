@@ -40,15 +40,69 @@ local function evaluate(facts, candidate, opts)
     return out
 end
 
--- Your candidate, with the item types you do not want for your spec (on WoW Forever your talent
--- tree's, NS.ClassData.SpecKey).
-local function myCandidate(cfg)
-    local cand = NS.Gear.Candidate()
-    local key = NS.ClassData.SpecKey(cand.classFile, cand.specID, cand.tree) or cand.specID
-    local undesired = cfg.undesired and key and cfg.undesired[key]
-    if type(undesired) == "table" then cand.prefs = { undesired = undesired } end
-    cand.undesiredBySpec = cfg.undesired   -- each off-spec's own list (libs/LibKa0s/VerdictEvaluate.lua)
+-- LibKa0s#152 on the feed's own judge (it judges through the kernel views, never v:JudgeFacts, so
+-- the library's judge cache is not on its path): your scorer and candidate kept per gear snapshot,
+-- scorer in use, weights table and NS.Scoring table, for at most the library's SCORER_TTL seconds
+-- (an edit in Pawn's own window tells no one). So a Pawn scorer's memo of each item it valued lives
+-- across drops: the items you wear are valued once a snapshot, not once a drop (~20 ms a gear drop
+-- on WoW Forever with Pawn before). The candidate's spec preferences are read each call.
+local judge
+local SCORER_TTL = NS.Verdict and NS.Verdict.Gear and NS.Verdict.Gear.SCORER_TTL or 10
+
+local function judgeCache(vcfg)
+    local S, snap = NS.Scoring, NS.Gear.Snapshot()
+    local use = type(S) == "table" and type(S.InUse) == "function" and S.InUse(vcfg) or nil
+    local t, c = now(), judge
+    if c and c.S == S and c.snap == snap and c.use == use and c.weights == vcfg.weights and t - c.at < SCORER_TTL then
+        return c
+    end
+    c = { S = S, snap = snap, use = use, weights = vcfg.weights, at = t, scorer = scorer(vcfg) }
+    judge = c
+    return c
+end
+
+local function cachedCandidate(vcfg, c)
+    local cand = c.cand
+    if not cand then
+        cand = NS.Gear.Candidate()
+        c.cand, c.key = cand, NS.ClassData.SpecKey(cand.classFile, cand.specID, cand.tree) or cand.specID
+    end
+    local undesired = vcfg.undesired and c.key and vcfg.undesired[c.key]
+    cand.prefs = type(undesired) == "table" and { undesired = undesired } or nil
+    cand.undesiredBySpec = vcfg.undesired
     return cand
+end
+
+--- Value the items you wear with the kept scorer, ahead of the drops (PL-R-DropWatcher STEP): the
+--- first judge on a new snapshot values the drop and the worn item it is weighed against, ~20 ms on
+--- WoW Forever with Pawn, more than a step's budget in one judge. A stepped re-judge calls this
+--- first: it values worn items until `budget` ms of clock have passed since `t0` (one at least) and
+--- answers true once every one is valued (at once with no scorer). The scorer's own memo (Pawn's)
+--- keeps each value, so the judges after it value the drop alone.
+--- @param t0 number|nil the step's start (debugprofilestop), nil with no clock
+--- @param budget number ms
+--- @return boolean done
+function FJ.WarmScorer(t0, budget)
+    local vcfg = NS.LootFeed.VerdictConfig()
+    local c = judgeCache(vcfg)
+    if not c.scorer then return true end
+    local cand = cachedCandidate(vcfg, c)
+    local w = c.warm
+    if not w then
+        w = { list = {}, i = 1 }
+        for _, f in pairs(type(cand.gear) == "table" and cand.gear or {}) do
+            if type(f) == "table" then w.list[#w.list + 1] = f end
+        end
+        c.warm = w
+    end
+    local clock = debugprofilestop
+    while w.i <= #w.list do
+        local f = w.list[w.i]
+        w.i = w.i + 1
+        pcall(c.scorer, f, cand, f)
+        if t0 and clock and clock() - t0 >= budget and w.i <= #w.list then return false end
+    end
+    return true
 end
 
 --- Your verdict on `rec`, into `rec.me`. Heirloom protection (`comparison.heirloomProtect`) is
@@ -65,9 +119,10 @@ end
 function FJ.JudgeMe(rec, vcfg)
     rec.me = NS.Collectibles.Verdict(rec.facts, rec.forced == true)   -- nil for gear and a tier token
     if rec.me then return end
-    local opts = evalOpts(vcfg)
-    opts.heirloomProtect = vcfg.heirloomProtect == true
-    rec.me = evaluate(rec.facts, myCandidate(vcfg), opts)
+    local c = judgeCache(vcfg)
+    local opts = { sidegradeBand = vcfg.sidegradeBand, compareOwned = vcfg.compareOwned, scorer = c.scorer,
+        verdictMode = vcfg.verdictMode, heirloomProtect = vcfg.heirloomProtect == true }
+    rec.me = evaluate(rec.facts, cachedCandidate(vcfg, c), opts)
 end
 
 -- Your average equipped item level (shirt and tabard aside), or nil (NS.FeedFilter.AverageIlvl).

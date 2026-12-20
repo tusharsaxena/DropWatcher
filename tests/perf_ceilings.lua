@@ -20,6 +20,8 @@
 -- commit and in docs/performance.md -> `## Frame budgets`.
 
 local VIEWPORT = 440
+local STEP_DROPS = 50   -- the audit's Forever figures: 50 gear drops re-judged, about 1 s
+local SLOW_MS = 7       -- a first valuation's cost; a judge on a fresh scorer values about three
 
 local CEIL = {
     -- VIRT (the Drops table and the compact cards draw the viewport's rows alone)
@@ -44,6 +46,10 @@ local CEIL = {
     insights5000Pick     = { bytes = 1090000, api = 418, frames = 18 },
     insights5000Reset    = { bytes = 482100, api = 228, frames = 0 },
     insights5000Changed  = { bytes = 496000, api = 264, frames = 0 },
+    -- STEP (the reload's restore and the gear re-judge a step at a time; the slow stand-in scorer).
+    -- Their step counts follow the clock, and so do the bytes and API calls each step reads.
+    restore50Step        = { bytes = 1000000, api = 1600, frames = 0 },
+    gear50Step           = { bytes = 450000, api = 340, frames = 0 },
 }
 
 return function(loadAddon)
@@ -212,6 +218,64 @@ return function(loadAddon)
         end, spec("insights5000Changed", { iters = 5 }))
     end
     W.SelectTab("group"); flush()
+
+    -- ── STEP: the reload's restore and the gear re-judge on a slow scorer ──
+    -- A stand-in for Pawn on WoW Forever (LibKa0s#152): each item a scorer values the first time
+    -- costs SLOW_MS of clock (Pawn's own memo after that, per scorer), so a judge on a fresh scorer,
+    -- the drop and the worn items it is weighed against, is about 20 ms. STEP_DROPS of this
+    -- session's entries come back after a "reload" (FeedRestore.Step), then a gear change re-judges
+    -- them (LootFeed.GearStep); each step is judged against the step budget.
+    do
+        local H, FR = NS.History, NS.FeedRestore
+        NS.SetTestMode(true); flush()
+        local samples, entries = {}, {}
+        for i, d in ipairs(LF.Drops("test")) do samples[i] = d end
+        NS.SetTestMode(false); flush()
+        -- You wear a sample in each slot one is for, so each drop is weighed against a worn item.
+        local SLOT = { INVTYPE_HEAD = 1, INVTYPE_NECK = 2, INVTYPE_SHOULDER = 3, INVTYPE_CHEST = 5,
+            INVTYPE_ROBE = 5, INVTYPE_WAIST = 6, INVTYPE_LEGS = 7, INVTYPE_FEET = 8, INVTYPE_WRIST = 9,
+            INVTYPE_HAND = 10, INVTYPE_FINGER = 11, INVTYPE_TRINKET = 13, INVTYPE_CLOAK = 15, INVTYPE_WEAPON = 16 }
+        for _, d in ipairs(samples) do
+            local slot = d.facts and SLOT[d.facts.equipLoc]
+            if slot then m.inventory.player[slot] = d.link end
+        end
+        m.__fire("PLAYER_EQUIPMENT_CHANGED"); m.advance(1); flush()
+        for i = 1, STEP_DROPS do
+            local src = samples[(i % #samples) + 1]
+            entries[i] = { itemLink = src.link, itemID = 212, looter = "M" .. (i % 7) .. "-Realm", class = "WARRIOR",
+                outcome = "seen", at = m.time() - STEP_DROPS + i, quality = 4, seenBy = NS.CharFilter.CurrentKey() }
+        end
+        local groups = H.Store().groups
+        groups[#groups + 1] = { key = "perf:restore@" .. tostring(H.SessionStart()), label = "Perf boss",
+            kind = "encounter", situation = "dungeon", at = m.time() - STEP_DROPS, drops = entries }
+        local function spin(ms)
+            local t = os.clock() + ms / 1000
+            while os.clock() < t do end
+        end
+        local realScoring, scored = NS.Scoring, 0
+        NS.Scoring = {
+            InUse = function() return "pawn" end,
+            Scorer = function()
+                local valued = {}
+                return function(f, _, drop)
+                    -- The drop is a new item each time (the samples repeat their links); a worn
+                    -- item is valued once per scorer, as Pawn's memo does.
+                    if f == drop or not valued[f] then spin(SLOW_MS); valued[f] = true end
+                    scored = scored + 1
+                    return 100
+                end
+            end,
+        }
+        assert(#LF.Drops("live") == 0, "the live feed starts empty")
+        B:stepped("restore50Step", FR.Step, spec("restore50Step"))
+        assert(#LF.Drops("live") == STEP_DROPS, "every entry came back")
+        B:stepped("gear50Step", LF.GearStep, spec("gear50Step", { start = function()
+            LF.OnGearChanged()   -- arms the run and takes its first step, untimed here
+            if LF.GearRejudge() then LF.GearRejudge():Cancel() end
+        end }))
+        NS.Scoring = realScoring
+        assert(scored > 0, "the stand-in scorer valued the drops")
+    end
 
     return B, function()
         api.restore()

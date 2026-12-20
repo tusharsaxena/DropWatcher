@@ -789,6 +789,65 @@ test("update: GearChanged re-judges you on every drop", function()
     assertEqual(table.concat(seen.updated, ","), rec.id .. ":gear")
 end)
 
+test("judge: WarmScorer values each worn item once with the kept scorer, a budget at a time (PL-R-DropWatcher STEP)", function()
+    local NS, m = party()
+    local valued, calls = {}, 0
+    NS.Scoring = { InUse = function() return "pawn" end, Scorer = function()
+        return function(f) calls = calls + 1; valued[f] = (valued[f] or 0) + 1; return 10 end end }
+    local worn = 0
+    for _, f in pairs(NS.Gear.Candidate().gear or {}) do if type(f) == "table" then worn = worn + 1 end end
+    assertTrue(worn > 1, "the party's player wears gear")
+    local t = 0
+    m.debugprofilestop = function() t = t + 6; return t end   -- each valuation costs 6 ms of clock
+    local FJ = NS.FeedJudge
+    assertFalse(FJ.WarmScorer(m.debugprofilestop(), 5), "a step values about its budget")
+    assertEqual(calls, 1, "one valuation is over the budget: the step ends after it")
+    local guard = 0
+    while not FJ.WarmScorer(m.debugprofilestop(), 5) do guard = guard + 1; assert(guard < 50) end
+    assertEqual(calls, worn, "every worn item once")
+    for _, n in pairs(valued) do assertEqual(n, 1) end
+    assertTrue(FJ.WarmScorer(m.debugprofilestop(), 5), "done: nothing more")
+    assertEqual(calls, worn)
+    NS.Scoring = nil
+end)
+
+test("update: a gear change re-judges a step at a time (5 ms of clock each, newest first), waits out combat, and a new change starts it over (PL-R-DropWatcher STEP)", function()
+    local NS, m, LF = party()
+    local seen = listen(NS)
+    for i = 0, 9 do m.addItem(link(300 + i), ring(620)); brakkLoots(m, 300 + i) end
+    local drops = LF.Drops()
+    assertEqual(#drops, 10)
+    seen.updated = {}
+    local t = 0
+    m.debugprofilestop = function() t = t + 2; return t end   -- every drop judged costs 2 ms of clock
+    LF.OnGearChanged()
+    local first = #seen.updated
+    assertTrue(first >= 1 and first < 10, "the first step judges some, within its budget: " .. first)
+    assertEqual(seen.updated[1], drops[10].id .. ":gear", "the newest first")
+    assertTrue(LF.GearRejudge():IsRunning(), "the rest a step a frame")
+    m.inCombat = true
+    m.__fireTimers()
+    assertEqual(#seen.updated, first, "no step in combat")
+    m.inCombat = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+    for _ = 1, 10 do m.__fireTimers() end
+    assertEqual(#seen.updated, 10, "every drop once")
+    assertTrue(not LF.GearRejudge():IsRunning())
+    -- A second change while one runs starts over: every drop once more, none twice in between.
+    seen.updated = {}
+    LF.OnGearChanged()
+    LF.OnGearChanged()
+    for _ = 1, 10 do m.__fireTimers() end
+    local n = {}
+    for _, u in ipairs(seen.updated) do n[u] = (n[u] or 0) + 1 end
+    for _, d in ipairs(drops) do assertTrue((n[d.id .. ":gear"] or 0) >= 1, "judged on the newest gear") end
+    -- The stand-down cancels it.
+    LF.OnGearChanged()
+    NS.Lifecycle:Hold(NS.HOLD_DISABLED)
+    assertTrue(not LF.GearRejudge():IsRunning(), "the stand-down cancels it")
+    NS.Lifecycle:Release(NS.HOLD_DISABLED)
+end)
+
 test("update: a pending score is retried on one shared timer, five times at most", function()
     local NS, m, LF = party()
     local seen = listen(NS)
@@ -1122,6 +1181,38 @@ test("filter: a crafting reagent passes by default, rolled on or not; its switch
     local cloth = { itemID = 2589, classID = 7, subClassID = 5, quality = 1, equipLoc = "", category = "reagent" }
     pass, reason = gate(cloth, 2)
     assertFalse(pass); assertEqual(reason, "quality", "a Common reagent stays out")
+end)
+
+test("judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)", function()
+    local NS, m, LF = party()
+    local made = 0
+    NS.Scoring = { Scorer = function() made = made + 1; return function() return 12 end end,
+        InUse = function() return "weights" end }
+    local cands, real = 0, NS.Gear.Candidate
+    NS.Gear.Candidate = function() cands = cands + 1; return real() end
+    m.addItem(link(300), ring(620)); m.addItem(link(301), ring(620)); m.addItem(link(302), ring(620))
+    brakkLoots(m, 300)
+    brakkLoots(m, 301)
+    assertEqual(made, 1, "two drops on one snapshot: one scorer")
+    assertEqual(cands, 1, "and one candidate")
+    LF.OnGearChanged()
+    m.advance(0)
+    assertEqual(made, 1, "a re-judge on the same snapshot reuses it")
+    -- A rebuilt snapshot (any gear read that moved it) is a new table.
+    local realSnap = NS.Gear.Snapshot
+    local snap = realSnap()
+    local rebuilt = setmetatable({}, { __index = snap })
+    NS.Gear.Snapshot = function() return rebuilt end
+    brakkLoots(m, 302)
+    assertEqual(made, 2, "a new snapshot: a new scorer")
+    assertEqual(cands, 2, "and a new candidate")
+    NS.Gear.Snapshot = realSnap
+    NS.Scoring = { Scorer = function() made = made + 1; return function() return 9 end end }
+    LF.OnGearChanged()
+    m.advance(0)
+    assertEqual(made, 3, "another scorer table (a setting moved): a new scorer")
+    NS.Gear.Candidate = real
+    NS.Scoring = nil
 end)
 
 -- ---------------------------------------------------------------------------------------------
