@@ -388,6 +388,7 @@ HUD strip), so the drag strip's settings mark (DragHandle minor 14) has nothing 
 | `tests/fixtures/verdict_golden.lua` | the golden verdict suite's plain-data cases (`test_verdict_golden`): each seeds the mock and names the verdict it expects, on its own client's profile (see [`testing.md`](testing.md)) |
 | `tests/test_*.lua` | one suite per subject (see [`testing.md`](testing.md)) |
 | `tests/perf.lua` | the offline scenarios, outside the gate |
+| `tests/perf_budgets.lua` | not a suite: the frame-budget checks `tests/perf.lua` runs after its scenarios, on a fresh addon of their own, through the kit's `tests/_kit/perf_budget.lua` (performance-§13; [`performance.md`](performance.md), Frame budgets) |
 
 ## Tools
 

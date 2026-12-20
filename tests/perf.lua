@@ -7,6 +7,9 @@
 -- only deterministic quantities, bytes allocated per iteration and bracket notes, each measured loop
 -- isolated by a full collect on either side with the collector stopped inside it. Timings are
 -- printed for orientation only: compare scenarios within a run, never across runs or machines.
+-- The frame-budget checks after them (tests/perf_budgets.lua, performance-§13) are the exception:
+-- each also holds its largest frame to the owner's budget times the kit's machine factor, and a
+-- breach fails the run.
 --
 -- The scenarios grow with the hot paths: the window's repaint (the scaffold; in the compact layout
 -- too, DW-C5), the loot parser's line (DW-25), the Insights tab's recompute over a full log
@@ -297,6 +300,20 @@ for offName, onName in pairs(PAIRS) do
         check(on.bytesPerIter <= off.bytesPerIter + PAIR_SLACK,
             ("%s allocated %.1f bytes/iter, over %s's %.1f by more than %d"):format(
                 onName, on.bytesPerIter, offName, off.bytesPerIter, PAIR_SLACK))
+    end
+end
+
+-- ── frame budgets (performance-§13) ────────────────────────────────────────────────────────
+-- The window, its transitions, test and sim starts, the settings pages and the report verbs, each
+-- held to the owner's frame budgets through the kit's tests/_kit/perf_budget.lua, on a fresh addon
+-- of their own (tests/perf_budgets.lua). A breach fails the run like a failed assertion.
+local budgets, finishBudgets = dofile("tests/perf_budgets.lua")(loadAddon)
+local budgetsOver = finishBudgets()
+if budgetsOver > 0 then
+    for _, rec in ipairs(budgets:results()) do
+        if not rec.ok then
+            failures[#failures + 1] = ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", "))
+        end
     end
 end
 

@@ -137,6 +137,110 @@ every other, with no change on its path. The scenario took its clock from `os.ti
 every run and in UTC, Asia/Kolkata, America/Los_Angeles and Pacific/Auckland alike (4957584.0 under the
 WoW Forever kit profile). The 5200000 ceiling is unmoved.
 
+## Frame budgets
+
+The owner's frame budgets (performance-§13; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
+a window's first open 50 ms, a tab switch, fold, filter or sort repaint and every other frame 16 ms,
+one step of stepped work 5 ms. `tests/perf.lua` ends with 59 checks from `tests/perf_budgets.lua`
+(not a suite), run through the kit's `tests/_kit/perf_budget.lua` on a fresh addon of their own, the
+gear journal seeded so test mode fills from real-looking items. Each prints one `budget:` line.
+
+- **Wall clock**, the largest iteration, is held to the budget times the kit's machine factor (2, or
+  `KA0S_PERF_FACTOR`): the frames are the mock's, so the ms is Drop Watcher's Lua alone.
+- **The deterministic figures** are held strictly to the file's `CEIL` table, measured on both kit
+  profiles (the larger of two runs each) plus about 2%: bytes allocated (gross, the collector
+  stopped), client API calls (wrapped before the files load), frames created, AceGUI widgets, and per
+  check the rows drawn or the lines written. A count that grows is the regression.
+- Each timed body ends with `m.advance(0)`, so the work a message or a coalesced repaint defers to the
+  next frame is charged to the check that caused it.
+- A breach fails the run (`budget: <n> checks, <n> over`, and a line per breach in the failures).
+
+What they cover: the main window's first open (empty feed), hide and re-show; test mode's end; the
+Drops tab over test mode's 39 samples (repaint, search, View and Sort picks, a row's detail card); the
+message editor's first open; the Offer panel's first open and re-open; full and compact (the cards'
+first build, the switch again, the compact repaint, back to full); fold and unfold; the tab switches,
+first and again; the History tab over the sample log (repaint, an entry's card, Collapse all);
+Insights' filter pick and Reset; a simulation's start (solo); each settings page's first draw and each
+of its tabs (the Situations table, Quality readout, Item lists, History tail, Templates, Columns note
+and Cards preview draw inside them); and the report verbs `/dw diagnostics`, `situation`, `list`,
+`profile`, `whitelist list` and `blacklist list`.
+
+Not yet, because they are over budget and the runner has no expected-over marker (they land with
+their fixes, PL-R-DropWatcher step 3): test mode's start (about 40 ms and 270-300 frames on its
+first, found by these checks), History's Expand all (about 40 ms and 840 frames on the 75-row sample
+log), Drops at 200 rows in one group, History at 5,000 kept, a search at those sizes, Insights' first
+open and picks at 5,000, full and compact at 200, the detail card and Offer panel over 200 rows, and
+the gear-change and reload re-judges with a Forever-with-Pawn stand-in scorer.
+
+Watch: `compactSwitchFirst` (17-25 ms), `tabInsightsFirst` (13-17 ms) and `tabHistoryFirst` (12-20 ms)
+are over the raw 16 ms though within the factor; each is a first build (210, 233 and 172 frames).
+`reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
+the library's schema CLI.
+
+Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero figures left out):
+
+| Check | Kind | ms | Figures |
+|---|---|---|---|
+| `windowFirstOpen` | open | 12.0 / 100 | bytes=3989022 api=908 frames=113 |
+| `windowHide` | frame | 0.0 / 32 | bytes=736 api=1 |
+| `windowReshow` | frame | 0.4 / 32 | bytes=13861 api=31 |
+| `testModeOff` | transition | 1.4 / 32 | bytes=41066 api=90 |
+| `dropsRepaint` | repaint | 5.3 / 32 | bytes=297905 api=484 rows=10 |
+| `dropsSearch` | repaint | 4.5 / 32 | bytes=250085 api=355 rows=9 |
+| `dropsViewPick` | repaint | 2.9 / 32 | bytes=134321 api=259 rows=1 |
+| `dropsSortPick` | repaint | 4.9 / 32 | bytes=303018 api=484 rows=10 |
+| `dropsCardOpen` | transition | 8.9 / 32 | bytes=297966 api=484 rows=10 |
+| `dropsCardClose` | transition | 5.0 / 32 | bytes=297926 api=484 rows=10 |
+| `editorFirstOpen` | frame | 1.4 / 32 | bytes=370357 api=58 frames=9 |
+| `offerFirstOpen` | frame | 9.4 / 32 | bytes=892657 api=632 frames=20 |
+| `offerReopen` | frame | 5.2 / 32 | bytes=315920 api=539 |
+| `compactSwitchFirst` | transition | 20.6 / 32 | bytes=9075614 api=2794 frames=210 |
+| `compactSwitch` | transition | 4.5 / 32 | bytes=356000 api=678 |
+| `compactRepaint` | repaint | 5.3 / 32 | bytes=339435 api=671 |
+| `fullSwitch` | transition | 6.4 / 32 | bytes=323381 api=535 rows=10 |
+| `fold` | transition | 0.7 / 32 | bytes=14951 api=21 |
+| `unfold` | transition | 4.2 / 32 | bytes=315071 api=540 rows=10 |
+| `tabHistoryFirst` | transition | 14.2 / 32 | bytes=6246333 api=1930 rows=5 frames=172 |
+| `tabInsightsFirst` | transition | 17.1 / 32 | bytes=9349165 api=1945 frames=228 |
+| `tabDrops` | transition | 6.4 / 32 | bytes=316234 api=541 rows=10 |
+| `tabHistory` | transition | 5.2 / 32 | bytes=357014 api=677 rows=5 |
+| `tabInsights` | transition | 0.6 / 32 | bytes=17482 api=26 |
+| `historyRepaint` | repaint | 4.4 / 32 | bytes=345372 api=665 rows=5 |
+| `historyCardOpen` | transition | 6.8 / 32 | bytes=414018 api=695 rows=5 |
+| `historyCollapseAll` | transition | 5.7 / 32 | bytes=276733 api=618 |
+| `insightsPick` | repaint | 8.9 / 32 | bytes=545231 api=720 |
+| `insightsReset` | repaint | 12.1 / 32 | bytes=643887 api=946 |
+| `simStart` | transition | 14.1 / 32 | bytes=2335815 api=720 frames=44 lines=3 |
+| `page_general` | open | 2.4 / 100 | bytes=357118 api=15 frames=7 widgets=25 |
+| `page_general_Simulator` | transition | 0.8 / 32 | bytes=58289 api=2 widgets=3 |
+| `page_general_Window` | transition | 0.7 / 32 | bytes=97006 api=2 widgets=7 |
+| `page_general_Appearance` | transition | 2.3 / 32 | bytes=488595 api=2 widgets=48 |
+| `page_general_Keybindings` | transition | 0.8 / 32 | bytes=105677 api=5 widgets=8 |
+| `page_feed` | open | 2.6 / 100 | bytes=929260 api=36 frames=28 widgets=63 |
+| `page_feed_Quality` | transition | 1.2 / 32 | bytes=120773 api=2 widgets=9 |
+| `page_feed_Items` | transition | 1.2 / 32 | bytes=328375 api=2 widgets=32 |
+| `page_feed_Itemlists` | transition | 1.0 / 32 | bytes=154519 api=4 frames=2 widgets=10 |
+| `page_feed_Retention` | transition | 1.0 / 32 | bytes=207674 api=2 widgets=17 |
+| `page_feed_Rolls` | transition | 1.1 / 32 | bytes=243902 api=2 widgets=23 |
+| `page_comparison` | open | 0.6 / 100 | bytes=169070 api=12 frames=4 widgets=10 |
+| `page_comparison_Weights` | transition | 0.7 / 32 | bytes=241157 api=11 frames=3 widgets=19 |
+| `page_comparison_Unwantedtypes` | transition | 0.9 / 32 | bytes=177132 api=11 frames=3 widgets=12 |
+| `page_messages` | open | 0.6 / 100 | bytes=169660 api=12 frames=4 widgets=10 |
+| `page_messages_Autoask` | transition | 0.5 / 32 | bytes=83417 api=2 widgets=7 |
+| `page_messages_Templates` | transition | 1.9 / 32 | bytes=789384 api=8 widgets=42 |
+| `page_window` | open | 4.1 / 100 | bytes=1173653 api=285 frames=34 widgets=47 |
+| `page_window_Columns` | transition | 1.2 / 32 | bytes=297087 api=2 widgets=30 |
+| `page_window_Startingview` | transition | 1.0 / 32 | bytes=215531 api=2 widgets=21 |
+| `page_window_Icons` | transition | 1.2 / 32 | bytes=271612 api=6 widgets=27 |
+| `page_alerts` | open | 1.4 / 100 | bytes=248504 api=11 frames=3 widgets=20 |
+| `page_alerts_Upgradeglow` | transition | 2.0 / 32 | bytes=669627 api=2 widgets=45 |
+| `reportDiagnostics` | frame | 4.3 / 32 | bytes=382847 api=209 frames=17 lines=100 |
+| `reportSituation` | frame | 0.3 / 32 | bytes=5836 api=11 lines=4 |
+| `reportList` | frame | 1.5 / 32 | bytes=129872 api=205 lines=204 |
+| `reportProfile` | frame | 0.1 / 32 | bytes=2076 api=4 lines=3 |
+| `reportWhitelist` | frame | 0.2 / 32 | bytes=3705 api=5 lines=3 |
+| `reportBlacklist` | frame | 0.2 / 32 | bytes=3708 api=5 lines=3 |
+
 ## Item Search
 
 Item Search's budgets (the item hover, ForeverDB and ForeverDB_Full, the recipe table) and its

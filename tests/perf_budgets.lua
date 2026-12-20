@@ -1,0 +1,329 @@
+-- tests/perf_budgets.lua -- the frame-budget scenarios of tests/perf.lua (performance-§13,
+-- LibKa0s#149), on an environment of their own.
+--
+-- Not a suite (tests/run.lua does not list it): tests/perf.lua calls it after its own scenarios and
+-- before its report, and folds the breach count into its exit code. It builds a FRESH addon through
+-- perf.lua's one loader and mock builder (perf.lua's scenarios leave a raid group, a shown Rolls
+-- panel and a compact round trip behind), with the mock's gear journal seeded, so test mode fills
+-- from real-looking items as tests/test_test_mode.lua's cases do.
+--
+-- Every check goes through the kit's tests/_kit/perf_budget.lua and prints one `budget:` line. Wall
+-- clock (`ms`, the largest iteration) is held to the owner's budgets times the kit's machine factor:
+-- first open 50 ms, a transition or repaint 16 ms, any other frame 16 ms. The deterministic figures
+-- are held strictly to CEIL: bytes allocated (gross, the collector stopped), client API calls
+-- (PB.countCalls, wrapped before the files load so a file that captures a global at load counts
+-- too), frames created, AceGUI widgets acquired, and per scenario the rows drawn or the report
+-- lines written. The frames are the mock's, so the ms is this addon's Lua alone; the frame, row and
+-- widget counts carry the in-client cost, and a count that grows is the regression this file exists
+-- to catch. Each timed body ends with `m.advance(0)`, so the work a message or a coalesced repaint
+-- defers to the next frame is charged to the check that caused it.
+--
+-- WHAT IS COVERED, by the audit's rows (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
+-- inputs/audit/DropWatcher.md):
+--   W1      the main window's first open (empty feed), hide and re-show;
+--   S-4     test mode's end (the 39 samples, eight groups) and a simulation's start (solo);
+--   W2/W3   the Drops tab's repaint over test mode's 39 rows, every group open;
+--   W4      a search write and a View pick on Drops (the filter repaint; the box's own debounce is
+--           LibKa0s's, test_window_shell);
+--   W5      the tab switches Drops -> History -> Insights -> Drops, first and again;
+--   W6/W7   the History tab's repaint and Collapse all over test mode's sample log;
+--   W8      an Insights filter pick and Reset filters over the same log;
+--   W9      full -> compact (first, the cards' build, and again) -> full, and the compact repaint;
+--   W10     fold and unfold;
+--   W11     a Drops row's detail card and a History entry's card, opened and closed;
+--   W12     the Offer panel's first open and a re-open (Seta in the group, so a drop of yours offers);
+--   W15     the message editor's first open;
+--   settings every page's first draw and each tab of it: the host-built pieces (Drops' Situations
+--           table, Quality readout, Item lists tab and History tail; Messages' Templates tab;
+--           Window's Columns note and Cards preview) draw inside them;
+--   reports the verbs that walk SavedVariables or can pass REPORT_SYNC_LINES: `/dw diagnostics`,
+--           `/dw situation`, `/dw list`, `/dw profile`, `/dw whitelist list`, `/dw blacklist list`.
+-- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
+-- test mode's start (about 40 ms and 270-300 frames on its first, found here), Drops at 200 rows
+-- in one group, History's Expand all (over already on test mode's 75-row sample
+-- log: about 40 ms and 840 frames made), History at 5,000 kept (repaint, the tab switch),
+-- a search keystroke at those sizes, Insights' first open and filter picks at 5,000, full <-> compact
+-- at 200, the detail card and Offer panel over 200 rows, and the gear-change and reload re-judges
+-- with a Forever-with-Pawn stand-in scorer. They land with their fixes (PL-R-DropWatcher step 3).
+-- Nothing in the addon is stepped yet, so there is no B:stepped check.
+--
+-- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two over two runs each,
+-- plus about 2%, rounded up (a byte ceiling never below 200). A count that has to grow moves its row
+-- in the same commit, and the commit says why.
+
+local CEIL = {
+    windowFirstOpen               = { bytes = 4156000, api = 927, rows = 0, frames = 118, widgets = 0 },
+    windowHide                    = { bytes = 800, api = 2, frames = 0, widgets = 0 },
+    windowReshow                  = { bytes = 14200, api = 32, rows = 0, frames = 0, widgets = 0 },
+    testModeOff                   = { bytes = 41900, api = 92, rows = 0, frames = 0, widgets = 0 },
+    dropsRepaint                  = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
+    dropsSearch                   = { bytes = 267600, api = 428, rows = 10, frames = 0, widgets = 0 },
+    dropsViewPick                 = { bytes = 138200, api = 265, rows = 2, frames = 0, widgets = 0 },
+    dropsSortPick                 = { bytes = 309100, api = 494, rows = 11, frames = 0, widgets = 0 },
+    dropsCardOpen                 = { bytes = 304000, api = 494, rows = 11, frames = 0, widgets = 0 },
+    dropsCardClose                = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
+    editorFirstOpen               = { bytes = 377800, api = 60, frames = 10, widgets = 0 },
+    offerFirstOpen                = { bytes = 910600, api = 645, frames = 21, widgets = 0 },
+    offerReopen                   = { bytes = 322300, api = 550, frames = 0, widgets = 0 },
+    compactSwitchFirst            = { bytes = 9257200, api = 2850, frames = 215, widgets = 0 },
+    compactSwitch                 = { bytes = 370900, api = 692, frames = 0, widgets = 0 },
+    compactRepaint                = { bytes = 354300, api = 685, frames = 0, widgets = 0 },
+    fullSwitch                    = { bytes = 329900, api = 546, rows = 11, frames = 0, widgets = 0 },
+    fold                          = { bytes = 15300, api = 22, frames = 0, widgets = 0 },
+    unfold                        = { bytes = 321400, api = 551, rows = 11, frames = 0, widgets = 0 },
+    tabHistoryFirst               = { bytes = 6465700, api = 1969, rows = 6, frames = 176, widgets = 0 },
+    tabInsightsFirst              = { bytes = 9536200, api = 1984, frames = 238, widgets = 0 },
+    tabDrops                      = { bytes = 322600, api = 552, rows = 11, frames = 0, widgets = 0 },
+    tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },
+    tabInsights                   = { bytes = 20800, api = 27, frames = 0, widgets = 0 },
+    historyRepaint                = { bytes = 359900, api = 679, rows = 6, frames = 0, widgets = 0 },
+    historyCardOpen               = { bytes = 430000, api = 709, rows = 6, frames = 0, widgets = 0 },
+    historyCollapseAll            = { bytes = 289700, api = 631, rows = 0, frames = 0, widgets = 0 },
+    insightsPick                  = { bytes = 556200, api = 735, frames = 0, widgets = 0 },
+    insightsReset                 = { bytes = 656800, api = 965, frames = 0, widgets = 0 },
+    simStart                      = { bytes = 2382600, api = 1333, frames = 48, widgets = 0, lines = 4 },
+    page_general                  = { bytes = 364300, api = 16, frames = 8, widgets = 26 },
+    page_general_Simulator        = { bytes = 59500, api = 3, frames = 0, widgets = 4 },
+    page_general_Window           = { bytes = 99000, api = 3, frames = 0, widgets = 8 },
+    page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
+    page_general_Keybindings      = { bytes = 107800, api = 6, frames = 0, widgets = 9 },
+    page_feed                     = { bytes = 947900, api = 37, frames = 29, widgets = 65 },
+    page_feed_Quality             = { bytes = 123200, api = 3, frames = 0, widgets = 10 },
+    page_feed_Items               = { bytes = 335000, api = 3, frames = 0, widgets = 33 },
+    page_feed_Itemlists           = { bytes = 157700, api = 5, frames = 3, widgets = 11 },
+    page_feed_Retention           = { bytes = 211900, api = 3, frames = 0, widgets = 18 },
+    page_feed_Rolls               = { bytes = 248800, api = 3, frames = 0, widgets = 24 },
+    page_comparison               = { bytes = 202200, api = 14, frames = 5, widgets = 14 },
+    page_comparison_Weights       = { bytes = 363800, api = 12, frames = 4, widgets = 20 },
+    page_comparison_Unwantedtypes = { bytes = 181500, api = 12, frames = 4, widgets = 13 },
+    page_messages                 = { bytes = 173100, api = 13, frames = 5, widgets = 11 },
+    page_messages_Autoask         = { bytes = 85100, api = 3, frames = 0, widgets = 8 },
+    page_messages_Templates       = { bytes = 805200, api = 9, frames = 0, widgets = 43 },
+    page_window                   = { bytes = 1197200, api = 291, frames = 35, widgets = 48 },
+    page_window_Columns           = { bytes = 303100, api = 3, frames = 0, widgets = 31 },
+    page_window_Startingview      = { bytes = 261500, api = 3, frames = 0, widgets = 22 },
+    page_window_Icons             = { bytes = 277100, api = 7, frames = 0, widgets = 28 },
+    page_alerts                   = { bytes = 253500, api = 12, frames = 4, widgets = 21 },
+    page_alerts_Upgradeglow       = { bytes = 683100, api = 3, frames = 0, widgets = 46 },
+    reportDiagnostics             = { bytes = 390600, api = 214, frames = 18, widgets = 0, lines = 104 },
+    reportSituation               = { bytes = 6000, api = 12, frames = 0, widgets = 0, lines = 5 },
+    reportList                    = { bytes = 132500, api = 210, frames = 0, widgets = 0, lines = 209 },
+    reportProfile                 = { bytes = 2200, api = 5, frames = 0, widgets = 0, lines = 4 },
+    reportWhitelist               = { bytes = 3800, api = 6, frames = 0, widgets = 0, lines = 4 },
+    reportBlacklist               = { bytes = 3800, api = 6, frames = 0, widgets = 0, lines = 4 },
+}
+
+return function(loadAddon)
+    local PB = dofile("tests/_kit/perf_budget.lua")
+
+    -- Frames created and client calls, both wrapped on the fresh mock before any source loads.
+    local framesMade, api = 0, nil
+    local NS, m = loadAddon({ mock = function(mock)
+        local real = mock.CreateFrame
+        mock.CreateFrame = function(...) framesMade = framesMade + 1; return real(...) end
+        api = PB.countCalls(mock)
+    end })
+    NS.addon:OnInitialize()
+    NS.addon:OnEnable()
+    if NS.ArmSkinPicker then NS.ArmSkinPicker(false) end
+    m.seedGearJournal()
+    m.advance(0)
+
+    local gui = m.LibStub("AceGUI-3.0", true)
+    local function widgets() return gui and gui.__created and #gui.__created or 0 end
+
+    -- Lines written: every line a `D:Report` body writes (the debug console) and every line the
+    -- addon prints to chat (NS.Print, which the schema CLI and the verbs' acks go through).
+    local lines = 0
+    do
+        local D = NS.DebugLog
+        local real = D.Report
+        D.Report = function(self, cat, title, fn, ...)
+            return real(self, cat, title, function(out, ...)
+                return fn(function(line, ...) lines = lines + 1; return out(line, ...) end, ...)
+            end, ...)
+        end
+        local diag = D.RunDiagnostics
+        D.RunDiagnostics = function(self, ...)
+            local n = diag(self, ...)
+            lines = lines + (tonumber(n) or 0)
+            return n
+        end
+        local print = NS.Print
+        NS.Print = function(...) lines = lines + 1; return print(...) end
+    end
+
+    local B = PB.new{ counters = {
+        api     = api.count,
+        frames  = function() return framesMade end,
+        widgets = widgets,
+    } }
+    local function flush() m.advance(0) end
+    local function spec(name, t)
+        t = t or {}
+        t.ceilings = CEIL[name]
+        return t
+    end
+    local W, WG, WH, FB = NS.Window, NS.WindowGroup, NS.WindowHistory, NS.WindowFilterBar
+    local function dropsRows() local d = WG.Drawn(); return d and #d.rows or 0 end
+    local function historyRows() local d = WH.Drawn(); return d and #d.rows or 0 end
+    -- Rows drawn by the check: the active table's rows after the body (a count, not a delta).
+    local function rowsOf(fn) return function() fn(); flush(); return W.ActiveTab() == "history" and historyRows() or dropsRows() end end
+
+    -- ── W1: the main window ──
+    B:open("windowFirstOpen", rowsOf(function() NS.ShowWindow() end), spec("windowFirstOpen"))
+    B:frame("windowHide", function() NS.HideWindow(); flush() end, spec("windowHide"))
+    B:frame("windowReshow", rowsOf(function() NS.ShowWindow() end), spec("windowReshow", {
+        iters = 5, setup = function() NS.HideWindow(); flush() end }))
+
+    -- ── S-4: test mode on and off ──
+    -- Test mode's start (about 40 ms offline, 270-300 frames made on its first) is over budget: it
+    -- lands with its fix in step 3. Its end is measured from a warm start.
+    NS.SetTestMode(true); flush()
+    B:transition("testModeOff", rowsOf(function() NS.SetTestMode(false) end), spec("testModeOff", {
+        iters = 5, setup = function() NS.SetTestMode(true); flush() end }))
+    NS.SetTestMode(true); flush()
+    assert(#NS.LootFeed.Drops("test") > 0, "test mode filled the test feed")
+
+    -- ── W2/W3: the Drops tab over test mode's samples ──
+    B:repaint("dropsRepaint", rowsOf(function() W.Refresh() end), spec("dropsRepaint", { iters = 10 }))
+    -- ── W4: the filter repaints ──
+    B:repaint("dropsSearch", rowsOf(function() FB.Set("group", "search", "Vault") end), spec("dropsSearch", {
+        iters = 10, setup = function() FB.Set("group", "search", ""); flush() end }))
+    FB.Set("group", "search", ""); flush()
+    B:repaint("dropsViewPick", rowsOf(function() FB.Set("group", "view", { interesting = true }) end), spec("dropsViewPick", {
+        iters = 10, setup = function() FB.Set("group", "view", {}); flush() end }))
+    FB.Set("group", "view", {}); flush()
+    B:repaint("dropsSortPick", rowsOf(function() FB.Set("group", "sort", "ilvl") end), spec("dropsSortPick", {
+        iters = 10, setup = function() FB.Set("group", "sort", "newest"); flush() end }))
+    FB.Set("group", "sort", "newest"); flush()
+
+    -- ── W11: a Drops row's detail card ──
+    do
+        local id = NS.LootFeed.Drops("test")[1].id
+        B:transition("dropsCardOpen", rowsOf(function() WG.ToggleExpand(id) end), spec("dropsCardOpen", {
+            iters = 10, setup = function() if WG.Expanded() then WG.ToggleExpand(WG.Expanded()); flush() end end }))
+        B:transition("dropsCardClose", rowsOf(function() WG.ToggleExpand(id) end), spec("dropsCardClose", {
+            iters = 10, setup = function() if not WG.Expanded() then WG.ToggleExpand(id); flush() end end }))
+        if WG.Expanded() then WG.ToggleExpand(WG.Expanded()); flush() end
+    end
+
+    -- ── W15: the message editor's first open ──
+    do
+        local id = NS.LootFeed.Drops("test")[1].id
+        B:frame("editorFirstOpen", function() NS.DetailCard.OpenEditor(id); flush() end, spec("editorFirstOpen"))
+        NS.DetailCard.CloseEditor(); flush()
+    end
+
+    -- ── W12: the Offer panel, for a drop of yours with another player in the group ──
+    do
+        m.setGroup({ { guid = "Player-1-0000000A", name = "Seta", class = "PRIEST", classFile = "PRIEST" } })
+        m.__fire("GROUP_ROSTER_UPDATE"); flush()
+        local mine
+        for _, d in ipairs(NS.LootFeed.Drops("test")) do
+            if d.isMine and not NS.WindowOwn.Alone(d) and not NS.Collectibles.IsFeedOnly(d) then mine = d.id; break end
+        end
+        assert(mine ~= nil, "test mode holds a drop of yours the Offer panel opens for")
+        B:frame("offerFirstOpen", function() NS.OfferPanel.Open(mine); flush() end, spec("offerFirstOpen"))
+        B:frame("offerReopen", function() NS.OfferPanel.Open(mine); flush() end, spec("offerReopen", {
+            iters = 10, setup = function() NS.OfferPanel.Close(); flush() end }))
+        NS.OfferPanel.Close(); flush()
+    end
+
+    -- ── W9: full <-> compact ──
+    B:transition("compactSwitchFirst", function() NS.SetWindowMode("compact"); flush() end, spec("compactSwitchFirst"))
+    NS.SetWindowMode("full"); flush()
+    B:transition("compactSwitch", function() NS.SetWindowMode("compact"); flush() end, spec("compactSwitch", {
+        iters = 5, setup = function() NS.SetWindowMode("full"); flush() end }))
+    B:repaint("compactRepaint", function() W.Refresh(); flush() end, spec("compactRepaint", { iters = 10 }))
+    B:transition("fullSwitch", rowsOf(function() NS.SetWindowMode("full") end), spec("fullSwitch", {
+        iters = 5, setup = function() NS.SetWindowMode("compact"); flush() end }))
+    NS.SetWindowMode("full"); flush()
+
+    -- ── W10: fold and unfold ──
+    B:transition("fold", function() W.SetMinimized(true); flush() end, spec("fold", {
+        iters = 10, setup = function() W.SetMinimized(false); flush() end }))
+    B:transition("unfold", rowsOf(function() W.SetMinimized(false) end), spec("unfold", {
+        iters = 10, setup = function() W.SetMinimized(true); flush() end }))
+    W.SetMinimized(false); flush()
+
+    -- ── W5: the tab switches, first (the pane's build) and again ──
+    B:transition("tabHistoryFirst", rowsOf(function() W.SelectTab("history") end), spec("tabHistoryFirst"))
+    B:transition("tabInsightsFirst", function() W.SelectTab("insights"); flush() end, spec("tabInsightsFirst"))
+    B:transition("tabDrops", rowsOf(function() W.SelectTab("group") end), spec("tabDrops", {
+        iters = 10, setup = function() W.SelectTab("history"); flush() end }))
+    B:transition("tabHistory", rowsOf(function() W.SelectTab("history") end), spec("tabHistory", {
+        iters = 10, setup = function() W.SelectTab("group"); flush() end }))
+    B:transition("tabInsights", function() W.SelectTab("insights"); flush() end, spec("tabInsights", {
+        iters = 10, setup = function() W.SelectTab("group"); flush() end }))
+
+    -- ── W6/W7: the History tab over test mode's sample log ──
+    W.SelectTab("history"); flush()
+    B:repaint("historyRepaint", rowsOf(function() W.Refresh() end), spec("historyRepaint", { iters = 10 }))
+    local function entries() return WH.Drawn() and WH.Drawn().entries or {} end
+    -- A History entry's card (W11's twin), on the tab's default folds.
+    do
+        local e
+        for _, row in ipairs(WH.Drawn().rows) do if row.entry then e = row.entry; break end end
+        assert(e ~= nil, "the History tab drew a sample entry")
+        B:transition("historyCardOpen", rowsOf(function() WH.ToggleExpand(e) end), spec("historyCardOpen", {
+            iters = 10, setup = function() if WH.Expanded() then WH.ToggleExpand(WH.Expanded()); flush() end end }))
+        if WH.Expanded() then WH.ToggleExpand(WH.Expanded()); flush() end
+    end
+    -- Collapse all from every group open (the opening, Expand all, is audit row 1: step 3).
+    B:transition("historyCollapseAll", rowsOf(function() WH.FoldAll(entries(), true) end), spec("historyCollapseAll", {
+        iters = 5, setup = function() WH.FoldAll(entries(), false); flush() end }))
+
+    -- ── W8: Insights' filter pick and Reset over the same log ──
+    W.SelectTab("insights"); flush()
+    local WI = NS.WindowInsights
+    B:repaint("insightsPick", function() WI.SetFilter("date", "14"); flush() end, spec("insightsPick", {
+        iters = 10, setup = function() WI.SetFilter("date", "all"); flush() end }))
+    B:repaint("insightsReset", function() WI.ResetFilters(); flush() end, spec("insightsReset", {
+        iters = 10, setup = function() WI.SetFilter("date", "14"); flush() end }))
+    W.SelectTab("group"); flush()
+
+    -- ── S-4: a simulation's start (test mode off first: a simulation turns it off anyway) ──
+    NS.SetTestMode(false); flush()
+    m.setGroup({}); m.__fire("GROUP_ROSTER_UPDATE"); flush()   -- a simulation starts only solo
+    B:transition("simStart", function() NS.Sim:RunVerb("start dungeon"); flush() end, spec("simStart", {
+        iters = 5, setup = function() NS.Sim:RunVerb("stop"); flush() end,
+        counters = { lines = function() return lines end } }))
+    NS.Sim:RunVerb("stop"); flush()
+
+    -- ── the settings pages: each page's first draw, then each tab of it from the first ──
+    local H = NS.addon.Settings.Helpers
+    for _, key in ipairs({ "general", "feed", "comparison", "messages", "window", "alerts" }) do
+        local ctx = H.__panelFor(key)
+        assert(ctx ~= nil, "settings page " .. key .. " was built")
+        B:open("page_" .. key, function() ctx.panel:Show(); ctx.panel:__fire("OnShow"); flush() end, spec("page_" .. key))
+        local buttons = ctx.__tabLayout and ctx.__tabLayout.buttons or {}
+        for i = 2, #buttons do
+            buttons[i]:__fire("OnClick"); flush()                    -- untimed: the tab's label
+            local name = ("page_%s_%s"):format(key, tostring(ctx.activeTab):gsub("%W", ""))
+            B:transition(name, function() buttons[i]:__fire("OnClick"); flush() end, spec(name, {
+                iters = 5, setup = function() buttons[1]:__fire("OnClick"); flush() end }))
+        end
+        if buttons[1] then buttons[1]:__fire("OnClick"); flush() end
+        ctx.panel:Hide()
+    end
+
+    -- ── the report verbs, each into an emptied console ──
+    local D = NS.DebugLog
+    local function report(name, line)
+        B:frame(name, function() NS.addon:OnSlashCommand(line); flush() end, spec(name, {
+            iters = 5, setup = function() D:Clear() end, counters = { lines = function() return lines end } }))
+    end
+    report("reportDiagnostics", "diagnostics")
+    report("reportSituation", "situation")
+    report("reportList", "list")
+    report("reportProfile", "profile")
+    report("reportWhitelist", "whitelist list")
+    report("reportBlacklist", "blacklist list")
+    D:Hide()
+
+    return B, function()
+        api.restore()
+        return B:finish(true)
+    end
+end

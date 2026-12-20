@@ -952,7 +952,7 @@ now and compact rows, the compact Filters button, the Edit message box, the coun
 of those surfaces over a one-drop history: a card, a section heading with its divider, a bar in a
 host color and a strip column.
 
-The offline perf scenario `insightsCompute` (`lua tests/perf.lua`, [`performance.md`](performance.md)) measures the Insights recompute's pure pass over a log at the 5,000-drop safety ceiling.
+The offline perf scenario `insightsCompute` (`lua tests/perf.lua`, [`performance.md`](performance.md)) measures the Insights recompute's pure pass over a log at the 5,000-drop safety ceiling. Its frame-budget checks (`tests/perf_budgets.lua`, [`performance.md`](performance.md), Frame budgets) hold the window, its transitions, the settings pages and the report verbs to the owner's frame budgets.
 
 `lua tests/run.lua --list` prints the case inventory; it is committed as
 [`test-cases.md`](test-cases.md), and its Total is the README's `[tests]` badge. Regenerate both in
