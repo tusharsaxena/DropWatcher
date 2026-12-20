@@ -513,7 +513,7 @@ Total.
 - window: a resize saves the anchor with the size, so a settings repaint does not move it
 - window: the least width is the sum of Drops' columns, their gaps, the row lead and the chrome (feedback-5 §4, feedback-6 §1)
 
-### test_window_shell.lua (76)
+### test_window_shell.lua (77)
 
 - shell: the library windows' titles read the plain name, without Ka0s (WT-DW)
 - shell: the title bar holds the centered gold title, the badge, minimize and close, and no logo
@@ -550,6 +550,7 @@ Total.
 - shell: the dropdowns are LibKa0s's, the widget Loot History's bar uses, spaced as it spaces them
 - shell: each tab keeps its own filter state, and grays what it does not use
 - shell: a filter change redraws the active tab with the new state
+- shell: the search box wears the library's clear mark and debounce, typing repaints once and the mark clears at once
 - shell: each tab opens on its own defaults, Drops this session's and yours, History everything (feedback-13 spec §0)
 - shell: a fresh tab's state is seeded from the profile's feed settings when valid
 - shell: the Quality control shows the mode in force and sets it through the shared handler
@@ -3244,7 +3245,7 @@ Total.
 | test_slash.lua | 28 |
 | test_slash_report.lua | 6 |
 | test_window.lua | 21 |
-| test_window_shell.lua | 76 |
+| test_window_shell.lua | 77 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
 | test_window_fade.lua | 9 |
@@ -3362,4 +3363,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2767** |
+| **Total** | **2768** |

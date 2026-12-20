@@ -675,6 +675,36 @@ test("shell: a filter change redraws the active tab with the new state", functio
     assertFalse(NS.WindowFilterBar.Set("group", "view", { likely = "yes" }), "a member is true")
 end)
 
+-- PL-R-DropWatcher (LibKa0s v1.137.0, standalone-windows search boxes, ruling 3): the window's box
+-- carries the library's clear mark (DW drew no clear control of its own, so nothing is removed) and
+-- the box's own typing debounce (DW keeps no timer behind onChange). Typing repaints once, after
+-- the debounce; the mark empties the filter and repaints at once.
+test("shell: the search box wears the library's clear mark and debounce, typing repaints once and the mark clears at once", function()
+    local NS, _, m = shown()
+    local refreshes, seen = 0, nil
+    NS.Window.RegisterTab("group", { build = function() end,
+        refresh = function(_, ctx) refreshes = refreshes + 1; seen = ctx.filter.search end })
+    local eb = NS.WindowFilterBar.Controls().search
+    assertTrue(eb.clear ~= nil, "a window box (not panel) builds the library's clear mark")
+    assertFalse(eb.clear:IsShown(), "hidden while the box is empty")
+    refreshes = 0
+    for _, text in ipairs({ "c", "cr", "cro" }) do
+        eb:SetText(text)
+        eb:__fire("OnTextChanged", true)
+    end
+    assertEqual(refreshes, 0, "no repaint per keystroke: onChange waits for the box's debounce")
+    assertTrue(eb.clear:IsShown(), "the mark shows while there is text")
+    m.advance(0.2)
+    assertEqual(refreshes, 1, "one repaint after the debounce")
+    assertEqual(seen, "cro")
+    assertEqual(NS.WindowFilterBar.State("group").search, "cro")
+    eb.clear:__fire("OnClick")
+    assertEqual(eb:GetText(), "")
+    assertEqual(NS.WindowFilterBar.State("group").search, "", "the mark empties the tab's filter at once")
+    assertEqual(refreshes, 2, "and repaints at once, no debounce")
+    assertFalse(eb.clear:IsShown())
+end)
+
 test("shell: each tab opens on its own defaults, Drops this session's and yours, History everything (feedback-13 spec §0)", function()
     local NS = shown()
     local c = NS.WindowFilterBar.Controls()
