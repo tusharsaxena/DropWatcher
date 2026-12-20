@@ -633,6 +633,36 @@ test("history tab: an entry's record is kept and written again in place, so a re
     assertEqual(again.facts.ilvl, 640, "written again")
 end)
 
+-- Every entry the cache keeps a record for that is not in `groups` (after a full collection: WoW's
+-- Lua 5.1 has no ephemerons, so a weak-keyed table whose record names its entry never lets it go).
+local function strays(NS, groups)
+    collectgarbage("collect"); collectgarbage("collect")
+    local live, n = {}, 0
+    for _, g in ipairs(groups) do for _, e in ipairs(g.drops or {}) do live[e] = true end end
+    for e in pairs(cacheOf(NS).records) do if not live[e] then n = n + 1 end end
+    return n
+end
+
+test("history tab: the cache lets go of another log's entries and of a pruned group's (PL-R-DropWatcher review)", function()
+    local NS, _, m = shownTab()
+    local hist = NS.History.Store()
+    m.seedGearJournal()
+    NS.SetTestMode(true)   -- the sample log, drawn
+    m.advance(0)
+    NS.Window.SelectTab("history")
+    assertTrue(#NS.History.Log().groups > 0, "the samples drawn")
+    NS.SetTestMode(false)
+    m.advance(0)
+    NS.Window.Refresh()
+    -- red under: the records keyed weakly by entry, each naming its entry
+    assertEqual(strays(NS, hist.groups), 0, "no sample entry kept")
+    table.remove(hist.groups, 1)   -- a prune
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(0)
+    assertEqual(strays(NS, hist.groups), 0, "no pruned entry kept")
+    assertEqual(#NS.WindowHistory.Drawn().rows, 2, "the log still drawn")
+end)
+
 -- Twelve groups of four kept, then the window shown on Drops.
 local function warmLog(NS, m)
     local now, groups = m.time(), {}

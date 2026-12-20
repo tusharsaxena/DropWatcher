@@ -21,7 +21,8 @@
 -- WHAT IS COVERED, by the audit's rows (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
 -- inputs/audit/DropWatcher.md):
 --   W1      the main window's first open (empty feed), hide and re-show;
---   S-4     test mode's end (the 39 samples, eight groups) and a simulation's start (solo);
+--   S-4     test mode's start (its first in the session, and again) and end (the 39 samples, eight
+--           groups), and a simulation's start (solo);
 --   W2/W3   the Drops tab's repaint over test mode's 39 rows, every group open;
 --   W4      a search write and a View pick on Drops (the filter repaint; the box's own debounce is
 --           LibKa0s's, test_window_shell);
@@ -38,14 +39,10 @@
 --           Window's Columns note and Cards preview) draw inside them;
 --   reports the verbs that walk SavedVariables or can pass REPORT_SYNC_LINES: `/dw diagnostics`,
 --           `/dw situation`, `/dw list`, `/dw profile`, `/dw whitelist list`, `/dw blacklist list`.
--- NOT YET, because the audit ranks them over budget and the runner has no expected-over marker:
--- test mode's start (about 40 ms and 270-300 frames on its first, found here), Drops at 200 rows
--- in one group, History's Expand all (over already on test mode's 75-row sample
--- log: about 40 ms and 840 frames made), History at 5,000 kept (repaint, the tab switch),
--- a search keystroke at those sizes, Insights' first open and filter picks at 5,000, full <-> compact
--- at 200, the detail card and Offer panel over 200 rows, and the gear-change and reload re-judges
--- with a Forever-with-Pawn stand-in scorer. They land with their fixes (PL-R-DropWatcher step 3).
--- Nothing in the addon is stepped yet, so there is no B:stepped check.
+-- AT THE CEILINGS (tests/perf_ceilings.lua, which tests/perf.lua runs next): Drops at 200 rows in one
+-- group, History and Insights at 5,000 kept entries (their warms as B:stepped checks, the first
+-- switches as transitions), full <-> compact at 200, and the reload's restore and the gear re-judge
+-- a step at a time with a Forever-with-Pawn stand-in scorer. Every stepped build is measured there.
 --
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two over two runs each,
 -- plus about 2%, rounded up (a byte ceiling never below 200). A count that has to grow moves its row
@@ -57,7 +54,12 @@ local CEIL = {
     -- PL-R-DropWatcher MEASURE: the reshow runs under the open timer (a clock and a heap read, one
     -- TIMING line), 14200 bytes and 32 API calls before.
     windowReshow                  = { bytes = 15500, api = 35, rows = 0, frames = 0, widgets = 0 },
-    testModeOff                   = { bytes = 41900, api = 92, rows = 0, frames = 0, widgets = 0 },
+    -- PL-R-DropWatcher review: test mode's start measured (S-4). Its sample History is built on the
+    -- log's first read (the History warm's step), and a synchronous repaint drops the queued one.
+    testModeOnFirst               = { bytes = 11130100, api = 6280, rows = 10, frames = 297, widgets = 0 },
+    testModeOn                    = { bytes = 1285100, api = 1732, rows = 10, frames = 0, widgets = 0 },
+    -- PL-R-DropWatcher review: one repaint, not two (41900 bytes and 92 API calls before).
+    testModeOff                   = { bytes = 20100, api = 33, rows = 0, frames = 0, widgets = 0 },
     dropsRepaint                  = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
     dropsSearch                   = { bytes = 267600, api = 428, rows = 10, frames = 0, widgets = 0 },
     dropsViewPick                 = { bytes = 138200, api = 265, rows = 2, frames = 0, widgets = 0 },
@@ -73,13 +75,17 @@ local CEIL = {
     fullSwitch                    = { bytes = 329900, api = 546, rows = 11, frames = 0, widgets = 0 },
     fold                          = { bytes = 15300, api = 22, frames = 0, widgets = 0 },
     unfold                        = { bytes = 321400, api = 551, rows = 11, frames = 0, widgets = 0 },
-    tabHistoryFirst               = { bytes = 6465700, api = 1969, rows = 6, frames = 176, widgets = 0 },
+    -- PL-R-DropWatcher review: the entry card waits for its first open, and the Character rows come
+    -- from the warm (6465700 bytes, 1969 API calls and 176 frames before).
+    tabHistoryFirst               = { bytes = 4131800, api = 1953, rows = 6, frames = 99, widgets = 0 },
     tabInsightsFirst              = { bytes = 9536200, api = 1984, frames = 238, widgets = 0 },
     tabDrops                      = { bytes = 322600, api = 552, rows = 11, frames = 0, widgets = 0 },
     tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },
     tabInsights                   = { bytes = 20800, api = 27, frames = 0, widgets = 0 },
     historyRepaint                = { bytes = 359900, api = 679, rows = 6, frames = 0, widgets = 0 },
-    historyCardOpen               = { bytes = 430000, api = 709, rows = 6, frames = 0, widgets = 0 },
+    -- PL-R-DropWatcher review: the card's first open builds it (it moved here from the tab's first
+    -- switch; 430000 bytes, 709 API calls and no frame before).
+    historyCardOpen               = { bytes = 3264600, api = 1365, rows = 6, frames = 73, widgets = 0 },
     historyCollapseAll            = { bytes = 289700, api = 631, rows = 0, frames = 0, widgets = 0 },
     insightsPick                  = { bytes = 556200, api = 735, frames = 0, widgets = 0 },
     insightsReset                 = { bytes = 656800, api = 965, frames = 0, widgets = 0 },
@@ -181,9 +187,11 @@ return function(loadAddon)
         iters = 5, setup = function() NS.HideWindow(); flush() end }))
 
     -- ── S-4: test mode on and off ──
-    -- Test mode's start (about 40 ms offline, 270-300 frames made on its first) is over budget: it
-    -- lands with its fix in step 3. Its end is measured from a warm start.
-    NS.SetTestMode(true); flush()
+    -- Its first start in the session (the samples' rows, the toasts and the Rolling now rows made),
+    -- then a start again; its end is measured from a warm start.
+    B:transition("testModeOnFirst", rowsOf(function() NS.SetTestMode(true) end), spec("testModeOnFirst"))
+    B:transition("testModeOn", rowsOf(function() NS.SetTestMode(true) end), spec("testModeOn", {
+        iters = 5, setup = function() NS.SetTestMode(false); flush() end }))
     B:transition("testModeOff", rowsOf(function() NS.SetTestMode(false) end), spec("testModeOff", {
         iters = 5, setup = function() NS.SetTestMode(true); flush() end }))
     NS.SetTestMode(true); flush()

@@ -429,12 +429,44 @@ end
 -- and the filter's signature, and builds a group again only when it moved: its drop count or first
 -- entry changed (a new drop, a trim), or HistoryChanged named one of its entries (modules/History.lua
 -- sends the entry it changed). A HistoryChanged with no entry (a purge, a prune, a completed trade,
--- test mode's samples) drops every group. The records themselves are kept per entry (weak keys) and
--- written again in place, so even a rebuild allocates none.
+-- test mode's samples) drops every group. The records themselves are kept per entry and written
+-- again in place, so even a rebuild allocates none. They are held strongly and let go by hand: in
+-- WoW's Lua 5.1 a weak-keyed table whose value names its key (a record its entry, a hidden line or
+-- an item its record) is never collected. Another log lets every one go; a HistoryChanged naming no
+-- entry (a prune, a purge) keeps only those of entries the log still holds (keepLive).
 
-local function weak() return setmetatable({}, { __mode = "k" }) end
-local entriesCache = { groups = {}, fresh = weak(), sorted = weak(), passes = weak(), records = weak(), hides = weak(),
-    items = weak(), baseWhy = weak(), baseFor = weak(), built = 0 }
+local PER_RECORD = { "passes", "hides", "items", "baseWhy" }   -- keyed by a record
+local PER_GROUP = { "sorted", "baseFor", "fresh" }             -- keyed by a group
+
+local entriesCache = { groups = {}, fresh = {}, sorted = {}, passes = {}, records = {}, hides = {},
+    items = {}, baseWhy = {}, baseFor = {}, built = 0 }
+
+local function forgetAll(c)
+    c.records = {}
+    for _, k in ipairs(PER_RECORD) do c[k] = {} end
+    for _, k in ipairs(PER_GROUP) do c[k] = {} end
+end
+
+-- Keep what the log `groups` still holds, and nothing else.
+local function keepLive(c, groups)
+    local records, keep = {}, {}
+    for _, k in ipairs(PER_RECORD) do keep[k] = {} end
+    local perGroup = {}
+    for _, k in ipairs(PER_GROUP) do perGroup[k] = {} end
+    for _, g in ipairs(type(groups) == "table" and groups or {}) do
+        for _, k in ipairs(PER_GROUP) do perGroup[k][g] = c[k][g] end
+        for _, e in ipairs(type(g.drops) == "table" and g.drops or {}) do
+            local d = c.records[e]
+            if d then
+                records[e] = d
+                for _, k in ipairs(PER_RECORD) do keep[k][d] = c[k][d] end
+            end
+        end
+    end
+    c.records = records
+    for _, k in ipairs(PER_RECORD) do c[k] = keep[k] end
+    for _, k in ipairs(PER_GROUP) do c[k] = perGroup[k] end
+end
 
 -- The filter's signature: every value of the tab's state that moves what a drop shows, and the
 -- context marks This session and This instance read.
@@ -468,6 +500,7 @@ function WH.EntriesCache(groups, filter, marks)
     filter, marks = type(filter) == "table" and filter or {}, marks or {}
     local sig = signature(filter, marks, true)
     if entriesCache.log ~= groups or entriesCache.sig ~= sig then
+        if entriesCache.log ~= groups then forgetAll(entriesCache) end   -- another log: none of it is ours
         entriesCache.groups, entriesCache.log, entriesCache.sig = {}, groups, sig
         entriesCache.sigBase = signature(filter, marks, false)
     end
@@ -489,7 +522,8 @@ function WH.InvalidateEntries(e)
     if c then
         c.dirty = true
     elseif type(e) ~= "table" then
-        entriesCache.groups, entriesCache.fresh = {}, weak()
+        keepLive(entriesCache, entriesCache.log)
+        entriesCache.groups, entriesCache.fresh = {}, {}
     end
 end
 
@@ -746,7 +780,8 @@ local function build(pane)
     if bar then NS.Skin.ScrollBar(bar) end   -- the skin's corridor and knob (D2)
     pane.rowPool, pane.headPool = NS.Pool.New(), NS.Pool.New()
     NS.WindowSpan.Watch(scroll, pane, function() WH.RedrawBand(pane) end)
-    pane.card = NS.HistoryCard.Build(content)
+    -- The entry card is built on its first open (drawCard), not with the pane: the tab's first
+    -- switch is a transition, held to 16 ms (performance-§13).
     pane.entries = {}
 end
 
@@ -780,6 +815,7 @@ end
 
 -- The open entry's card under its row, indented with it; answers the height it takes.
 local function drawCard(pane, drop, y, width)
+    pane.card = pane.card or NS.HistoryCard.Build(pane.content)
     place(pane.card, pane.content, y, width, K.ROW_INDENT)
     local h = NS.HistoryCard.Paint(pane.card, drop, width - K.ROW_INDENT, WH.CardContext(drop))
     pane.card:Show()
@@ -854,7 +890,7 @@ function WH.RedrawBand(pane)
     if not (pane and pane.layout) or NS.WindowGroup.IsCompact() then return end
     NS.Pool.ReleaseAll(pane.rowPool)
     NS.Pool.ReleaseAll(pane.headPool)
-    pane.card:Hide()
+    if pane.card then pane.card:Hide() end
     pane.cardEntry = nil
     drawEntries(pane, pane.entries, pane.layout, pane.drawWidth, time())
 end
@@ -879,7 +915,7 @@ local function refresh(pane, tc)
     local compact = NS.WindowGroup.IsCompact()
     NS.Pool.ReleaseAll(pane.rowPool)
     NS.Pool.ReleaseAll(pane.headPool)
-    pane.card:Hide()
+    if pane.card then pane.card:Hide() end
     pane.cardEntry = nil
     pane.scroll:SetShown(not compact)
     if not compact then drawTable(pane, entries) end
@@ -934,6 +970,10 @@ function WH.WarmStep(budget)
         base = base + #(g.drops or {})
         if cache.built > before and t0 and clock() - t0 >= budget and i ~= to then return false end
     end
+    -- Last, the filter bar's Character rows (a walk of the whole log, kept until it moves), which
+    -- the tab's first Sync read otherwise: a step of their own when the groups used this one up.
+    if t0 and clock() - t0 >= budget then return false end
+    NS.WindowFilterBar.CharOptions("history")
     return true
 end
 

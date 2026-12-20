@@ -176,7 +176,15 @@ end
 --- @return table log
 function TM.HistoryLog()
     State.testHistory = State.testHistory or { v = 1, groups = {} }
-    return State.testHistory
+    local log = State.testHistory
+    -- The sample groups are built on the log's first read after the fill (the History warm's step,
+    -- or the tab's show), not in test mode's start frame: that start is a transition (performance-§13).
+    local build = log.build
+    if build then
+        log.build = nil
+        log.groups = TD.History(build.now, build.you, TM.Source(build.pool)).groups
+    end
+    return log
 end
 
 -- ── populate and clear ──────────────────────────────────────────────────────────────────────
@@ -228,7 +236,7 @@ local function fill(pool)
         if LF.AddTest(spec) then n = n + 1 end
     end
     for _, spec in ipairs(TD.PendingSamples(you(), TM.Source(pool), GetTime())) do NS.Pending.AddTest(spec) end
-    TM.HistoryLog().groups = TD.History(time(), you(), TM.Source(pool)).groups
+    TM.HistoryLog().build = { now = time(), you = you(), pool = pool }
     changed()
     if n == 0 then NS.Print(L["Test mode found no items to show."]) end
     NS.Debug(TAG, "test mode: %d sample drops from %d pool items (%s)", n, #pool.entries, tostring(pool.source))

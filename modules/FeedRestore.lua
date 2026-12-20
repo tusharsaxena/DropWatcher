@@ -122,15 +122,27 @@ end
 local run
 local stepper
 
+-- The picks, less the entries a live drop of this load already holds (H.Linked): a drop looted
+-- between PLAYER_ENTERING_WORLD and the stepped restore's first step (a later frame, or after the
+-- combat it waits out) is recorded in this session's group, and is in the feed already.
 local function picksNow()
     local H, LF = NS.History, NS.LootFeed
     local hist = H.Store()
     if not hist then return {} end
-    return FR.Pick(hist.groups, H.SessionStart(), NS.CharFilter.CurrentKey(), LF.MAX_DROPS, NS.Session.Cleared())
+    local picks = FR.Pick(hist.groups, H.SessionStart(), NS.CharFilter.CurrentKey(), LF.MAX_DROPS, NS.Session.Cleared())
+    local linked, out = H.Linked(), {}
+    for _, p in ipairs(picks) do
+        if not linked[p.entry] then out[#out + 1] = p end
+    end
+    return out
 end
 
+-- One pick into the feed, unless a feed clear since the picks were read (`/dw clear`, Clear on boss
+-- kill) dates it before the clear, or it was deleted meanwhile: the clear's rule, as FR.Pick's.
 local function restoreOne(p)
     local H, e = NS.History, p.entry
+    local cleared = NS.Session.Cleared()
+    if e.gone or (cleared and (num(e.at) or 0) < cleared) then return end
     NS.LootFeed.Restore(FR.Receipt(p, looterOf(e), time(), GetTime()), function(id) H.Adopt(id, e) end)
 end
 

@@ -234,12 +234,16 @@ local function rowsFor(log, groups)
     return kept.rows
 end
 
--- A HistoryChanged: the named entry's row read again in place, else every row built again.
+-- A HistoryChanged: the named entry's row read again in place, in the rows that will be read next
+-- (the kept ones while they are current, else the warm's, whose `at` it keeps as it goes), else
+-- every row built again (a stale kept copy is never patched: the warm would keep its old reads).
 local function rowsChanged(e)
-    local i = type(e) == "table" and kept.rows and kept.at[e]
-    local row = i and IF.Row(e, kept.rows[i].g)
+    local current = kept.rows ~= nil and kept.rev == rowsRev
+    local held = current and kept or kept.warm
+    local i = type(e) == "table" and held and held.at[e]
+    local row = i and IF.Row(e, held.rows[i].g)
     if row then
-        kept.rows[i] = row
+        held.rows[i] = row
         return
     end
     rowsRev = rowsRev + 1
@@ -263,7 +267,7 @@ function WI.WarmStep(budget)
     if kept.rows and kept.log == log and kept.groups == groups and kept.rev == rowsRev then return true end
     local w = kept.warm
     if not (w and w.log == log and w.groups == groups and w.rev == rowsRev) then
-        w = { log = log, groups = groups, rev = rowsRev, rows = {}, memo = {}, next = 1 }
+        w = { log = log, groups = groups, rev = rowsRev, rows = {}, memo = {}, at = {}, next = 1 }
         kept.warm = w
     end
     local clock = debugprofilestop
@@ -271,7 +275,10 @@ function WI.WarmStep(budget)
     while w.next <= #groups do
         local from = #w.rows + 1
         IF.RowsInto(w.rows, groups[w.next], w.memo)
-        for i = from, #w.rows do NS.InsightsStats.Facts(w.rows[i]) end
+        for i = from, #w.rows do
+            NS.InsightsStats.Facts(w.rows[i])
+            w.at[w.rows[i].e] = i
+        end
         w.next = w.next + 1
         if t0 and clock() - t0 >= budget and w.next <= #groups then return false end
     end

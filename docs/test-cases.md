@@ -1928,7 +1928,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (63)
+### test_feed.lua (64)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1973,6 +1973,7 @@ Total.
 - update: GearChanged re-judges you on every drop
 - judge: WarmScorer values each worn item once with the kept scorer, a budget at a time (PL-R-DropWatcher STEP)
 - update: a gear change re-judges a step at a time (5 ms of clock each, newest first), waits out combat, and a new change starts it over (PL-R-DropWatcher STEP)
+- update: a feed cleared while the gear re-judge runs ends it; a removed drop is never judged again (PL-R-DropWatcher review)
 - update: a pending score is retried on one shared timer, five times at most
 - trade: a group drop past its rule's window turns no expired on the sweep
 - trade: your own drop takes the timer's exact read: yes with expiresAt, then no expired
@@ -2366,7 +2367,7 @@ Total.
 - transmog diagnostics: the integrations name the look's source, messaging the opt-in
 - transmog: no transmog template, row or event on Forever
 
-### test_history.lua (50)
+### test_history.lua (51)
 
 - history: Normalize gives the shape in place and keeps the retention row
 - history: Snapshot keeps the drop small: link, looter, verdicts, trade, `seen`
@@ -2401,6 +2402,7 @@ Total.
 - history tab: HistoryChanged naming an entry builds its group alone again, and the repaint shows the change
 - history tab: HistoryChanged with no entry, a new drop, a filter or another log builds what moved
 - history tab: an entry's record is kept and written again in place, so a rebuild allocates none
+- history tab: the cache lets go of another log's entries and of a pruned group's (PL-R-DropWatcher review)
 - history tab: the window shown on Drops warms the History entries a step at a time, so its first show builds none
 - history tab: the warm stops at the hide and the stand-down, and pauses in combat
 - history tab: the pure Ago reads seconds, hours, then days
@@ -2475,7 +2477,7 @@ Total.
 - insights stats: one pass: each reducer sees each row once
 - insights stats: each row's reads are made once and kept on the row; a second pass reads none (PL-R-DropWatcher CACHE)
 
-### test_feed_restore.lua (16)
+### test_feed_restore.lua (18)
 
 - session: an initial login starts it now; a zone change moves nothing; a reload keeps it
 - session: with no stored value (a first run, a corrupt row) it is now, and it holds
@@ -2493,6 +2495,8 @@ Total.
 - session: This instance survives a reload in the same instance, and only then
 - feed restore: a reload brings the roll table back
 - restore: never in the PLAYER_ENTERING_WORLD frame; a step a frame (5 ms of clock each), oldest first; it waits out combat (PL-R-DropWatcher STEP)
+- restore: a drop looted live before the restore's first step comes back once, not twice (PL-R-DropWatcher review)
+- restore: a feed cleared while the restore runs stays cleared (PL-R-DropWatcher review)
 
 ### test_content_tabs.lua (6)
 
@@ -2526,7 +2530,7 @@ Total.
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
-### test_window_insights.lua (27)
+### test_window_insights.lua (28)
 
 - insights tab: built once on its first show, with its chart context and eight cards
 - insights tab: the shared bar hides and the pane starts under the tabs, then both come back on History
@@ -2539,6 +2543,7 @@ Total.
 - insights tab: an unrelated repaint computes nothing; HistoryChanged and test mode off do
 - insights tab: a pick and Reset read the kept rows; only a moved log builds them (PL-R-DropWatcher CACHE)
 - insights tab: the window's show on another tab builds the rows a step at a time; the tab's first show builds none (PL-R-DropWatcher IDLE)
+- insights tab: an entry changed while a warm runs reads again in the warm's rows, not only the stale kept ones (PL-R-DropWatcher review)
 - insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)
 - insights tab: a filter pick recomputes at once while a settle is armed (DW-4)
 - insights tab: a hide drops the settle, and the show computes at once (DW-4)
@@ -3332,7 +3337,7 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 36 |
-| test_feed.lua | 63 |
+| test_feed.lua | 64 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3350,14 +3355,14 @@ Total.
 | test_trade_helper.lua | 6 |
 | test_asks.lua | 33 |
 | test_transmog.lua | 14 |
-| test_history.lua | 50 |
+| test_history.lua | 51 |
 | test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
 | test_insights_stats.lua | 18 |
-| test_feed_restore.lua | 16 |
+| test_feed_restore.lua | 18 |
 | test_content_tabs.lua | 6 |
 | test_insights_rows.lua | 20 |
-| test_window_insights.lua | 27 |
+| test_window_insights.lua | 28 |
 | test_insights_sections.lua | 9 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
@@ -3391,4 +3396,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2792** |
+| **Total** | **2797** |

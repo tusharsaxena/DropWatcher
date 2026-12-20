@@ -216,6 +216,36 @@ test("insights tab: the window's show on another tab builds the rows a step at a
     assertTrue(#WI.Drawn().data.rows > 0)
 end)
 
+test("insights tab: an entry changed while a warm runs reads again in the warm's rows, not only the stale kept ones (PL-R-DropWatcher review)", function()
+    local NS, _, m = insights({ samples = true })
+    local WI = NS.WindowInsights
+    NS.Window.SelectTab("group")
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)   -- the kept rows are stale now
+    m.advance(0)
+    local groups = NS.History.Log().groups
+    assertTrue(#groups >= 2, "the sample log has groups to walk")
+    -- An entry of the first group, not yours and never asked for.
+    local e
+    for _, x in ipairs(groups[1].drops) do
+        if not x.isMine and not NS.History.WasAsked(x) then e = x; break end
+    end
+    assertTrue(e ~= nil, "a sample entry to ask for")
+    if NS.WindowHistory.Warmer() then NS.WindowHistory.Warmer():Cancel() end
+    local t = 0
+    m.debugprofilestop = function() t = t + 10; return t end   -- each group's read uses the step up
+    assertFalse(WI.WarmStep(5), "the first step reads the first group alone")
+    e.askedAt = m.time()   -- AskStateChanged stamps it in place
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+    local guard = 0
+    while not WI.WarmStep(5) do guard = guard + 1; assert(guard < 200) end
+    NS.Window.SelectTab("insights")
+    local row
+    for _, r in ipairs(WI.Drawn().data.rows) do if r.e == e then row = r end end
+    assertTrue(row ~= nil, "its row")
+    -- red under: rowsChanged patching only the stale kept rows; the warm's row kept its old reads
+    assertTrue(row.asked == true, "counted as asked")
+end)
+
 test("insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)", function()
     local NS, _, m, d = insights({ samples = true })
     local WI, n = NS.WindowInsights, d.computes

@@ -243,7 +243,7 @@ end
 -- swap, in combat too. A change takes the live drops newest first (the rows on screen) and judges
 -- them about Stepper.BUDGET_MS of clock a step: the first step in the change's own frame, the rest
 -- a step a frame through LibKa0s-Stepper-1.0 (paused in combat, canceled at the stand-down). A
--- change while one runs starts over on the newest gear; a feed cleared meanwhile ends it.
+-- change while one runs starts over on the newest gear; a drop a clear removed meanwhile is skipped.
 local gear          -- { gen, drops (newest first), i, n }
 local gearStepper
 local STEP_MS = 5   -- LibKa0s-Stepper-1.0's BUDGET_MS, the owner's step budget
@@ -266,10 +266,14 @@ function LF.GearStep(budget)
     while run.i <= #run.drops do
         local rec = run.drops[run.i]
         run.i = run.i + 1
-        FJ.JudgeMe(rec, cfg.verdict)
-        if rec.isMine then FJ.JudgeLooter(rec, cfg, false) end
-        LF.NotePending(rec)
-        send(NS.MSG.DROP_UPDATED, rec.id, "gear")
+        -- A drop the feed no longer holds (a clear, a RemoveWhere; neither moves the generation)
+        -- is never judged again.
+        if LF.Get(rec.id) == rec then
+            FJ.JudgeMe(rec, cfg.verdict)
+            if rec.isMine then FJ.JudgeLooter(rec, cfg, false) end
+            LF.NotePending(rec)
+            send(NS.MSG.DROP_UPDATED, rec.id, "gear")
+        end
         if t0 and clock() - t0 >= budget and run.i <= #run.drops then return false end
     end
     NS.Debug("EVAL", "re-judged %d drops after a gear change", #run.drops)

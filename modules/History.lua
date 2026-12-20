@@ -679,6 +679,14 @@ function H.Adopt(dropId, e)
     if type(e) == "table" then index[dropId] = e end
 end
 
+--- The entries linked to a live drop this load, as a set: { [entry] = true } (FeedRestore skips them).
+--- @return table
+function H.Linked()
+    local out = {}
+    for _, e in pairs(index) do out[e] = true end
+    return out
+end
+
 --- A live drop's entry this session, or nil (never recorded, or since deleted).
 --- @param dropId any
 --- @return table|nil

@@ -141,7 +141,7 @@ WoW Forever kit profile). The 5200000 ceiling is unmoved.
 
 The owner's frame budgets (performance-§13; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
 a window's first open 50 ms, a tab switch, fold, filter or sort repaint and every other frame 16 ms,
-one step of stepped work 5 ms. `tests/perf.lua` ends with 59 checks from `tests/perf_budgets.lua`
+one step of stepped work 5 ms. `tests/perf.lua` ends with 61 checks from `tests/perf_budgets.lua`
 and 21 at the ceilings from `tests/perf_ceilings.lua` (below)
 (not a suite), run through the kit's `tests/_kit/perf_budget.lua` on a fresh addon of their own, the
 gear journal seeded so test mode fills from real-looking items. Each prints one `budget:` line.
@@ -156,7 +156,8 @@ gear journal seeded so test mode fills from real-looking items. Each prints one 
   next frame is charged to the check that caused it.
 - A breach fails the run (`budget: <n> checks, <n> over`, and a line per breach in the failures).
 
-What they cover: the main window's first open (empty feed), hide and re-show; test mode's end; the
+What they cover: the main window's first open (empty feed), hide and re-show; test mode's start (its
+first in the session, and again) and end; the
 Drops tab over test mode's 39 samples (repaint, search, View and Sort picks, a row's detail card); the
 message editor's first open; the Offer panel's first open and re-open; full and compact (the cards'
 first build, the switch again, the compact repaint, back to full); fold and unfold; the tab switches,
@@ -166,15 +167,14 @@ of its tabs (the Situations table, Quality readout, Item lists, History tail, Te
 and Cards preview draw inside them); and the report verbs `/dw diagnostics`, `situation`, `list`,
 `profile`, `whitelist list` and `blacklist list`.
 
-Not yet, because they are over budget and the runner has no expected-over marker (they land with
-their fixes, PL-R-DropWatcher step 3): test mode's start (about 40 ms and 270-300 frames on its
-first, found by these checks), History's Expand all (about 40 ms and 840 frames on the 75-row sample
-log), Drops at 200 rows in one group, History at 5,000 kept, a search at those sizes, Insights' first
-open and picks at 5,000, full and compact at 200, the detail card and Offer panel over 200 rows, and
-the gear-change and reload re-judges with a Forever-with-Pawn stand-in scorer.
+The rows that were over budget only at the data ceilings (Drops at 200, History and Insights at
+5,000, full and compact at 200, the stepped re-judge and restore) are measured in
+`tests/perf_ceilings.lua` (*At the ceilings*, below).
 
-Watch: `compactSwitchFirst` (17-25 ms), `tabInsightsFirst` (13-17 ms) and `tabHistoryFirst` (12-20 ms)
-are over the raw 16 ms though within the factor; each is a first build (210, 233 and 172 frames).
+Watch: `testModeOnFirst` (21-26 ms; 297 frames on Retail, 267 on Forever: the samples' rows, the
+toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
+`tabInsightsFirst` (12-17 ms, 233 frames) are over the raw 16 ms though within the factor; each is a
+first build. A later test mode start is 9-12 ms.
 `reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
 the library's schema CLI.
 
@@ -185,7 +185,9 @@ Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero fi
 | `windowFirstOpen` | open | 12.0 / 100 | bytes=3989022 api=908 frames=113 |
 | `windowHide` | frame | 0.0 / 32 | bytes=736 api=1 |
 | `windowReshow` | frame | 0.4 / 32 | bytes=13861 api=31 |
-| `testModeOff` | transition | 1.4 / 32 | bytes=41066 api=90 |
+| `testModeOnFirst` | transition | 23.2 / 32 | bytes=10911807 api=4112 rows=10 frames=297 |
+| `testModeOn` | transition | 9.5 / 32 | bytes=1259826 api=1698 rows=10 |
+| `testModeOff` | transition | 0.5 / 32 | bytes=19626 api=32 |
 | `dropsRepaint` | repaint | 5.3 / 32 | bytes=297905 api=484 rows=10 |
 | `dropsSearch` | repaint | 4.5 / 32 | bytes=250085 api=355 rows=9 |
 | `dropsViewPick` | repaint | 2.9 / 32 | bytes=134321 api=259 rows=1 |
@@ -201,13 +203,13 @@ Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero fi
 | `fullSwitch` | transition | 6.4 / 32 | bytes=323381 api=535 rows=10 |
 | `fold` | transition | 0.7 / 32 | bytes=14951 api=21 |
 | `unfold` | transition | 4.2 / 32 | bytes=315071 api=540 rows=10 |
-| `tabHistoryFirst` | transition | 14.2 / 32 | bytes=6246333 api=1930 rows=5 frames=172 |
+| `tabHistoryFirst` | transition | 9.2 / 32 | bytes=4050772 api=1914 rows=5 frames=99 |
 | `tabInsightsFirst` | transition | 17.1 / 32 | bytes=9349165 api=1945 frames=228 |
 | `tabDrops` | transition | 6.4 / 32 | bytes=316234 api=541 rows=10 |
 | `tabHistory` | transition | 5.2 / 32 | bytes=357014 api=677 rows=5 |
 | `tabInsights` | transition | 0.6 / 32 | bytes=17482 api=26 |
 | `historyRepaint` | repaint | 4.4 / 32 | bytes=345372 api=665 rows=5 |
-| `historyCardOpen` | transition | 6.8 / 32 | bytes=414018 api=695 rows=5 |
+| `historyCardOpen` | transition | 6.5 / 32 | bytes=3193676 api=1338 rows=5 frames=73 |
 | `historyCollapseAll` | transition | 5.7 / 32 | bytes=276733 api=618 |
 | `insightsPick` | repaint | 8.9 / 32 | bytes=545231 api=720 |
 | `insightsReset` | repaint | 12.1 / 32 | bytes=643887 api=946 |
@@ -248,21 +250,23 @@ Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero fi
 suite): the audit's rows that were over budget only at the addon's data ceilings, each landed with
 its fix (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, `01_AUDIT.md` section 5). Same
 kit and judging as above; every ScrollFrame there is 440 px tall, the default window's viewport.
-Figures are offline, ms the largest iteration on a machine under load (load average about 20), so
-they spread; the deterministic figures are the ceilings.
+Figures are offline, ms the largest iteration on a machine under load (load average about 20, the
+review's re-measure about 4-10), so they spread; the deterministic figures are the ceilings. The
+first switches to History and Insights and the first full-to-compact switch are transitions, held to
+16 ms the first time in a session too (performance-§13).
 
 | Fix | Scenario | Before | After |
 |---|---|---|---|
 | VIRT: the Drops table and compact cards draw the viewport's rows alone (`modules/WindowSpan.lua`) | `drops200Repaint` (200 drops, one group) | 66-70 ms, 4.4 MB | 6-8 ms, 28 rows |
 | | `drops200Search` / `drops200Card` | 68 / 66-81 ms | 6-9 / 6-7 ms |
-| | `compact200First` (open) / `compact200Repaint` | 365-436 ms, 2673 frames / 74-77 ms | 18-19 ms, 164 frames / 6 ms |
+| | `compact200First` (transition) / `compact200Repaint` | 365-436 ms, 2673 frames / 74-77 ms | 13-19 ms, 164 frames / 6 ms |
 | | `full200Switch`; Expand all at 5,000 | 70-101 ms; 6252 ms, 59400 frames | 8 ms; 38 ms |
-| CACHE: History keeps its entries per group (log, filter signature); a warm on the window's show | `history5000TabFirst` (open) | 100-111 ms, 786 frames | 36-52 ms, 447 frames (the pane's build) |
+| CACHE: History keeps its entries per group (log, filter signature); a warm on the window's show | `history5000TabFirst` (transition) | 100-111 ms, 786 frames | 14-20 ms, 374 frames (the pane's build; the entry card waits for its first open, the Character rows come from the warm) |
 | | `history5000Repaint` / `Search` | 36-42 / 42-50 ms | 4-9 / 15-19 ms |
 | | `history5000ExpandAll` / `Collapse` / `Changed` | 38 / 27 ms / - | 7-12 / 2-6 / 5-9 ms |
 | | `history5000Warm` (stepped) | - | 7-9 steps, at most 5.3-6.8 ms |
-| CACHE+GC+IDLE: Insights keeps its rows, each row's reads packed onto it; a warm | `insights5000First` (open) | 46 ms, 8.6 MB | 19-41 ms, 3.8-3.9 MB |
-| | `insights5000Pick` / `Reset` / `Changed` | 64 / 58 / 69 ms, 5.2-5.8 MB | 21-34 / 16-29 / 16-25 ms, 0.5-1.1 MB |
+| CACHE+GC+IDLE: Insights keeps its rows, each row's reads packed onto it; a warm | `insights5000First` (transition) | 46 ms, 8.6 MB | 15-18 ms, 3.8 MB |
+| | `insights5000Pick` / `Reset` / `Changed` | 64 / 58 / 69 ms, 5.2-5.8 MB | 14-16 / 12-15 / 12-16 ms, 0.5-1.1 MB |
 | | `insightsPickKept` (pure pass, `perf.lua`) vs `insightsCompute` | 4958064 bytes a pass | 409136 bytes a pick (the cold build unchanged, once per log move) |
 | STEP: the gear re-judge and the reload's restore a step at a time; LibKa0s#152's caches on the feed's judge | `gear50Step` (50 gear drops, a ~20 ms-a-judge stand-in scorer) | 730 ms in one frame | 38-44 steps, at most 7.5 ms |
 | | `restore50Step` | 628 ms in the PLAYER_ENTERING_WORLD frame | 52-58 steps, at most 7.9 ms, none in that frame |
@@ -296,9 +300,15 @@ values the items you wear first, a budget at a time, so no step pays for them al
 - **Restored rows arrive judged, a step at a time,** oldest first, rather than unjudged first with a
   judging marker: the feed's add path judges as it admits. `FeedRestore.Progress()` answers done and
   total while it runs.
-- **Test mode's start** (39-56 ms and about 297 frames offline, measured in this run's scratch
-  baseline; no scenario holds it yet, `testModeOff` covers its end) is over the transition budget: a
-  new finding of this run, left for a follow-up.
+- **Test mode's start** is measured (`testModeOnFirst`, `testModeOn`). Its sample History is built
+  on the log's first read (the History warm's step, or the tab's show), and a synchronous repaint
+  drops the bus repaint it had queued, so a start is one repaint, not three: 39-56 ms to 21-26 ms the
+  first time in a session (the frames made), 18-22 ms to 9-12 ms after. The first start's raw ms is
+  still over 16 offline, within the factor.
+- **At the budget, not under it, at 5,000 kept:** Insights' pick, Reset and changed pass (12-16 ms
+  offline) and the History and Insights first switches (14-20 ms) sit at the raw 16 ms; they pass
+  the factor-2 check on a quiet machine, and a heavily loaded one (load above the core count) needs
+  `KA0S_PERF_FACTOR`. No deviation is recorded for them.
 - **The PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED handlers left** are each event's own meaning
   (the situation and session reads, the inspect queue's resume, a queued toast): the restore and the
   prune, the two that walked the log, are off those frames now.

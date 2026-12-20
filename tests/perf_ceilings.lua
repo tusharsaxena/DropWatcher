@@ -34,14 +34,18 @@ local CEIL = {
     full200Switch        = { bytes = 696700, api = 650, rows = 28, frames = 0 },
     -- CACHE (the History tab's entries kept per group; the warm)
     history5000Warm      = { bytes = 9000000, api = 400, frames = 0 },   -- its step count (and so these) follows the clock
-    history5000TabFirst  = { bytes = 13326000, api = 3013, rows = 30, frames = 447 },
+    -- PL-R-DropWatcher review: the entry card waits for its first open and the Character rows come
+    -- from the warm (13326000 bytes, 3013 API calls and 447 frames before).
+    history5000TabFirst  = { bytes = 10399900, api = 2357, rows = 30, frames = 374 },
     history5000Repaint   = { bytes = 448200, api = 323, rows = 30, frames = 0 },
     history5000Search    = { bytes = 437600, api = 455, rows = 7, frames = 0 },
     history5000ExpandAll = { bytes = 577700, api = 323, rows = 30, frames = 0 },
     history5000Collapse  = { bytes = 130900, api = 488, rows = 0, frames = 0 },
     history5000Changed   = { bytes = 137600, api = 489, rows = 0, frames = 0 },
     -- CACHE+IDLE (Insights keeps its rows and each row's reads; the warm)
-    insights5000Warm     = { bytes = 5300000, api = 3000, frames = 0 },  -- its step count (and so these) follows the clock
+    -- PL-R-DropWatcher review: the warm keeps each row's place (an entry changed meanwhile reads
+    -- again there), 5334248 bytes measured (5300000 before). Its step count follows the clock.
+    insights5000Warm     = { bytes = 5650000, api = 3000, frames = 0 },
     insights5000First    = { bytes = 4020000, api = 651, frames = 94 },
     insights5000Pick     = { bytes = 1090000, api = 418, frames = 18 },
     insights5000Reset    = { bytes = 482100, api = 228, frames = 0 },
@@ -132,8 +136,8 @@ return function(loadAddon)
         offset = 0; scroll:__fire("OnVerticalScroll", 0); flush()
     end
     -- The compact layout's first build in the session (its scroll view, the cards the viewport
-    -- holds, the chrome) is that layout's first open: the open budget, as the window's.
-    B:open("compact200First", function() NS.SetWindowMode("compact"); flush() end, spec("compact200First"))
+    -- holds, the chrome): a layout change, so a transition the first time too (performance-§13).
+    B:transition("compact200First", function() NS.SetWindowMode("compact"); flush() end, spec("compact200First"))
     B:repaint("compact200Repaint", function() W.Refresh(); flush() end, spec("compact200Repaint", { iters = 5 }))
     B:transition("full200Switch", rowsOf(function() NS.SetWindowMode("full") end), spec("full200Switch", {
         iters = 5, setup = function() NS.SetWindowMode("compact"); flush() end }))
@@ -168,9 +172,11 @@ return function(loadAddon)
     -- The warm, as the window shown on Drops runs it: a step a frame until every group is built.
     B:stepped("history5000Warm", WH.WarmStep, spec("history5000Warm", {
         start = function() NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED); flush() end }))
-    -- The tab's first show builds its pane (the column heads, a pool of rows for the viewport): that
-    -- pane's first open, the open budget. Its entries come from the warm, so it builds no group.
-    B:open("history5000TabFirst", hrows(function() W.SelectTab("history") end), spec("history5000TabFirst"))
+    -- The tab's first show builds its pane (the column heads, a pool of rows for the viewport): a
+    -- tab switch, so a transition the first time too (performance-§13). Its entries and the filter
+    -- bar's Character rows come from the warm, so it builds no group and walks no log; its entry
+    -- card waits for its first open.
+    B:transition("history5000TabFirst", hrows(function() W.SelectTab("history") end), spec("history5000TabFirst"))
     B:repaint("history5000Repaint", hrows(function() W.Refresh() end), spec("history5000Repaint", { iters = 5 }))
     -- Warm: the first search makes each hidden drop's line once (kept after) and the rows it shows.
     FB.Set("history", "search", "M3"); flush(); FB.Set("history", "search", ""); flush()
@@ -203,7 +209,8 @@ return function(loadAddon)
             NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED); flush()
             if WH.Warmer() then WH.Warmer():Cancel() end
         end }))
-    B:open("insights5000First", function() W.SelectTab("insights"); flush() end, spec("insights5000First"))
+    -- A tab switch, so a transition the first time too (performance-§13).
+    B:transition("insights5000First", function() W.SelectTab("insights"); flush() end, spec("insights5000First"))
     B:repaint("insights5000Pick", function() WI.SetFilter("date", "14"); flush() end, spec("insights5000Pick", {
         iters = 5, setup = function() WI.SetFilter("date", "all"); flush() end }))
     B:repaint("insights5000Reset", function() WI.ResetFilters(); flush() end, spec("insights5000Reset", {

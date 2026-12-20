@@ -168,7 +168,9 @@ test("history card: a row click expands the card under it; the row below moves d
     local HC = NS.HistoryCard
     local K = NS.Constants.WINDOW
     local a, b = g.drops[1], g.drops[2]
-    assertFalse(drawn.card:IsShown(), "nothing expanded at first")
+    -- The card is built on its first open, not with the pane (the tab's first switch is a
+    -- transition, PL-R-DropWatcher review).
+    assertTrue(drawn.card == nil, "nothing expanded at first, and no card built")
     local below = yOf(rowFor(drawn, a)) < yOf(rowFor(drawn, b)) and a or b
     local top = below == a and b or a
     local before = yOf(rowFor(drawn, below))

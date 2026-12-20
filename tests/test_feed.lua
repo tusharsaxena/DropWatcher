@@ -848,6 +848,22 @@ test("update: a gear change re-judges a step at a time (5 ms of clock each, newe
     NS.Lifecycle:Release(NS.HOLD_DISABLED)
 end)
 
+test("update: a feed cleared while the gear re-judge runs ends it; a removed drop is never judged again (PL-R-DropWatcher review)", function()
+    local NS, m, LF = party()
+    local seen = listen(NS)
+    for i = 0, 9 do m.addItem(link(300 + i), ring(620)); brakkLoots(m, 300 + i) end
+    local t = 0
+    m.debugprofilestop = function() t = t + 2; return t end   -- every drop judged costs 2 ms of clock
+    LF.OnGearChanged()
+    assertTrue(LF.GearRejudge():IsRunning(), "under way")
+    LF.Clear("live")
+    seen.updated = {}
+    for _ = 1, 10 do m.__fireTimers() end
+    -- red under: GearStep checking only LF.Generation(), which a clear never moves
+    assertEqual(#seen.updated, 0, "no DropUpdated for a drop the feed no longer holds")
+    assertTrue(not LF.GearRejudge():IsRunning())
+end)
+
 test("update: a pending score is retried on one shared timer, five times at most", function()
     local NS, m, LF = party()
     local seen = listen(NS)

@@ -399,3 +399,40 @@ test("restore: never in the PLAYER_ENTERING_WORLD frame; a step a frame (5 ms of
     assertEqual(#NS2.LootFeed.Drops(), 10, "every drop back")
     assertNil(NS2.FeedRestore.Progress())
 end)
+
+test("restore: a drop looted live before the restore's first step comes back once, not twice (PL-R-DropWatcher review)", function()
+    local NS, m = world()
+    login(m)
+    for id = 300, 302 do brakkLoots(m, id) end
+    local NS2, m2 = nextLoad(NS, 60)
+    m2.inCombat = true   -- reloaded in combat: the restore's stepper waits it out
+    m2.__fire("PLAYER_ENTERING_WORLD", false, true)
+    m2.__fireTimers()
+    brakkLoots(m2, 303)   -- looted live in that combat, recorded in this session's History group
+    assertEqual(#NS2.LootFeed.Drops(), 1)
+    m2.inCombat = false
+    m2.__fire("PLAYER_REGEN_ENABLED")
+    for _ = 1, 20 do m2.__fireTimers() end
+    -- red under: FR.Pick reading the live drop's entry back from the log, LF.Restore adding it again
+    local n = {}
+    for _, rec in ipairs(NS2.LootFeed.Drops()) do n[rec.itemID] = (n[rec.itemID] or 0) + 1 end
+    assertEqual(#NS2.LootFeed.Drops(), 4, "300-302 restored, 303 live")
+    assertEqual(n[303], 1, "the live drop once")
+end)
+
+test("restore: a feed cleared while the restore runs stays cleared (PL-R-DropWatcher review)", function()
+    local NS, m = world()
+    login(m)
+    for id = 300, 309 do brakkLoots(m, id) end
+    local NS2, m2 = nextLoad(NS, 60)
+    local t = 0
+    m2.debugprofilestop = function() t = t + 2; return t end   -- each drop restored costs 2 ms of clock
+    m2.__fire("PLAYER_ENTERING_WORLD", false, true)
+    m2.__fireTimers(); m2.__fireTimers()
+    assertTrue(#NS2.LootFeed.Drops() >= 1 and #NS2.LootFeed.Drops() < 10, "under way")
+    NS2.LootFeed.Clear("live")   -- `/dw clear`, or Clear this session's drops on a boss kill
+    for _ = 1, 20 do m2.__fireTimers() end
+    -- red under: the picks read on the first step handed on after the clear
+    assertEqual(#NS2.LootFeed.Drops(), 0, "nothing from before the clear comes back")
+    assertNil(NS2.FeedRestore.Progress())
+end)
