@@ -1,0 +1,13 @@
+PL-R-DropWatcher review fixes. Lenses: correctness (stepped restore/re-judge, caches), memory (Lua 5.1 weak tables), standard conformance (performance-§13 budgets, test/sim starts), docs drift.
+
+1. FeedRestore.lua:159 duplicate restore of a drop looted before the first step - CONFIRMED (test: reload in combat, loot 303 in it -> 5 drops). Fix: picks skip entries already linked to a live drop (History.Linked).
+2. FeedRestore.lua:167 clear during stepped restore ignored - CONFIRMED (test: clear after two steps -> 8 drops back). Fix: each pick re-checked against Session.Cleared() and `gone` as it lands.
+3. FeedRejudge.lua:257 gear re-judge continues after a clear - CONFIRMED (test: DropUpdated after LF.Clear). Fix: GearStep skips a drop LF.Get no longer returns.
+4. WindowInsights.lua:239 rowsChanged patches stale kept rows, warm keeps old reads - CONFIRMED (test: askedAt set mid-warm -> row.asked nil). Fix: patch the current kept rows or the warm's (which now indexes its rows), else bump rowsRev.
+5. WindowHistory.lua:437 weak-keyed cache never collects in Lua 5.1 - CONFIRMED (test: 75 sample entries kept after test mode off + full GC). Fix: strong tables; another log forgets all; a no-entry HistoryChanged keeps only the log's own (keepLive).
+6. perf_ceilings.lua:173 first tab/layout switches scored as opens (50 ms) - CONFIRMED. Fix: history5000TabFirst, insights5000First, compact200First as B:transition; History card built on first open and Character rows read in the warm (first History switch 14-20 ms, 374 frames); FEED-122 now says 16 ms.
+7. perf_budgets.lua:184 test mode start unmeasured - CONFIRMED. Fix: testModeOnFirst/testModeOn transitions with ceilings; sample History built on first log read; synchronous Refresh cancels the queued repaint (one repaint instead of three): 21-26 ms first (over raw 16, within factor 2), 9-12 ms after.
+8. perf_ceilings.lua:214 Insights 5000 checks flaky at the limit - NOT CONFIRMED at normal load (12-16 ms vs limit 32 across 6 runs, both profiles); the failure needed load above the core count (KA0S_PERF_FACTOR). Stale figures in performance.md corrected; noted as at-budget.
+9. docs/performance.md:169 etc. stale docs - CONFIRMED. Fix: the not-yet paragraph removed, perf_budgets header rewritten, ARCHITECTURE counts Stepper as reached directly (eight unwired), module-map/testing updated.
+
+Gate after fix (8c8c67a): default 2797 passed/0 failed/6 skipped (serial and --jobs auto); forever 2685/0/113 (both); luacheck 0/0 in 281 files; perf.lua exit 0 on both profiles (61 + 21 checks, 0 over); pytest tools/seeds 14 passed; largest code file 1358 lines.
