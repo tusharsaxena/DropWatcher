@@ -30,6 +30,14 @@ local CEIL = {
     compact200First      = { bytes = 7267500, api = 2002, frames = 164 },
     compact200Repaint    = { bytes = 255300, api = 344, frames = 0 },
     full200Switch        = { bytes = 696700, api = 650, rows = 28, frames = 0 },
+    -- CACHE (the History tab's entries kept per group; the warm)
+    history5000Warm      = { bytes = 9000000, api = 400, frames = 0 },   -- its step count (and so these) follows the clock
+    history5000TabFirst  = { bytes = 13326000, api = 3013, rows = 30, frames = 447 },
+    history5000Repaint   = { bytes = 448200, api = 323, rows = 30, frames = 0 },
+    history5000Search    = { bytes = 437600, api = 455, rows = 7, frames = 0 },
+    history5000ExpandAll = { bytes = 577700, api = 323, rows = 30, frames = 0 },
+    history5000Collapse  = { bytes = 130900, api = 488, rows = 0, frames = 0 },
+    history5000Changed   = { bytes = 137600, api = 489, rows = 0, frames = 0 },
 }
 
 return function(loadAddon)
@@ -44,6 +52,8 @@ return function(loadAddon)
             if kind == "ScrollFrame" then f:SetHeight(VIEWPORT) end
             return f
         end
+        -- A stepped build reads the clock to keep its step to the budget: the mock's is fixed.
+        mock.debugprofilestop = function() return os.clock() * 1000 end
         api = PB.countCalls(mock)
     end })
     NS.addon:OnInitialize()
@@ -116,6 +126,61 @@ return function(loadAddon)
     B:transition("full200Switch", rowsOf(function() NS.SetWindowMode("full") end), spec("full200Switch", {
         iters = 5, setup = function() NS.SetWindowMode("compact"); flush() end }))
     NS.SetWindowMode("full"); flush()
+
+    -- ── CACHE: the History log at its ceiling ──
+    -- NS.History.CEILING entries in groups of NS.History.MAX_DROPS, newest last, one an hour.
+    NS.SetTestMode(false); flush()
+    local WH = NS.WindowHistory
+    do
+        local now, groups, link = m.time(), {}, LF.Drops("live")[1] and LF.Drops("live")[1].link
+            or "|cffa335ee|Hitem:212::|h[Perf Crown]|h|r"
+        local n = NS.History.CEILING / NS.History.MAX_DROPS
+        for gi = 1, n do
+            local at = now - (n - gi) * 3600
+            local g = { key = "perf" .. gi, label = "Boss " .. gi, kind = "encounter", situation = "dungeon",
+                instance = "Temple", at = at, seenBy = "Testchar-Testrealm", drops = {} }
+            for di = 1, NS.History.MAX_DROPS do
+                g.drops[di] = { itemLink = link, itemID = 212, looter = "M" .. (di % 7) .. "-Realm", class = "WARRIOR",
+                    outcome = di % 5 == 0 and "asked" or "seen", at = at + di, quality = 4, equipLoc = "INVTYPE_HEAD",
+                    ilvl = 300 + di % 9, me = { verdict = "upgrade", ilvlDelta = 3 }, trade = { state = "likely" },
+                    seenBy = "Testchar-Testrealm" }
+            end
+            groups[gi] = g
+        end
+        NS.History.Store().groups = groups
+        NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+        flush()
+    end
+    local function historyRows() local d = WH.Drawn(); return d and #d.rows or 0 end
+    local function hrows(fn) return function() fn(); flush(); return historyRows() end end
+    -- The warm, as the window shown on Drops runs it: a step a frame until every group is built.
+    B:stepped("history5000Warm", WH.WarmStep, spec("history5000Warm", {
+        start = function() NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED); flush() end }))
+    -- The tab's first show builds its pane (the column heads, a pool of rows for the viewport): that
+    -- pane's first open, the open budget. Its entries come from the warm, so it builds no group.
+    B:open("history5000TabFirst", hrows(function() W.SelectTab("history") end), spec("history5000TabFirst"))
+    B:repaint("history5000Repaint", hrows(function() W.Refresh() end), spec("history5000Repaint", { iters = 5 }))
+    -- Warm: the first search makes each hidden drop's line once (kept after) and the rows it shows.
+    FB.Set("history", "search", "M3"); flush(); FB.Set("history", "search", ""); flush()
+    B:repaint("history5000Search", hrows(function() FB.Set("history", "search", "M3") end), spec("history5000Search", {
+        iters = 3, setup = function() FB.Set("history", "search", ""); flush() end }))
+    FB.Set("history", "search", ""); flush()
+    local function hentries() return WH.Drawn().entries end
+    B:transition("history5000ExpandAll", hrows(function() WH.FoldAll(hentries(), false) end), spec("history5000ExpandAll", {
+        iters = 3, setup = function() WH.FoldAll(hentries(), true); flush() end }))
+    B:transition("history5000Collapse", hrows(function() WH.FoldAll(hentries(), true) end), spec("history5000Collapse", {
+        iters = 3, setup = function() WH.FoldAll(hentries(), false); flush() end }))
+    WH.FoldAll(hentries(), true); flush()
+    -- One kept entry changed (a recorded drop's refresh, an ask sent): its group alone is built again.
+    do
+        local groups = NS.History.Store().groups
+        local e = groups[#groups].drops[1]
+        B:repaint("history5000Changed", hrows(function()
+            e.outcome = e.outcome == "asked" and "seen" or "asked"
+            NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+        end), spec("history5000Changed", { iters = 5 }))
+    end
+    W.SelectTab("group"); flush()
 
     return B, function()
         api.restore()

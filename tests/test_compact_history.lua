@@ -264,6 +264,9 @@ test("compact history: a two-word name is cut, [YOU] whole after it, and line 2 
     m.textCharWidth = 5
     local hist = NS.History.Store()
     hist.groups[2].drops[2].looter = "Bloodthornwick Ironfist-Testrealm"
+    -- An edit History makes says so (HistoryChanged naming the entry), and the tab's entries cache
+    -- builds that group again (PL-R-DropWatcher CACHE).
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, hist.groups[2].drops[2])
     NS.Window.Refresh()
     local card = cardWith(NS.WindowHistory.Drawn(), "Expired")
     spyWidths(NS, card.cells)

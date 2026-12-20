@@ -305,6 +305,7 @@ test("history card: shows the rolls rows", function()
         { name = "Doom Dock", class = "MAGE", s = 3, n = 50 },
         { name = "Ann", class = "PRIEST", s = 5 },
     } }
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)   -- as History's own roll write does (the entries cache)
     -- The pure half: the kept table as the Rolls box's rows; none with rolls.show off or no table.
     local m = model(NS, e)
     assertEqual(m.rolls.title, "ROLLS")

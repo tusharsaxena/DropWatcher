@@ -611,8 +611,10 @@ local function clock() return time() end
 -- Whether a drop's roll table is kept (Drops > Rolls > Keep rolls in History, `rolls.keep`).
 local function keepRolls() return NS.Setting("rolls.keep") ~= false end
 
-local function changed()
-    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+-- `e`, the one entry that changed when the change was to one entry: the History tab then builds
+-- only its group again (modules/WindowHistory.lua, PL-R-DropWatcher CACHE). Nil for anything wider.
+local function changed(e)
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
 end
 
 --- The account's history table, made the current shape; nil before the database exists.
@@ -780,7 +782,7 @@ function H.OnDropAdded(id)
     local e = H.Snapshot(rec, clock(), keepRolls())
     askedForML(e, rec)
     index[id] = H.Record(hist, groupInfo(rec), e)
-    changed()
+    changed(e)
 end
 
 --- DropUpdated: refresh a recorded drop's verdicts and trade; HistoryChanged only when the stored
@@ -790,7 +792,7 @@ function H.OnDropUpdated(id)
     local e, rec = H.EntryOf(id), NS.LootFeed.Get(id)
     if not (e and rec) then return end
     local _, moved = H.Refresh(e, rec, clock(), keepRolls())
-    if moved then changed() end
+    if moved then changed(e) end
 end
 
 --- AskStateChanged: a sent ask is `asked`; a sent offer or announce `offered`. Either is stamped
@@ -802,7 +804,7 @@ function H.OnAskState(dropId, state, kind)
     local e = H.EntryOf(dropId)
     if state ~= "sent" or not e or not SENT_OUTCOME[kind] then return end
     local stamped = H.Stamp(e, kind, clock())
-    if H.Advance(e, SENT_OUTCOME[kind]) or stamped then changed() end
+    if H.Advance(e, SENT_OUTCOME[kind]) or stamped then changed(e) end
 end
 
 --- Mark a recorded entry declined by hand, or clear it (a History row's menu).
@@ -811,7 +813,7 @@ end
 function H.SetEntryDeclined(e, on)
     if type(e) == "table" and H.SetDeclined(e, on) then
         NS.Debug(TAG, "history: %s %s", tostring(e.itemLink), on and "declined" or "declined cleared")
-        changed()
+        changed(e)
     end
 end
 

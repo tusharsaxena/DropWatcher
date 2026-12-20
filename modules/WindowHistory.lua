@@ -189,14 +189,26 @@ end
 --- @param group table|nil the kept group it is in (the detail card's When and where)
 --- @return table
 function WH.AsDrop(e, id, group)
-    return {
-        id = id, link = e.itemLink, at = e.at, isMine = e.isMine == true, outcome = e.outcome, entry = e, group = group,
-        looter = { name = e.looter, classFile = e.class }, seenBy = e.seenBy, seenByClass = e.seenByClass,
-        -- The kept kind (issue #13): an entry with none reads as equipment; a token's Slot cell is its own.
-        facts = { ilvl = e.ilvl, equipLoc = e.equipLoc, quality = e.quality, category = e.category,
-            tokenSlot = e.tokenSlot, tokenUsers = e.tokenUsers, isTierToken = e.category == "tierToken" or nil },
-        me = e.me, them = e.them, trade = e.trade, roll = rollOf(e.rolls),
-    }
+    return WH.AsDropInto({ looter = {}, facts = {} }, e, id, group)
+end
+
+--- WH.AsDrop written into `d`, a record it made before (its `looter` and `facts` tables kept), so a
+--- rebuild of the History tab's entries allocates no record (PL-R-DropWatcher CACHE). Answers `d`.
+--- @param d table
+--- @param e table
+--- @param id number
+--- @param group table|nil
+--- @return table
+function WH.AsDropInto(d, e, id, group)
+    d.id, d.link, d.at, d.isMine, d.outcome, d.entry, d.group = id, e.itemLink, e.at, e.isMine == true, e.outcome, e, group
+    d.looter.name, d.looter.classFile = e.looter, e.class
+    d.seenBy, d.seenByClass = e.seenBy, e.seenByClass
+    -- The kept kind (issue #13): an entry with none reads as equipment; a token's Slot cell is its own.
+    local f = d.facts
+    f.ilvl, f.equipLoc, f.quality, f.category = e.ilvl, e.equipLoc, e.quality, e.category
+    f.tokenSlot, f.tokenUsers, f.isTierToken = e.tokenSlot, e.tokenUsers, e.category == "tierToken" or nil
+    d.me, d.them, d.trade, d.roll = e.me, e.them, e.trade, rollOf(e.rolls)
+    return d
 end
 
 --- The Outcome cell, with its explanation and the row menu's hint.
@@ -257,26 +269,120 @@ function WH.Header(group, shown, now, situationLabel, collapsed, hidden, filter)
         L["the history, kept across sessions"], hidden, filter, collapsed) }
 end
 
-local function visibleDrops(group, ctx, base)
+-- `keep` (the entries cache's, nil for a pure call): each entry's record, and each record's hidden
+-- line, kept and written again rather than made anew; and the group's records in Sort's order, kept
+-- while the group's entries have not moved (`fresh`), so a moved filter only reads which of them
+-- pass and sorts nothing (a sorted list filtered stays sorted).
+local function visibleDrops(group, ctx, base, keep, fresh)
     local shown, hidden = {}, {}
-    for i, e in ipairs(group.drops or {}) do
-        local d = WH.AsDrop(e, base + i, group)
-        if ctx.matches(d) then
-            shown[#shown + 1] = d
+    local records, hides = keep and keep.records, keep and keep.hides
+    local list = group.drops or {}
+    local sortKey = type(ctx.filter) == "table" and ctx.filter.sort or false
+    local srt = keep and keep.sorted[group]
+    if srt and not (fresh and srt.sort == sortKey and srt.n == #list) then srt = nil end
+    local passes = keep and keep.passes
+    local all = keep and not srt and {} or nil
+    local bf = keep and keep.baseFor[group]
+    local baseOk = fresh and bf ~= nil and bf.sig == keep.sigBase
+    if keep then keep.baseFor[group] = { sig = keep.sigBase } end
+    for i, e in ipairs(list) do
+        local d = records and records[e]
+        if d and fresh then
+            d.id = base + i   -- the entry is as it was read: only the filter moved
+        elseif d then
+            d = WH.AsDropInto(d, e, base + i, group)
         else
-            hidden[#hidden + 1] = { drop = d, why = ctx.hiddenBy and ctx.hiddenBy(d) or "filter" }
+            d = WH.AsDrop(e, base + i, group)
+        end
+        if records then records[e] = d end
+        if all then all[#all + 1] = d end
+        -- One filter read a drop: what hides it, nil when nothing does (FB.Matches is that nil). The
+        -- cache reads every filter but Search once while they and the entry stay as they were
+        -- (`baseWhy`), then the Search text alone: FB.HiddenBy's own order, view, char, content, search.
+        local why
+        if keep and ctx.hiddenByBase then
+            local b
+            if baseOk then b = keep.baseWhy[d] end
+            if b == nil then
+                b = ctx.hiddenByBase(d) or false
+                keep.baseWhy[d] = b
+            end
+            why = b or nil
+            if why == nil and not NS.WindowFilterBar.MatchesSearch(d, ctx.search) then why = "search" end
+        elseif ctx.hiddenBy then
+            why = ctx.hiddenBy(d)
+        elseif not ctx.matches(d) then
+            why = "filter"
+        end
+        if passes then passes[d] = why == nil end
+        if why == nil then
+            if not keep then shown[#shown + 1] = d end
+        else
+            local h = hides and hides[d]
+            if h then h.why = why else h = { drop = d, why = why } end
+            if hides then hides[d] = h end
+            hidden[#hidden + 1] = h
         end
     end
-    table.sort(shown, ctx.compare)
+    if not keep then
+        table.sort(shown, ctx.compare)
+        return shown, hidden
+    end
+    if not srt then
+        table.sort(all, ctx.compare)
+        srt = { sort = sortKey, n = #list, list = all }
+        keep.sorted[group] = srt
+    end
+    for _, d in ipairs(srt.list) do if passes[d] then shown[#shown + 1] = d end end
     return shown, hidden
 end
 
--- One group's header, then its shown drops unless it is collapsed.
-local function appendGroup(out, g, drops, hidden, filter, c)
+-- One group's header, then its shown drops unless it is collapsed (`items`, the group's kept drop
+-- entries, when the cache holds them).
+local function appendGroup(out, g, drops, hidden, filter, c, items)
     out[#out + 1] = { kind = "header", group = g, count = #drops, total = #drops + #hidden,
         hidden = hidden, filter = filter, collapsed = c }
     if c then return end
+    if items then
+        for _, item in ipairs(items) do out[#out + 1] = item end
+        return
+    end
     for _, d in ipairs(drops) do out[#out + 1] = { kind = "drop", drop = d } end
+end
+
+-- One group's shown and hidden drops (and, cached, its drop entries): from the cache while the
+-- group reads as it did (its count and first entry the same, no entry of it changed since), else
+-- built and kept. Only the place numbers move with the groups before it.
+local function groupLists(g, ctx, base, cache)
+    if not cache then return visibleDrops(g, ctx, base) end
+    local list = g.drops or {}
+    local c = cache.groups[g]
+    if c and not c.dirty and c.n == #list and c.first == list[1] then
+        if c.base ~= base then
+            local shift = base - c.base
+            for _, d in ipairs(c.shown) do d.id = d.id + shift end
+            for _, h in ipairs(c.hidden) do h.drop.id = h.drop.id + shift end
+            c.base = base
+        end
+        return c.shown, c.hidden, c.items
+    end
+    -- Its records were read from the entries since they last moved: a moved filter reads them as they are.
+    local f = cache.fresh[g]
+    local fresh = f ~= nil and f.n == #list and f.first == list[1]
+    local shown, hidden = visibleDrops(g, ctx, base, cache, fresh)
+    cache.fresh[g] = { n = #list, first = list[1] }
+    local items, itemOf = {}, cache.items
+    for i, d in ipairs(shown) do
+        local item = itemOf[d]
+        if not item then
+            item = { kind = "drop", drop = d }
+            itemOf[d] = item
+        end
+        items[i] = item
+    end
+    cache.groups[g] = { n = #list, first = list[1], base = base, shown = shown, hidden = hidden, items = items }
+    cache.built = cache.built + 1
+    return shown, hidden, items
 end
 
 --- The tab's entries, top to bottom: { kind = "header", group, count, total, hidden, filter,
@@ -289,8 +395,9 @@ end
 --- @param groups table NS.History.Groups(), oldest first
 --- @param ctx table { matches = fn(drop), compare = fn(a, b), filter = { sort } }
 --- @param state table|nil { collapsed }
+--- @param cache table|nil WH.EntriesCache's (the tab's refresh passes it; a pure call builds all)
 --- @return table
-function WH.Entries(groups, ctx, state)
+function WH.Entries(groups, ctx, state, cache)
     local collapsed = (state or {}).collapsed or {}
     local oldest = type(ctx.filter) == "table" and ctx.filter.sort == "oldest"
     local from, to, step = #groups, 1, -1
@@ -298,18 +405,90 @@ function WH.Entries(groups, ctx, state)
     local out, first, base = {}, true, 0
     for i = from, to, step do
         local g = groups[i]
-        local drops, hidden = visibleDrops(g, ctx, base)
+        local drops, hidden, items = groupLists(g, ctx, base, cache)
         base = base + #(g.drops or {})
         if #drops > 0 then
             local c = collapsed[g.key]
             if c == nil then c = not first end
             first = false
-            appendGroup(out, g, drops, hidden, ctx.filter, c)
+            appendGroup(out, g, drops, hidden, ctx.filter, c, items)
         elseif WC.KeepsHeader(0, hidden) then
-            appendGroup(out, g, drops, hidden, ctx.filter, false)
+            appendGroup(out, g, drops, hidden, ctx.filter, false, items)
         end
     end
     return out
+end
+
+-- ── the entries cache (PL-R-DropWatcher CACHE, the audit's rank 4) ──────────────────────────
+--
+-- The tab turned every kept entry into a record, filtered and sorted every group on each repaint,
+-- collapsed ones too (their headers count the drops): 26-42 ms a repaint offline at the 5,000-entry
+-- ceiling. The refresh now keeps each group's shown and hidden drops, keyed by the log being read
+-- and the filter's signature, and builds a group again only when it moved: its drop count or first
+-- entry changed (a new drop, a trim), or HistoryChanged named one of its entries (modules/History.lua
+-- sends the entry it changed). A HistoryChanged with no entry (a purge, a prune, a completed trade,
+-- test mode's samples) drops every group. The records themselves are kept per entry (weak keys) and
+-- written again in place, so even a rebuild allocates none.
+
+local function weak() return setmetatable({}, { __mode = "k" }) end
+local entriesCache = { groups = {}, fresh = weak(), sorted = weak(), passes = weak(), records = weak(), hides = weak(),
+    items = weak(), baseWhy = weak(), baseFor = weak(), built = 0 }
+
+-- The filter's signature: every value of the tab's state that moves what a drop shows, and the
+-- context marks This session and This instance read.
+local function signature(filter, ctx, withSearch)
+    local parts = {}
+    for _, key in ipairs({ "view", "char" }) do
+        local set, keys = filter[key], {}
+        if type(set) == "table" then
+            for k, on in pairs(set) do if on then keys[#keys + 1] = tostring(k) end end
+            table.sort(keys)
+        end
+        parts[#parts + 1] = table.concat(keys, ",")
+    end
+    parts[#parts + 1] = tostring(filter.content)
+    parts[#parts + 1] = withSearch and tostring(filter.search) or ""
+    parts[#parts + 1] = tostring(filter.sort)
+    parts[#parts + 1] = tostring(ctx.sessionSince)
+    parts[#parts + 1] = tostring(ctx.instanceSince)
+    parts[#parts + 1] = tostring(ctx.current)
+    parts[#parts + 1] = tostring(NS.CharFilter.CurrentKey and NS.CharFilter.CurrentKey())
+    return table.concat(parts, "|")
+end
+
+--- The tab's entries cache, made current for `groups` (the log read now) and the filter: a new log
+--- or a moved filter drops every kept group. For the refresh and the suites.
+--- @param groups table NS.History.Groups()
+--- @param filter table the tab's filter state
+--- @param marks table|nil { sessionSince, instanceSince, current }
+--- @return table cache { groups, records, built }
+function WH.EntriesCache(groups, filter, marks)
+    filter, marks = type(filter) == "table" and filter or {}, marks or {}
+    local sig = signature(filter, marks, true)
+    if entriesCache.log ~= groups or entriesCache.sig ~= sig then
+        entriesCache.groups, entriesCache.log, entriesCache.sig = {}, groups, sig
+        entriesCache.sigBase = signature(filter, marks, false)
+    end
+    return entriesCache
+end
+
+--- The entries cache as it stands, for the suites (read it, never write it): { groups, records,
+--- built (groups built since the load) }.
+--- @return table
+function WH.EntriesCacheState() return entriesCache end
+
+--- HistoryChanged: the group holding `e` is built again on the next refresh; with no entry (or one
+--- never drawn), every group is.
+--- @param e table|nil the entry that changed
+function WH.InvalidateEntries(e)
+    local d = type(e) == "table" and entriesCache.records[e]
+    local c = d and entriesCache.groups[d.group]
+    if d then entriesCache.fresh[d.group] = nil end
+    if c then
+        c.dirty = true
+    elseif type(e) ~= "table" then
+        entriesCache.groups, entriesCache.fresh = {}, weak()
+    end
 end
 
 --- The tab's filter context: the filter bar's state for `history`, with This instance and This
@@ -324,10 +503,15 @@ function WH.Context(tc, nowEpoch, nowClock, sessionSince)
     local since = tc.ctx and tc.ctx.instanceSince
     local ctx = { sessionSince = sessionSince, current = tc.ctx and tc.ctx.current,
         instanceSince = type(since) == "number" and nowEpoch - (nowClock - since) or nil }
+    -- Every filter but Search, for the entries cache: a moved Search text re-reads the text alone.
+    local noSearch = setmetatable({ search = "" }, { __index = tc.filter })
+    local honors = tc.honors
     return {
         filter = tc.filter,
+        search = (honors == nil or honors.search) and tc.filter.search or "",
         matches = function(d) return FB.Matches(d, tc.filter, ctx, tc.honors) end,
         hiddenBy = function(d) return FB.HiddenBy(d, tc.filter, ctx, tc.honors) end,
+        hiddenByBase = function(d) return FB.HiddenBy(d, noSearch, ctx, tc.honors) end,
         compare = FB.Comparator(tc.filter.sort),
     }
 end
@@ -674,10 +858,22 @@ function WH.RedrawBand(pane)
 end
 
 -- The table, or (compact) the cards over the same entries (modules/CompactHistory.lua, DW-C3).
-local function refresh(pane, tc)
+-- The log, the filter context and the entries cache made current for it, for a refresh or a warm
+-- step. The marks are the filter bar's own (This instance's GetTime() mark, not its time() reading,
+-- which moves with the clock), so an unchanged filter keeps its signature.
+local function prepare(tc)
     local groups = NS.History.Groups()
-    local ctx = WH.Context(tc, time(), GetTime(), NS.History.SessionStart())
-    local entries = WH.Entries(groups, ctx, view())
+    local session = NS.History.SessionStart()
+    local ctx = WH.Context(tc, time(), GetTime(), session)
+    local tcx = tc.ctx or {}
+    local cache = WH.EntriesCache(groups, tc.filter,
+        { sessionSince = session, instanceSince = tcx.instanceSince, current = tcx.current })
+    return groups, ctx, cache
+end
+
+local function refresh(pane, tc)
+    local groups, ctx, cache = prepare(tc)
+    local entries = WH.Entries(groups, ctx, view(), cache)
     local compact = NS.WindowGroup.IsCompact()
     NS.Pool.ReleaseAll(pane.rowPool)
     NS.Pool.ReleaseAll(pane.headPool)
@@ -705,6 +901,67 @@ end
 
 NS.Window.RegisterTab("history", { build = build, refresh = refresh })
 
+-- ── the warm (PL-R-DropWatcher CACHE) ───────────────────────────────────────────────────────
+--
+-- The tab's first show built every group's lists in its frame: 85-110 ms offline at the 5,000-entry
+-- ceiling. When the window shows on another tab, LibKa0s-Stepper-1.0 builds them into the entries
+-- cache a step at a time, at most the step budget (5 ms) each, in later frames, paused in combat,
+-- under the filter the tab will open with; so a History click finds them built and a change since
+-- costs only the groups it moved. Started by the window's show rather than in the idle slot after
+-- login: a player who never opens the window pays nothing for it, and the stand-down and the hide
+-- cancel it (the idle queue's timer is the library's and outlives both). Without the library nothing
+-- is warmed and the first show builds them, as before.
+
+--- One warm step: build the groups the cache lacks, in the tab's order, until `budget` ms have gone.
+--- Answers true once every group is in the cache. For the stepper and the suites.
+--- @param budget number ms
+--- @return boolean done
+function WH.WarmStep(budget)
+    local tc = NS.Window.TabContext("history")
+    local groups, ctx, cache = prepare(tc)
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    local oldest = type(tc.filter) == "table" and tc.filter.sort == "oldest"
+    local from, to, step = #groups, 1, -1
+    if oldest then from, to, step = 1, #groups, 1 end
+    local base = 0
+    for i = from, to, step do
+        local g = groups[i]
+        local before = cache.built
+        groupLists(g, ctx, base, cache)
+        base = base + #(g.drops or {})
+        if cache.built > before and t0 and clock() - t0 >= budget and i ~= to then return false end
+    end
+    return true
+end
+
+local warmer
+
+local function newWarmer()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not S then return nil end
+    return S:New{ name = "DropWatcher history warm", step = WH.WarmStep, lifecycle = NS.Lifecycle,
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end }
+end
+
+--- Start the warm (the window shown on another tab). A no-op without LibKa0s-Stepper-1.0.
+function WH.StartWarm()
+    warmer = warmer or newWarmer()
+    if warmer then warmer:Start() end
+end
+
+--- The warm's stepper, for the suites: nil before the first WH.StartWarm.
+--- @return table|nil
+function WH.Warmer() return warmer end
+
+NS.Window.AddVisibilityListener(function(shown)
+    if shown and NS.Window.ActiveTab() ~= "history" then
+        WH.StartWarm()
+    elseif not shown and warmer then
+        warmer:Cancel()
+    end
+end)
+
 -- ── the bus ─────────────────────────────────────────────────────────────────────────────────
 
 -- HistoryChanged repaints the shown window once on the next frame, however many arrive, through
@@ -713,7 +970,8 @@ local target = NS.Bus:NewTarget()
 
 local function listen()
     if not target then return end
-    target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function()
+    target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function(_, e)
+        WH.InvalidateEntries(e)
         NS.WindowFilterBar.InvalidateChars()
         NS.Window.ScheduleRepaint()
     end)
@@ -721,8 +979,10 @@ end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if warmer then warmer:Cancel() end
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    WH.InvalidateEntries()   -- a change while stood down went unheard
     if not NS.Bus.tracked then listen() end
 end
