@@ -89,6 +89,16 @@ if not lib then
         Serialize       = function(_, v)
             return { NS.SafeToString(type(v) == "table" and "<table>" or v) }
         end,
+        -- LibKa0s v1.137.0 (DebugLog minor 26, DebugLogTiming minor 1): the stepped report's cancel
+        -- answers 0 (the library-absent report goes to chat in one go), and the open timer, its notes
+        -- and the long-frame watch time nothing. Shapes from the DebugLog version-26.18.2.6.1 API
+        -- document.
+        CancelReport    = function() return 0 end,
+        OpenTimer       = function() return { Done = function() end } end,
+        TimingNote      = function() end,
+        Timings         = function() return {} end,
+        TimingSection   = function() end,
+        WatchLongFrames = function() end,
     }
     NS.Debug         = NS.DebugLog.Debug
     NS.DebugOnce     = NS.DebugLog.DebugOnce

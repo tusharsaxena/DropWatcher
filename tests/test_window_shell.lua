@@ -604,6 +604,7 @@ test("shell: the search box is LibKa0s-Widgets' SearchBox with DW's hint, and a 
     NS.DebugChanged = function(key, tag, fmt, ...) lines[#lines + 1] = { key = key, tag = tag, text = fmt:format(...) } end
     eb:SetText("crown")
     eb:__fire("OnTextChanged", true)
+    W.SearchFlush(eb)   -- LibKa0s v1.137.0: onChange runs 0.15 s after the last key; flush it now
     assertEqual(NS.WindowFilterBar.State("group").search, "crown", "onChange writes the tab's filter")
     eb:__fire("OnEditFocusGained")
     eb:__fire("OnEditFocusLost")
@@ -642,7 +643,7 @@ test("shell: the dropdowns are LibKa0s's, the widget Loot History's bar uses, sp
 end)
 
 test("shell: each tab keeps its own filter state, and grays what it does not use", function()
-    local NS = shown()
+    local NS, _, m = shown()
     local FB, c = NS.WindowFilterBar, NS.WindowFilterBar.Controls()
     pick(c.view, "interesting")
     assertTrue(FB.State("group").view.interesting)
@@ -654,6 +655,7 @@ test("shell: each tab keeps its own filter state, and grays what it does not use
     assertTrue(c.search:IsEnabled())
     c.search:SetText("crown")
     c.search:__fire("OnTextChanged", true)
+    m.LibStub("LibKa0s-Widgets-1.0").SearchFlush(c.search)   -- LibKa0s v1.137.0: the typing debounce
     assertEqual(FB.State("history").search, "crown")
     NS.Window.SelectTab("group")
     assertEqual(textOf(c.view.text), "Interesting", "the tab's own state comes back onto the bar")

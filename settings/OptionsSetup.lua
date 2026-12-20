@@ -36,6 +36,8 @@ if not lib then
     H.RenderSchema         = function() end
     H.RenderGrid           = function() end
     H.RenderTabbedSchema   = function() end
+    H.ViewSwitch           = function(ctx, fn) if type(fn) == "function" then return fn(ctx) end end   -- LibKa0s v1.137.0, OptionsTabbed minor 4
+    H.ForgetTabs           = function() end                                                         -- LibKa0s v1.137.0, OptionsTabbed minor 4
     H.TabStrip             = function() end
     H.PageBanner           = function() end
     H.PageHeader           = function() end
