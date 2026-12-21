@@ -7,6 +7,9 @@
 -- only deterministic quantities, bytes allocated per iteration and bracket notes, each measured loop
 -- isolated by a full collect on either side with the collector stopped inside it. Timings are
 -- printed for orientation only: compare scenarios within a run, never across runs or machines.
+-- The frame-budget checks after them (tests/perf_budgets.lua, performance-§13) are the exception:
+-- each also holds its largest frame to the owner's budget times the kit's machine factor, and a
+-- breach fails the run.
 --
 -- The scenarios grow with the hot paths: the window's repaint (the scaffold; in the compact layout
 -- too, DW-C5), the loot parser's line (DW-25), the Insights tab's recompute over a full log
@@ -51,6 +54,10 @@
 -- one calendar midnight per quarter hour). It has no bracket of its own (the tab's are DW-N2's), so
 -- it notes nothing.
 local INSIGHTS_CEILING = 5200000
+-- The same pass over rows the tab already keeps (PL-R-DropWatcher CACHE, a filter pick): Options,
+-- Filter, Period and Compute, no row and no read made. Measured 2026-12-20; the ceiling that plus
+-- about 2%.
+local INSIGHTS_PICK_CEILING = 418000
 -- The Rolls panel's raid refresh (rolls panel design §3.3, RX-18) is RollsPanel.Refresh over six
 -- watched rolls of 40 players in a group of 40: the reconcile, each block's header and its rows and
 -- folded lines, every frame from the pools. Its ceiling is that work: first measured 2026-11-15 at
@@ -61,7 +68,8 @@ local INSIGHTS_CEILING = 5200000
 local ROLLS_PANEL_RAID_CEILING = 95000
 local BYTE_CEILING = { refreshCaptureOff = 14500, refreshCaptureOn = 14500, showDecisionStoodDown = 0,
     parseCaptureOff = 700, parseCaptureOn = 700, refreshCompactCaptureOff = 11500,
-    refreshCompactCaptureOn = 11500, insightsCompute = INSIGHTS_CEILING, rollsPanelRaid = ROLLS_PANEL_RAID_CEILING }
+    refreshCompactCaptureOn = 11500, insightsCompute = INSIGHTS_CEILING, insightsPickKept = INSIGHTS_PICK_CEILING,
+    rollsPanelRaid = ROLLS_PANEL_RAID_CEILING }
 -- Each bracketed path measured off and on: [off] = on. The bracket with capture off is one upvalue
 -- read and one boolean test, so the off run allocates no more than the on run; the on run adds at
 -- most PAIR_SLACK bytes (the note itself) per iteration. PAIR_NOISE absorbs the two loops'
@@ -72,7 +80,7 @@ local PAIR_SLACK = 64
 local PAIR_NOISE = 1
 local NOTES_PER_ITER = { refreshCaptureOff = 0, refreshCaptureOn = 1, showDecisionStoodDown = 0,
     parseCaptureOff = 0, parseCaptureOn = 1, refreshCompactCaptureOff = 0, refreshCompactCaptureOn = 1,
-    insightsCompute = 0, rollsPanelRaid = 0 }
+    insightsCompute = 0, insightsPickKept = 0, rollsPanelRaid = 0 }
 
 local N = 1000
 local USAGE = "usage: lua tests/perf.lua [--out <path>] [--label <text>]\n"
@@ -231,6 +239,18 @@ local function insightsOnce()
 end
 NS.Perf.on = false
 measure("insightsCompute", 20, insightsOnce)
+-- A filter pick over the kept rows (PL-R-DropWatcher CACHE): the tab keeps the log's rows, each
+-- row's reads written onto it, until the log moves, so a pick is Options, Filter, Period and
+-- Compute alone.
+do
+    local rows = IF.Rows(insightsGroups)
+    IS.Compute(rows)   -- the reads, as the warm or the first pass makes them
+    measure("insightsPickKept", 20, function()
+        local f = IF.Normalize(rows, insightsF, insightsNow, nil, { days = 30 })
+        local kept = IF.Filter(rows, f, insightsNow)
+        IS.Compute(kept, IF.Period(kept, 30, f.date, insightsNow))
+    end)
+end
 
 -- The Rolls panel's raid refresh (rolls panel design §3.3, RX-18): a group of 40 in a raid, six
 -- watched rolls of 40 players each (20 Need, 10 Greed, 5 Pass, 4 still to roll, and you), the panel
@@ -298,6 +318,25 @@ for offName, onName in pairs(PAIRS) do
             ("%s allocated %.1f bytes/iter, over %s's %.1f by more than %d"):format(
                 onName, on.bytesPerIter, offName, off.bytesPerIter, PAIR_SLACK))
     end
+end
+
+-- ── frame budgets (performance-§13) ────────────────────────────────────────────────────────
+-- The window, its transitions, test and sim starts, the settings pages and the report verbs, each
+-- held to the owner's frame budgets through the kit's tests/_kit/perf_budget.lua, on a fresh addon
+-- of their own (tests/perf_budgets.lua). A breach fails the run like a failed assertion.
+-- Then the same checks at the data ceilings (the feed at its cap, the History log at its ceiling;
+-- tests/perf_ceilings.lua), each landed with the fix that brought it under.
+for _, file in ipairs({ "tests/perf_budgets.lua", "tests/perf_ceilings.lua" }) do
+    local budgets, finishBudgets = dofile(file)(loadAddon)
+    local budgetsOver = finishBudgets()
+    if budgetsOver > 0 then
+        for _, rec in ipairs(budgets:results()) do
+            if not rec.ok then
+                failures[#failures + 1] = ("%s (%s) over its budget: %s"):format(rec.name, rec.kind, table.concat(rec.over, ", "))
+            end
+        end
+    end
+    collectgarbage("collect")
 end
 
 -- ── report ──────────────────────────────────────────────────────────────────────────────────

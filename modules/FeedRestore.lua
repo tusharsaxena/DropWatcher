@@ -3,7 +3,8 @@ local _, NS = ...
 -- /reload, this session's drops come back into the live feed from the History log, under their
 -- headers, judged again and linked to the entries that recorded them.
 --
--- WHEN. Once per load, on the first PLAYER_ENTERING_WORLD, and only when it says isReloadingUi: an
+-- WHEN. Once per load, after the first PLAYER_ENTERING_WORLD (a step a frame from the next frame on,
+-- FR.Step, PL-R-DropWatcher STEP), and only when it says isReloadingUi: an
 -- initial login starts an empty feed, which is what "since login" means (the session is the login,
 -- modules/Session.lua). Its row runs after modules/Situations.lua's and modules/HistoryRetention.lua's
 -- (the TOC loads it after them), so the situation is fresh; the retention's prune is deferred anyway.
@@ -117,30 +118,101 @@ local function looterOf(e)
         classFile = m and m.classFile or e.class, isSelf = e.isMine == true }
 end
 
---- Rebuild this session's drops from the History log (after a reload). Answers how many were
---- handed to the feed.
---- @return number
-function FR.Run()
+-- The restore in progress: { picks, i } (FR.Step), nil before the first step and after the last.
+local run
+local stepper
+
+-- The picks, less the entries a live drop of this load already holds (H.Linked): a drop looted
+-- between PLAYER_ENTERING_WORLD and the stepped restore's first step (a later frame, or after the
+-- combat it waits out) is recorded in this session's group, and is in the feed already.
+local function picksNow()
     local H, LF = NS.History, NS.LootFeed
     local hist = H.Store()
-    if not hist then return 0 end
-    local picks = FR.Pick(hist.groups, H.SessionStart(), NS.CharFilter.CurrentKey(), LF.MAX_DROPS,
-        NS.Session.Cleared())
-    local epochNow, clockNow = time(), GetTime()
+    if not hist then return {} end
+    local picks = FR.Pick(hist.groups, H.SessionStart(), NS.CharFilter.CurrentKey(), LF.MAX_DROPS, NS.Session.Cleared())
+    local linked, out = H.Linked(), {}
     for _, p in ipairs(picks) do
-        local e = p.entry
-        LF.Restore(FR.Receipt(p, looterOf(e), epochNow, clockNow), function(id) H.Adopt(id, e) end)
+        if not linked[p.entry] then out[#out + 1] = p end
     end
+    return out
+end
+
+-- One pick into the feed, unless a feed clear since the picks were read (`/dw clear`, Clear on boss
+-- kill) dates it before the clear, or it was deleted meanwhile: the clear's rule, as FR.Pick's.
+local function restoreOne(p)
+    local H, e = NS.History, p.entry
+    local cleared = NS.Session.Cleared()
+    if e.gone or (cleared and (num(e.at) or 0) < cleared) then return end
+    NS.LootFeed.Restore(FR.Receipt(p, looterOf(e), time(), GetTime()), function(id) H.Adopt(id, e) end)
+end
+
+--- Rebuild this session's drops from the History log at once (the reload's own path is FR.Step's,
+--- a step a frame). Answers how many were handed to the feed.
+--- @return number
+function FR.Run()
+    local picks = picksNow()
+    for _, p in ipairs(picks) do restoreOne(p) end
     NS.Debug(TAG, "restored %d drops of this session after a reload", #picks)
     return #picks
 end
 
+--- One step of the reload's restore (PL-R-DropWatcher STEP): the picks read on the first step,
+--- then drops handed to the feed, oldest first, until `budget` ms of clock have passed (one at
+--- least); true once every pick is in. Each is judged as it lands (on WoW Forever with Pawn ~20 ms
+--- a gear drop, LibKa0s#152), so 200 of them in the PLAYER_ENTERING_WORLD frame were a 4 s stall:
+--- the rows now arrive a step a frame, never in that frame (the stepper's first step is a later
+--- frame's), and wait out combat.
+--- @param budget number ms
+--- @return boolean done
+function FR.Step(budget)
+    if NS.IsStoodDown() then return true end
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    if not run then
+        run = { picks = picksNow(), i = 1 }
+        return #run.picks == 0 and FR.Step(budget) or false   -- the walk is its own step
+    end
+    -- Your worn items valued first, a step's budget at a time (FeedJudge.WarmScorer).
+    if not NS.FeedJudge.WarmScorer(t0, budget) then return false end
+    if t0 and clock() - t0 >= budget then return false end
+    while run.i <= #run.picks do
+        restoreOne(run.picks[run.i])
+        run.i = run.i + 1
+        if t0 and clock() - t0 >= budget and run.i <= #run.picks then return false end
+    end
+    NS.Debug(TAG, "restored %d drops of this session after a reload", #run.picks)
+    run = nil
+    return true
+end
+
+--- The restore's progress while it runs: done, total; nil when none runs.
+--- @return number|nil, number|nil
+function FR.Progress()
+    if not run then return nil end
+    return run.i - 1, #run.picks
+end
+
+--- The reload restore's stepper, for the suites: nil before a reload.
+--- @return table|nil
+function FR.Stepper() return stepper end
+
 --- PLAYER_ENTERING_WORLD(isInitialLogin, isReloadingUi): the first one of the load, when it is a
---- reload, rebuilds the feed.
+--- reload, starts the restore a step a frame (FR.Step); without LibKa0s-Stepper-1.0, at once.
 function FR.OnEnteringWorld(isInitialLogin, isReloadingUi)
     if done then return end
     done = true
-    if isReloadingUi == true and not isInitialLogin then FR.Run() end
+    if not (isReloadingUi == true and not isInitialLogin) then return end
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    stepper = S and S:New{ name = "DropWatcher feed restore", step = FR.Step, lifecycle = NS.Lifecycle,
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end }
+    if stepper then stepper:Start() else FR.Run() end
+end
+
+NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if stepper then stepper:Cancel() end   -- the progress is kept: the stand-up goes on from it
+end
+NS.STAND_UP[#NS.STAND_UP + 1] = function()
+    if stepper and run then stepper:Start() end
 end
 
 -- ── events ──────────────────────────────────────────────────────────────────────────────────

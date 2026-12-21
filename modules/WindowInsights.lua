@@ -20,8 +20,9 @@ local _, NS = ...
 -- filters, the retention, the day, the width and the layout. A HistoryChanged while the tab is on
 -- screen settles first (DW-4): it (re)arms one C_Timer of C.INSIGHTS_SETTLE, and while it is armed a
 -- pass whose key moved only by the revision keeps the last pass; the timer's end repaints. A filter
--- pick, Reset or any other key change computes at once; a hide and the stand-down drop the timer. The data changed: Rows, Normalize,
--- Filter, Period and the one stats pass (NS.InsightsStats.Compute), then the layout. Only the width
+-- pick, Reset or any other key change computes at once; a hide and the stand-down drop the timer. The data changed: the
+-- kept rows (built only when the log moved, below), Normalize, Filter, Period and the one stats
+-- pass (NS.InsightsStats.Compute, each row's reads kept on it), then the layout. Only the width
 -- or the layout changed: the layout alone. Nothing changed: nothing. H.Log() already answers test
 -- mode's sample log and a running simulation's, so both fill the tab with no code of their own.
 --
@@ -199,10 +200,115 @@ local function dropSettle()
     settle = nil
 end
 
+-- ── the kept rows ───────────────────────────────────────────────────────────────────────────
+
+-- The log's rows (IF.Rows) kept while the log has not moved (PL-R-DropWatcher CACHE), so a pick,
+-- Reset or a layout change reads them, and InsightsStats keeps each row's reads on it: { log, groups,
+-- rev, rows, at = { [entry] = index } }. A HistoryChanged naming a kept entry reads its row again in
+-- place; one naming none (a purge, a prune, a completed trade, test mode) or an entry the rows do
+-- not hold (a new drop) moves `rowsRev`, and the next pass builds them all. `built` counts the builds.
+-- `warm` is a stepped build in progress (the window shown on another tab), its groups done so far.
+local kept = { built = 0 }
+local rowsRev = 0
+
+local function index(rows)
+    local at = {}
+    for i, r in ipairs(rows) do at[r.e] = i end
+    return at
+end
+
+local function keepRows(log, groups, rows)
+    kept.log, kept.groups, kept.rev, kept.rows, kept.at, kept.warm = log, groups, rowsRev, rows, index(rows), nil
+    kept.built = kept.built + 1
+end
+
+local function rowsFor(log, groups)
+    if kept.rows and kept.log == log and kept.groups == groups and kept.rev == rowsRev then return kept.rows end
+    local w = kept.warm
+    if w and w.log == log and w.groups == groups and w.rev == rowsRev then
+        for i = w.next, #groups do IF.RowsInto(w.rows, groups[i], w.memo) end
+        keepRows(log, groups, w.rows)
+        return kept.rows
+    end
+    keepRows(log, groups, IF.Rows(groups))
+    return kept.rows
+end
+
+-- A HistoryChanged: the named entry's row read again in place, in the rows that will be read next
+-- (the kept ones while they are current, else the warm's, whose `at` it keeps as it goes), else
+-- every row built again (a stale kept copy is never patched: the warm would keep its old reads).
+local function rowsChanged(e)
+    local current = kept.rows ~= nil and kept.rev == rowsRev
+    local held = current and kept or kept.warm
+    local i = type(e) == "table" and held and held.at[e]
+    local row = i and IF.Row(e, held.rows[i].g)
+    if row then
+        held.rows[i] = row
+        return
+    end
+    rowsRev = rowsRev + 1
+    kept.warm = nil
+end
+
+--- How many times the rows were built, for the suites.
+--- @return number
+function WI.RowsBuilt() return kept.built end
+
+--- One step of the warm: the log's rows a group at a time, and each row's reads
+--- (NS.InsightsStats.Facts), until `budget` ms have passed; true once the rows are kept.
+--- @param budget number ms
+--- @return boolean done
+function WI.WarmStep(budget)
+    -- One warm a frame: the History tab's (started by the same show) goes first.
+    local first = NS.WindowHistory.Warmer and NS.WindowHistory.Warmer()
+    if first and first:IsRunning() then return false end
+    local log = NS.History.Log()
+    local groups = log and log.groups or {}
+    if kept.rows and kept.log == log and kept.groups == groups and kept.rev == rowsRev then return true end
+    local w = kept.warm
+    if not (w and w.log == log and w.groups == groups and w.rev == rowsRev) then
+        w = { log = log, groups = groups, rev = rowsRev, rows = {}, memo = {}, at = {}, next = 1 }
+        kept.warm = w
+    end
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    while w.next <= #groups do
+        local from = #w.rows + 1
+        IF.RowsInto(w.rows, groups[w.next], w.memo)
+        for i = from, #w.rows do
+            NS.InsightsStats.Facts(w.rows[i])
+            w.at[w.rows[i].e] = i
+        end
+        w.next = w.next + 1
+        if t0 and clock() - t0 >= budget and w.next <= #groups then return false end
+    end
+    keepRows(log, groups, w.rows)
+    return true
+end
+
+local warmer
+
+local function newWarmer()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not S then return nil end
+    return S:New{ name = "DropWatcher insights warm", step = WI.WarmStep, lifecycle = NS.Lifecycle,
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end }
+end
+
+--- Start the warm (the window shown on another tab). A no-op without LibKa0s-Stepper-1.0.
+function WI.StartWarm()
+    warmer = warmer or newWarmer()
+    if warmer then warmer:Start() end
+end
+
+--- The warm's stepper, for the suites: nil before the first WI.StartWarm.
+--- @return table|nil
+function WI.Warmer() return warmer end
+
 local function compute(p, log, groups, now)
     local t0 = Perf.on and debugprofilestop()
     local opts = options()
-    local rows = IF.Rows(groups)
+    local rows = rowsFor(log, groups)
     local f, opt = IF.Normalize(rows, filters(), now, p.keep, opts)
     NS.State.insightsFilters, p.keep = f, nil
     local shown = IF.Filter(rows, f, now)
@@ -350,6 +456,8 @@ NS.Window.RegisterTab("insights", { build = build, refresh = refresh, ownBar = t
 -- above; the show itself then draws the tab, so it never opens on a stale pass.
 NS.Window.AddVisibilityListener(function(shown)
     if not shown then dropSettle() end   -- the show computes at once, never on a held pass (DW-4)
+    if shown and not NS.IsStoodDown() and NS.Window.ActiveTab() ~= "insights" then WI.StartWarm() end
+    if not shown and warmer then warmer:Cancel() end
     if not shown or NS.IsStoodDown() or NS.Window.ActiveTab() ~= "insights" then return end
     local p = pane()
     if p and p.foot then refresh(p) end
@@ -375,8 +483,9 @@ end
 
 local function listen()
     if not target then return end
-    target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function()
+    target:RegisterMessage(NS.MSG.HISTORY_CHANGED, function(_, e)
         revision = revision + 1
+        rowsChanged(e)
         dropSettle()
         if onScreen() then
             settle = C_Timer.NewTimer(NS.Constants.INSIGHTS_SETTLE, settled)
@@ -389,6 +498,8 @@ listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     dropSettle()
+    if warmer then warmer:Cancel() end
+    kept.rows, kept.at, kept.warm = nil, nil, nil   -- a disabled addon holds no copy of the log
     if target and not NS.Bus.tracked then target:UnregisterAllMessages() end
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()

@@ -31,13 +31,21 @@ end
 -- retry frame, registered for ADDON_LOADED and PLAYER_LOGIN, and at PLAYER_LOGIN it unregisters
 -- both. The headless run fires no client event, so without this the frame would stand in every
 -- registration survey as two game events that are the library's, not this addon's (LootHistory's
--- tests/test_disabled.lua settles it the same way).
+-- tests/test_disabled.lua settles it the same way). Since LibKa0s v1.137.0 two more library frames
+-- hear PLAYER_ENTERING_WORLD until it first fires, then let go of it: LibKa0s-ForeverDB-1.0's load
+-- scheduler (`__loadFrame`, made at file load) and LibKa0s-Stepper-1.0's idle queue (`__idleFrame`,
+-- made on a first job). The client fires that event at every login, so the boot fires it at them too.
 local function bootAddon(opts)
     local NS, env, m = newAddon(opts)
     NS.addon:OnInitialize()
     local skin = m.LibStub("LibKa0s-Skin-1.0", true)
     local retry = skin and skin.__euiEventFrame
     if retry then retry:__fire("OnEvent", "PLAYER_LOGIN") end
+    for major, key in pairs({ ["LibKa0s-ForeverDB-1.0"] = "__loadFrame", ["LibKa0s-Stepper-1.0"] = "__idleFrame" }) do
+        local lib = m.LibStub(major, true)
+        local frame = lib and lib[key]
+        if frame then frame:__fire("OnEvent", "PLAYER_ENTERING_WORLD") end
+    end
     return NS, env, m
 end
 
@@ -362,6 +370,7 @@ Kit.run{
         "test_compact_chrome",
         "test_compact_modes",
         "test_window_group",
+        "test_window_span",
         "test_table_font",
         "test_drops_layout",
         "test_side_cells",
@@ -463,5 +472,6 @@ Kit.run{
         { name = "test_skin_switch",          dir = "tests/_kit/" },   -- skinning-§1
         { name = "test_client_globals", dir = "tests/_kit/" },   -- clients-§6
         { name = "test_toc_paths",            dir = "tests/_kit/" },   -- toc-file-§5
+        { name = "test_foreverdb_loads",      dir = "tests/_kit/" },   -- performance-§14
     },
 }

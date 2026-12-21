@@ -144,7 +144,7 @@ local function buildTab(strip, key, i)
         tab.underline:SetPoint("BOTTOMLEFT", tab, "BOTTOMLEFT", 8, 0)
         tab.underline:SetPoint("BOTTOMRIGHT", tab, "BOTTOMRIGHT", -8, 0)
     end
-    tab:SetScript("OnClick", function() NS.Window.SelectTab(key) end)
+    tab:SetScript("OnClick", function() NS.Timed("tab " .. key, "transition", NS.Window.SelectTab, key) end)
     NS.Window.AttachTooltip(tab, function() return WT.Tip(key) end, "chrome")
     return tab
 end

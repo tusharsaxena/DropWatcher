@@ -1027,6 +1027,7 @@ local function build(pane)
     local bar = rawget(scroll, "ScrollBar")
     if bar then NS.Skin.ScrollBar(bar) end
     pane.rowPool, pane.headPool = NS.Pool.New(), NS.Pool.New()
+    NS.WindowSpan.Watch(scroll, pane, function() WG.RedrawBand(pane) end)
     pane.card = NS.DetailCard.Build(content)
     pane.emptyState = NS.DropsStrip.BuildEmpty(pane)   -- the empty state (board 06 D)
     pane.entries = {}
@@ -1076,30 +1077,41 @@ local function drawCard(pane, drop, y, width, now)
     return h
 end
 
+-- Every entry is laid out; only those crossing the band (modules/WindowSpan.lua: the viewport and
+-- its overscan) take a pooled frame, so the pools grow to the viewport, never to the feed. The open
+-- row's detail card is always painted: the rows under it need its height.
 local function drawEntries(pane, entries, layout, width)
     local now, y, metrics = GetTime(), NS.WindowPending.Draw(pane, width), NS.WindowRows.Metrics()   -- Rolling now first
     metrics.rowH = layout.tradeWindow and metrics.countdownHeight or metrics.height
     metrics.warnAt = NS.TradeTimer.WarnAt()
-    local Pool = NS.Pool
+    local Pool, Span = NS.Pool, NS.WindowSpan
+    local lo, hi = Span.Band(pane.scroll)
     local expanded = view().expanded
     pane.card:Hide()
     pane.cardDropId = nil
+    pane.makeHeader = pane.makeHeader or function() return newHeader(pane.content) end
+    pane.makeRow = pane.makeRow or function() return newRow(pane.content) end
     for i, e in ipairs(entries) do
         if e.kind == "header" then
-            local h = Pool.Acquire(pane.headPool, function() return newHeader(pane.content) end)
-            place(h, pane.content, y, width)
-            paintHeader(h, e, now)
+            if Span.Shows(lo, hi, y, K.GROUP_H) then
+                local h = Pool.Acquire(pane.headPool, pane.makeHeader)
+                place(h, pane.content, y, width)
+                paintHeader(h, e, now)
+            end
             y = y + K.GROUP_H
         else
-            local r = Pool.Acquire(pane.rowPool, function() return newRow(pane.content) end)
-            place(r, pane.content, y, width, K.ROW_INDENT)
-            r.stripe:SetShown(i % 2 == 0)
-            paintRow(r, e.drop, layout, now, metrics)
+            if Span.Shows(lo, hi, y, metrics.rowH) then
+                local r = Pool.Acquire(pane.rowPool, pane.makeRow)
+                place(r, pane.content, y, width, K.ROW_INDENT)
+                r.stripe:SetShown(i % 2 == 0)
+                paintRow(r, e.drop, layout, now, metrics)
+            end
             y = y + metrics.rowH
             if e.drop.id == expanded then y = y + drawCard(pane, e.drop, y, width, now) end
         end
     end
     pane.content:SetSize(width, max(y, 1))
+    Span.Drawn(pane, lo, hi)
 end
 
 -- Nothing drawn: the empty state when the feed holds no drop at all, else the line saying the
@@ -1122,10 +1134,20 @@ local function drawTable(pane, entries)
     local layout, kept = WG.Layout(cols, width - WG.LEAD)   -- the columns start after the indent and chevron
     paintHeads(pane, cols, layout)
     drawEntries(pane, entries, layout, width)
-    pane.columns, pane.layout = kept, layout
+    pane.columns, pane.layout, pane.drawWidth = kept, layout, width
 end
 
 local function rowIcon(row) return row.cells.item.button end
+
+-- A scroll past the band drawn (modules/WindowSpan.lua): the same entries over the new band, with
+-- no feed walk; the rows it leaves unused stop glowing.
+local function redrawBand(pane)
+    if WG.IsCompact() or not pane.layout then return end
+    NS.Pool.ReleaseAll(pane.rowPool)
+    NS.Pool.ReleaseAll(pane.headPool)
+    drawEntries(pane, pane.entries, pane.layout, pane.drawWidth)
+    NS.Glow.StopFree(pane.rowPool, rowIcon)
+end
 
 -- The table, or (compact) the cards over the same entries; the other one is released and hidden.
 local function refresh(pane, ctx)
@@ -1204,6 +1226,14 @@ function WG.Drawn()
     return { rows = pane.rowPool.active, headers = pane.headPool.active, entries = pane.entries,
         columns = pane.columns, pane = pane, card = pane.card, cardDropId = pane.cardDropId,
         empty = pane.emptyState, summary = pane.summaryData }
+end
+
+--- Draw the shown table again over the band its scroll now shows (modules/WindowSpan.lua's
+--- redraw; a suite drives it after moving the offset). No feed walk: the entries the last repaint kept.
+--- @param pane table|nil the Drops pane (the shown one by default)
+function WG.RedrawBand(pane)
+    pane = pane or shownPane()
+    if pane then redrawBand(pane) end
 end
 
 NS.Window.RegisterTab("group", { build = build, refresh = refresh })

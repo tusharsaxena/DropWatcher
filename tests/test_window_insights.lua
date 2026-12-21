@@ -170,6 +170,82 @@ test("insights tab: an unrelated repaint computes nothing; HistoryChanged and te
     assertTrue(d.empty:IsShown())
 end)
 
+test("insights tab: a pick and Reset read the kept rows; only a moved log builds them (PL-R-DropWatcher CACHE)", function()
+    local NS, _, m, d = insights({ samples = true })
+    local WI = NS.WindowInsights
+    local built, rows = WI.RowsBuilt(), d.data.rows
+    assertTrue(#rows > 0, "the samples")
+    WI.SetFilter("date", "14")
+    WI.ResetFilters()
+    assertEqual(WI.RowsBuilt(), built, "a pick and Reset build no row")
+    assertTrue(WI.Drawn().data.rows == rows, "the same rows")
+    -- One kept entry changed: its row alone is read again, in place.
+    local row = rows[1]
+    row.e.outcome = "received"
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, row.e)
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built, "an entry named: no rebuild")
+    assertTrue(WI.Drawn().data.rows[1] ~= row and WI.Drawn().data.rows[1].e == row.e, "its row read again")
+    assertEqual(#WI.Drawn().data.rows, #rows)
+    -- No entry (a purge, a prune, a completed trade): every row is built again.
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built + 1, "a moved log builds the rows")
+    -- An entry the rows do not hold (a new drop) builds them too.
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, { itemLink = "new" })
+    m.advance(NS.Constants.INSIGHTS_SETTLE + 0.1)
+    assertEqual(WI.RowsBuilt(), built + 2)
+end)
+
+test("insights tab: the window's show on another tab builds the rows a step at a time; the tab's first show builds none (PL-R-DropWatcher IDLE)", function()
+    local NS, _, m = T.enableAddon({})
+    m.seedGearJournal()
+    NS.SetTestMode(true)
+    NS.ShowWindow()
+    NS.Window.SelectTab("group")
+    local f = NS.Window.Frame()
+    f:Hide(); f:__fire("OnHide"); f:Show(); f:__fire("OnShow")
+    local WI = NS.WindowInsights
+    local warm = WI.Warmer()
+    assertTrue(warm ~= nil and warm:IsRunning(), "the show starts the warm")
+    m.advance(1); m.__fireTimers(); m.advance(1); m.__fireTimers()
+    assertTrue(not warm:IsRunning(), "the warm ends")
+    local built = WI.RowsBuilt()
+    NS.Window.SelectTab("insights")
+    assertEqual(WI.RowsBuilt(), built, "the first show reads the warmed rows")
+    assertTrue(#WI.Drawn().data.rows > 0)
+end)
+
+test("insights tab: an entry changed while a warm runs reads again in the warm's rows, not only the stale kept ones (PL-R-DropWatcher review)", function()
+    local NS, _, m = insights({ samples = true })
+    local WI = NS.WindowInsights
+    NS.Window.SelectTab("group")
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)   -- the kept rows are stale now
+    m.advance(0)
+    local groups = NS.History.Log().groups
+    assertTrue(#groups >= 2, "the sample log has groups to walk")
+    -- An entry of the first group, not yours and never asked for.
+    local e
+    for _, x in ipairs(groups[1].drops) do
+        if not x.isMine and not NS.History.WasAsked(x) then e = x; break end
+    end
+    assertTrue(e ~= nil, "a sample entry to ask for")
+    if NS.WindowHistory.Warmer() then NS.WindowHistory.Warmer():Cancel() end
+    local t = 0
+    m.debugprofilestop = function() t = t + 10; return t end   -- each group's read uses the step up
+    assertFalse(WI.WarmStep(5), "the first step reads the first group alone")
+    e.askedAt = m.time()   -- AskStateChanged stamps it in place
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+    local guard = 0
+    while not WI.WarmStep(5) do guard = guard + 1; assert(guard < 200) end
+    NS.Window.SelectTab("insights")
+    local row
+    for _, r in ipairs(WI.Drawn().data.rows) do if r.e == e then row = r end end
+    assertTrue(row ~= nil, "its row")
+    -- red under: rowsChanged patching only the stale kept rows; the warm's row kept its old reads
+    assertTrue(row.asked == true, "counted as asked")
+end)
+
 test("insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)", function()
     local NS, _, m, d = insights({ samples = true })
     local WI, n = NS.WindowInsights, d.computes

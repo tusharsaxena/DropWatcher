@@ -266,7 +266,11 @@ function NS.ToggleLock()
 end
 
 --- Show, hide or toggle the main window: the player's own choice for this session.
-function NS.ShowWindow() if NS.Window then NS.Window.Open() end end
+function NS.ShowWindow()
+    if not NS.Window then return end
+    if NS.Window.IsShown() then return NS.Window.Open() end
+    NS.Timed("window open", "open", NS.Window.Open)   -- the open's TIMING line (PL-R-DropWatcher MEASURE)
+end
 function NS.HideWindow() if NS.Window then NS.Window.Close() end end
 function NS.ToggleWindow() if NS.Window then NS.Window.Toggle() end end
 function NS.IsWindowShown() return NS.Window ~= nil and NS.Window.IsShown() end
@@ -664,7 +668,7 @@ end
 --- row, `/dw compact` and `/dw full` share it.
 --- @param mode string
 function NS.SetWindowMode(mode)
-    NS.SchemaRuntime.Set("window.mode", mode)
+    NS.Timed("layout " .. tostring(mode), "transition", NS.SchemaRuntime.Set, "window.mode", mode)
 end
 
 --- Switch to the other layout from the one in force (the title-bar toggle, `/dw compact`).

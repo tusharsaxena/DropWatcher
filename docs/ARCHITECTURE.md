@@ -11,12 +11,15 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.135.0 payload (thirty-one majors; media/icons pruned to the declared subset,
-media/sounds to none), twenty-one wired with one setup file each, two reached directly by the
-files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`, and
+LibKa0s v1.137.0 payload (thirty-two majors; media/icons pruned to the declared subset,
+media/sounds to none), twenty-one wired with one setup file each, three reached directly by the
+files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`,
 `LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`, whose minor 2 `PlaceOr` and `FollowGrowth`
-place every tooltip and follow the item tooltips' late growth, RV124A-DW) and eight deliberately
-unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
+place every tooltip and follow the item tooltips' late growth, RV124A-DW, and
+`LibKa0s-Stepper-1.0`, new at v1.137.0, whose four steppers PL-R-DropWatcher made: the History
+and Insights warms in `modules/WindowHistory.lua` and `modules/WindowInsights.lua`, the gear
+re-judge in `modules/FeedRejudge.lua` and the reload's restore in `modules/FeedRestore.lua`) and
+eight unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
 since it draws no callout, `LibKa0s-ForeverDB-1.0` and `LibKa0s-WaypointArrow-1.0`, which only Item
 Search read and which went with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since
 the addon hosts no feed widget, `LibKa0s-Recipes-1.0`, since it reads no recipe or gathering
@@ -192,6 +195,30 @@ calls each handler in TOC order under `pcall`. The simulator replays the same ro
 `NS.DeliverEvent`. The event table (every event, its handlers in order and why), the dispatcher's
 error rule and the simulator's host contract (H1-H10) spilled to
 [`data-flow.md`](data-flow.md#event-subscriptions) (documentation-§3).
+
+## Frame budgets at the data ceilings
+
+The owner's budgets (a window's first open 50 ms, a transition and any other frame 16 ms, a stepped
+step 5 ms; performance-§13) hold at the addon's ceilings (200 live drops, 5,000 kept entries) through
+four mechanisms (PL-R-DropWatcher, [`performance.md`](performance.md#at-the-ceilings-pl-r-dropwatcher)):
+
+- **Visible rows first.** `modules/WindowSpan.lua` gives the Drops table, the History table and the
+  compact cards a band (the viewport plus 120 px): every row is laid out, only the band's are drawn,
+  and a scroll or resize past the band draws again.
+- **Caches keyed by what moves them.** History keeps its entries per group, keyed by the log and the
+  filter's signature; Insights keeps the log's rows and each row's reads. `HistoryChanged` carries
+  the entry it is about when it is one ([`message-bus.md`](message-bus.md)), so one group, or one
+  row, is read again; a change naming none reads everything again.
+- **Warms on the window's show.** Shown on another tab, the window warms History's groups and then
+  Insights' rows a step at a time (LibKa0s-Stepper-1.0, paused in combat, canceled at the hide and the
+  stand-down), so the first switch to either tab builds none.
+- **Stepped judging.** A gear change re-judges the drops newest first, and a reload restores the
+  session's drops oldest first, a step a frame (never in the PLAYER_ENTERING_WORLD frame); the feed's
+  judge keeps your scorer and candidate per gear snapshot (LibKa0s#152), and `FeedJudge.WarmScorer`
+  values your worn items ahead of the drops. The login prune waits out combat.
+
+`NS.Timed` writes a TIMING line for the window's open and its heavy transitions; `/dw diagnostics`
+ends with the `timing` section (each timed label, each stepped build's last run, `large loads: none`).
 
 ## Tooltip placement
 

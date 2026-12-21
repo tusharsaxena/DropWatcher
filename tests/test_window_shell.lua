@@ -604,6 +604,7 @@ test("shell: the search box is LibKa0s-Widgets' SearchBox with DW's hint, and a 
     NS.DebugChanged = function(key, tag, fmt, ...) lines[#lines + 1] = { key = key, tag = tag, text = fmt:format(...) } end
     eb:SetText("crown")
     eb:__fire("OnTextChanged", true)
+    W.SearchFlush(eb)   -- LibKa0s v1.137.0: onChange runs 0.15 s after the last key; flush it now
     assertEqual(NS.WindowFilterBar.State("group").search, "crown", "onChange writes the tab's filter")
     eb:__fire("OnEditFocusGained")
     eb:__fire("OnEditFocusLost")
@@ -642,7 +643,7 @@ test("shell: the dropdowns are LibKa0s's, the widget Loot History's bar uses, sp
 end)
 
 test("shell: each tab keeps its own filter state, and grays what it does not use", function()
-    local NS = shown()
+    local NS, _, m = shown()
     local FB, c = NS.WindowFilterBar, NS.WindowFilterBar.Controls()
     pick(c.view, "interesting")
     assertTrue(FB.State("group").view.interesting)
@@ -654,6 +655,7 @@ test("shell: each tab keeps its own filter state, and grays what it does not use
     assertTrue(c.search:IsEnabled())
     c.search:SetText("crown")
     c.search:__fire("OnTextChanged", true)
+    m.LibStub("LibKa0s-Widgets-1.0").SearchFlush(c.search)   -- LibKa0s v1.137.0: the typing debounce
     assertEqual(FB.State("history").search, "crown")
     NS.Window.SelectTab("group")
     assertEqual(textOf(c.view.text), "Interesting", "the tab's own state comes back onto the bar")
@@ -671,6 +673,36 @@ test("shell: a filter change redraws the active tab with the new state", functio
     assertFalse(NS.WindowFilterBar.Set("group", "view", "all"), "the View takes a set, not a string")
     assertFalse(NS.WindowFilterBar.Set("group", "view", { bogus = true }), "an unknown value is refused")
     assertFalse(NS.WindowFilterBar.Set("group", "view", { likely = "yes" }), "a member is true")
+end)
+
+-- PL-R-DropWatcher (LibKa0s v1.137.0, standalone-windows search boxes, ruling 3): the window's box
+-- carries the library's clear mark (DW drew no clear control of its own, so nothing is removed) and
+-- the box's own typing debounce (DW keeps no timer behind onChange). Typing repaints once, after
+-- the debounce; the mark empties the filter and repaints at once.
+test("shell: the search box wears the library's clear mark and debounce, typing repaints once and the mark clears at once", function()
+    local NS, _, m = shown()
+    local refreshes, seen = 0, nil
+    NS.Window.RegisterTab("group", { build = function() end,
+        refresh = function(_, ctx) refreshes = refreshes + 1; seen = ctx.filter.search end })
+    local eb = NS.WindowFilterBar.Controls().search
+    assertTrue(eb.clear ~= nil, "a window box (not panel) builds the library's clear mark")
+    assertFalse(eb.clear:IsShown(), "hidden while the box is empty")
+    refreshes = 0
+    for _, text in ipairs({ "c", "cr", "cro" }) do
+        eb:SetText(text)
+        eb:__fire("OnTextChanged", true)
+    end
+    assertEqual(refreshes, 0, "no repaint per keystroke: onChange waits for the box's debounce")
+    assertTrue(eb.clear:IsShown(), "the mark shows while there is text")
+    m.advance(0.2)
+    assertEqual(refreshes, 1, "one repaint after the debounce")
+    assertEqual(seen, "cro")
+    assertEqual(NS.WindowFilterBar.State("group").search, "cro")
+    eb.clear:__fire("OnClick")
+    assertEqual(eb:GetText(), "")
+    assertEqual(NS.WindowFilterBar.State("group").search, "", "the mark empties the tab's filter at once")
+    assertEqual(refreshes, 2, "and repaints at once, no debounce")
+    assertFalse(eb.clear:IsShown())
 end)
 
 test("shell: each tab opens on its own defaults, Drops this session's and yours, History everything (feedback-13 spec §0)", function()

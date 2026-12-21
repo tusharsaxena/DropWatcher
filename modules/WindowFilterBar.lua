@@ -371,13 +371,45 @@ local function itemName(drop)
     return link:match("|h%[(.-)%]|h") or link
 end
 
+-- Each searched text lowercased once (an item link's name, a looter, the needle), kept for the
+-- session: a search over the History log's 5,000 entries made three new strings an entry on every
+-- rebuild (PL-R-DropWatcher CACHE). Bounded by the distinct links and names the tables show.
+local loweredName, lowered = {}, {}
+local function lower(s)
+    local l = lowered[s]
+    if l == nil then
+        l = s:lower()
+        lowered[s] = l
+    end
+    return l
+end
+
+local function searchName(drop)
+    local link = drop.link
+    if type(link) ~= "string" then return "" end
+    local l = loweredName[link]
+    if l == nil then
+        l = itemName(drop):lower()
+        loweredName[link] = l
+    end
+    return l
+end
+
 local function matchesSearch(drop, text)
     if type(text) ~= "string" or text == "" then return true end
-    local needle = text:lower()
+    local needle = lower(text)
+    if searchName(drop):find(needle, 1, true) then return true end
     local looter = type(drop.looter) == "table" and drop.looter.name or nil
-    if itemName(drop):lower():find(needle, 1, true) then return true end
-    return type(looter) == "string" and looter:lower():find(needle, 1, true) ~= nil
+    return type(looter) == "string" and lower(looter):find(needle, 1, true) ~= nil
 end
+
+--- Whether a drop passes the Search text alone (its item's name or its looter holds it, case
+--- ignored; an empty text passes everything). The History tab's cache reads it apart from the other
+--- filters (modules/WindowHistory.lua).
+--- @param drop table
+--- @param text string|nil
+--- @return boolean
+FB.MatchesSearch = matchesSearch
 
 -- `instance`: the drops since the situation last changed (ctx.instanceSince); `session` the drops
 -- since ctx.sessionSince, the login (modules/Session.lua): Drops' in the client clock

@@ -121,60 +121,107 @@ local function dayBucket(acc, day)
     return b
 end
 
+-- ── the facts ───────────────────────────────────────────────────────────────────────────────
+
+-- The slot a drop shows under: its slot's word (a robe folds into Chest), else a non-equipment
+-- category's word (a tier token from before #13, a collectible), else Other.
+local function slotKey(row)
+    local slot = NS.WindowCells.SlotLabel(row.e.equipLoc)
+    if slot then return slot end
+    if row.category ~= "equipment" then return NS.CollectCells.KindLabel(row.category) or L["Other"] end
+    return L["Other"]
+end
+
+-- Each row's reads, made once and written onto the row itself: the Insights tab keeps its rows
+-- while the log has not moved (modules/WindowInsights.lua), so a filter pick or Reset reads none of
+-- them again (PL-R-DropWatcher CACHE). A row a moved log builds is a fresh table, read afresh.
+-- PACKED: on the row, not a table of their own, and a false is left nil, so a typical row's facets
+-- and reads fit the hash its eleven facets already take (sixteen slots): the reads cost no table
+-- and no growth at the log's ceiling. `verdict` is never nil once read: it is the mark.
+local function factsOf(row)
+    if row.verdict ~= nil then return row end
+    local e, IF = row.e, NS.InsightsFilters
+    local verdict = verdictOf(e.me) or "unknown"
+    row.verdict, row.slot = verdict, slotKey(row)
+    if IS.UpgradeForMe(e) then row.up = true end
+    if verdict == "cantUse" and NS.OffSpec.Of(e.me) ~= nil then row.cantUseOff = true end
+    if mine(e) then
+        row.mine = true
+        if NS.History.WasOffered(e) then
+            row.offered, row.offerDay = true, IF.Midnight(e.offeredAt or row.at)
+            if legacyOffer(e) then row.offerLegacy = true end
+        end
+    else
+        local tr = e.trade
+        row.tradeState = type(tr) == "table" and type(tr.state) == "string" and tr.state or "unknown"
+        if NS.History.WasAsked(e) then
+            row.asked, row.askDay = true, IF.Midnight(e.askedAt or row.at)
+            if legacyAsk(e) then row.askLegacy = true end
+        end
+        if e.outcome == "received" then row.gain, row.gainLegacy = IS.Gain(e) end
+    end
+    return row
+end
+
+--- A row's reads (written onto the row): the Insights warm makes them ahead of the first pass.
+--- @param row table an NS.InsightsFilters row
+--- @return table
+IS.Facts = factsOf
+
 -- ── the reducers ────────────────────────────────────────────────────────────────────────────
 
 local function rCounts(acc, row)
-    local t, e = acc.totals, row.e
+    local t, f = acc.totals, (row.verdict and row or factsOf(row))
     t.drops = t.drops + 1
-    bump(t, mine(e) and "mine" or "others")
-    if not IS.UpgradeForMe(e) then return end
+    if f.mine then t.mine = t.mine + 1 else t.others = t.others + 1 end
+    if not f.up then return end
     t.upgrades = t.upgrades + 1
-    if mine(e) then t.upgradesMine = t.upgradesMine + 1 end
-    if verdictOf(e.me) ~= "upgrade" then t.upgradesOff = t.upgradesOff + 1 end
+    if f.mine then t.upgradesMine = t.upgradesMine + 1 end
+    if f.verdict ~= "upgrade" then t.upgradesOff = t.upgradesOff + 1 end
 end
 
 local function rAsks(acc, row)
-    local t, e = acc.totals, row.e
-    if mine(e) then return end
+    local t, e, f = acc.totals, row.e, (row.verdict and row or factsOf(row))
+    if f.mine then return end
     if e.outcome == "received" then t.received = t.received + 1 end
-    if not NS.History.WasAsked(e) then return end
+    if not f.asked then return end
     t.asks = t.asks + 1
-    if legacyAsk(e) then t.asksLegacy = t.asksLegacy + 1 end
+    if f.askLegacy then t.asksLegacy = t.asksLegacy + 1 end
     if e.outcome == "received" then t.askHits = t.askHits + 1 end
-    bump(dayBucket(acc, NS.InsightsFilters.Midnight(e.askedAt or row.at)), "asks")
+    bump(dayBucket(acc, f.askDay), "asks")
 end
 
 local function rOffers(acc, row)
-    local t, e = acc.totals, row.e
-    if not mine(e) then return end
+    local t, e, f = acc.totals, row.e, (row.verdict and row or factsOf(row))
+    if not f.mine then return end
     if e.outcome == "tradedAway" then t.tradedAway = t.tradedAway + 1 end
-    if not NS.History.WasOffered(e) then return end
+    if not f.offered then return end
     t.offers = t.offers + 1
-    if legacyOffer(e) then t.offersLegacy = t.offersLegacy + 1 end
-    bump(dayBucket(acc, NS.InsightsFilters.Midnight(e.offeredAt or row.at)), "offers")
+    if f.offerLegacy then t.offersLegacy = t.offersLegacy + 1 end
+    bump(dayBucket(acc, f.offerDay), "offers")
 end
 
 local function rOutcomes(acc, row)
-    local e, o = row.e, acc.outcomes
-    if mine(e) then
+    local e, o, f = row.e, acc.outcomes, (row.verdict and row or factsOf(row))
+    if f.mine then
         bump(o.mine, MINE_SEG[e.outcome] or "kept")
         return
     end
     local seg = OTHERS_SEG[e.outcome] or "kept"
-    bump(o.others, seg)
-    if IS.UpgradeForMe(e) then bump(o.upgrades, seg) end
+    o.others[seg] = o.others[seg] + 1   -- every segment starts at 0 (zeros)
+    if f.up then o.upgrades[seg] = o.upgrades[seg] + 1 end
 end
 
 local function rPlaces(acc, row)
-    local e, g, key = row.e, row.g, row.instance
+    local g, key, f = row.g, row.instance, (row.verdict and row or factsOf(row))
     local v = acc.visits[key]
     if not v then v = {}; acc.visits[key] = v end
     v[g] = true
-    if not IS.UpgradeForMe(e) then return end
+    if not f.up then return end
     local i = acc.inst[key]
     if not i then i = { key = key, upgrades = 0, mine = 0, others = 0 }; acc.inst[key] = i end
     i.upgrades = i.upgrades + 1
-    bump(i, mine(e) and "mine" or "others")
+    if f.mine then i.mine = i.mine + 1 else i.others = i.others + 1 end
     if g.kind ~= "encounter" then return end
     local bkey = tostring(g.label) .. "\0" .. key .. "\0" .. row.difficulty
     local b = acc.boss[bkey]
@@ -186,8 +233,8 @@ local function rPlaces(acc, row)
 end
 
 local function rReceived(acc, row)
-    local e, t = row.e, acc.totals
-    if e.outcome ~= "received" or mine(e) then return end
+    local e, t, f = row.e, acc.totals, (row.verdict and row or factsOf(row))
+    if e.outcome ~= "received" or f.mine then return end
     local who = type(e.looter) == "string" and e.looter or nil
     if who then
         local gv = acc.givers[who]
@@ -197,7 +244,7 @@ local function rReceived(acc, row)
         gv.n, gv.last = gv.n + 1, math.max(gv.last, tonumber(e.settledAt) or row.at)
         gv.items[#gv.items + 1] = e
     end
-    local gain, legacy = IS.Gain(e)
+    local gain, legacy = f.gain, f.gainLegacy
     if gain == nil then t.gainNone = t.gainNone + 1; return end
     t.gainN = t.gainN + 1
     if gain > 0 then t.gainSum = t.gainSum + gain end
@@ -208,32 +255,26 @@ end
 local function rDays(acc, row)
     local t, b = acc.totals, dayBucket(acc, row.day)
     b.drops = b.drops + 1
-    if IS.UpgradeForMe(row.e) then b.upgrades = b.upgrades + 1 end
+    if (row.verdict and row or factsOf(row)).up then b.upgrades = b.upgrades + 1 end
     if not t.first or row.at < t.first then t.first = row.at end
     if not t.last or row.at > t.last then t.last = row.at end
 end
 
--- The slot a drop shows under: its slot's word (a robe folds into Chest), else a non-equipment
--- category's word (a tier token from before #13, a collectible), else Other.
-local function slotKey(row)
-    local slot = NS.WindowCells.SlotLabel(row.e.equipLoc)
-    if slot then return slot end
-    if row.category ~= "equipment" then return NS.CollectCells.KindLabel(row.category) or L["Other"] end
-    return L["Other"]
-end
-
 local function rMix(acc, row)
-    local e, m = row.e, acc.mix
-    bump(m.byClass, type(e.class) == "string" and e.class or "unknown")
-    bump(m.byQuality, row.quality)
-    bump(m.bySlot, slotKey(row))
-    bump(m.byCategory, row.category)
-    local verdict = verdictOf(e.me) or "unknown"
-    bump(m.verdicts, verdict)
-    if verdict == "cantUse" and NS.OffSpec.Of(e.me) then acc.cantUseOff = acc.cantUseOff + 1 end
-    if not mine(e) then
-        local tr = e.trade
-        bump(m.tradeStates, type(tr) == "table" and type(tr.state) == "string" and tr.state or "unknown")
+    local m, f = acc.mix, (row.verdict and row or factsOf(row))
+    -- bump, written out: the hottest reducer, run on every row of every pass.
+    local c, q, sl, cat, v = m.byClass, m.byQuality, m.bySlot, m.byCategory, m.verdicts
+    local class = row.e.class
+    if type(class) ~= "string" then class = "unknown" end
+    c[class] = (c[class] or 0) + 1
+    q[row.quality] = (q[row.quality] or 0) + 1
+    sl[f.slot] = (sl[f.slot] or 0) + 1
+    cat[row.category] = (cat[row.category] or 0) + 1
+    v[f.verdict] = (v[f.verdict] or 0) + 1
+    if f.cantUseOff then acc.cantUseOff = acc.cantUseOff + 1 end
+    if not f.mine then
+        local ts = m.tradeStates
+        ts[f.tradeState] = (ts[f.tradeState] or 0) + 1
     end
 end
 
@@ -404,9 +445,10 @@ IS.FINALIZERS = { fTotals, fPlaces, fTrades, fDays, fMix }
 --- @param period table|nil NS.InsightsFilters.Period's ({ from, to })
 --- @return table stats
 function IS.Compute(rows, period)
-    local acc = newAcc()
+    local acc, reducers = newAcc(), IS.REDUCERS
+    local nReducers = #reducers
     for _, row in ipairs(type(rows) == "table" and rows or {}) do
-        for _, reduce in ipairs(IS.REDUCERS) do reduce(acc, row) end
+        for i = 1, nReducers do reducers[i](acc, row) end
     end
     local out = {}
     for _, finalize in ipairs(IS.FINALIZERS) do finalize(acc, out, period) end

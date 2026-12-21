@@ -837,6 +837,7 @@ function CG.BuildView(pane, bottom)
     scroll:Hide()
     cv.scroll, cv.content = scroll, content
     cv.cardPool, cv.headPool = NS.Pool.New(), NS.Pool.New()
+    NS.WindowSpan.Watch(scroll, cv, function() CG.RedrawBand(cv) end)
     pane.compactView = cv
     return cv
 end
@@ -950,23 +951,45 @@ function CG.Draw(cv, entries, width, spec, st)
     local y, Pool = spec.top and spec.top(cv, width, top) or 0, NS.Pool
     local indent = spec.indent or 0
     local cardW = width - indent
+    local Span = NS.WindowSpan
+    local lo, hi = Span.Band(cv.scroll)   -- visible cards first (modules/WindowSpan.lua)
     factories(cv, spec)
     for i, e in ipairs(entries) do
         if e.kind == "header" then
-            local h = Pool.Acquire(cv.headPool, cv.makeHeader)
-            place(h, cv.content, y, width)
-            CG.PaintHeader(h, e, spec.header(e, st), width)
+            if Span.Shows(lo, hi, y, K.GROUP_H) then
+                local h = Pool.Acquire(cv.headPool, cv.makeHeader)
+                place(h, cv.content, y, width)
+                CG.PaintHeader(h, e, spec.header(e, st), width)
+            end
             y = y + K.GROUP_H
         else
-            local card = Pool.Acquire(cv.cardPool, cv.makeCard)
-            place(card, cv.content, y, cardW, indent)
-            card.stripe:SetShown(i % 2 == 0)
-            spec.paint(card, e.drop, cardW, m, st)
+            if Span.Shows(lo, hi, y, m.height) then
+                local card = Pool.Acquire(cv.cardPool, cv.makeCard)
+                place(card, cv.content, y, cardW, indent)
+                card.stripe:SetShown(i % 2 == 0)
+                spec.paint(card, e.drop, cardW, m, st)
+            end
             y = y + m.height + CG.GAP
-            if spec.after then y = y + spec.after(cv, e.drop, y, cardW, st) end
+            if spec.after then y = y + spec.after(cv, e.drop, y, cardW, st) end   -- the open card's detail, always
         end
     end
     cv.content:SetSize(width, max(y, 1))
+    Span.Drawn(cv, lo, hi)
+    cv.drawEntries, cv.drawWidth, cv.drawSpec, cv.drawSt = entries, width, spec, st
+end
+
+--- Draw a compact view's cards again over the band its scroll now shows (modules/WindowSpan.lua's
+--- redraw; a suite drives it after moving the offset): the entries, width and shared state of its
+--- last draw, so no feed or log walk. The cards it leaves unused stop glowing.
+--- @param cv table
+function CG.RedrawBand(cv)
+    if not (cv and cv.drawSpec and cv.scroll:IsShown()) then return end
+    NS.Pool.ReleaseAll(cv.cardPool)
+    NS.Pool.ReleaseAll(cv.headPool)
+    cv.card:Hide()
+    cv.cardDropId, cv.cardEntry = nil, nil
+    CG.Draw(cv, cv.drawEntries, cv.drawWidth, cv.drawSpec, cv.drawSt)
+    NS.Glow.StopFree(cv.cardPool, function(card) return card.icon end)
 end
 
 -- The open card's detail card under it, stacked and indented with it; answers the height it takes

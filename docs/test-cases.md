@@ -513,7 +513,7 @@ Total.
 - window: a resize saves the anchor with the size, so a settings repaint does not move it
 - window: the least width is the sum of Drops' columns, their gaps, the row lead and the chrome (feedback-5 §4, feedback-6 §1)
 
-### test_window_shell.lua (76)
+### test_window_shell.lua (77)
 
 - shell: the library windows' titles read the plain name, without Ka0s (WT-DW)
 - shell: the title bar holds the centered gold title, the badge, minimize and close, and no logo
@@ -550,6 +550,7 @@ Total.
 - shell: the dropdowns are LibKa0s's, the widget Loot History's bar uses, spaced as it spaces them
 - shell: each tab keeps its own filter state, and grays what it does not use
 - shell: a filter change redraws the active tab with the new state
+- shell: the search box wears the library's clear mark and debounce, typing repaints once and the mark clears at once
 - shell: each tab opens on its own defaults, Drops this session's and yours, History everything (feedback-13 spec §0)
 - shell: a fresh tab's state is seeded from the profile's feed settings when valid
 - shell: the Quality control shows the mode in force and sets it through the shared handler
@@ -938,6 +939,18 @@ Total.
 - cells: Type names the armor type, Jewelry, Trinkets, Cloak or Weapons, else a dash with why
 - table: the Type column sits after Slot and is painted on every row
 - table: a two-word name on your own drop is cut, [YOU] whole, and the button is above the text
+
+### test_window_span.lua (9)
+
+- span: an entry draws when it crosses the band, and every entry draws with no band
+- span: the band is the viewport and the overscan past each edge, and nil with no height
+- span: with no height every Drops row draws, as before the band
+- span: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them
+- span: a Drops scroll past the band draws the rows there, from the same pool
+- span: a Drops scroll inside the band draws nothing again
+- span: the open detail card keeps its place under its row wherever the band is
+- span: History's Expand all over 1,000 kept drops draws frames for the viewport alone
+- span: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll
 
 ### test_table_font.lua (11)
 
@@ -1915,7 +1928,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (60)
+### test_feed.lua (64)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1958,6 +1971,9 @@ Total.
 - own: an upgrade for you cannot trade, so no candidate is inspected for it
 - own: an item pushed to you (a quest reward, a purchase) is not a drop
 - update: GearChanged re-judges you on every drop
+- judge: WarmScorer values each worn item once with the kept scorer, a budget at a time (PL-R-DropWatcher STEP)
+- update: a gear change re-judges a step at a time (5 ms of clock each, newest first), waits out combat, and a new change starts it over (PL-R-DropWatcher STEP)
+- update: a feed cleared while the gear re-judge runs ends it; a removed drop is never judged again (PL-R-DropWatcher review)
 - update: a pending score is retried on one shared timer, five times at most
 - trade: a group drop past its rule's window turns no expired on the sweep
 - trade: your own drop takes the timer's exact read: yes with expiresAt, then no expired
@@ -1974,6 +1990,7 @@ Total.
 - candidate: your unwanted types are read by your spec key, on Forever your talent tree's
 - filter: a lockbox passes by default; an item of no kind only rolled on, with the catch-all on
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
+- judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
 - feed: the judge and the re-judge path are their own modules, and the feed stays under its split point
@@ -2350,7 +2367,7 @@ Total.
 - transmog diagnostics: the integrations name the look's source, messaging the opt-in
 - transmog: no transmog template, row or event on Forever
 
-### test_history.lua (44)
+### test_history.lua (51)
 
 - history: Normalize gives the shape in place and keeps the retention row
 - history: Snapshot keeps the drop small: link, looter, verdicts, trade, `seen`
@@ -2381,6 +2398,13 @@ Total.
 - history tab: with nothing kept it says what it will hold, and the footer has no Purge history…
 - history tab: HistoryChanged repaints the shown window on the next frame
 - history tab: a DropUpdated that changes the history still repaints the window once
+- history tab: a repaint with nothing kept changed builds no group again, and reads as an uncached build
+- history tab: HistoryChanged naming an entry builds its group alone again, and the repaint shows the change
+- history tab: HistoryChanged with no entry, a new drop, a filter or another log builds what moved
+- history tab: an entry's record is kept and written again in place, so a rebuild allocates none
+- history tab: the cache lets go of another log's entries and of a pruned group's (PL-R-DropWatcher review)
+- history tab: the window shown on Drops warms the History entries a step at a time, so its first show builds none
+- history tab: the warm stops at the hide and the stand-down, and pauses in combat
 - history tab: the pure Ago reads seconds, hours, then days
 - history tab: rows draw the Drops rows' chevron and indent; the headers' chevrons are gold
 - history: Snapshot keeps the category, the token slot and a collectible's verdict
@@ -2397,7 +2421,7 @@ Total.
 - history: the roll arriving after the entry fires HistoryChanged
 - history: rolls.keep off keeps no rolls
 
-### test_history_retention.lua (16)
+### test_history_retention.lua (17)
 
 - retention: the labels, the choices and the footer
 - retention: a group's age is its newest entry's, else its own
@@ -2415,6 +2439,7 @@ Total.
 - retention: enabled later in a session that started disabled, the prune still runs once
 - retention: Never delete keeps every group at login
 - retention: in test mode a shorter window prunes test mode's older sample, not the account's
+- retention: the login prune waits out combat, then runs once (PL-R-DropWatcher §14: a login timer that walks SavedVariables is combat-gated)
 
 ### test_insights_filters.lua (12)
 
@@ -2431,7 +2456,7 @@ Total.
 - insights filters: difficulties in their natural order, situations in the constants' order
 - insights filters: you first among the characters, then by count; qualities and categories ordered
 
-### test_insights_stats.lua (17)
+### test_insights_stats.lua (18)
 
 - insights stats: asks from the stamp, the held outcomes and the legacy received; success over them
 - insights stats: offers and traded away, your own drops only, the legacy one counted
@@ -2450,8 +2475,9 @@ Total.
 - insights stats: a lockbox, a bag and a rolled reagent count as their own kinds
 - insights stats: nothing in gives zeros and empty lists
 - insights stats: one pass: each reducer sees each row once
+- insights stats: each row's reads are made once and kept on the row; a second pass reads none (PL-R-DropWatcher CACHE)
 
-### test_feed_restore.lua (15)
+### test_feed_restore.lua (18)
 
 - session: an initial login starts it now; a zone change moves nothing; a reload keeps it
 - session: with no stored value (a first run, a corrupt row) it is now, and it holds
@@ -2468,6 +2494,9 @@ Total.
 - history: a live timer read undoes Expired; a rule estimate, declined and received do not
 - session: This instance survives a reload in the same instance, and only then
 - feed restore: a reload brings the roll table back
+- restore: never in the PLAYER_ENTERING_WORLD frame; a step a frame (5 ms of clock each), oldest first; it waits out combat (PL-R-DropWatcher STEP)
+- restore: a drop looted live before the restore's first step comes back once, not twice (PL-R-DropWatcher review)
+- restore: a feed cleared while the restore runs stays cleared (PL-R-DropWatcher review)
 
 ### test_content_tabs.lua (6)
 
@@ -2501,7 +2530,7 @@ Total.
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
-### test_window_insights.lua (25)
+### test_window_insights.lua (28)
 
 - insights tab: built once on its first show, with its chart context and eight cards
 - insights tab: the shared bar hides and the pane starts under the tabs, then both come back on History
@@ -2512,6 +2541,9 @@ Total.
 - insights tab: a pick redraws the cards and the strip; Reset puts every filter back
 - insights tab: a date range with nothing in it says no drop matches, and the cards hide
 - insights tab: an unrelated repaint computes nothing; HistoryChanged and test mode off do
+- insights tab: a pick and Reset read the kept rows; only a moved log builds them (PL-R-DropWatcher CACHE)
+- insights tab: the window's show on another tab builds the rows a step at a time; the tab's first show builds none (PL-R-DropWatcher IDLE)
+- insights tab: an entry changed while a warm runs reads again in the warm's rows, not only the stale kept ones (PL-R-DropWatcher review)
 - insights tab: HistoryChanged on screen settles: five 0.2s apart recompute once, after the last (DW-4)
 - insights tab: a filter pick recomputes at once while a settle is armed (DW-4)
 - insights tab: a hide drops the settle, and the show computes at once (DW-4)
@@ -2965,7 +2997,7 @@ Total.
 - stand-down: a raising first NS.STAND_DOWN step leaves every later step run and the addon down (DW-3)
 - stand-up: a raising first NS.STAND_UP step leaves every later step run (DW-3)
 
-### test_diagnostics.lua (16)
+### test_diagnostics.lua (17)
 
 - diagnostics: the sections are the addon's, in report order
 - diagnostics: the report names the schema, the profile, the holds and the window decision
@@ -2983,6 +3015,7 @@ Total.
 - diagnostics: the state section is one read of enabled, situation, test mode, restriction and queue
 - diagnostics: the scoring section names the scorer, the one in use, Pawn and the pending retries
 - diagnostics: the situation inputs name a keystone, a delve and a follower dungeon on Retail alone
+- diagnostics: the timing section names each timed open and transition, each stepped build and the large loads (PL-R-DropWatcher MEASURE)
 
 ### test_debug_coverage.lua (11)
 
@@ -3207,6 +3240,12 @@ Total.
 - toc paths: every core/modules/settings path a TOC comment names exists
 - toc paths: the check is falsifiable, a planted stale path fails and a live one passes
 
+### test_foreverdb_loads.lua (3)
+
+- foreverdb loads: no addon code loads ForeverDB, ForeverDB_Full or ForeverDB_Locales itself
+- foreverdb loads: every allowlist row has a path, a reason and a load to excuse
+- foreverdb loads: the check is falsifiable, a planted load is flagged and a comment is not
+
 ## Totals
 
 | Suite | Cases |
@@ -3238,7 +3277,7 @@ Total.
 | test_slash.lua | 28 |
 | test_slash_report.lua | 6 |
 | test_window.lua | 21 |
-| test_window_shell.lua | 76 |
+| test_window_shell.lua | 77 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
 | test_window_fade.lua | 9 |
@@ -3253,6 +3292,7 @@ Total.
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
 | test_window_group.lua | 53 |
+| test_window_span.lua | 9 |
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
@@ -3297,7 +3337,7 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 36 |
-| test_feed.lua | 60 |
+| test_feed.lua | 64 |
 | test_pending.lua | 18 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3315,14 +3355,14 @@ Total.
 | test_trade_helper.lua | 6 |
 | test_asks.lua | 33 |
 | test_transmog.lua | 14 |
-| test_history.lua | 44 |
-| test_history_retention.lua | 16 |
+| test_history.lua | 51 |
+| test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
-| test_insights_stats.lua | 17 |
-| test_feed_restore.lua | 15 |
+| test_insights_stats.lua | 18 |
+| test_feed_restore.lua | 18 |
 | test_content_tabs.lua | 6 |
 | test_insights_rows.lua | 20 |
-| test_window_insights.lua | 25 |
+| test_window_insights.lua | 28 |
 | test_insights_sections.lua | 9 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
@@ -3341,7 +3381,7 @@ Total.
 | test_bindings.lua | 15 |
 | test_disabled.lua | 14 |
 | test_run_isolated.lua | 5 |
-| test_diagnostics.lua | 16 |
+| test_diagnostics.lua | 17 |
 | test_debug_coverage.lua | 11 |
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
@@ -3354,5 +3394,6 @@ Total.
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
+| test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2764** |
+| **Total** | **2797** |

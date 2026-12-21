@@ -608,6 +608,7 @@ end
 --- filter bar, the footer and the active tab's body.
 function Window.Refresh()
     if not frame then return end
+    if repaintTimer then repaintTimer:Cancel(); repaintTimer = nil end   -- this pass is the queued one
     local t0 = Perf.on and debugprofilestop()
     local TB = NS.WindowTitleBar
     TB.PaintBadge(frame)
@@ -920,8 +921,7 @@ function Window.IsShown()
     return frame ~= nil and NS.FadeShown(frame)
 end
 
---- Test mode turned on or off (core/DropWatcher.lua NS.SetTestMode). On opens a closed window;
---- off closes it again only when test mode was what opened it.
+--- Test mode turned on or off (NS.SetTestMode): on opens a closed window, off closes one it opened.
 --- @param on boolean
 function Window.OnTestModeChanged(on)
     if on and NS.State.windowOpen ~= true then
@@ -932,7 +932,7 @@ function Window.OnTestModeChanged(on)
         openedByTestMode = false
     end
     Window.UpdateVisibility()
-    Window.Refresh()
+    if not Window.ShouldShow() then Window.Refresh() end   -- UpdateVisibility repainted a shown one
 end
 
 --- Scale, alpha, the layout's geometry and the minimized state, with no show decision (WC.Apply).

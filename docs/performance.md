@@ -137,6 +137,188 @@ every other, with no change on its path. The scenario took its clock from `os.ti
 every run and in UTC, Asia/Kolkata, America/Los_Angeles and Pacific/Auckland alike (4957584.0 under the
 WoW Forever kit profile). The 5200000 ceiling is unmoved.
 
+## Frame budgets
+
+The owner's frame budgets (performance-§13; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
+a window's first open 50 ms, a tab switch, fold, filter or sort repaint and every other frame 16 ms,
+one step of stepped work 5 ms. `tests/perf.lua` ends with 61 checks from `tests/perf_budgets.lua`
+and 21 at the ceilings from `tests/perf_ceilings.lua` (below)
+(not a suite), run through the kit's `tests/_kit/perf_budget.lua` on a fresh addon of their own, the
+gear journal seeded so test mode fills from real-looking items. Each prints one `budget:` line.
+
+- **Wall clock**, the largest iteration, is held to the budget times the kit's machine factor (2, or
+  `KA0S_PERF_FACTOR`): the frames are the mock's, so the ms is Drop Watcher's Lua alone.
+- **The deterministic figures** are held strictly to the file's `CEIL` table, measured on both kit
+  profiles (the larger of two runs each) plus about 2%: bytes allocated (gross, the collector
+  stopped), client API calls (wrapped before the files load), frames created, AceGUI widgets, and per
+  check the rows drawn or the lines written. A count that grows is the regression.
+- Each timed body ends with `m.advance(0)`, so the work a message or a coalesced repaint defers to the
+  next frame is charged to the check that caused it.
+- A breach fails the run (`budget: <n> checks, <n> over`, and a line per breach in the failures).
+
+What they cover: the main window's first open (empty feed), hide and re-show; test mode's start (its
+first in the session, and again) and end; the
+Drops tab over test mode's 39 samples (repaint, search, View and Sort picks, a row's detail card); the
+message editor's first open; the Offer panel's first open and re-open; full and compact (the cards'
+first build, the switch again, the compact repaint, back to full); fold and unfold; the tab switches,
+first and again; the History tab over the sample log (repaint, an entry's card, Collapse all);
+Insights' filter pick and Reset; a simulation's start (solo); each settings page's first draw and each
+of its tabs (the Situations table, Quality readout, Item lists, History tail, Templates, Columns note
+and Cards preview draw inside them); and the report verbs `/dw diagnostics`, `situation`, `list`,
+`profile`, `whitelist list` and `blacklist list`.
+
+The rows that were over budget only at the data ceilings (Drops at 200, History and Insights at
+5,000, full and compact at 200, the stepped re-judge and restore) are measured in
+`tests/perf_ceilings.lua` (*At the ceilings*, below).
+
+Watch: `testModeOnFirst` (21-26 ms; 297 frames on Retail, 267 on Forever: the samples' rows, the
+toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
+`tabInsightsFirst` (12-17 ms, 233 frames) are over the raw 16 ms though within the factor; each is a
+first build. A later test mode start is 9-12 ms.
+`reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
+the library's schema CLI.
+
+Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero figures left out):
+
+| Check | Kind | ms | Figures |
+|---|---|---|---|
+| `windowFirstOpen` | open | 12.0 / 100 | bytes=3989022 api=908 frames=113 |
+| `windowHide` | frame | 0.0 / 32 | bytes=736 api=1 |
+| `windowReshow` | frame | 0.4 / 32 | bytes=13861 api=31 |
+| `testModeOnFirst` | transition | 23.2 / 32 | bytes=10911807 api=4112 rows=10 frames=297 |
+| `testModeOn` | transition | 9.5 / 32 | bytes=1259826 api=1698 rows=10 |
+| `testModeOff` | transition | 0.5 / 32 | bytes=19626 api=32 |
+| `dropsRepaint` | repaint | 5.3 / 32 | bytes=297905 api=484 rows=10 |
+| `dropsSearch` | repaint | 4.5 / 32 | bytes=250085 api=355 rows=9 |
+| `dropsViewPick` | repaint | 2.9 / 32 | bytes=134321 api=259 rows=1 |
+| `dropsSortPick` | repaint | 4.9 / 32 | bytes=303018 api=484 rows=10 |
+| `dropsCardOpen` | transition | 8.9 / 32 | bytes=297966 api=484 rows=10 |
+| `dropsCardClose` | transition | 5.0 / 32 | bytes=297926 api=484 rows=10 |
+| `editorFirstOpen` | frame | 1.4 / 32 | bytes=370357 api=58 frames=9 |
+| `offerFirstOpen` | frame | 9.4 / 32 | bytes=892657 api=632 frames=20 |
+| `offerReopen` | frame | 5.2 / 32 | bytes=315920 api=539 |
+| `compactSwitchFirst` | transition | 20.6 / 32 | bytes=9075614 api=2794 frames=210 |
+| `compactSwitch` | transition | 4.5 / 32 | bytes=356000 api=678 |
+| `compactRepaint` | repaint | 5.3 / 32 | bytes=339435 api=671 |
+| `fullSwitch` | transition | 6.4 / 32 | bytes=323381 api=535 rows=10 |
+| `fold` | transition | 0.7 / 32 | bytes=14951 api=21 |
+| `unfold` | transition | 4.2 / 32 | bytes=315071 api=540 rows=10 |
+| `tabHistoryFirst` | transition | 9.2 / 32 | bytes=4050772 api=1914 rows=5 frames=99 |
+| `tabInsightsFirst` | transition | 17.1 / 32 | bytes=9349165 api=1945 frames=228 |
+| `tabDrops` | transition | 6.4 / 32 | bytes=316234 api=541 rows=10 |
+| `tabHistory` | transition | 5.2 / 32 | bytes=357014 api=677 rows=5 |
+| `tabInsights` | transition | 0.6 / 32 | bytes=17482 api=26 |
+| `historyRepaint` | repaint | 4.4 / 32 | bytes=345372 api=665 rows=5 |
+| `historyCardOpen` | transition | 6.5 / 32 | bytes=3193676 api=1338 rows=5 frames=73 |
+| `historyCollapseAll` | transition | 5.7 / 32 | bytes=276733 api=618 |
+| `insightsPick` | repaint | 8.9 / 32 | bytes=545231 api=720 |
+| `insightsReset` | repaint | 12.1 / 32 | bytes=643887 api=946 |
+| `simStart` | transition | 14.1 / 32 | bytes=2335815 api=720 frames=44 lines=3 |
+| `page_general` | open | 2.4 / 100 | bytes=357118 api=15 frames=7 widgets=25 |
+| `page_general_Simulator` | transition | 0.8 / 32 | bytes=58289 api=2 widgets=3 |
+| `page_general_Window` | transition | 0.7 / 32 | bytes=97006 api=2 widgets=7 |
+| `page_general_Appearance` | transition | 2.3 / 32 | bytes=488595 api=2 widgets=48 |
+| `page_general_Keybindings` | transition | 0.8 / 32 | bytes=105677 api=5 widgets=8 |
+| `page_feed` | open | 2.6 / 100 | bytes=929260 api=36 frames=28 widgets=63 |
+| `page_feed_Quality` | transition | 1.2 / 32 | bytes=120773 api=2 widgets=9 |
+| `page_feed_Items` | transition | 1.2 / 32 | bytes=328375 api=2 widgets=32 |
+| `page_feed_Itemlists` | transition | 1.0 / 32 | bytes=154519 api=4 frames=2 widgets=10 |
+| `page_feed_Retention` | transition | 1.0 / 32 | bytes=207674 api=2 widgets=17 |
+| `page_feed_Rolls` | transition | 1.1 / 32 | bytes=243902 api=2 widgets=23 |
+| `page_comparison` | open | 0.6 / 100 | bytes=169070 api=12 frames=4 widgets=10 |
+| `page_comparison_Weights` | transition | 0.7 / 32 | bytes=241157 api=11 frames=3 widgets=19 |
+| `page_comparison_Unwantedtypes` | transition | 0.9 / 32 | bytes=177132 api=11 frames=3 widgets=12 |
+| `page_messages` | open | 0.6 / 100 | bytes=169660 api=12 frames=4 widgets=10 |
+| `page_messages_Autoask` | transition | 0.5 / 32 | bytes=83417 api=2 widgets=7 |
+| `page_messages_Templates` | transition | 1.9 / 32 | bytes=789384 api=8 widgets=42 |
+| `page_window` | open | 4.1 / 100 | bytes=1173653 api=285 frames=34 widgets=47 |
+| `page_window_Columns` | transition | 1.2 / 32 | bytes=297087 api=2 widgets=30 |
+| `page_window_Startingview` | transition | 1.0 / 32 | bytes=215531 api=2 widgets=21 |
+| `page_window_Icons` | transition | 1.2 / 32 | bytes=271612 api=6 widgets=27 |
+| `page_alerts` | open | 1.4 / 100 | bytes=248504 api=11 frames=3 widgets=20 |
+| `page_alerts_Upgradeglow` | transition | 2.0 / 32 | bytes=669627 api=2 widgets=45 |
+| `reportDiagnostics` | frame | 4.3 / 32 | bytes=382847 api=209 frames=17 lines=100 |
+| `reportSituation` | frame | 0.3 / 32 | bytes=5836 api=11 lines=4 |
+| `reportList` | frame | 1.5 / 32 | bytes=129872 api=205 lines=204 |
+| `reportProfile` | frame | 0.1 / 32 | bytes=2076 api=4 lines=3 |
+| `reportWhitelist` | frame | 0.2 / 32 | bytes=3705 api=5 lines=3 |
+| `reportBlacklist` | frame | 0.2 / 32 | bytes=3708 api=5 lines=3 |
+
+## At the ceilings (PL-R-DropWatcher)
+
+`tests/perf.lua` runs `tests/perf_ceilings.lua` after `tests/perf_budgets.lua` (21 checks; not a
+suite): the audit's rows that were over budget only at the addon's data ceilings, each landed with
+its fix (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, `01_AUDIT.md` section 5). Same
+kit and judging as above; every ScrollFrame there is 440 px tall, the default window's viewport.
+Figures are offline, ms the largest iteration on a machine under load (load average about 20, the
+review's re-measure about 4-10), so they spread; the deterministic figures are the ceilings. The
+first switches to History and Insights and the first full-to-compact switch are transitions, held to
+16 ms the first time in a session too (performance-§13).
+
+| Fix | Scenario | Before | After |
+|---|---|---|---|
+| VIRT: the Drops table and compact cards draw the viewport's rows alone (`modules/WindowSpan.lua`) | `drops200Repaint` (200 drops, one group) | 66-70 ms, 4.4 MB | 6-8 ms, 28 rows |
+| | `drops200Search` / `drops200Card` | 68 / 66-81 ms | 6-9 / 6-7 ms |
+| | `compact200First` (transition) / `compact200Repaint` | 365-436 ms, 2673 frames / 74-77 ms | 13-19 ms, 164 frames / 6 ms |
+| | `full200Switch`; Expand all at 5,000 | 70-101 ms; 6252 ms, 59400 frames | 8 ms; 38 ms |
+| CACHE: History keeps its entries per group (log, filter signature); a warm on the window's show | `history5000TabFirst` (transition) | 100-111 ms, 786 frames | 14-20 ms, 374 frames (the pane's build; the entry card waits for its first open, the Character rows come from the warm) |
+| | `history5000Repaint` / `Search` | 36-42 / 42-50 ms | 4-9 / 15-19 ms |
+| | `history5000ExpandAll` / `Collapse` / `Changed` | 38 / 27 ms / - | 7-12 / 2-6 / 5-9 ms |
+| | `history5000Warm` (stepped) | - | 7-9 steps, at most 5.3-6.8 ms |
+| CACHE+GC+IDLE: Insights keeps its rows, each row's reads packed onto it; a warm | `insights5000First` (transition) | 46 ms, 8.6 MB | 15-18 ms, 3.8 MB |
+| | `insights5000Pick` / `Reset` / `Changed` | 64 / 58 / 69 ms, 5.2-5.8 MB | 14-16 / 12-15 / 12-16 ms, 0.5-1.1 MB |
+| | `insightsPickKept` (pure pass, `perf.lua`) vs `insightsCompute` | 4958064 bytes a pass | 409136 bytes a pick (the cold build unchanged, once per log move) |
+| STEP: the gear re-judge and the reload's restore a step at a time; LibKa0s#152's caches on the feed's judge | `gear50Step` (50 gear drops, a ~20 ms-a-judge stand-in scorer) | 730 ms in one frame | 38-44 steps, at most 7.5 ms |
+| | `restore50Step` | 628 ms in the PLAYER_ENTERING_WORLD frame | 52-58 steps, at most 7.9 ms, none in that frame |
+| COMBAT: the login prune waits out combat | - | ran in combat, its HistoryChanged rebuilding the open History pane | none in combat; 0-5 s after the fight |
+
+DEBOUNCE (the audit's item 3) needed no change here: the search boxes are LibKa0s-Widgets'
+`SearchBox`, whose own debounce landed with the library (`d740445`).
+
+**What a single step cannot split.** A step is one judge at least, and on the stand-in a drop's own
+valuation is 7 ms: over the 5 ms step budget, under the offline 10 ms limit. `FeedJudge.WarmScorer`
+values the items you wear first, a budget at a time, so no step pays for them all.
+
+**Recorded, not done (deviations of PL-R-DropWatcher):**
+
+- **Variable row heights, no VirtualList.** The tables' rows are not one height (a card, a Rolls
+  box, a wrapped reason), so `modules/WindowSpan.lua` bands the host's own layout (an overscan of
+  120 px) instead of LibKa0s-Widgets' fixed-height VirtualList.
+- **A DropUpdated repaints the tab, not the one row.** The banding makes that repaint cheap (the
+  viewport's rows), so a single-row path was not added.
+- **Warms on the window's show, not the idle slot after login.** LibKa0s-Stepper's `WhenIdle`
+  registers PLAYER_ENTERING_WORLD on a library frame and its timer outlives a stand-down; the warm
+  starts when the window shows on another tab instead, so a player who never opens it pays nothing.
+- **A change naming no entry rebuilds every History group and every Insights row** (a completed
+  trade's settle, a purge, a prune, test mode): rare, out of combat, about the old full pass.
+- **A History search is a full pass over the kept groups** (15-19 ms offline at 5,000): every filter
+  but Search is read once per entry and kept, so a new search text reads the text alone.
+- **Insights' cold row build stays ~4.96 MB** (a row's eleven facets fill a sixteen-slot hash), once
+  per log move, in the warm's steps.
+- **Loot bursts are not stepped.** A drop is judged as it is received; LibKa0s#152's cache (one
+  scorer per gear snapshot, so worn items are valued once) is what serves a boss's 5-6 drops.
+- **Restored rows arrive judged, a step at a time,** oldest first, rather than unjudged first with a
+  judging marker: the feed's add path judges as it admits. `FeedRestore.Progress()` answers done and
+  total while it runs.
+- **Test mode's start** is measured (`testModeOnFirst`, `testModeOn`). Its sample History is built
+  on the log's first read (the History warm's step, or the tab's show), and a synchronous repaint
+  drops the bus repaint it had queued, so a start is one repaint, not three: 39-56 ms to 21-26 ms the
+  first time in a session (the frames made), 18-22 ms to 9-12 ms after. The first start's raw ms is
+  still over 16 offline, within the factor.
+- **At the budget, not under it, at 5,000 kept:** Insights' pick, Reset and changed pass (12-16 ms
+  offline) and the History and Insights first switches (14-20 ms) sit at the raw 16 ms; they pass
+  the factor-2 check on a quiet machine, and a heavily loaded one (load above the core count) needs
+  `KA0S_PERF_FACTOR`. No deviation is recorded for them.
+- **The PLAYER_ENTERING_WORLD and PLAYER_REGEN_ENABLED handlers left** are each event's own meaning
+  (the situation and session reads, the inspect queue's resume, a queued toast): the restore and the
+  prune, the two that walked the log, are off those frames now.
+
+**In game:** `NS.Timed` puts one TIMING line in the debug console for the window's open, a tab
+click, the layout switch and Expand all / Collapse all (LibKa0s-DebugLog-1.0's OpenTimer, against
+the 50 ms open and 16 ms transition budgets), and `/dw diagnostics` ends with a `timing` section:
+each timed label, each stepped build's last run (the History and Insights warms, the gear re-judge,
+the feed restore) and "large loads: none".
+
 ## Item Search
 
 Item Search's budgets (the item hover, ForeverDB and ForeverDB_Full, the recipe table) and its

@@ -547,6 +547,178 @@ test("history tab: a DropUpdated that changes the history still repaints the win
     assertEqual(passes, 1, "DropUpdated and HistoryChanged share one pass")
 end)
 
+-- ── the entries cache (PL-R-DropWatcher CACHE, the audit's rank 4) ──────────────────────────
+
+local function cacheOf(NS) return NS.WindowHistory.EntriesCacheState() end
+
+-- The entries as text: each header's count and each drop's link and outcome, in order.
+local function entriesText(entries)
+    local out = {}
+    for _, e in ipairs(entries) do
+        local whys = {}
+        for _, h in ipairs(e.hidden or {}) do whys[#whys + 1] = tostring(h.why) end
+        out[#out + 1] = e.kind == "header" and (e.group.key .. ":" .. e.count .. "/" .. e.total .. "[" .. table.concat(whys, ",") .. "]")
+            or (tostring(e.drop.link):match("item:(%d+)") .. "=" .. tostring(e.drop.outcome))
+    end
+    return table.concat(out, " ")
+end
+
+test("history tab: a repaint with nothing kept changed builds no group again, and reads as an uncached build", function()
+    local NS = shownTab()
+    local c = NS.WindowHistory.EntriesCacheState   -- red under: no cache, every repaint walked every entry
+    assertTrue(c ~= nil, "the tab keeps its entries")
+    local built = cacheOf(NS).built
+    local before = entriesText(NS.WindowHistory.Drawn().entries)
+    NS.Window.Refresh()
+    assertEqual(cacheOf(NS).built, built, "no group built again")
+    assertEqual(entriesText(NS.WindowHistory.Drawn().entries), before)
+end)
+
+test("history tab: HistoryChanged naming an entry builds its group alone again, and the repaint shows the change", function()
+    local NS, _, m = shownTab()
+    local e = NS.History.Store().groups[2].drops[1]
+    local built = cacheOf(NS).built
+    e.outcome = "received"
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+    m.advance(0)
+    assertEqual(cacheOf(NS).built, built + 1, "the one group")
+    assertTrue(entriesText(NS.WindowHistory.Drawn().entries):find("501=received", 1, true) ~= nil)
+end)
+
+test("history tab: HistoryChanged with no entry, a new drop, a filter or another log builds what moved", function()
+    local NS, _, m = shownTab()
+    local hist = NS.History.Store()
+    local built = cacheOf(NS).built
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(0)
+    assertEqual(cacheOf(NS).built, built + 2, "no entry named: both groups")
+    built = cacheOf(NS).built
+    hist.groups[2].drops[3] = entry({ at = m.time(), itemLink = link(503) })
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, hist.groups[2].drops[3])   -- never drawn: its group's count moved
+    m.advance(0)
+    assertEqual(cacheOf(NS).built, built + 1, "the group that grew")
+    assertEqual(#NS.WindowHistory.Drawn().rows, 3)
+    built = cacheOf(NS).built
+    NS.WindowFilterBar.Set("history", "view", { upgrade = true })
+    NS.WindowFilterBar.Set("history", "search", "503")
+    assertEqual(cacheOf(NS).built, built + 4, "a moved filter: every group, each time")
+    -- Search is read apart from the other filters, which the entry's kept reading answers: a drop the
+    -- View hides still says View, one only Search hides says Search, in the log's order. The cached
+    -- build reads as the pure, uncached one under both.
+    local WH = NS.WindowHistory
+    local function same(what)
+        local tc = NS.Window.TabContext("history")
+        local pure = WH.Entries(NS.History.Groups(), WH.Context(tc, m.time(), m.GetTime(), NS.History.SessionStart()),
+            { collapsed = {} })
+        assertEqual(entriesText(WH.Drawn().entries), entriesText(pure), what)
+    end
+    same("View and Search")
+    assertTrue(entriesText(WH.Drawn().entries):find("upgrade", 1, true) ~= nil, "a View reason kept")
+    NS.WindowFilterBar.Set("history", "view", {})
+    same("Search alone")
+end)
+
+test("history tab: an entry's record is kept and written again in place, so a rebuild allocates none", function()
+    local NS, _, m = shownTab()
+    local e = NS.History.Store().groups[2].drops[1]
+    local first
+    for _, x in ipairs(NS.WindowHistory.Drawn().entries) do if x.drop and x.drop.entry == e then first = x.drop end end
+    assertTrue(first ~= nil)
+    e.ilvl = 640
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED, e)
+    m.advance(0)
+    local again
+    for _, x in ipairs(NS.WindowHistory.Drawn().entries) do if x.drop and x.drop.entry == e then again = x.drop end end
+    assertTrue(again == first, "the same record")
+    assertEqual(again.facts.ilvl, 640, "written again")
+end)
+
+-- Every entry the cache keeps a record for that is not in `groups` (after a full collection: WoW's
+-- Lua 5.1 has no ephemerons, so a weak-keyed table whose record names its entry never lets it go).
+local function strays(NS, groups)
+    collectgarbage("collect"); collectgarbage("collect")
+    local live, n = {}, 0
+    for _, g in ipairs(groups) do for _, e in ipairs(g.drops or {}) do live[e] = true end end
+    for e in pairs(cacheOf(NS).records) do if not live[e] then n = n + 1 end end
+    return n
+end
+
+test("history tab: the cache lets go of another log's entries and of a pruned group's (PL-R-DropWatcher review)", function()
+    local NS, _, m = shownTab()
+    local hist = NS.History.Store()
+    m.seedGearJournal()
+    NS.SetTestMode(true)   -- the sample log, drawn
+    m.advance(0)
+    NS.Window.SelectTab("history")
+    assertTrue(#NS.History.Log().groups > 0, "the samples drawn")
+    NS.SetTestMode(false)
+    m.advance(0)
+    NS.Window.Refresh()
+    -- red under: the records keyed weakly by entry, each naming its entry
+    assertEqual(strays(NS, hist.groups), 0, "no sample entry kept")
+    table.remove(hist.groups, 1)   -- a prune
+    NS.addon:SendMessage(NS.MSG.HISTORY_CHANGED)
+    m.advance(0)
+    assertEqual(strays(NS, hist.groups), 0, "no pruned entry kept")
+    assertEqual(#NS.WindowHistory.Drawn().rows, 2, "the log still drawn")
+end)
+
+-- Twelve groups of four kept, then the window shown on Drops.
+local function warmLog(NS, m)
+    local now, groups = m.time(), {}
+    for gi = 1, 12 do
+        local g = { key = "w" .. gi, label = "Boss " .. gi, kind = "encounter", situation = "dungeon", at = now - (13 - gi) * 600,
+            drops = {} }
+        for di = 1, 4 do g.drops[di] = entry({ at = g.at + di, itemLink = link(600 + gi * 10 + di) }) end
+        groups[gi] = g
+    end
+    NS.History.Store().groups = groups
+end
+
+test("history tab: the window shown on Drops warms the History entries a step at a time, so its first show builds none", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    warmLog(NS, m)
+    local t = 0
+    m.debugprofilestop = function() t = t + 3; return t end   -- every group read costs 3 ms of clock
+    NS.ShowWindow()
+    NS.Window.Frame():__fire("OnShow")   -- the client fires it on Show; the mock frame does not
+    local W = NS.WindowHistory.Warmer()
+    assertTrue(W ~= nil and W:State() == "armed", "red under: no warm; armed, never in the show's own frame")
+    assertEqual(NS.WindowHistory.EntriesCacheState().built, 0, "nothing built in the show's frame")
+    m.__fireTimers()
+    local first = NS.WindowHistory.EntriesCacheState().built
+    assertTrue(first >= 1 and first < 12, "one step builds what fits in its 5 ms: " .. first)
+    for _ = 1, 20 do m.__fireTimers() end
+    assertEqual(W:State(), "done")
+    local built = NS.WindowHistory.EntriesCacheState().built
+    assertEqual(built, 12, "every group, once")
+    NS.Window.SelectTab("history")
+    assertEqual(NS.WindowHistory.EntriesCacheState().built, built, "the first show builds none")
+    assertEqual(#NS.WindowHistory.Drawn().rows, 4, "the newest group open")
+end)
+
+test("history tab: the warm stops at the hide and the stand-down, and pauses in combat", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    warmLog(NS, m)
+    NS.ShowWindow()
+    local f = NS.Window.Frame()
+    f:__fire("OnShow")
+    local W = NS.WindowHistory.Warmer()
+    NS.HideWindow()
+    f:__fire("OnHide")
+    assertTrue(W:State() ~= "armed", "the hide cancels it")
+    NS.ShowWindow()
+    f:__fire("OnShow")
+    m.inCombat = true
+    m.__fireTimers()
+    assertEqual(W:State(), "combat")
+    assertEqual(NS.WindowHistory.EntriesCacheState().built, 0, "no step in combat")
+    m.inCombat = false
+    NS.Lifecycle:Hold(NS.HOLD_DISABLED)
+    assertTrue(not W:IsRunning(), "the stand-down cancels it")
+    NS.Lifecycle:Release(NS.HOLD_DISABLED)
+end)
+
 test("history tab: the pure Ago reads seconds, hours, then days", function()
     local WH = T.newAddon().WindowHistory
     assertEqual(WH.Ago(40), "40s ago")

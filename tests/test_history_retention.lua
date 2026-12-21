@@ -266,3 +266,21 @@ test("retention: in test mode a shorter window prunes test mode's older sample, 
     assertEqual(NS.WindowHistory.Drawn().foot.info, ("%d groups, %d drops · kept for 7 days"):format(week, drops))
     NS.SetTestMode(false)
 end)
+
+test("retention: the login prune waits out combat, then runs once (PL-R-DropWatcher §14: a login timer that walks SavedVariables is combat-gated)", function()
+    local NS, m = withLog()
+    NS.addon.db.global.history.retentionDays = 7
+    NS.HistoryRetention.Sync()
+    m.__fire("PLAYER_ENTERING_WORLD", true, false)
+    m.inCombat = true
+    m.advance(NS.HistoryRetention.CLEANUP_DELAY)
+    assertEqual(keys(NS), "old,mid,new", "nothing pruned in combat")
+    m.advance(30)
+    assertEqual(keys(NS), "old,mid,new", "still waiting")
+    m.inCombat = false
+    m.__fire("PLAYER_REGEN_ENABLED")
+    m.advance(NS.HistoryRetention.COMBAT_RETRY)
+    assertEqual(keys(NS), "new", "pruned after the fight")
+    m.__fire("PLAYER_REGEN_DISABLED"); m.__fire("PLAYER_REGEN_ENABLED"); m.advance(NS.HistoryRetention.COMBAT_RETRY)
+    assertEqual(keys(NS), "new", "once")
+end)

@@ -238,17 +238,75 @@ function LF.ReadBagItems()
     end
 end
 
---- Your gear moved: re-judge you on every drop, and your own drops' trade.
+-- THE GEAR RE-JUDGE IS STEPPED (PL-R-DropWatcher STEP). On WoW Forever with Pawn a gear drop's
+-- judge costs ~20 ms (LibKa0s#152), so every live drop in one frame was a second's stall on a weapon
+-- swap, in combat too. A change takes the live drops newest first (the rows on screen) and judges
+-- them about Stepper.BUDGET_MS of clock a step: the first step in the change's own frame, the rest
+-- a step a frame through LibKa0s-Stepper-1.0 (paused in combat, canceled at the stand-down). A
+-- change while one runs starts over on the newest gear; a drop a clear removed meanwhile is skipped.
+local gear          -- { gen, drops (newest first), i, n }
+local gearStepper
+local STEP_MS = 5   -- LibKa0s-Stepper-1.0's BUDGET_MS, the owner's step budget
+
+--- One step of the gear re-judge: drops judged until `budget` ms of clock have passed (one at
+--- least); true once every drop is judged (or nothing is left to judge).
+--- @param budget number ms
+--- @return boolean done
+function LF.GearStep(budget)
+    local run = gear
+    if not run or stoodDown() or run.gen ~= LF.Generation() then
+        gear = nil
+        return true
+    end
+    local clock = debugprofilestop
+    local t0 = clock and clock()
+    if not FJ.WarmScorer(t0, budget) then return false end
+    if t0 and clock() - t0 >= budget then return false end
+    local cfg = LF.Config()
+    while run.i <= #run.drops do
+        local rec = run.drops[run.i]
+        run.i = run.i + 1
+        -- A drop the feed no longer holds (a clear, a RemoveWhere; neither moves the generation)
+        -- is never judged again.
+        if LF.Get(rec.id) == rec then
+            FJ.JudgeMe(rec, cfg.verdict)
+            if rec.isMine then FJ.JudgeLooter(rec, cfg, false) end
+            LF.NotePending(rec)
+            send(NS.MSG.DROP_UPDATED, rec.id, "gear")
+        end
+        if t0 and clock() - t0 >= budget and run.i <= #run.drops then return false end
+    end
+    NS.Debug("EVAL", "re-judged %d drops after a gear change", #run.drops)
+    gear = nil
+    return true
+end
+
+--- The gear re-judge's stepper, for the suites: nil before the first change that needed one.
+--- @return table|nil
+function LF.GearRejudge() return gearStepper end
+
+local function newGearStepper()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    if not S then return nil end
+    return S:New{ name = "DropWatcher gear re-judge", step = LF.GearStep, lifecycle = NS.Lifecycle,
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end }
+end
+
+--- Your gear moved: re-judge you on every drop, and your own drops' trade, a step at a time.
 function LF.OnGearChanged()
     if stoodDown() then return end
-    local cfg, drops = LF.Config(), liveDrops()
-    for _, rec in ipairs(drops) do
-        FJ.JudgeMe(rec, cfg.verdict)
-        if rec.isMine then FJ.JudgeLooter(rec, cfg, false) end
-        LF.NotePending(rec)
-        send(NS.MSG.DROP_UPDATED, rec.id, "gear")
+    local drops, order = liveDrops(), {}
+    if #drops == 0 then return end
+    for i = #drops, 1, -1 do order[#order + 1] = drops[i] end
+    gear = { gen = LF.Generation(), drops = order, i = 1 }
+    if gearStepper then gearStepper:Cancel() end
+    if LF.GearStep(STEP_MS) then return end
+    gearStepper = gearStepper or newGearStepper()
+    if gearStepper then
+        gearStepper:Start()
+    else
+        while not LF.GearStep(math.huge) do end   -- no stepper library: the rest at once, as before
     end
-    if #drops > 0 then NS.Debug("EVAL", "re-judged %d drops after a gear change", #drops) end
 end
 
 -- ── messages and the lifecycle ──────────────────────────────────────────────────────────────
@@ -270,6 +328,8 @@ end
 listen()
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
+    if gearStepper then gearStepper:Cancel() end
+    gear = nil
     if timers.score then timers.score:Cancel() end
     stopSweep()
     timers = {}

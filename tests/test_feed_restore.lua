@@ -42,7 +42,11 @@ local function world(char, epoch)
 end
 
 local function login(m) m.__fire("PLAYER_ENTERING_WORLD", true, false) end
-local function reload(m) m.__fire("PLAYER_ENTERING_WORLD", false, true) end
+-- The restore runs a step a frame from the next frame on (FR.Step): the frames after the event.
+local function reload(m)
+    m.__fire("PLAYER_ENTERING_WORLD", false, true)
+    for _ = 1, 20 do m.__fireTimers() end
+end
 
 local function chat(m, text) m.__fire("CHAT_MSG_LOOT", text, "", "", "", "", "", 0, 0, "", 0, 1, nil) end
 local function brakkLoots(m, id) chat(m, "Brakk receives loot: " .. link(id) .. ".") end
@@ -364,4 +368,71 @@ test("feed restore: a reload brings the roll table back", function()
     NS.addon:SendMessage(NS.MSG.DROP_UPDATED, drops[1].id, "inspect")
     local e = NS.History.Store().groups[1].drops[1]
     assertEqual(e.rolls.at, T0); assertEqual(e.rolls.n, 2); assertEqual(#NS.History.Store().groups[1].drops, 2)
+end)
+
+test("restore: never in the PLAYER_ENTERING_WORLD frame; a step a frame (5 ms of clock each), oldest first; it waits out combat (PL-R-DropWatcher STEP)", function()
+    local NS, m = world()
+    login(m)
+    for id = 300, 309 do brakkLoots(m, id) end
+    assertEqual(#NS.LootFeed.Drops(), 10)
+    local NS2, m2 = nextLoad(NS, 60)
+    local t = 0
+    m2.debugprofilestop = function() t = t + 2; return t end   -- each drop restored costs 2 ms of clock
+    m2.__fire("PLAYER_ENTERING_WORLD", false, true)
+    assertEqual(#NS2.LootFeed.Drops(), 0, "nothing in the event's own frame")
+    assertTrue(NS2.FeedRestore.Stepper():IsRunning())
+    m2.__fireTimers()
+    assertEqual(#NS2.LootFeed.Drops(), 0, "the first step walks the log for the picks alone")
+    assertEqual(select(2, NS2.FeedRestore.Progress()), 10)
+    m2.__fireTimers()
+    local first = #NS2.LootFeed.Drops()
+    assertTrue(first >= 1 and first < 10, "the first step restores some, within its budget: " .. first)
+    assertEqual(NS2.LootFeed.Drops()[1].link, link(300), "the oldest first")
+    local done, total = NS2.FeedRestore.Progress()
+    assertEqual(done, first); assertEqual(total, 10)
+    m2.inCombat = true
+    m2.__fireTimers()
+    assertEqual(#NS2.LootFeed.Drops(), first, "no step in combat")
+    m2.inCombat = false
+    m2.__fire("PLAYER_REGEN_ENABLED")
+    for _ = 1, 20 do m2.__fireTimers() end
+    assertEqual(#NS2.LootFeed.Drops(), 10, "every drop back")
+    assertNil(NS2.FeedRestore.Progress())
+end)
+
+test("restore: a drop looted live before the restore's first step comes back once, not twice (PL-R-DropWatcher review)", function()
+    local NS, m = world()
+    login(m)
+    for id = 300, 302 do brakkLoots(m, id) end
+    local NS2, m2 = nextLoad(NS, 60)
+    m2.inCombat = true   -- reloaded in combat: the restore's stepper waits it out
+    m2.__fire("PLAYER_ENTERING_WORLD", false, true)
+    m2.__fireTimers()
+    brakkLoots(m2, 303)   -- looted live in that combat, recorded in this session's History group
+    assertEqual(#NS2.LootFeed.Drops(), 1)
+    m2.inCombat = false
+    m2.__fire("PLAYER_REGEN_ENABLED")
+    for _ = 1, 20 do m2.__fireTimers() end
+    -- red under: FR.Pick reading the live drop's entry back from the log, LF.Restore adding it again
+    local n = {}
+    for _, rec in ipairs(NS2.LootFeed.Drops()) do n[rec.itemID] = (n[rec.itemID] or 0) + 1 end
+    assertEqual(#NS2.LootFeed.Drops(), 4, "300-302 restored, 303 live")
+    assertEqual(n[303], 1, "the live drop once")
+end)
+
+test("restore: a feed cleared while the restore runs stays cleared (PL-R-DropWatcher review)", function()
+    local NS, m = world()
+    login(m)
+    for id = 300, 309 do brakkLoots(m, id) end
+    local NS2, m2 = nextLoad(NS, 60)
+    local t = 0
+    m2.debugprofilestop = function() t = t + 2; return t end   -- each drop restored costs 2 ms of clock
+    m2.__fire("PLAYER_ENTERING_WORLD", false, true)
+    m2.__fireTimers(); m2.__fireTimers()
+    assertTrue(#NS2.LootFeed.Drops() >= 1 and #NS2.LootFeed.Drops() < 10, "under way")
+    NS2.LootFeed.Clear("live")   -- `/dw clear`, or Clear this session's drops on a boss kill
+    for _ = 1, 20 do m2.__fireTimers() end
+    -- red under: the picks read on the first step handed on after the clear
+    assertEqual(#NS2.LootFeed.Drops(), 0, "nothing from before the clear comes back")
+    assertNil(NS2.FeedRestore.Progress())
 end)
