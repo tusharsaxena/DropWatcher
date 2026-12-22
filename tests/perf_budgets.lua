@@ -53,7 +53,9 @@ local CEIL = {
     windowHide                    = { bytes = 800, api = 2, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher MEASURE: the reshow runs under the open timer (a clock and a heap read, one
     -- TIMING line), 14200 bytes and 32 API calls before.
-    windowReshow                  = { bytes = 15500, api = 35, rows = 0, frames = 0, widgets = 0 },
+    -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
+    -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); 15500 before.
+    windowReshow                  = { bytes = 15900, api = 35, rows = 0, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: test mode's start measured (S-4). Its sample History is built on the
     -- log's first read (the History warm's step), and a synchronous repaint drops the queued one.
     testModeOnFirst               = { bytes = 11130100, api = 6280, rows = 10, frames = 297, widgets = 0 },
@@ -61,9 +63,13 @@ local CEIL = {
     -- PL-R-DropWatcher review: one repaint, not two (41900 bytes and 92 API calls before).
     testModeOff                   = { bytes = 20100, api = 33, rows = 0, frames = 0, widgets = 0 },
     dropsRepaint                  = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
-    dropsSearch                   = { bytes = 267600, api = 428, rows = 10, frames = 0, widgets = 0 },
+    -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
+    -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); 267600 before.
+    dropsSearch                   = { bytes = 274500, api = 428, rows = 10, frames = 0, widgets = 0 },
     dropsViewPick                 = { bytes = 138200, api = 265, rows = 2, frames = 0, widgets = 0 },
-    dropsSortPick                 = { bytes = 309100, api = 494, rows = 11, frames = 0, widgets = 0 },
+    -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
+    -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); 309100 before.
+    dropsSortPick                 = { bytes = 316400, api = 494, rows = 11, frames = 0, widgets = 0 },
     dropsCardOpen                 = { bytes = 304000, api = 494, rows = 11, frames = 0, widgets = 0 },
     dropsCardClose                = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
     editorFirstOpen               = { bytes = 377800, api = 60, frames = 10, widgets = 0 },
@@ -77,7 +83,10 @@ local CEIL = {
     unfold                        = { bytes = 321400, api = 551, rows = 11, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: the entry card waits for its first open, and the Character rows come
     -- from the warm (6465700 bytes, 1969 API calls and 176 frames before).
-    tabHistoryFirst               = { bytes = 4131800, api = 1953, rows = 6, frames = 99, widgets = 0 },
+    -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
+    -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); and its
+    -- bands built with the pane, 4131800 before.
+    tabHistoryFirst               = { bytes = 4306700, api = 1953, rows = 6, frames = 99, widgets = 0 },
     tabInsightsFirst              = { bytes = 9536200, api = 1984, frames = 238, widgets = 0 },
     tabDrops                      = { bytes = 322600, api = 552, rows = 11, frames = 0, widgets = 0 },
     tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },

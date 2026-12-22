@@ -334,3 +334,134 @@ function NS.FadeIsFading(frame)
     if frame == nil or not (W and W.FadeIsFading) then return nil end
     return W.FadeIsFading(frame)
 end
+
+-- ── the virtual band (LibKa0s#162, WidgetsVirtualBand minor 1) ────────────────────────────────
+--
+-- VISIBLE ROWS FIRST over a scroll frame the host keeps (performance-§13): the Drops and History
+-- tables and both compact views (modules/WindowGroup.lua, modules/WindowHistory.lua,
+-- modules/CompactGroup.lua) hand their entries to the library's W.VirtualBand, which lays every
+-- entry out as arithmetic and paints a pooled frame only for the entries crossing the viewport and
+-- 120 px past each edge. The band was this addon's modules/WindowSpan.lua (PL-R-DropWatcher VIRT),
+-- promoted to the library as LibKa0s#162 and adopted back here (IR-R-DropWatcher); the detail card
+-- under an open row is a `measured` kind, its height read once painted.
+--
+-- Every kind this addon declares gives `make` and `place` (its own placing, so a row keeps its
+-- indent and width), so the DEGRADED band below (no library, or a Widgets older than v1.138.0)
+-- paints every entry in order, as the tables did before they had a band, with the same pools.
+
+local function fallbackBand(scroll, opts)
+    local content = opts.content or scroll:GetScrollChild()
+    local vb = { scroll = scroll, content = content, kinds = opts.kinds, items = {}, pools = {}, top = 0, total = 0 }
+    local function pool(name)
+        local p = vb.pools[name]
+        if not p then p = { active = {}, free = {} }; vb.pools[name] = p end
+        return p
+    end
+    local function releaseAll()
+        for name, p in pairs(vb.pools) do
+            local kind = vb.kinds[name]
+            for i = #p.active, 1, -1 do
+                local f = p.active[i]
+                p.active[i] = nil
+                f:Hide()
+                if kind.release then kind.release(f, vb) end
+                p.free[#p.free + 1] = f
+            end
+        end
+    end
+    local function heightOf(kind, item, i)
+        if kind.measured then return nil end
+        if type(kind.height) == "function" then return kind.height(item, i, vb) end
+        return kind.height
+    end
+    local function draw()
+        releaseAll()
+        local y = vb.top
+        for i, item in ipairs(vb.items) do
+            local name = opts.kindOf and opts.kindOf(item, i, vb) or item.kind
+            local kind, p = vb.kinds[name], pool(name)
+            local f = table.remove(p.free) or kind.make(content, vb)
+            p.active[#p.active + 1] = f
+            local h = heightOf(kind, item, i)
+            kind.place(f, item, y, h, vb)
+            f:Show()
+            local ret = kind.bind(f, item, i, vb, y)
+            if kind.measured then h = tonumber(ret) or f:GetHeight() or 0 end
+            y = y + (h or 0)
+        end
+        vb.total = y
+        content:SetHeight(math.max(y, 1))
+        return y
+    end
+    function vb.SetItems(self, items, top)
+        self.items, self.top = type(items) == "table" and items or {}, tonumber(top) or 0
+        return draw()
+    end
+    function vb.Refresh() return draw() end
+    function vb.Redraw() return nil end   -- every entry is drawn: no band to leave
+    function vb.Release() releaseAll() end
+    function vb.Pool(_, name) return pool(name) end
+    function vb.Band() return nil, nil end
+    function vb.Height(self) return self.total end
+    return vb
+end
+
+--- A virtual band over `scroll` (W.VirtualBand's arguments; LibKa0s#162), or the degraded band
+--- above with no library. `opts.watch` is the caller's: this addon's views hook their own scroll
+--- (NS.WatchBand) so a redraw also stops the glow on the frames it left unused.
+--- @param scroll table the host's ScrollFrame
+--- @param opts table W.VirtualBand's opts; every kind gives `make` and `place`
+--- @return table the band
+function NS.VirtualBand(scroll, opts)
+    if W and type(W.VirtualBand) == "function" then return W.VirtualBand(scroll, opts) end
+    return fallbackBand(scroll, opts)
+end
+
+--- The band's entries: `entries` itself when no drop entry opens (no table is made), else `entries`
+--- copied into `out` (emptied first, so a repaint makes no table) with `card` (its `drop` set)
+--- spliced in after the one drop entry `opens(drop, arg)` answers true for: the detail card's place
+--- in the band. Answers the list and the card's index, or nil with no open entry.
+--- @param out table
+--- @param entries table { kind = "header" | "drop", ... }
+--- @param opens function (drop, arg) -> boolean
+--- @param card table the view's one card entry, { kind = "card" }
+--- @param arg any handed to `opens` (a compact view's repaint state)
+--- @return table, number|nil
+function NS.BandItems(out, entries, opens, card, arg)
+    local open
+    for i, e in ipairs(entries) do
+        if e.kind ~= "header" and opens(e.drop, arg) then open = i; break end
+    end
+    if not open then
+        card.drop = nil
+        return entries, nil
+    end
+    for i = #out, 1, -1 do out[i] = nil end
+    for i, e in ipairs(entries) do
+        out[#out + 1] = e
+        if i == open then
+            card.drop = e.drop
+            out[#out + 1] = card
+        end
+    end
+    return out, open + 1
+end
+
+--- A drop entry's place counting the drop and header entries alone (the card at `cardAt` not
+--- counted), for the rows' alternating stripe.
+--- @param index number the band's index
+--- @param cardAt number|nil
+--- @return number
+function NS.BandEntryIndex(index, cardAt)
+    if cardAt and index > cardAt then return index - 1 end
+    return index
+end
+
+--- Run `redraw()` on every scroll and resize of `scroll` (the band's own watch, taken by the host so
+--- its redraw can stop the glow on frames the band left unused).
+--- @param scroll table
+--- @param redraw function
+function NS.WatchBand(scroll, redraw)
+    scroll:HookScript("OnVerticalScroll", function() redraw() end)
+    scroll:HookScript("OnSizeChanged", function() redraw() end)
+end

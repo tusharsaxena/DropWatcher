@@ -9,7 +9,7 @@
 -- judging as tests/perf_budgets.lua (its header says how the figures are read).
 --
 -- THE VIEWPORT. The harness's frames answer only a height a case set, and the tables draw the
--- viewport's rows alone (modules/WindowSpan.lua), so every ScrollFrame here is made VIEWPORT px
+-- viewport's rows alone (the library's W.VirtualBand, LibKa0s#162), so every ScrollFrame here is made VIEWPORT px
 -- tall, as the client lays the default window's (600 px, less its title, filter bar, column heads
 -- and footer) out.
 --
@@ -39,8 +39,11 @@ local CEIL = {
     history5000TabFirst  = { bytes = 10399900, api = 2357, rows = 30, frames = 374 },
     history5000Repaint   = { bytes = 448200, api = 323, rows = 30, frames = 0 },
     history5000Search    = { bytes = 437600, api = 455, rows = 7, frames = 0 },
-    history5000ExpandAll = { bytes = 577700, api = 323, rows = 30, frames = 0 },
-    history5000Collapse  = { bytes = 130900, api = 488, rows = 0, frames = 0 },
+    -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
+    -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); Expand all
+    -- grows its three arrays from the folded log's 30 entries to 5,020 (577700 bytes before).
+    history5000ExpandAll = { bytes = 970500, api = 323, rows = 30, frames = 0 },
+    history5000Collapse  = { bytes = 134600, api = 488, rows = 0, frames = 0 },   -- IR-R-DropWatcher #162: 130900 before
     history5000Changed   = { bytes = 137600, api = 489, rows = 0, frames = 0 },
     -- CACHE+IDLE (Insights keeps its rows and each row's reads; the warm)
     -- PL-R-DropWatcher review: the warm keeps each row's place (an entry changed meanwhile reads

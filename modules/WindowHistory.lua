@@ -766,6 +766,8 @@ local function buildFoot(pane)
     pane.foot = { info = "", tip = nil, fold = fold, controls = { fold } }
 end
 
+local makeBand   -- below: the band's kinds read the draw's helpers
+
 local function build(pane)
     buildHeads(pane)
     buildFoot(pane)
@@ -778,8 +780,8 @@ local function build(pane)
     pane.scroll, pane.content = scroll, content
     local bar = rawget(scroll, "ScrollBar")
     if bar then NS.Skin.ScrollBar(bar) end   -- the skin's corridor and knob (D2)
-    pane.rowPool, pane.headPool = NS.Pool.New(), NS.Pool.New()
-    NS.WindowSpan.Watch(scroll, pane, function() WH.RedrawBand(pane) end)
+    makeBand(pane)
+    NS.WatchBand(scroll, function() WH.RedrawBand(pane) end)
     -- The entry card is built on its first open (drawCard), not with the pane: the tab's first
     -- switch is a transition, held to 16 ms (performance-§13).
     pane.entries = {}
@@ -813,46 +815,55 @@ local function place(frame, content, y, width, x)
     frame:SetWidth(width - (x or 0))
 end
 
--- The open entry's card under its row, indented with it; answers the height it takes.
-local function drawCard(pane, drop, y, width)
-    pane.card = pane.card or NS.HistoryCard.Build(pane.content)
-    place(pane.card, pane.content, y, width, K.ROW_INDENT)
-    local h = NS.HistoryCard.Paint(pane.card, drop, width - K.ROW_INDENT, WH.CardContext(drop))
-    pane.card:Show()
-    pane.cardEntry = drop.entry
-    return h
+-- THE BAND (LibKa0s#162, W.VirtualBand through NS.VirtualBand, core/WidgetsSetup.lua): every entry
+-- is laid out, and only those crossing the viewport and its overscan take a pooled frame, so Expand
+-- all over the whole log builds frames for the viewport alone. The open entry's card is a `measured`
+-- kind, built on its first open (the tab's first switch is a transition, held to 16 ms), its height
+-- read once painted wherever it sits, so the rows under it land in their place. The band's pools are
+-- the pane's `rowPool` and `headPool`; what a bind paints with is the draw's, kept on the pane.
+makeBand = function(pane)
+    local content = pane.content
+    local kinds = {
+        header = { height = K.GROUP_H,
+            make = function() return newHeader(content) end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth) end,
+            bind = function(f, e) paintHeader(f, e, pane.drawNow) end },
+        drop = { height = function() return pane.drawMetrics.height end,
+            make = function() return newRow(content) end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth, K.ROW_INDENT) end,
+            bind = function(f, e, i)
+                f.stripe:SetShown(NS.BandEntryIndex(i, pane.cardAt) % 2 == 0)
+                paintRow(f, e.drop, pane.layout, pane.drawMetrics)
+            end },
+        card = { measured = true,
+            make = function()
+                pane.card = pane.card or NS.HistoryCard.Build(content)
+                return pane.card
+            end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth, K.ROW_INDENT) end,
+            bind = function(f, e)
+                pane.cardEntry = e.drop.entry
+                return NS.HistoryCard.Paint(f, e.drop, pane.drawWidth - K.ROW_INDENT, WH.CardContext(e.drop))
+            end },
+    }
+    pane.band = NS.VirtualBand(pane.scroll, { content = content, kinds = kinds, watch = false })
+    pane.rowPool, pane.headPool = pane.band:Pool("drop"), pane.band:Pool("header")
+    pane.bandItems, pane.cardItem = {}, { kind = "card" }
 end
 
--- Every entry is laid out; only those crossing the band (modules/WindowSpan.lua) take a pooled
--- frame, so Expand all over the whole log builds frames for the viewport alone. The open entry's
--- card is always painted: the rows under it need its height.
+local function opensCard(drop)
+    local open = view().expanded
+    return open ~= nil and drop.entry == open
+end
+
 local function drawEntries(pane, entries, layout, width, now)
-    local y, metrics = 0, NS.WindowRows.Metrics()
-    local expanded = view().expanded
-    local Span = NS.WindowSpan
-    local lo, hi = Span.Band(pane.scroll)
-    pane.makeRow = pane.makeRow or function() return newRow(pane.content) end
-    pane.makeHeader = pane.makeHeader or function() return newHeader(pane.content) end
-    for i, e in ipairs(entries) do
-        local header = e.kind == "header"
-        local h = header and K.GROUP_H or metrics.height
-        if Span.Shows(lo, hi, y, h) then
-            if header then
-                local f = NS.Pool.Acquire(pane.headPool, pane.makeHeader)
-                place(f, pane.content, y, width)
-                paintHeader(f, e, now)
-            else
-                local f = NS.Pool.Acquire(pane.rowPool, pane.makeRow)
-                place(f, pane.content, y, width, K.ROW_INDENT)
-                f.stripe:SetShown(i % 2 == 0)
-                paintRow(f, e.drop, layout, metrics)
-            end
-        end
-        y = y + h
-        if not header and e.drop.entry == expanded then y = y + drawCard(pane, e.drop, y, width) end
-    end
-    pane.content:SetSize(width, max(y, 1))
-    Span.Drawn(pane, lo, hi)
+    pane.layout, pane.drawWidth, pane.drawNow, pane.drawMetrics = layout, width, now, NS.WindowRows.Metrics()
+    pane.cardEntry = nil
+    local items, at = NS.BandItems(pane.bandItems, entries, opensCard, pane.cardItem)
+    pane.cardAt = at
+    if not at and pane.card then pane.card:Hide() end
+    pane.content:SetWidth(width)
+    pane.band:SetItems(items, 0)
 end
 
 -- The kept-history line and the toggle, handed to the window's footer (RX-24), in both layouts.
@@ -879,20 +890,18 @@ local function drawTable(pane, entries)
     pane.columns, pane.layout, pane.drawWidth = kept, layout, width
 end
 
---- Draw the shown table again over the band its scroll now shows (modules/WindowSpan.lua's
---- redraw; a suite drives it after moving the offset). No log walk: the entries the last repaint kept.
+--- Draw the shown table again over the band its scroll now shows (the band's redraw, run on every
+--- scroll and resize; a suite drives it after moving the offset): no layout and no log walk, and
+--- nothing while the band drawn still covers the viewport.
 --- @param pane table|nil the History pane (the shown one by default)
 function WH.RedrawBand(pane)
     if not pane then
         local f = NS.Window.Frame()
         pane = f and f.panes.history
     end
-    if not (pane and pane.layout) or NS.WindowGroup.IsCompact() then return end
-    NS.Pool.ReleaseAll(pane.rowPool)
-    NS.Pool.ReleaseAll(pane.headPool)
-    if pane.card then pane.card:Hide() end
-    pane.cardEntry = nil
-    drawEntries(pane, pane.entries, pane.layout, pane.drawWidth, time())
+    if not (pane and pane.drawMetrics) or NS.WindowGroup.IsCompact() then return end
+    pane.drawNow = time()
+    pane.band:Redraw()
 end
 
 -- The table, or (compact) the cards over the same entries (modules/CompactHistory.lua, DW-C3).
@@ -913,8 +922,7 @@ local function refresh(pane, tc)
     local groups, ctx, cache = prepare(tc)
     local entries = WH.Entries(groups, ctx, view(), cache)
     local compact = NS.WindowGroup.IsCompact()
-    NS.Pool.ReleaseAll(pane.rowPool)
-    NS.Pool.ReleaseAll(pane.headPool)
+    pane.band:Release()
     if pane.card then pane.card:Hide() end
     pane.cardEntry = nil
     pane.scroll:SetShown(not compact)

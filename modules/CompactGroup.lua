@@ -823,7 +823,9 @@ end
 --- @param pane table
 --- @param bottom number|nil the room under the cards (the window's footer, History's; the Drops
 ---   summary moves the view's bottom edge itself, modules/DropsStrip.lua)
---- @return table cv { scroll, content, cardPool, headPool }
+--- @return table cv { scroll, content, band, cardPool, headPool }
+local makeBand   -- below: the band's kinds read the draw's helpers
+
 function CG.BuildView(pane, bottom)
     local cv = {}
     local scroll = CreateFrame("ScrollFrame", nil, pane, "UIPanelScrollFrameTemplate")
@@ -836,8 +838,8 @@ function CG.BuildView(pane, bottom)
     if bar then NS.Skin.ScrollBar(bar) end   -- the skin's corridor and knob (D2)
     scroll:Hide()
     cv.scroll, cv.content = scroll, content
-    cv.cardPool, cv.headPool = NS.Pool.New(), NS.Pool.New()
-    NS.WindowSpan.Watch(scroll, cv, function() CG.RedrawBand(cv) end)
+    makeBand(cv)
+    NS.WatchBand(scroll, function() CG.RedrawBand(cv) end)
     pane.compactView = cv
     return cv
 end
@@ -900,8 +902,7 @@ function CG.Swap(pane, compact, builder)
     end
     cv = cv or builder(pane)
     cv.entering = not cv.scroll:IsShown()
-    NS.Pool.ReleaseAll(cv.cardPool)
-    NS.Pool.ReleaseAll(cv.headPool)
+    cv.band:Release()
     cv.scroll:Show()
     return cv
 end
@@ -914,21 +915,48 @@ function CG.Settle(pane, cv)
     cv.entering = nil
 end
 
--- The pools' factories, made once per view (a repaint allocates no closure).
-local function factories(cv, spec)
-    if cv.makeCard then return end
-    cv.makeCard = function() return spec.newCard(cv.content) end
-    cv.makeHeader = function()
-        local h = NS.WindowGroup.NewHeader(cv.content)
-        if spec.toggle then h:SetScript("OnClick", spec.toggle) end
-        return h
-    end
+-- THE BAND (LibKa0s#162, W.VirtualBand through NS.VirtualBand, core/WidgetsSetup.lua): every entry
+-- is laid out, and only those crossing the viewport and its overscan take a pooled frame (visible
+-- cards first). Three kinds: a group header, a card (the style's height and CG.GAP under it) and the
+-- open card's detail card, `measured`, painted by the tab's `spec.after` (which places it) wherever it
+-- sits, so the cards under it land in their place. The band's pools are the view's `cardPool` and
+-- `headPool`; the frames are made by the view's tab (`spec.newCard`, the header's `spec.toggle`), and
+-- what a bind paints with is the draw's, kept on the view.
+local function never() return false end
+
+makeBand = function(cv)
+    local content = cv.content
+    local kinds = {
+        header = { height = K.GROUP_H,
+            make = function()
+                local h = NS.WindowGroup.NewHeader(content)
+                if cv.drawSpec.toggle then h:SetScript("OnClick", cv.drawSpec.toggle) end
+                return h
+            end,
+            place = function(f, _, y) place(f, content, y, cv.drawWidth) end,
+            bind = function(h, e) CG.PaintHeader(h, e, cv.drawSpec.header(e, cv.drawSt), cv.drawWidth) end },
+        drop = { height = function() return cv.drawM.height + CG.GAP end,
+            make = function() return cv.drawSpec.newCard(content) end,
+            place = function(f, _, y) place(f, content, y, cv.drawCardW, cv.drawIndent) end,
+            bind = function(card, e, i)
+                card.stripe:SetShown(NS.BandEntryIndex(i, cv.cardAt) % 2 == 0)
+                cv.drawSpec.paint(card, e.drop, cv.drawCardW, cv.drawM, cv.drawSt)
+            end },
+        card = { measured = true,
+            make = function() return cv.card end,
+            place = function() end,   -- spec.after places it
+            bind = function(_, e, _, _, y) return cv.drawSpec.after(cv, e.drop, y, cv.drawCardW, cv.drawSt) end },
+    }
+    cv.band = NS.VirtualBand(cv.scroll, { content = content, kinds = kinds, watch = false })
+    cv.cardPool, cv.headPool = cv.band:Pool("drop"), cv.band:Pool("header")
+    cv.bandItems, cv.cardItem = {}, { kind = "card" }
 end
 
 --- Draw a tab's entries as headers and cards (every repaint). `spec` is the tab's, built once:
 --- { newCard = fn(content), paint = fn(card, drop, width, m, st), header = fn(e, st) -> { text, tip },
 ---   toggle = OnClick for its headers (nil keeps Drops'), after = fn(cv, drop, y, width, st) ->
----   extra height under a card (the detail card), indent = how far a card sits in from its header
+---   the height of the open card's detail under it, placed and painted, opens = fn(drop, st) ->
+---   whether `drop` is the open card (with `after`), indent = how far a card sits in from its header
 ---   (nil none), top = fn(cv, width, m) -> the height drawn above the first entry (nil none) }; `st`
 ---   is the repaint's shared state. A card's `width` is the view's less its indent.
 --- @param cv table
@@ -948,47 +976,24 @@ function CG.Draw(cv, entries, width, spec, st)
         top = CG.Metrics(fontSize)
         top.font = m.font
     end
-    local y, Pool = spec.top and spec.top(cv, width, top) or 0, NS.Pool
+    local y = spec.top and spec.top(cv, width, top) or 0
     local indent = spec.indent or 0
-    local cardW = width - indent
-    local Span = NS.WindowSpan
-    local lo, hi = Span.Band(cv.scroll)   -- visible cards first (modules/WindowSpan.lua)
-    factories(cv, spec)
-    for i, e in ipairs(entries) do
-        if e.kind == "header" then
-            if Span.Shows(lo, hi, y, K.GROUP_H) then
-                local h = Pool.Acquire(cv.headPool, cv.makeHeader)
-                place(h, cv.content, y, width)
-                CG.PaintHeader(h, e, spec.header(e, st), width)
-            end
-            y = y + K.GROUP_H
-        else
-            if Span.Shows(lo, hi, y, m.height) then
-                local card = Pool.Acquire(cv.cardPool, cv.makeCard)
-                place(card, cv.content, y, cardW, indent)
-                card.stripe:SetShown(i % 2 == 0)
-                spec.paint(card, e.drop, cardW, m, st)
-            end
-            y = y + m.height + CG.GAP
-            if spec.after then y = y + spec.after(cv, e.drop, y, cardW, st) end   -- the open card's detail, always
-        end
-    end
-    cv.content:SetSize(width, max(y, 1))
-    Span.Drawn(cv, lo, hi)
     cv.drawEntries, cv.drawWidth, cv.drawSpec, cv.drawSt = entries, width, spec, st
+    cv.drawM, cv.drawIndent, cv.drawCardW = m, indent, width - indent
+    local items, cardAt = NS.BandItems(cv.bandItems, entries, spec.after and spec.opens or never, cv.cardItem, st)
+    cv.cardAt = cardAt
+    cv.content:SetWidth(width)
+    cv.band:SetItems(items, y)
 end
 
---- Draw a compact view's cards again over the band its scroll now shows (modules/WindowSpan.lua's
---- redraw; a suite drives it after moving the offset): the entries, width and shared state of its
---- last draw, so no feed or log walk. The cards it leaves unused stop glowing.
+--- Draw a compact view's cards again over the band its scroll now shows (the band's redraw, run on
+--- every scroll and resize; a suite drives it after moving the offset): no layout and no feed or log
+--- walk, and nothing while the band drawn still covers the viewport. The cards it leaves unused stop
+--- glowing.
 --- @param cv table
 function CG.RedrawBand(cv)
     if not (cv and cv.drawSpec and cv.scroll:IsShown()) then return end
-    NS.Pool.ReleaseAll(cv.cardPool)
-    NS.Pool.ReleaseAll(cv.headPool)
-    cv.card:Hide()
-    cv.cardDropId, cv.cardEntry = nil, nil
-    CG.Draw(cv, cv.drawEntries, cv.drawWidth, cv.drawSpec, cv.drawSt)
+    cv.band:Redraw()
     NS.Glow.StopFree(cv.cardPool, function(card) return card.icon end)
 end
 
@@ -1014,8 +1019,10 @@ local function cardIcon(card) return card.icon end
 -- The Rolling now section above the groups (modules/WindowPending.lua): its height.
 local function pendingTop(cv, width, m) return NS.WindowPending.DrawCompact(cv, width, m) end
 
+local function opensDetail(drop, st) return st.expanded ~= nil and drop.id == st.expanded end
+
 local GROUP_SPEC = { newCard = newCard, paint = paintCard, header = groupHeader, after = drawDetail,
-    indent = K.ROW_INDENT, top = pendingTop }
+    opens = opensDetail, indent = K.ROW_INDENT, top = pendingTop }
 
 --- Draw the compact layout's cards for `entries` (WindowGroup's refresh, every repaint), or, in the
 --- full layout, hide them (carrying the scroll offset over to the table on the way out).
