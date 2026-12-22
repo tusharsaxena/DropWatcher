@@ -1028,7 +1028,8 @@ WindowGroup.ItemButton (any surface: the Drops rows and their Me and Them icons,
   ─> IconStyle.Apply(button, nil): the button is remembered (a weak set), and styled
 WindowGroup.SetItem(button, link) ─> IconStyle.Apply(button, link)
   ─> the settings generation and (Color by item quality on) the link as last time ─> nothing
-  ─> else art:SetTexCoord(zoom, 1 - zoom, zoom, 1 - zoom)         icons.zoom, 0 to 0.25
+  ─> else NS.CropIcon(art, z): z = NS.IconFloor(zoom) for game icon art (icons.zoom, 0.08 to 0.25,
+       a stored value under 0.08 drawn at 0.08, skinning-§11), 0 for a Ka0s glyph (button.iconSrc)
        icons.borderShow off ─> the border frame (if any) hidden
        on ─> the BackdropTemplate child frame (made on first use, one level over the button)
              the style and size: icons.borderStyleFromSkin on (the default, DW-03) ─> the skin's

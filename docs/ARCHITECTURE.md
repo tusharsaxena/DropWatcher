@@ -33,7 +33,7 @@ toolchain):
 
 | Major | Setup file | Gives |
 |---|---|---|
-| Core | `core/CoreSetup.lua` | the `[DW]` printer, secret-safe stringifier, SafeRegister family, the skin, the close mark, the resize grip |
+| Core | `core/CoreSetup.lua` | the `[DW]` printer, secret-safe stringifier, SafeRegister family, the skin, the close mark, the resize grip, the icon crop (`NS.ICON_CROP`, `NS.CropIcon`, `NS.SetIcon`, `NS.IconFloor`, `NS.IsIconArt`: game icon art cropped 0.08 and a player's zoom floored at it, skinning-§11, IR-R-DropWatcher) |
 | Compat | `core/Compat.lua` | the secret guards (`IsSecret`, `CanAccess`, `IsSafeKey`); the file is also the addon's own compat seam |
 | Media | `core/MediaSetup.lua` | the icon catalog and the monospace face |
 | Env | `core/EnvSetup.lua` | the addon's own TOC metadata and version |
@@ -48,7 +48,7 @@ toolchain):
 | Schema | `settings/SchemaSetup.lua` | the write seam's runtime |
 | Options | `settings/OptionsSetup.lua` | the settings panel |
 | Slash | `settings/Slash.lua` | the `/dw` dispatcher |
-| Widgets | `core/WidgetsSetup.lua` | the window's flat dropdowns (`NS.MakeDropdown`), the shared menu on a host's rows (`NS.ContextMenu`: the compact Filters ▾ cascade, V89A-DW, and the History row menu at the pointer, V89A-DWH) and its `NS.CloseMenu`, TestStrip (the mode strips, `NS.MakeTestStrip`: the amber test-mode banner, DW-06, LibKa0s#48, and the cyan simulation strip, `kind = "sim"`, Widgets minor 14, DW-10; docked under a title bar, `dock = "title"`, Widgets minor 27, with `NS.TestStripHeight`), Footer (the main window's footer, `NS.MakeFooter` and `NS.FooterMetric`, Widgets minor 27, UC-DW), HeaderButtons (every window's title-bar marks, `NS.HeaderButtons`, WidgetsHeader minor 1, AD-86-DW) and SearchBox (the filter bar's search, `NS.MakeSearchBox`; DW-07, LibKa0s#52) |
+| Widgets | `core/WidgetsSetup.lua` | the window's flat dropdowns (`NS.MakeDropdown`), the shared menu on a host's rows (`NS.ContextMenu`: the compact Filters ▾ cascade, V89A-DW, and the History row menu at the pointer, V89A-DWH) and its `NS.CloseMenu`, TestStrip (the mode strips, `NS.MakeTestStrip`: the amber test-mode banner, DW-06, LibKa0s#48, and the cyan simulation strip, `kind = "sim"`, Widgets minor 14, DW-10; docked under a title bar, `dock = "title"`, Widgets minor 27, with `NS.TestStripHeight`), Footer (the main window's footer, `NS.MakeFooter` and `NS.FooterMetric`, Widgets minor 27, UC-DW), HeaderButtons (every window's title-bar marks, `NS.HeaderButtons`, WidgetsHeader minor 1, AD-86-DW) SearchBox (the filter bar's search, `NS.MakeSearchBox`; DW-07, LibKa0s#52) and VirtualBand (the tables' and compact views' visible rows first, `NS.VirtualBand`, LibKa0s#162, IR-R-DropWatcher; a band drawing every entry without the library) |
 | Sim | `core/SimSetup.lua` + `modules/Sim.lua` | the simulator: the answer seam over the compat family (`NewSeam`) and the verdict instance's reads (`Cover`), the session and its two-phase stop, the timeline, the `/dw sim` grammar and the step panel; DropWatcher hosts its scenarios, world providers, event drivers, restriction model and nine verbs (DW-02..DW-04) |
 | Charts | `core/ChartsSetup.lua` | the Insights tab's cards and chart renderers (`NS.Charts`, a context per pane through `NS.ChartsHost()`, the skin owner `DropWatcher`; issue #12); without it `NS.Charts` is nil, with no drawing stub (anti-pattern #73), and the tab keeps its filters and strip and says the charts are unavailable |
 | Glow | `core/GlowSetup.lua` | the stateless LibCustomGlow-1.0 driver behind the upgrade glow (`NS.GlowLib`, read by `modules/Glow.lua`; DW-08, LibKa0s#56); without it no icon glows |
@@ -202,9 +202,11 @@ The owner's budgets (a window's first open 50 ms, a transition and any other fra
 step 5 ms; performance-§13) hold at the addon's ceilings (200 live drops, 5,000 kept entries) through
 four mechanisms (PL-R-DropWatcher, [`performance.md`](performance.md#at-the-ceilings-pl-r-dropwatcher)):
 
-- **Visible rows first.** `modules/WindowSpan.lua` gives the Drops table, the History table and the
-  compact cards a band (the viewport plus 120 px): every row is laid out, only the band's are drawn,
-  and a scroll or resize past the band draws again.
+- **Visible rows first.** The library's `W.VirtualBand` (LibKa0s#162, through `NS.VirtualBand` in
+  `core/WidgetsSetup.lua`; it was this addon's `modules/WindowSpan.lua`, promoted and adopted back in
+  IR-R-DropWatcher) gives the Drops table, the History table and both compact views a band (the
+  viewport plus 120 px): every entry is laid out, only the band's are drawn, the open row's detail
+  card is a measured kind, and a scroll or resize past the band draws again.
 - **Caches keyed by what moves them.** History keeps its entries per group, keyed by the log and the
   filter's signature; Insights keeps the log's rows and each row's reads. `HistoryChanged` carries
   the entry it is about when it is one ([`message-bus.md`](message-bus.md)), so one group, or one

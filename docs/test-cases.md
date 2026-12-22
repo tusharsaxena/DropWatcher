@@ -940,17 +940,17 @@ Total.
 - table: the Type column sits after Slot and is painted on every row
 - table: a two-word name on your own drop is cut, [YOU] whole, and the button is above the text
 
-### test_window_span.lua (9)
+### test_window_band.lua (9)
 
-- span: an entry draws when it crosses the band, and every entry draws with no band
-- span: the band is the viewport and the overscan past each edge, and nil with no height
-- span: with no height every Drops row draws, as before the band
-- span: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them
-- span: a Drops scroll past the band draws the rows there, from the same pool
-- span: a Drops scroll inside the band draws nothing again
-- span: the open detail card keeps its place under its row wherever the band is
-- span: History's Expand all over 1,000 kept drops draws frames for the viewport alone
-- span: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll
+- band: the Drops and History tables and both compact views draw through the library's VirtualBand
+- band: without the library's band every entry is drawn in order, the open card under its row
+- band: with no height every Drops row draws, as before the band
+- band: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them
+- band: a Drops scroll past the band draws the rows there, from the same pool
+- band: a Drops scroll inside the band draws nothing again
+- band: the open detail card keeps its place under its row wherever the band is
+- band: History's Expand all over 1,000 kept drops draws frames for the viewport alone
+- band: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll
 
 ### test_table_font.lua (11)
 
@@ -2105,12 +2105,13 @@ Total.
 - rx30: a stand-in is clamped to the screen and drags, its card taking the side the screen leaves
 - roll popup: the side card and the test-mode stand-in fade in and out
 
-### test_rolls_panel.lua (67)
+### test_rolls_panel.lua (68)
 
 - rolls panel: the defaults are on, docked right, 10 seconds, fold in a raid
 - rolls panel: four rows on Drops > Rolls > Panel, the sub-rows naming the switch they need
 - rolls panel: every panel row dims while Show rolls is off, the switch naming the row it needs
 - rolls panel: a watched roll shows it docked flush right of the shown window, titled Rolls, 290 wide
+- rolls panel: the block header's item icon is cropped Core's ICON_CROP, 0.08 a side (skinning-§11)
 - rolls panel: near the screen's right edge it flips left, and the Left setting docks left
 - rolls panel: the side flips on a window move, from the geometry seam
 - rolls panel: a roll the feed's gates refuse shows nothing
@@ -2669,7 +2670,7 @@ Total.
 - glow: a glow row's write re-applies every drawn icon at once
 - glow: a profile switch re-reads the glow settings
 
-### test_icon_style.lua (15)
+### test_icon_style.lua (17)
 
 - icon style: by default an item icon is cropped 0.1 a side in a Solid icon.outline border 1 pixel thick
 - icon style: a window's item icon is edged in icon.outline, a HUD one (the toast's) in icon.border
@@ -2677,7 +2678,9 @@ Total.
 - icon style: the edge is physical pixels, snapped at the button's scale, and re-snapped when it moves
 - icon style: the edge's pixel size is LibKa0s-Core-1.0's PixelSize, and its count without the library
 - icon style: a scale change re-snaps every icon on screen with no row repaint
-- icon style: zoom 0 and no border draw an item icon as it was before G11
+- icon style: a stored zoom under the crop draws game icon art at the crop, 0.08 (R11), and no border draws none
+- icon style: the zoom slider starts at the crop, 0.08, and the 0.1 default stands
+- icon style: an item with no icon draws the gi:help glyph whole; the next item's art is cropped again
 - icon style: Solid is registered with LibSharedMedia as the flat white texture, so the dropdown offers it
 - icon style: a repaint that changes nothing costs nothing; a row's write restyles every button made so far
 - icon style: Show border draws the swatch over the icon; Use class color the player's class with its alpha
@@ -3292,7 +3295,7 @@ Total.
 | test_compact_chrome.lua | 31 |
 | test_compact_modes.lua | 7 |
 | test_window_group.lua | 53 |
-| test_window_span.lua | 9 |
+| test_window_band.lua | 9 |
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
@@ -3344,7 +3347,7 @@ Total.
 | test_roll_cells.lua | 11 |
 | test_window_pending.lua | 13 |
 | test_roll_popup.lua | 25 |
-| test_rolls_panel.lua | 67 |
+| test_rolls_panel.lua | 68 |
 | test_feed_counts.lua | 10 |
 | test_collect_feed.lua | 18 |
 | test_item_lists.lua | 12 |
@@ -3367,7 +3370,7 @@ Total.
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
 | test_glow.lua | 18 |
-| test_icon_style.lua | 15 |
+| test_icon_style.lua | 17 |
 | test_layers.lua | 10 |
 | test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
@@ -3396,4 +3399,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2797** |
+| **Total** | **2800** |

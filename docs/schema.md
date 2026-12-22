@@ -272,7 +272,7 @@ can change it.
 
 | Key | Default | What it is |
 |---|---|---|
-| `icons.zoom` | `0.1` | the crop off each side of the icon's texture, 0 to 0.25 by 0.01 (KickCD's shape); 0 is the whole icon |
+| `icons.zoom` | `0.1` | the crop off each side of the icon's texture, 0.08 to 0.25 by 0.01 (KickCD's shape); game icon art never draws under Core's `ICON_CROP`, 0.08, so a value stored under it (0 from before the floor) draws at 0.08 and is not rewritten (skinning-§11, R11) |
 | `icons.borderShow` | `true` | Show border: a BackdropTemplate child frame over the button, made the first time it is shown |
 | `icons.borderStyle` | `"Solid"` | Border style: a LibSharedMedia border name (`Ka0sMedia_Border`); a name nothing registers draws the tooltip's edge. `Solid` is the flat edge `modules/IconStyle.lua` registers at load (`Interface\Buttons\WHITE8X8`, AuraMaster's name for it), drawn even where the media library does not know it |
 | `icons.borderSize` | `2` | Border thickness (px): the backdrop's edge size, 1 to 16 (the composer's 0 floor raised to 1) |
