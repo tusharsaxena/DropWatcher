@@ -2,8 +2,8 @@
 
 Every non-vendored file, its responsibility, and the TOC load order, then the folders read in turn
 and the per-client feature table (clients-§4), spilled whole from `ARCHITECTURE.md` → Module Map.
-`libs/` (Ace3, LibSharedMedia, LibDataBroker, LibDBIcon, LibCustomGlow, LibKa0s v1.137.0 (its
-media/icons pruned to the CLAUDE.md declaration)) and `tests/_kit/` are vendored and never edited.
+`libs/` (Ace3, LibSharedMedia, LibDataBroker, LibDBIcon, LibCustomGlow, LibKa0s v1.138.0 (its
+media/icons and its Forever data files pruned to the CLAUDE.md declarations)) and `tests/_kit/` are vendored and never edited.
 
 ## Load order (the TOC)
 

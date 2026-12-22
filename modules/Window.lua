@@ -786,7 +786,7 @@ local function foldMarker(f)
     return {
         mode = function() return TB.ModeKind() end,
         word = function(_, kind) return TB.FoldWord(kind) end,
-        anchor = f.title, parent = f.titleBar, gap = TB.MODE_GAP, strips = strips, owner = addonName,
+        anchor = f.title, parent = f.titleBar, gap = TB.MODE_GAP, strips = strips, owner = addonName, place = TB.MarkerPlace(f),
     }
 end
 

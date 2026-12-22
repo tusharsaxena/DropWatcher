@@ -11,19 +11,19 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.137.0 payload (thirty-two majors; media/icons pruned to the declared subset,
-media/sounds to none), twenty-one wired with one setup file each, three reached directly by the
+LibKa0s v1.138.0 payload (thirty majors; media/icons pruned to the declared subset,
+media/sounds to none, and the WoW Forever data files `LibKa0sForever.xml` lists pruned by
+`LibKa0s forever: no.`), twenty-one wired with one setup file each, three reached directly by the
 files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`,
 `LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`, whose minor 2 `PlaceOr` and `FollowGrowth`
 place every tooltip and follow the item tooltips' late growth, RV124A-DW, and
 `LibKa0s-Stepper-1.0`, new at v1.137.0, whose four steppers PL-R-DropWatcher made: the History
 and Insights warms in `modules/WindowHistory.lua` and `modules/WindowInsights.lua`, the gear
 re-judge in `modules/FeedRejudge.lua` and the reload's restore in `modules/FeedRestore.lua`) and
-eight unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
-since it draws no callout, `LibKa0s-ForeverDB-1.0` and `LibKa0s-WaypointArrow-1.0`, which only Item
-Search read and which went with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since
-the addon hosts no feed widget, `LibKa0s-Recipes-1.0`, since it reads no recipe or gathering
-node, `LibKa0s-Export-1.0`, since none of its views offers an export (v1.129.0 re-vendor,
+six unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
+since it draws no callout, `LibKa0s-WaypointArrow-1.0`, which only Item Search read and which went
+with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since the addon hosts no feed
+widget, `LibKa0s-Export-1.0`, since none of its views offers an export (v1.129.0 re-vendor,
 [`revendor/2026-12-08-v1.129.0/01_DELTA.md`](revendor/2026-12-08-v1.129.0/01_DELTA.md)), and `LibKa0s-TooltipBlock-1.0`, whose port of the tip grid and the
 item-tooltip refill hook the owner declined (v1.124.0 re-vendor,
 [`revendor/2026-12-01-v1.124.0/03_DECISIONS.md`](revendor/2026-12-01-v1.124.0/03_DECISIONS.md));

@@ -5141,6 +5141,30 @@ places: Settings → AddOns, Options → Keybindings, the minimap button's toolt
 markers still read `Ka0s Drop Watcher`. Fail: `Ka0s` in any title bar, or the brand gone from a listed
 place. Result: pass (owner-marked 2026-12-19)
 
+
+## LibKa0s v1.138.0 re-vendor
+
+The re-vendor of LibKa0s v1.138.0 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
+IR-RV-DropWatcher). From this tag the library bounds a skinned title bar's title itself, laying it
+again on a skin switch and whenever the bar is resized, and the window's fold re-lays the title
+beside the folded mode word. The window keeps placing its own title (RX-30, the compact word shift).
+Owed: RV138-1, RV138-2.
+
+**RV138-1. The title stays where the window puts it through a skin switch and a resize.** Client: both.
+`/dw show`. In the Skin tab pick a skin whose title aligns RIGHT, then one that aligns LEFT, then
+Ka0s Default (centered). After each, the title stands clear of the right-hand marks and the lock (and
+of the restriction badge in combat). Drag the window's grip narrower and wider after each pick: the
+title does not jump to another place or run under the marks. Fail: a title under the close,
+minimize, layout or lock mark, or one that moves on a resize and stays there until the next repaint.
+Result:
+
+**RV138-2. Compact and minimized in test mode, TEST sits beside the title, the two centered together.**
+Client: both. `/dw test`, switch to the compact layout, minimize the window. The title shifts left so
+the title and `TEST` center on the bar together, with `TEST` just after the title. Expand: `TEST` goes,
+the title centers alone. Repeat with `/dw sim start`: the sim strip marks it and the title stays centered
+alone. Fail: the title centered alone with `TEST` pushed right of center, or `TEST` over the marks.
+Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17

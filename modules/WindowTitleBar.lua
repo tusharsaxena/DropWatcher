@@ -149,6 +149,16 @@ function TB.ModeKind()
     return nil
 end
 
+--- The fold's `marker.place`: the word LEFT at the title's RIGHT, TB.MODE_GAP on, where the fold would
+--- put it. Passed as a host place because this window places its own title, the word's room included
+--- (NS.CompactChrome.PlaceTitle): from LibKa0s v1.138.0 (WidgetsHeader minor 8) a fold with no host
+--- place lays the title again through Skin:RelayTitle, centered alone, over the compact shift.
+--- @param f table the window frame
+--- @return function place(fs)
+function TB.MarkerPlace(f)
+    return function(fs) fs:SetPoint("LEFT", f.title, "RIGHT", TB.MODE_GAP, 0) end
+end
+
 --- The folded window's mode word for `kind` (the fold's `marker.word`): TEST MODE or SIM, TEST or
 --- SIM in the compact layout (NS.CompactChrome.ModeWord).
 --- @param kind string "test" or "sim"

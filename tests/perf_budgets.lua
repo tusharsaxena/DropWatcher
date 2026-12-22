@@ -73,7 +73,7 @@ local CEIL = {
     compactSwitch                 = { bytes = 370900, api = 692, frames = 0, widgets = 0 },
     compactRepaint                = { bytes = 354300, api = 685, frames = 0, widgets = 0 },
     fullSwitch                    = { bytes = 329900, api = 546, rows = 11, frames = 0, widgets = 0 },
-    fold                          = { bytes = 15300, api = 22, frames = 0, widgets = 0 },
+    fold                          = { bytes = 15600, api = 24, frames = 0, widgets = 0 },   -- IR-RV: the title's point read (CompactChrome placedAt)
     unfold                        = { bytes = 321400, api = 551, rows = 11, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: the entry card waits for its first open, and the Character rows come
     -- from the warm (6465700 bytes, 1969 API calls and 176 frames before).
@@ -91,7 +91,7 @@ local CEIL = {
     insightsReset                 = { bytes = 656800, api = 965, frames = 0, widgets = 0 },
     simStart                      = { bytes = 2382600, api = 1333, frames = 48, widgets = 0, lines = 4 },
     page_general                  = { bytes = 364300, api = 16, frames = 8, widgets = 26 },
-    page_general_Simulator        = { bytes = 59500, api = 3, frames = 0, widgets = 4 },
+    page_general_Simulator        = { bytes = 62000, api = 3, frames = 0, widgets = 4 },   -- IR-RV: LibKa0s v1.138.0 (Options 43)
     page_general_Window           = { bytes = 99000, api = 3, frames = 0, widgets = 8 },
     page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
     page_general_Keybindings      = { bytes = 107800, api = 6, frames = 0, widgets = 9 },
@@ -119,8 +119,8 @@ local CEIL = {
     reportSituation               = { bytes = 6000, api = 12, frames = 0, widgets = 0, lines = 5 },
     reportList                    = { bytes = 132500, api = 210, frames = 0, widgets = 0, lines = 209 },
     reportProfile                 = { bytes = 2200, api = 5, frames = 0, widgets = 0, lines = 4 },
-    reportWhitelist               = { bytes = 3800, api = 6, frames = 0, widgets = 0, lines = 4 },
-    reportBlacklist               = { bytes = 3800, api = 6, frames = 0, widgets = 0, lines = 4 },
+    reportWhitelist               = { bytes = 4000, api = 6, frames = 0, widgets = 0, lines = 4 },   -- IR-RV: LibKa0s v1.138.0 (DebugLog 27)
+    reportBlacklist               = { bytes = 4000, api = 6, frames = 0, widgets = 0, lines = 4 },   -- IR-RV: LibKa0s v1.138.0 (DebugLog 27)
 }
 
 return function(loadAddon)
