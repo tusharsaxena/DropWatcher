@@ -625,7 +625,7 @@ end
 -- The header's band: the chevron, the icon, the name in its quality color, the time left or `done`.
 local function paintTitleRow(h, m)
     h.chevron:SetTexture(NS.Icon(m.open and "chevron-down" or "chevron-right"))
-    h.icon:SetTexture(NS.Compat.ItemIcon(m.link))
+    NS.SetIcon(h.icon, NS.Compat.ItemIcon(m.link))   -- cropped Core's ICON_CROP (skinning-§11)
     h.name:SetText(m.name)
     local qr, qg, qb = NS.QualityColor(m.quality)
     if qr then h.name:SetTextColor(qr, qg, qb) else setTone(h.name, "plain") end

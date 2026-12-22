@@ -674,7 +674,7 @@ test("icons: Window › Icons is the Zoom row then the composed Border block, wi
     assertEqual(table.concat(order, ","), table.concat(ICON_ROWS, ","))
     local zoom = S.FindRow("icons.zoom")
     assertEqual(zoom.subgroup, "Zoom"); assertEqual(zoom.label, "Icon zoom")
-    assertEqual(zoom.min, 0); assertEqual(zoom.max, 0.25); assertEqual(zoom.step, 0.01)
+    assertEqual(zoom.min, 0.08, "Core's ICON_CROP (skinning-§11, R11)"); assertEqual(zoom.max, 0.25); assertEqual(zoom.step, 0.01)
     assertEqual(zoom.default, 0.1, "the baked-in edge trimmed (feedback-21 H6)")
     -- The composer's labels, word for word (options-ui-§16), under the Border subsection.
     local LABELS = { borderShow = "Show border", borderStyle = "Border style", borderSize = "Border thickness (px)",

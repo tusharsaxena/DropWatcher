@@ -253,8 +253,8 @@ L["Glow in your class color instead of Off-spec color, the swatch above. The swa
 L["Icons"] = "Icons"
 L["Zoom"] = "Zoom"
 L["Icon zoom"] = "Icon zoom"
-L["Crop each item icon's edges: 0 shows the whole icon, 0.25 crops a quarter off each side. A little zoom trims the dark edge baked into most item icons."] =
-    "Crop each item icon's edges: 0 shows the whole icon, 0.25 crops a quarter off each side. A little zoom trims the dark edge baked into most item icons."
+L["Crop each item icon's edges: 0.08 trims the dark edge baked into most item icons, 0.25 crops a quarter off each side."] =
+    "Crop each item icon's edges: 0.08 trims the dark edge baked into most item icons, 0.25 crops a quarter off each side."
 
 L["Skin source"] = "Skin source"
 L["Where this addon's look comes from: the Ka0s skin chosen below, or EllesmereUI."] =

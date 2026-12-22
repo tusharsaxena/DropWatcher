@@ -1,8 +1,8 @@
 -- tests/test_icon_style.lua — every item icon's look (feedback-21 G11, Window › Icons): the
 -- defaults (feedback-21 H6: zoom 0.1, a Solid border 1 pixel thick in the skin's window outline, the
 -- toast's in its HUD edge, R5-ICON; the Solid name registered
--- with LibSharedMedia and drawn without it) and zoom 0 with no border drawing the icons as before
--- G11, the zoom's crop, the composed
+-- with LibSharedMedia and drawn without it), a stored zoom under Core's ICON_CROP drawing at 0.08
+-- (R11) and a glyph drawn whole, the zoom's crop, the composed
 -- border (the swatch, its Use class color companion with the player's class and the swatch's
 -- alpha, the item quality color in its place), the repaint that changes nothing costing nothing, a
 -- row's write and a profile switch restyling every button made so far, and the surfaces painted
@@ -177,16 +177,44 @@ test("icon style: a scale change re-snaps every icon on screen with no row repai
     end
 end)
 
-test("icon style: zoom 0 and no border draw an item icon as it was before G11", function()
+-- red under: IS.Apply drawing the stored zoom as it is (no Core IconFloor): a stored 0 drew whole
+test("icon style: a stored zoom under the crop draws game icon art at the crop, 0.08 (R11), and no border draws none", function()
     local NS, _, m = T.enableAddon()
-    local S, frames = NS.SchemaRuntime.Set, borderFrames(m)
-    assertTrue(S("icons.zoom", 0)); assertTrue(S("icons.borderShow", false))
+    local frames = borderFrames(m)
+    -- Written behind the seam, as a profile saved before the slider's floor was: never rewritten.
+    NS.addon.db.profile.icons.zoom = 0
+    NS.addon.db.profile.icons.borderShow = false
+    NS.IconStyle.Refresh()
     local b = fakeButton()
     NS.IconStyle.Apply(b, EPIC)
-    assertTrue(b.art.tc[1] == 0 and b.art.tc[2] == 1 and b.art.tc[3] == 0 and b.art.tc[4] == 1, "no crop")
-    assertEqual(b.iconZoom, 0)
+    assertTrue(near(b.art.tc[1], 0.08) and near(b.art.tc[2], 0.92) and near(b.art.tc[3], 0.08)
+        and near(b.art.tc[4], 0.92), "floored at Core's ICON_CROP")
+    assertEqual(b.iconZoom, NS.ICON_CROP)
+    assertEqual(NS.addon.db.profile.icons.zoom, 0, "the stored value is left as saved")
     assertNil(b.iconBorder, "no border"); assertNil(b.iconBorderFrame, "and no frame made for one")
     assertEqual(#frames, 0)
+end)
+
+test("icon style: the zoom slider starts at the crop, 0.08, and the 0.1 default stands", function()
+    local NS = T.enableAddon()
+    local row = NS.SchemaRuntime.FindRow("icons.zoom")
+    assertEqual(row.min, NS.ICON_CROP, "the slider shows the floor")
+    assertEqual(row.default, 0.1, "above the floor: kept (R11)")
+    assertTrue(not NS.SchemaRuntime.Set("icons.zoom", 0.05), "a write under the floor is refused")
+end)
+
+-- red under: WindowGroup.SetItem not telling IconStyle what it drew (the glyph took the item crop)
+test("icon style: an item with no icon draws the gi:help glyph whole; the next item's art is cropped again", function()
+    local NS, _, m = T.enableAddon()
+    local b = NS.WindowGroup.ItemButton(m.CreateFrame("Frame"), 24)
+    local get = m.C_Item.GetItemIconByID
+    m.C_Item.GetItemIconByID = function() return nil end
+    NS.WindowGroup.SetItem(b, EPIC)
+    assertEqual(b.iconSrc, NS.Icon("gi:help"), "the glyph drawn")
+    assertEqual(b.iconZoom, 0, "a Ka0s glyph is never cropped (03_SPEC 1.2)")
+    m.C_Item.GetItemIconByID = get
+    NS.WindowGroup.SetItem(b, RARE)
+    assertEqual(b.iconZoom, 0.1, "item art at the player's zoom again")
 end)
 
 test("icon style: Solid is registered with LibSharedMedia as the flat white texture, so the dropdown offers it", function()
@@ -339,7 +367,11 @@ test("icon style: the Drops row's icon, its Me icons and the detail card's heade
     local card = NS.WindowGroup.Drawn().card
     assertTrue(NS.SchemaRuntime.Set("icons.zoom", 0.08))
     assertTrue(near(crop(row.cells.item.button), 0.08), "the row's item icon")
-    for i, icon in ipairs(row.cells.me.icons) do assertTrue(near(crop(icon), 0.08), "Me icon " .. i) end
+    for i, icon in ipairs(row.cells.me.icons) do
+        -- A worn item's art at the zoom; an empty slot's gi:help glyph whole (03_SPEC 1.2).
+        local want = NS.IsIconArt(icon.iconSrc) and 0.08 or 0
+        assertTrue(near(crop(icon), want), "Me icon " .. i)
+    end
     assertTrue(near(crop(card.icon), 0.08), "the detail card's header")
     assertTrue(row.cells.item.button.iconBorder ~= nil and card.icon.iconBorder ~= nil, "the default border")
     assertTrue(NS.SchemaRuntime.Set("icons.borderShow", false))

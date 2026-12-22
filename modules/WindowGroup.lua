@@ -527,6 +527,7 @@ local function setItem(b, link, where)
     if b.sample then
         b.link, b.ownDropId, b.worn = nil, nil, nil
         b.art:SetTexture(b.sample.icon)
+        b.iconSrc = b.sample.icon   -- what IconStyle crops: game icon art, else drawn whole
         NS.IconStyle.Apply(b, nil)
         b:Show()
         return
@@ -535,7 +536,8 @@ local function setItem(b, link, where)
     b.ownDropId = where and where.dropId or nil
     b.worn = where and where.unit and where or nil
     local icon = link and NS.Compat.ItemIcon(link)
-    b.art:SetTexture(icon or NS.Icon("gi:help"))
+    b.iconSrc = icon or NS.Icon("gi:help")
+    b.art:SetTexture(b.iconSrc)
     NS.IconStyle.Apply(b, link)  -- the border's quality color follows the item
     b:SetShown(link ~= nil)
 end
