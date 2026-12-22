@@ -254,3 +254,46 @@ test("band: the compact cards at the 200-drop cap draw the viewport's cards alon
     assertEqual(poolSize(cv.cardPool), built, "the pool stays at the viewport")
     assertTrue(built <= 12)
 end)
+
+-- The owner's Lua error (FU-DW-BAND, Ka0sAddonsCommonTasks docs/2026-12-22-IR_FOLLOWUPS/, 2026-12-22,
+-- looting a skinned item with the window open): `WidgetsVirtualBand.lua:272: attempt to perform
+-- arithmetic on field '?' (a nil value)`. CG.Draw's SetItems read the scroll frame's height, the
+-- client resolved its size in that read and fired OnSizeChanged there and then, and NS.WatchBand's
+-- hook ran CG.RedrawBand inside the band's own pass, before the new drop had a top. The scroll below
+-- does what the client did: once armed, its next GetHeight fires OnSizeChanged. The fix is the
+-- library's (FU-LK-VB, WidgetsVirtualBand minor 2); this is the host's regression guard.
+test("band: a compact size change fired inside the band's own pass raises nothing and draws every card", function()
+    -- red under WidgetsVirtualBand minor 1: the owner's error, out of CG.RedrawBand's vb:Redraw
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    m.__now = 100
+    NS.WindowFilterBar.Set("group", "view", "all")
+    NS.LootFeed.Groups = function() return {} end
+    NS.SetWindowMode("compact")
+    NS.ShowWindow()
+    local cv = NS.Window.Frame().panes.group.compactView
+    layOut(cv.scroll, VIEW)
+    seedFeed(NS, 2)
+    NS.Window.Refresh()
+    assertEqual(#NS.WindowGroup.Drawn().rows, 2, "the cards before the loot")
+    local armed, fired = false, 0
+    local getHeight = cv.scroll.GetHeight
+    rawset(cv.scroll, "GetHeight", function(self)
+        if armed then
+            armed = false
+            fired = fired + 1
+            self:__fire("OnSizeChanged", 300, VIEW)
+        end
+        return getHeight(self)
+    end)
+    seedFeed(NS, 3)   -- the loot: one drop more
+    armed = true
+    local ok, err = pcall(NS.Window.Refresh)
+    assertTrue(ok, "no error: " .. tostring(err))
+    assertEqual(fired, 1, "the size hook ran inside the redraw")
+    local d = NS.WindowGroup.Drawn()
+    assertEqual(#d.rows, 3, "every card drawn, the new one too")
+    local seen = {}
+    for _, row in ipairs(d.rows) do seen[row.dropId] = true end
+    assertTrue(seen[1] and seen[2] and seen[3], "each drop has its card")
+    assertTrue(yOf(d.rows[2]) > yOf(d.rows[1]) and yOf(d.rows[3]) > yOf(d.rows[2]), "each card under the one before")
+end)

@@ -5232,6 +5232,24 @@ centered together, TEST clear of the right-hand marks, with no jump when you rel
 jumping to the bar's middle mid-drag, TEST running under the marks, or a snap on release.
 Result:
 
+## A loot with the window open (FU-DW-BAND)
+
+The owner's Lua error of 2026-12-22 (Ka0sAddonsCommonTasks `docs/2026-12-22-IR_FOLLOWUPS/`, FU-DW-BAND):
+`WidgetsVirtualBand.lua:272: attempt to perform arithmetic on field '?' (a nil value)` when the owner
+looted a skinned item (a corpse's Skinning loot) with the window open. The band read the scroll
+frame's height while laying out the new drop, the client fired the frame's size change inside that read, and the window's band watch redrew
+the band before the new drop had a place. LibKa0s v1.139.0 (FU-LK-VB) makes a redraw inside the band's
+own pass wait for it; `tests/test_window_band.lua` guards the window's side. Owed: FU-BAND-1.
+
+**FU-BAND-1. Looting with the window open raises no error and draws the new drop.** Client: both.
+`/dw show` and switch to the compact layout. Skin a beast's corpse and loot what it gives (the
+owner's case), then loot any other item; do both again in the full layout, and once more with the
+window resized just before the loot. Each time the new drop appears at once, no card or row overlaps
+another, and no Lua error shows (BugSack or the
+default error frame). Fail: the `WidgetsVirtualBand.lua` error, or the new drop missing or drawn over
+another until the next scroll.
+Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17
