@@ -1,0 +1,7 @@
+IR-R-DropWatcher review fixes. Lenses: correctness, standards compliance (skinning-§11, anti-pattern #140), doc accuracy, test coverage. Findings and verdicts:
+1. IconStyle.lua:240 non-icon-art sources drawn at zoom 0 (paper-doll slot samples) - behaviour NOT a defect (03_SPEC 1.2 framed UI art stays whole; smoke IR138-3); comment CONFIRMED too narrow, widened to name framed art.
+2. CompactChrome.lua:524 title relaid by SkinPaintTitle on every bar OnSizeChanged, addon re-placed only at onResizeStop - CONFIRMED (test red: x=0 mid-drag). Fix: WindowTitleBar hooks the bar's OnSizeChanged after S.TitleBar's and calls CC.PlaceTitle. Smoke IR138-7.
+3. CoreSetup.lua:67 library-absent fallback SetTexCoord crop - NOT a defect: degrade path copy of the library rule, unreachable with vendored Core v1.138.0; removing it would leave icon art uncropped.
+4. WindowGroup.lua:1228 WG.Drawn doc says cardDropId nil while no card on screen - CONFIRMED (doc); rewritten for W.VirtualBand. CompactGroup/CompactHistory docs make no such claim.
+5. test_card_styles.lua sample slot pictures untested - CONFIRMED; test added, verified red with the sample branch's b.iconSrc line removed (scratch copy).
+Gate: Retail 2802/0/6, Forever 2690/0/113, luacheck 0/0, perf exit 0, max file 1358 lines.
