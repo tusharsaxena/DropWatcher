@@ -506,11 +506,22 @@ local function titleX(f, compact, word, align)
     return align == "LEFT" and place.left or -place.right
 end
 
+-- Whether the title already stands at (align, x) on the bar, by one point. Read off the title, not
+-- off what the last pass wrote: since LibKa0s v1.138.0 (SkinPaintTitle minor 1) the skin lays a
+-- placed title again, bounded, on a skin switch's replay and on the bar's OnSizeChanged, so a pass
+-- that trusted its own last write would leave the library's lay standing.
+local function placedAt(f, align, x)
+    local fs = f.title
+    if not (fs.GetNumPoints and fs:GetNumPoints() == 1) then return false end
+    local p, rel, rp, px = fs:GetPoint(1)
+    return p == align and rel == f.titleBar and rp == align and px == x
+end
+
 local function placeTitle(f, compact)
     local word = NS.WindowTitleBar.ModeWord(f)   -- the fold's marker while it shows (FF-3)
     local align = titleAlign()
     local x = titleX(f, compact, word, align)
-    if f.titleX == x and f.titleAlign == align then return end
+    if f.titleX == x and f.titleAlign == align and placedAt(f, align, x) then return end
     f.titleX, f.titleAlign = x, align
     f.title:ClearAllPoints()
     f.title:SetPoint(align, f.titleBar, align, x, 0)

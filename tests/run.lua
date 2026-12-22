@@ -370,7 +370,7 @@ Kit.run{
         "test_compact_chrome",
         "test_compact_modes",
         "test_window_group",
-        "test_window_span",
+        "test_window_band",
         "test_table_font",
         "test_drops_layout",
         "test_side_cells",

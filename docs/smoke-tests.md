@@ -5141,6 +5141,97 @@ places: Settings → AddOns, Options → Keybindings, the minimap button's toolt
 markers still read `Ka0s Drop Watcher`. Fail: `Ka0s` in any title bar, or the brand gone from a listed
 place. Result: pass (owner-marked 2026-12-19)
 
+
+## LibKa0s v1.138.0 re-vendor
+
+The re-vendor of LibKa0s v1.138.0 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
+IR-RV-DropWatcher). From this tag the library bounds a skinned title bar's title itself, laying it
+again on a skin switch and whenever the bar is resized, and the window's fold re-lays the title
+beside the folded mode word. The window keeps placing its own title (RX-30, the compact word shift).
+Owed: RV138-1, RV138-2.
+
+**RV138-1. The title stays where the window puts it through a skin switch and a resize.** Client: both.
+`/dw show`. In the Skin tab pick a skin whose title aligns RIGHT, then one that aligns LEFT, then
+Ka0s Default (centered). After each, the title stands clear of the right-hand marks and the lock (and
+of the restriction badge in combat). Drag the window's grip narrower and wider after each pick: the
+title does not jump to another place or run under the marks. Fail: a title under the close,
+minimize, layout or lock mark, or one that moves on a resize and stays there until the next repaint.
+Result:
+
+**RV138-2. Compact and minimized in test mode, TEST sits beside the title, the two centered together.**
+Client: both. `/dw test`, switch to the compact layout, minimize the window. The title shifts left so
+the title and `TEST` center on the bar together, with `TEST` just after the title. Expand: `TEST` goes,
+the title centers alone. Repeat with `/dw sim start`: the sim strip marks it and the title stays centered
+alone. Fail: the title centered alone with `TEST` pushed right of center, or `TEST` over the marks.
+Result:
+
+## Icon crop and the virtual band (IR-R-DropWatcher)
+
+The rollout of LibKa0s v1.138.0 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
+IR-R-DropWatcher). Game icon art (an item's icon) is drawn cropped through the library, 0.08 a side
+at the least (skinning-§11; the owner's R10 and R11 of 2026-12-21): Window › Icons' zoom keeps its
+0.10 default, its slider now starts at 0.08, and a value saved under 0.08 draws at 0.08. A Ka0s glyph
+(the question mark an item with no icon shows) and the stock paper-doll slot pictures are drawn whole.
+The Drops and History tables and both compact views draw their visible rows through the library's
+`W.VirtualBand` (LibKa0s#162), which replaced this addon's own band, `modules/WindowSpan.lua`.
+Owed: IR138-1 to IR138-7.
+
+**IR138-1. Every item icon is cropped, the Rolls panel's header icon too.** Client: both. `/dw test`,
+expand a row, switch to the compact layout and back, open History and a kept entry, let a toast show,
+and open the Rolls panel on a roll (`/dw sim start` plays one). Each item icon (the Drops row, its Me and
+Them icons, the detail card's header and Replaces rows, a compact card, History, the toast, the Offer
+panel) shows no dark bevel at its edge, cropped as before at the 0.10 default. The Rolls panel's
+block header icon, drawn whole until now, is cropped too (about 8% a side). Fail: a bevel left on any
+item icon, or the Rolls header icon drawn whole.
+Result:
+
+**IR138-2. The Icon zoom slider starts at 0.08, and a lower saved value draws at it.** Client: both.
+Settings › Window › Icons › Icon zoom: the slider's left end reads 0.08 and its right end 0.25. Drag
+it to 0.08, then 0.20: every item icon on screen follows at once. Tooltip: "Crop each item icon's
+edges: 0.08 trims the dark edge baked into most item icons, 0.25 crops a quarter off each side." On a
+profile saved at a zoom under 0.08 (an old profile, or `icons.zoom` set to 0 in the SavedVariables file
+with the game closed), every item icon still draws cropped 0.08, and the slider shows its left end. Fail: an item icon drawn whole, or the stored 0 changed in the
+SavedVariables without a write.
+Result:
+
+**IR138-3. Glyphs and slot pictures are drawn whole.** Client: both. An item the client has no icon
+for shows the question-mark glyph (a fresh drop of an uncached item, for a moment): the glyph is
+whole, its outer ring not clipped. Settings › Window › Layout › Cards: with nothing worn in the ring or
+legs slot, the preview's sample items show the stock paper-doll slot picture whole, its frame not
+cut. Fail: a glyph or a slot picture with its edge cut off.
+Result:
+
+**IR138-4. The band draws every row you scroll to, the open card under its row.** Client: both.
+`/dw test` (or a long raid's drops), every group open. Scroll the Drops table from top to bottom and
+back, fast with the wheel and by dragging the bar: no gap and no blank row appears, the stripes keep
+alternating, and the bar's length matches the table. Open a row's detail card near the bottom and
+scroll away and back: the card sits under its row, the rows under it are not covered, and their
+stripes keep alternating past it. History: Expand all, then scroll the whole log the same way and open
+an entry's card. Repeat both in the compact layout, then switch full ↔ compact while scrolled halfway:
+the view keeps its scroll position across the switch. Fail: a blank row or gap, an overlap with the
+card, a card away from its row, or the scroll position lost on the switch.
+Result:
+
+**IR138-5. Settings keep each page's content through every switch (LibKa0s#160).** Client: both.
+Open Settings, visit General, Drops, Comparison, Messages, Window and Alerts, and a few tabs in each;
+then switch the profile (Profiles), switch the skin, and come back to each page. Each page shows its
+own rows, with the values in force, the first rows drawn at once and the rest following. Fail: a page
+showing another page's rows, a stale value after the profile or skin switch, or a blank page.
+Result:
+
+**IR138-6. No title is clipped (LibKa0s#140).** Client: both. `/dw show`, drag the window to its
+narrowest: the title stays centered while it fits, then slides left and ends in an ellipsis, never
+running under the marks. Open the Rolls panel, the Offer panel, `/dw debug` and `/dw sim panel` and
+check each title the same way. Fail: a title cut off mid-letter with no ellipsis, or under a mark.
+Result:
+
+**IR138-7. A resize drag keeps the compact title beside its mode word.** Client: both. `/dw test`,
+switch to the compact layout and minimize the window, so TEST shows beside the title. Drag the resize
+grip slowly narrower and wider without letting go: through the whole drag the title and TEST stay
+centered together, TEST clear of the right-hand marks, with no jump when you release. Fail: the title
+jumping to the bar's middle mid-drag, TEST running under the marks, or a snap on release.
+Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17

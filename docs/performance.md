@@ -257,7 +257,7 @@ first switches to History and Insights and the first full-to-compact switch are 
 
 | Fix | Scenario | Before | After |
 |---|---|---|---|
-| VIRT: the Drops table and compact cards draw the viewport's rows alone (`modules/WindowSpan.lua`) | `drops200Repaint` (200 drops, one group) | 66-70 ms, 4.4 MB | 6-8 ms, 28 rows |
+| VIRT: the Drops table and compact cards draw the viewport's rows alone (`modules/WindowSpan.lua` then; since IR-R-DropWatcher the library's `W.VirtualBand`, LibKa0s#162) | `drops200Repaint` (200 drops, one group) | 66-70 ms, 4.4 MB | 6-8 ms, 28 rows |
 | | `drops200Search` / `drops200Card` | 68 / 66-81 ms | 6-9 / 6-7 ms |
 | | `compact200First` (transition) / `compact200Repaint` | 365-436 ms, 2673 frames / 74-77 ms | 13-19 ms, 164 frames / 6 ms |
 | | `full200Switch`; Expand all at 5,000 | 70-101 ms; 6252 ms, 59400 frames | 8 ms; 38 ms |
@@ -281,9 +281,12 @@ values the items you wear first, a budget at a time, so no step pays for them al
 
 **Recorded, not done (deviations of PL-R-DropWatcher):**
 
-- **Variable row heights, no VirtualList.** The tables' rows are not one height (a card, a Rolls
-  box, a wrapped reason), so `modules/WindowSpan.lua` bands the host's own layout (an overscan of
-  120 px) instead of LibKa0s-Widgets' fixed-height VirtualList.
+(The first one, *Variable row heights, no VirtualList*, is satisfied: the host's band,
+`modules/WindowSpan.lua`, was promoted as LibKa0s-Widgets' `W.VirtualBand` (LibKa0s#162, v1.138.0),
+which takes rows of several kinds and heights and a measured detail card over the host's own scroll
+frame, and the Drops and History tables and both compact views draw through it since
+IR-R-DropWatcher.)
+
 - **A DropUpdated repaints the tab, not the one row.** The banding makes that repaint cheap (the
   viewport's rows), so a single-row path was not added.
 - **Warms on the window's show, not the idle slot after login.** LibKa0s-Stepper's `WhenIdle`

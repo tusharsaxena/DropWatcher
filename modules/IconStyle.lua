@@ -5,9 +5,15 @@ local _, NS = ...
 -- Replaces rows, the toast, History, the Offer panel). Item buttons alone: the title bar's, the
 -- footers' and the cards' action buttons draw an icon of the media library's, not an item's.
 --
--- THE ZOOM crops the texture symmetrically (KickCD's shape, `icons.zoom` 0 to 0.25 off each side):
--- a little trims the dark edge baked into most item icons. 0 is the whole texture, as the icons
--- were drawn before G11; 0.1 is the default (feedback-21 H6).
+-- THE ZOOM crops the texture symmetrically (KickCD's shape, `icons.zoom` 0.08 to 0.25 off each
+-- side): a little trims the dark edge baked into most item icons; 0.1 is the default (feedback-21
+-- H6). It is drawn through Core's CropIcon and floored at Core's ICON_CROP, 0.08, when it draws
+-- (skinning-§11; the owner's R10 and R11 of 2026-12-21, NS.IconFloor in core/CoreSetup.lua), so a
+-- profile saved at 0 before the slider's floor draws at 0.08 and is never rewritten. That is game
+-- icon art alone (NS.IsIconArt: a file id or an Interface\Icons\ path): what the button shows is
+-- `b.iconSrc` (WindowGroup's SetItem sets it), and anything else is drawn whole at any zoom (03_SPEC
+-- 1.2): a Ka0s glyph (the gi:help an item with no icon draws) and framed UI art (the card preview's
+-- sample, the client's paper-doll slot picture, settings/Editors.lua's PREVIEW_RING and PREVIEW_LEGS).
 --
 -- THE BORDER is LibKa0s-Options' composed block (options-ui-§16; settings/ComposedRows.lua): Show
 -- border, Border style (a LibSharedMedia border), Border thickness, Border color and its Use class
@@ -229,10 +235,12 @@ function IS.Apply(b, link)
     local c = config()
     local q = c.quality and link or nil
     local _, scale = edgeSize(b, c)
-    if b.iconGen == gen and b.iconLink == q and b.iconScale == scale then return end
-    b.iconGen, b.iconLink, b.iconScale = gen, q, scale
-    local z = c.zoom
-    b.art:SetTexCoord(z, 1 - z, z, 1 - z)
+    local src = b.iconSrc
+    if b.iconGen == gen and b.iconLink == q and b.iconScale == scale and b.iconSrcDrawn == src then return end
+    b.iconGen, b.iconLink, b.iconScale, b.iconSrcDrawn = gen, q, scale, src
+    -- Game icon art (or nothing set yet) at the player's zoom floored at the crop; a glyph whole.
+    local z = (src == nil or NS.IsIconArt(src)) and NS.IconFloor(c.zoom) or 0
+    NS.CropIcon(b.art, z)
     b.iconZoom = z
     paintBorder(b, c, link)
 end

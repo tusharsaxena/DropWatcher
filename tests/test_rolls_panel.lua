@@ -166,6 +166,16 @@ test("rolls panel: a watched roll shows it docked flush right of the shown windo
     assertEqual(plain(NS.RollsPanel.Drawn().headers[1].name:GetText()), "Item 300")
 end)
 
+-- red under: paintTitleRow's bare h.icon:SetTexture (the item's art drawn uncropped)
+test("rolls panel: the block header's item icon is cropped Core's ICON_CROP, 0.08 a side (skinning-§11)", function()
+    local NS, m = shown()
+    rollOpens(m)
+    local icon = NS.RollsPanel.Drawn().headers[1].icon
+    local l, r, t, b = icon:GetTexCoord()
+    local function near(a, z) return math.abs(a - z) < 1e-6 end
+    assertTrue(near(l, 0.08) and near(r, 0.92) and near(t, 0.08) and near(b, 0.92), "the library's crop")
+end)
+
 test("rolls panel: near the screen's right edge it flips left, and the Left setting docks left", function()
     local NS, m, w = shown(nil, 1500, 1800)
     rollOpens(m)

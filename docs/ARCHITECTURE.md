@@ -11,19 +11,19 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.137.0 payload (thirty-two majors; media/icons pruned to the declared subset,
-media/sounds to none), twenty-one wired with one setup file each, three reached directly by the
+LibKa0s v1.138.0 payload (thirty majors; media/icons pruned to the declared subset,
+media/sounds to none, and the WoW Forever data files `LibKa0sForever.xml` lists pruned by
+`LibKa0s forever: no.`), twenty-one wired with one setup file each, three reached directly by the
 files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`,
 `LibKa0s-Tooltip-1.0` from `modules/RowTooltip.lua`, whose minor 2 `PlaceOr` and `FollowGrowth`
 place every tooltip and follow the item tooltips' late growth, RV124A-DW, and
 `LibKa0s-Stepper-1.0`, new at v1.137.0, whose four steppers PL-R-DropWatcher made: the History
 and Insights warms in `modules/WindowHistory.lua` and `modules/WindowInsights.lua`, the gear
 re-judge in `modules/FeedRejudge.lua` and the reload's restore in `modules/FeedRestore.lua`) and
-eight unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
-since it draws no callout, `LibKa0s-ForeverDB-1.0` and `LibKa0s-WaypointArrow-1.0`, which only Item
-Search read and which went with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since
-the addon hosts no feed widget, `LibKa0s-Recipes-1.0`, since it reads no recipe or gathering
-node, `LibKa0s-Export-1.0`, since none of its views offers an export (v1.129.0 re-vendor,
+six unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
+since it draws no callout, `LibKa0s-WaypointArrow-1.0`, which only Item Search read and which went
+with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since the addon hosts no feed
+widget, `LibKa0s-Export-1.0`, since none of its views offers an export (v1.129.0 re-vendor,
 [`revendor/2026-12-08-v1.129.0/01_DELTA.md`](revendor/2026-12-08-v1.129.0/01_DELTA.md)), and `LibKa0s-TooltipBlock-1.0`, whose port of the tip grid and the
 item-tooltip refill hook the owner declined (v1.124.0 re-vendor,
 [`revendor/2026-12-01-v1.124.0/03_DECISIONS.md`](revendor/2026-12-01-v1.124.0/03_DECISIONS.md));
@@ -33,7 +33,7 @@ toolchain):
 
 | Major | Setup file | Gives |
 |---|---|---|
-| Core | `core/CoreSetup.lua` | the `[DW]` printer, secret-safe stringifier, SafeRegister family, the skin, the close mark, the resize grip |
+| Core | `core/CoreSetup.lua` | the `[DW]` printer, secret-safe stringifier, SafeRegister family, the skin, the close mark, the resize grip, the icon crop (`NS.ICON_CROP`, `NS.CropIcon`, `NS.SetIcon`, `NS.IconFloor`, `NS.IsIconArt`: game icon art cropped 0.08 and a player's zoom floored at it, skinning-§11, IR-R-DropWatcher) |
 | Compat | `core/Compat.lua` | the secret guards (`IsSecret`, `CanAccess`, `IsSafeKey`); the file is also the addon's own compat seam |
 | Media | `core/MediaSetup.lua` | the icon catalog and the monospace face |
 | Env | `core/EnvSetup.lua` | the addon's own TOC metadata and version |
@@ -48,7 +48,7 @@ toolchain):
 | Schema | `settings/SchemaSetup.lua` | the write seam's runtime |
 | Options | `settings/OptionsSetup.lua` | the settings panel |
 | Slash | `settings/Slash.lua` | the `/dw` dispatcher |
-| Widgets | `core/WidgetsSetup.lua` | the window's flat dropdowns (`NS.MakeDropdown`), the shared menu on a host's rows (`NS.ContextMenu`: the compact Filters ▾ cascade, V89A-DW, and the History row menu at the pointer, V89A-DWH) and its `NS.CloseMenu`, TestStrip (the mode strips, `NS.MakeTestStrip`: the amber test-mode banner, DW-06, LibKa0s#48, and the cyan simulation strip, `kind = "sim"`, Widgets minor 14, DW-10; docked under a title bar, `dock = "title"`, Widgets minor 27, with `NS.TestStripHeight`), Footer (the main window's footer, `NS.MakeFooter` and `NS.FooterMetric`, Widgets minor 27, UC-DW), HeaderButtons (every window's title-bar marks, `NS.HeaderButtons`, WidgetsHeader minor 1, AD-86-DW) and SearchBox (the filter bar's search, `NS.MakeSearchBox`; DW-07, LibKa0s#52) |
+| Widgets | `core/WidgetsSetup.lua` | the window's flat dropdowns (`NS.MakeDropdown`), the shared menu on a host's rows (`NS.ContextMenu`: the compact Filters ▾ cascade, V89A-DW, and the History row menu at the pointer, V89A-DWH) and its `NS.CloseMenu`, TestStrip (the mode strips, `NS.MakeTestStrip`: the amber test-mode banner, DW-06, LibKa0s#48, and the cyan simulation strip, `kind = "sim"`, Widgets minor 14, DW-10; docked under a title bar, `dock = "title"`, Widgets minor 27, with `NS.TestStripHeight`), Footer (the main window's footer, `NS.MakeFooter` and `NS.FooterMetric`, Widgets minor 27, UC-DW), HeaderButtons (every window's title-bar marks, `NS.HeaderButtons`, WidgetsHeader minor 1, AD-86-DW) SearchBox (the filter bar's search, `NS.MakeSearchBox`; DW-07, LibKa0s#52) and VirtualBand (the tables' and compact views' visible rows first, `NS.VirtualBand`, LibKa0s#162, IR-R-DropWatcher; a band drawing every entry without the library) |
 | Sim | `core/SimSetup.lua` + `modules/Sim.lua` | the simulator: the answer seam over the compat family (`NewSeam`) and the verdict instance's reads (`Cover`), the session and its two-phase stop, the timeline, the `/dw sim` grammar and the step panel; DropWatcher hosts its scenarios, world providers, event drivers, restriction model and nine verbs (DW-02..DW-04) |
 | Charts | `core/ChartsSetup.lua` | the Insights tab's cards and chart renderers (`NS.Charts`, a context per pane through `NS.ChartsHost()`, the skin owner `DropWatcher`; issue #12); without it `NS.Charts` is nil, with no drawing stub (anti-pattern #73), and the tab keeps its filters and strip and says the charts are unavailable |
 | Glow | `core/GlowSetup.lua` | the stateless LibCustomGlow-1.0 driver behind the upgrade glow (`NS.GlowLib`, read by `modules/Glow.lua`; DW-08, LibKa0s#56); without it no icon glows |
@@ -202,9 +202,11 @@ The owner's budgets (a window's first open 50 ms, a transition and any other fra
 step 5 ms; performance-§13) hold at the addon's ceilings (200 live drops, 5,000 kept entries) through
 four mechanisms (PL-R-DropWatcher, [`performance.md`](performance.md#at-the-ceilings-pl-r-dropwatcher)):
 
-- **Visible rows first.** `modules/WindowSpan.lua` gives the Drops table, the History table and the
-  compact cards a band (the viewport plus 120 px): every row is laid out, only the band's are drawn,
-  and a scroll or resize past the band draws again.
+- **Visible rows first.** The library's `W.VirtualBand` (LibKa0s#162, through `NS.VirtualBand` in
+  `core/WidgetsSetup.lua`; it was this addon's `modules/WindowSpan.lua`, promoted and adopted back in
+  IR-R-DropWatcher) gives the Drops table, the History table and both compact views a band (the
+  viewport plus 120 px): every entry is laid out, only the band's are drawn, the open row's detail
+  card is a measured kind, and a scroll or resize past the band draws again.
 - **Caches keyed by what moves them.** History keeps its entries per group, keyed by the log and the
   filter's signature; Insights keeps the log's rows and each row's reads. `HistoryChanged` carries
   the entry it is about when it is one ([`message-bus.md`](message-bus.md)), so one group, or one

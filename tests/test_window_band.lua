@@ -1,9 +1,11 @@
--- tests/test_window_span.lua — visible rows first (modules/WindowSpan.lua; PL-R-DropWatcher VIRT,
+-- tests/test_window_band.lua — visible rows first through the library's virtual band (W.VirtualBand,
+-- LibKa0s#162, adopted IR-R-DropWatcher; it was modules/WindowSpan.lua, PL-R-DropWatcher VIRT,
 -- Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS, the audit's ranks 1, 4, 6, 9 and 11):
--- the band's arithmetic (pure), then the Drops table at its 200-drop cap, History's Expand all
--- over a long log and the compact cards, each drawing pooled frames for the viewport alone and
--- drawing the band again on a scroll that leaves it. A frame the client has not laid out (and the
--- harness's, which answer only a height a case set) has no height: every entry draws, as before.
+-- every view is the library's band, the degraded band draws everything, then the Drops table at its
+-- 200-drop cap, History's Expand all over a long log and the compact cards, each drawing pooled
+-- frames for the viewport alone and drawing the band again on a scroll that leaves it. A frame the
+-- client has not laid out (and the harness's, which answer only a height a case set) has no height:
+-- every entry draws, as before.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue = T.test, T.assertEqual, T.assertTrue
@@ -61,28 +63,59 @@ local function places(d)
     return at
 end
 
--- ── pure ────────────────────────────────────────────────────────────────────────────────────
+-- ── the band ────────────────────────────────────────────────────────────────────────────────
 
-test("span: an entry draws when it crosses the band, and every entry draws with no band", function()
-    local S = T.newAddon().WindowSpan
-    assertTrue(S.Shows(nil, nil, 99999, 18), "no band: everything")
-    assertTrue(S.Shows(0, 100, 90, 18)); assertTrue(S.Shows(0, 100, -10, 18))
-    assertTrue(not S.Shows(0, 100, 100, 18), "starts at the band's end")
-    assertTrue(not S.Shows(0, 100, -18, 18), "ends at the band's start")
-    assertTrue(S.Covers(nil, nil, 5000, 300))
-    assertTrue(S.Covers(-120, 420, 0, 300)); assertTrue(S.Covers(-120, 420, 120, 300))
-    assertTrue(not S.Covers(-120, 420, 121, 300), "the viewport's bottom left the band")
+-- red under: a view still on a band of its own (no W.VirtualBand behind NS.VirtualBand)
+test("band: the Drops and History tables and both compact views draw through the library's VirtualBand", function()
+    local NS, _, m = T.enableAddon{ skin = "ka0s" }
+    local W = m.LibStub("LibKa0s-Widgets-1.0", true)
+    assertTrue(W and W.VirtualBand ~= nil, "the vendored Widgets carries the band")
+    local made = {}
+    local real = W.VirtualBand
+    W.VirtualBand = function(scroll, opts) local vb = real(scroll, opts); made[#made + 1] = vb; return vb end
+    NS.ShowWindow()
+    NS.Window.SelectTab("history")
+    NS.SetWindowMode("compact")
+    NS.Window.Refresh()
+    NS.Window.SelectTab("group")
+    NS.Window.Refresh()
+    W.VirtualBand = real
+    local panes = NS.Window.Frame().panes
+    local seen = {}
+    for _, vb in ipairs(made) do seen[vb] = true end
+    assertTrue(seen[panes.group.band] and seen[panes.history.band], "both tables")
+    assertTrue(seen[panes.group.compactView.band] and seen[panes.history.compactView.band], "both compact views")
+    assertTrue(panes.group.rowPool == panes.group.band:Pool("drop"), "the pane's pool is the band's")
+    assertEqual(NS.WindowSpan, nil, "the host's own band is gone")
 end)
 
-test("span: the band is the viewport and the overscan past each edge, and nil with no height", function()
-    local S = T.newAddon().WindowSpan
-    local h, top = 0, 0
-    local scroll = { GetHeight = function() return h end, GetVerticalScroll = function() return top end }
-    assertEqual(select("#", S.Band(scroll)), 2)
-    assertTrue(S.Band(scroll) == nil, "no height yet")
-    h, top = 300, 500
-    local lo, hi = S.Band(scroll)
-    assertEqual(lo, 500 - S.OVERSCAN); assertEqual(hi, 800 + S.OVERSCAN)
+test("band: without the library's band every entry is drawn in order, the open card under its row", function()
+    local NS, m = T.newAddon()
+    local made, painted = 0, {}
+    local content = { SetHeight = function(s, h) s.h = h end }
+    local function frame() made = made + 1; return { Show = function() end, Hide = function() end, GetHeight = function() return 30 end } end
+    local function kind(h, measured)
+        return { height = h, measured = measured, make = frame, place = function(f, _, y) f.y = y end,
+            bind = function(f, e) painted[#painted + 1] = e.kind .. "@" .. f.y; if measured then return 40 end end }
+    end
+    local W = m.LibStub("LibKa0s-Widgets-1.0", true)
+    local real = W.VirtualBand
+    W.VirtualBand = nil
+    local vb = NS.VirtualBand({ GetScrollChild = function() return content end },
+        { kinds = { header = kind(20), drop = kind(18), card = kind(nil, true) } })
+    W.VirtualBand = real
+    local card = { kind = "card" }
+    local d1, d2 = { id = 1 }, { id = 2 }
+    local items, at = NS.BandItems({}, { { kind = "header" }, { kind = "drop", drop = d1 }, { kind = "drop", drop = d2 } },
+        function(d) return d.id == 1 end, card)
+    assertEqual(at, 3, "the card follows the open row")
+    assertEqual(NS.BandEntryIndex(4, at), 3, "the row under the card keeps its stripe")
+    assertEqual(vb:SetItems(items, 10), 10 + 20 + 18 + 40 + 18)
+    assertEqual(table.concat(painted, ","), "header@10,drop@30,card@48,drop@88")
+    assertEqual(content.h, 106)
+    assertEqual(vb:Redraw(), nil, "no band to leave")
+    vb:SetItems(items, 10)
+    assertEqual(made, 4, "the pools reused on the next draw")
 end)
 
 -- ── Drops ───────────────────────────────────────────────────────────────────────────────────
@@ -99,12 +132,12 @@ local function shownDrops(n, h)
     return NS, pane, m
 end
 
-test("span: with no height every Drops row draws, as before the band", function()
+test("band: with no height every Drops row draws, as before the band", function()
     local NS = shownDrops(40)
     assertEqual(#NS.WindowGroup.Drawn().rows, 40)
 end)
 
-test("span: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them", function()
+test("band: Drops at its 200-drop cap draws the viewport's rows alone, the table as tall as all of them", function()
     local NS, pane = shownDrops(200, VIEW)
     local d = NS.WindowGroup.Drawn()
     assertTrue(#d.rows >= 10 and #d.rows <= bound(VIEW), "rows drawn: " .. #d.rows)
@@ -115,7 +148,7 @@ test("span: Drops at its 200-drop cap draws the viewport's rows alone, the table
     assertEqual(#d.entries, 201, "every drop is still an entry: the filter and the footer read them all")
 end)
 
-test("span: a Drops scroll past the band draws the rows there, from the same pool", function()
+test("band: a Drops scroll past the band draws the rows there, from the same pool", function()
     local NS, pane = shownDrops(200, VIEW)
     local d = NS.WindowGroup.Drawn()
     local at = places(d)
@@ -131,23 +164,25 @@ test("span: a Drops scroll past the band draws the rows there, from the same poo
     for _, row in ipairs(d.rows) do assertEqual(yOf(row), y0 + (at[row.drop.id] - 2) * pitch, "each row at its own place") end
 end)
 
-test("span: a Drops scroll inside the band draws nothing again", function()
+test("band: a Drops scroll inside the band draws nothing again", function()
     local NS, pane = shownDrops(200, VIEW)
-    local lo = pane.spanLo
+    local lo = pane.band:Band()
     local first = NS.WindowGroup.Drawn().rows[1]
     pane.scroll:SetVerticalScroll(60)
-    assertEqual(pane.spanLo, lo, "the band drawn is the same")
+    assertEqual((pane.band:Band()), lo, "the band drawn is the same")
     assertTrue(NS.WindowGroup.Drawn().rows[1] == first)
 end)
 
-test("span: the open detail card keeps its place under its row wherever the band is", function()
+test("band: the open detail card keeps its place under its row wherever the band is", function()
     local NS, pane = shownDrops(200, VIEW)
     local d = NS.WindowGroup.Drawn()
     local at = places(d)
     local id = d.entries[151].drop.id   -- the 150th row, past the band
     NS.WindowGroup.ToggleExpand(id)
     local card = NS.WindowGroup.Drawn().card
-    assertTrue(card:IsShown(), "the card is painted though its row is past the band")
+    -- The band measures it where it sits (the rows under it need its height) and lets it go.
+    assertTrue(not card:IsShown(), "measured past the band, then back in its pool")
+    assertEqual(NS.WindowGroup.Drawn().cardDropId, id, "measured for its row")
     local pitch = yOf(d.rows[2]) - yOf(d.rows[1])
     pane.scroll:SetVerticalScroll((at[id] - 2) * pitch - 40)
     d = NS.WindowGroup.Drawn()
@@ -174,7 +209,7 @@ local function seedHistory(NS, groups, per)
     NS.addon.db.global.history = { groups = out }
 end
 
-test("span: History's Expand all over 1,000 kept drops draws frames for the viewport alone", function()
+test("band: History's Expand all over 1,000 kept drops draws frames for the viewport alone", function()
     local NS, _, m = T.enableAddon{ skin = "ka0s" }
     m.__nowEpoch = 1000 + 21 * 100
     NS.ShowWindow()
@@ -197,7 +232,7 @@ end)
 
 -- ── the compact cards ───────────────────────────────────────────────────────────────────────
 
-test("span: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll", function()
+test("band: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll", function()
     local NS, _, m = T.enableAddon{ skin = "ka0s" }
     m.__now = 100
     NS.WindowFilterBar.Set("group", "view", "all")

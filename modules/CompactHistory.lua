@@ -155,8 +155,10 @@ local function drawDetail(cv, drop, y, width, st)
     return h + NS.CompactGroup.GAP
 end
 
+local function opensDetail(drop, st) return st.expanded ~= nil and drop.entry == st.expanded end
+
 local SPEC = { newCard = newCard, paint = paintCard, header = historyHeader, toggle = toggle, after = drawDetail,
-    indent = K.ROW_INDENT }
+    opens = opensDetail, indent = K.ROW_INDENT }
 
 -- The pane's own scroll view, above the window's footer, with its stacked detail card.
 local function buildView(pane)

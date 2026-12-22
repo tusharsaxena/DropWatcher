@@ -423,11 +423,6 @@ modules\TipGrid.lua
 # resolution and the font edge the two tabs share); reads NS.Constants at load and NS.Setting at
 # call time.
 modules\WindowRows.lua
-# Conventional: publishes NS.WindowSpan, visible rows first for the drop tables and the compact
-# cards (the band of a scroll child to draw, and the scroll watch that draws it again); reads
-# nothing at load. NS.Window is read at call time; modules\WindowGroup.lua,
-# modules\WindowHistory.lua and modules\CompactGroup.lua (below) call it when they draw.
-modules\WindowSpan.lua
 # LOAD-BEARING: takes NS.WindowCells and NS.TipMarks (modules\, above) at load. Publishes
 # NS.MineCells, the pure composers for your own drops and the Offer panel (the countdown, the
 # candidates and their pills, the buttons, the strip's summary, Post my tradeables' lines, the dock,

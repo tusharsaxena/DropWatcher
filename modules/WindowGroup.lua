@@ -527,6 +527,7 @@ local function setItem(b, link, where)
     if b.sample then
         b.link, b.ownDropId, b.worn = nil, nil, nil
         b.art:SetTexture(b.sample.icon)
+        b.iconSrc = b.sample.icon   -- what IconStyle crops: game icon art, else drawn whole
         NS.IconStyle.Apply(b, nil)
         b:Show()
         return
@@ -535,7 +536,8 @@ local function setItem(b, link, where)
     b.ownDropId = where and where.dropId or nil
     b.worn = where and where.unit and where or nil
     local icon = link and NS.Compat.ItemIcon(link)
-    b.art:SetTexture(icon or NS.Icon("gi:help"))
+    b.iconSrc = icon or NS.Icon("gi:help")
+    b.art:SetTexture(b.iconSrc)
     NS.IconStyle.Apply(b, link)  -- the border's quality color follows the item
     b:SetShown(link ~= nil)
 end
@@ -1013,6 +1015,8 @@ local function buildHeads(pane)
     pane.colHead = head
 end
 
+local makeBand, redrawBand   -- below: the band's kinds read the draw's helpers
+
 local function build(pane)
     buildHeads(pane)
     local scroll = CreateFrame("ScrollFrame", nil, pane, "UIPanelScrollFrameTemplate")
@@ -1026,9 +1030,9 @@ local function build(pane)
     -- knob under every skin, Ka0s Default included.
     local bar = rawget(scroll, "ScrollBar")
     if bar then NS.Skin.ScrollBar(bar) end
-    pane.rowPool, pane.headPool = NS.Pool.New(), NS.Pool.New()
-    NS.WindowSpan.Watch(scroll, pane, function() WG.RedrawBand(pane) end)
     pane.card = NS.DetailCard.Build(content)
+    makeBand(pane)
+    NS.WatchBand(scroll, function() redrawBand(pane) end)
     pane.emptyState = NS.DropsStrip.BuildEmpty(pane)   -- the empty state (board 06 D)
     pane.entries = {}
     NS.DropsStrip.Build(pane)
@@ -1068,50 +1072,57 @@ local function place(frame, content, y, width, x)
     frame:SetWidth(width - (x or 0))
 end
 
--- The open row's detail card under it, indented with its row; answers the height it takes.
-local function drawCard(pane, drop, y, width, now)
-    place(pane.card, pane.content, y, width, K.ROW_INDENT)
-    local h = NS.DetailCard.Paint(pane.card, drop, width - K.ROW_INDENT, now)   -- taller with a Rolls box
-    pane.card:Show()
-    pane.cardDropId = drop.id
-    return h
+-- THE BAND (LibKa0s#162, W.VirtualBand through NS.VirtualBand, core/WidgetsSetup.lua): every entry
+-- is laid out, and only those crossing the viewport and its overscan take a pooled frame, so the
+-- pools grow to the viewport, never to the feed. Three kinds: a group header, a drop row (the row
+-- height of this draw) and the open row's detail card, `measured` (taller with a Rolls box), whose
+-- height is read once painted wherever it sits, so the rows under it land in their place. The band's
+-- pools are the pane's `rowPool` and `headPool`. What a bind paints with (the columns' layout, the
+-- width, the clock, the row metrics) is the draw's, kept on the pane.
+makeBand = function(pane)
+    local content = pane.content
+    local kinds = {
+        header = { height = K.GROUP_H,
+            make = function() return newHeader(content) end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth) end,
+            bind = function(f, e) paintHeader(f, e, pane.drawNow) end },
+        drop = { height = function() return pane.drawMetrics.rowH end,
+            make = function() return newRow(content) end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth, K.ROW_INDENT) end,
+            bind = function(r, e, i)
+                r.stripe:SetShown(NS.BandEntryIndex(i, pane.cardAt) % 2 == 0)
+                paintRow(r, e.drop, pane.layout, pane.drawNow, pane.drawMetrics)
+            end },
+        card = { measured = true,
+            make = function() return pane.card end,
+            place = function(f, _, y) place(f, content, y, pane.drawWidth, K.ROW_INDENT) end,
+            bind = function(f, e)
+                pane.cardDropId = e.drop.id
+                return NS.DetailCard.Paint(f, e.drop, pane.drawWidth - K.ROW_INDENT, pane.drawNow)   -- taller with a Rolls box
+            end },
+    }
+    pane.band = NS.VirtualBand(pane.scroll, { content = content, kinds = kinds, watch = false })
+    pane.rowPool, pane.headPool = pane.band:Pool("drop"), pane.band:Pool("header")
+    pane.bandItems, pane.cardItem = {}, { kind = "card" }
 end
 
--- Every entry is laid out; only those crossing the band (modules/WindowSpan.lua: the viewport and
--- its overscan) take a pooled frame, so the pools grow to the viewport, never to the feed. The open
--- row's detail card is always painted: the rows under it need its height.
+local function opensCard(drop)
+    local open = view().expanded
+    return open ~= nil and drop.id == open
+end
+
+-- The Rolling now section first (its height moves the rows down), then the band over the entries.
 local function drawEntries(pane, entries, layout, width)
-    local now, y, metrics = GetTime(), NS.WindowPending.Draw(pane, width), NS.WindowRows.Metrics()   -- Rolling now first
+    local now, top, metrics = GetTime(), NS.WindowPending.Draw(pane, width), NS.WindowRows.Metrics()   -- Rolling now first
     metrics.rowH = layout.tradeWindow and metrics.countdownHeight or metrics.height
     metrics.warnAt = NS.TradeTimer.WarnAt()
-    local Pool, Span = NS.Pool, NS.WindowSpan
-    local lo, hi = Span.Band(pane.scroll)
-    local expanded = view().expanded
-    pane.card:Hide()
+    pane.layout, pane.drawWidth, pane.drawNow, pane.drawMetrics = layout, width, now, metrics
     pane.cardDropId = nil
-    pane.makeHeader = pane.makeHeader or function() return newHeader(pane.content) end
-    pane.makeRow = pane.makeRow or function() return newRow(pane.content) end
-    for i, e in ipairs(entries) do
-        if e.kind == "header" then
-            if Span.Shows(lo, hi, y, K.GROUP_H) then
-                local h = Pool.Acquire(pane.headPool, pane.makeHeader)
-                place(h, pane.content, y, width)
-                paintHeader(h, e, now)
-            end
-            y = y + K.GROUP_H
-        else
-            if Span.Shows(lo, hi, y, metrics.rowH) then
-                local r = Pool.Acquire(pane.rowPool, pane.makeRow)
-                place(r, pane.content, y, width, K.ROW_INDENT)
-                r.stripe:SetShown(i % 2 == 0)
-                paintRow(r, e.drop, layout, now, metrics)
-            end
-            y = y + metrics.rowH
-            if e.drop.id == expanded then y = y + drawCard(pane, e.drop, y, width, now) end
-        end
-    end
-    pane.content:SetSize(width, max(y, 1))
-    Span.Drawn(pane, lo, hi)
+    local items, at = NS.BandItems(pane.bandItems, entries, opensCard, pane.cardItem)
+    pane.cardAt = at
+    if not at then pane.card:Hide() end
+    pane.content:SetWidth(width)
+    pane.band:SetItems(items, top)
 end
 
 -- Nothing drawn: the empty state when the feed holds no drop at all, else the line saying the
@@ -1139,13 +1150,13 @@ end
 
 local function rowIcon(row) return row.cells.item.button end
 
--- A scroll past the band drawn (modules/WindowSpan.lua): the same entries over the new band, with
--- no feed walk; the rows it leaves unused stop glowing.
-local function redrawBand(pane)
-    if WG.IsCompact() or not pane.layout then return end
-    NS.Pool.ReleaseAll(pane.rowPool)
-    NS.Pool.ReleaseAll(pane.headPool)
-    drawEntries(pane, pane.entries, pane.layout, pane.drawWidth)
+-- A scroll or a resize past the band drawn: the band draws the entries there (no layout, no feed
+-- walk; nothing while the band drawn still covers the viewport), and the rows it left unused stop
+-- glowing.
+redrawBand = function(pane)
+    if WG.IsCompact() or not pane.drawMetrics then return end
+    pane.drawNow = GetTime()
+    pane.band:Redraw()
     NS.Glow.StopFree(pane.rowPool, rowIcon)
 end
 
@@ -1154,8 +1165,7 @@ local function refresh(pane, ctx)
     local LF = NS.LootFeed
     local entries = WC.Entries(LF.Groups(ctx.feed), LF.Get, ctx, view())
     local compact = WG.IsCompact()
-    NS.Pool.ReleaseAll(pane.rowPool)
-    NS.Pool.ReleaseAll(pane.headPool)
+    pane.band:Release()
     pane.scroll:SetShown(not compact)
     if not compact then drawTable(pane, entries) end
     NS.Glow.StopFree(pane.rowPool, rowIcon)   -- the rows this repaint left unused (all, in compact)
@@ -1215,7 +1225,9 @@ function WG.TickCountdowns()
 end
 
 --- The drawn pane's rows and headers, in order, for the suites: { headers, rows, entries, columns,
---- pane, card, cardDropId, empty, summary } (`cardDropId` nil while no card is open on screen;
+--- pane, card, cardDropId, empty, summary } (`cardDropId` the expanded drop whose card the band laid,
+--- nil while none is expanded: past the band the card is measured, then back in its pool hidden, so
+--- `card:IsShown()`, not `cardDropId`, says it is on screen (W.VirtualBand);
 --- `empty` the empty state's frame; `summary` the footer summary's MineCells.Summary, nil while nothing is tradeable).
 --- @return table|nil
 function WG.Drawn()
@@ -1228,8 +1240,9 @@ function WG.Drawn()
         empty = pane.emptyState, summary = pane.summaryData }
 end
 
---- Draw the shown table again over the band its scroll now shows (modules/WindowSpan.lua's
---- redraw; a suite drives it after moving the offset). No feed walk: the entries the last repaint kept.
+--- Draw the shown table again over the band its scroll now shows (the band's redraw, run on every
+--- scroll and resize; a suite drives it after moving the offset): no layout and no feed walk, and
+--- nothing while the band drawn still covers the viewport.
 --- @param pane table|nil the Drops pane (the shown one by default)
 function WG.RedrawBand(pane)
     pane = pane or shownPane()

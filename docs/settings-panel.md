@@ -446,8 +446,8 @@ fresh tab starts with).
 
 **Icons** (feedback-21 G11), Window's last tab: one look for every item icon the addon draws (the Drops rows and their
 Me and Them gear icons, the compact cards, the detail card's header and Replaces rows, the toast,
-History and the Offer panel). **Zoom:** Icon zoom (0 to 0.25, cropped off each side; 0.1 by default,
-feedback-21 H6; 0 is the whole icon). **Border:** the canonical border block (options-ui-§16), composed by LibKa0s-Options'
+History and the Offer panel). **Zoom:** Icon zoom (0.08 to 0.25, cropped off each side; 0.1 by default,
+feedback-21 H6; it starts at Core's `ICON_CROP`, and a value stored under it draws at 0.08, R11). **Border:** the canonical border block (options-ui-§16), composed by LibKa0s-Options'
 `BorderGroup`: Show border (on), then Border style (a LibSharedMedia border; Solid, the flat edge
 `modules/IconStyle.lua` registers) |
 Border thickness (px) (1 to 16; 2), then Border color (black, opaque) | **Use class color** (off;

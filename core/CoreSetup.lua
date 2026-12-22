@@ -57,6 +57,37 @@ end
 
 local lib = LibStub and LibStub("LibKa0s-Core-1.0", true)
 
+-- THE ICON CROP (skinning-§11, anti-pattern #140; the owner's R10 and R11 of 2026-12-21): game icon
+-- art (a file id, a path under Interface\Icons\) is drawn cropped Core's ICON_CROP, 0.08 a side,
+-- through the library's calls, and a player's zoom is floored at it when it draws. Published flat
+-- here so a module never writes the number; with no library, or a Core older than v1.138.0
+-- (CoreIcon 1) winning LibStub, the same rule from this file's fallbacks.
+local hasIcon = lib and type(lib.CropIcon) == "function" and type(lib.SetIcon) == "function"
+    and type(lib.IsIconArt) == "function" and type(lib.IconFloor) == "function"
+NS.ICON_CROP = hasIcon and lib.ICON_CROP or 0.08
+if hasIcon then
+    NS.IsIconArt, NS.CropIcon, NS.SetIcon, NS.IconFloor = lib.IsIconArt, lib.CropIcon, lib.SetIcon, lib.IconFloor
+else
+    NS.IsIconArt = function(v)
+        if type(v) == "number" then return v == v end
+        return type(v) == "string" and v:lower():find("^interface[\\/]icons[\\/]") ~= nil
+    end
+    NS.CropIcon = function(tex, z)
+        if not (type(tex) == "table" and tex.SetTexCoord) then return false end
+        z = type(z) == "number" and z or NS.ICON_CROP
+        tex:SetTexCoord(z, 1 - z, z, 1 - z)
+        return true
+    end
+    NS.SetIcon = function(tex, icon, z)
+        if not (type(tex) == "table" and tex.SetTexture) then return false end
+        tex:SetTexture(icon)
+        if NS.IsIconArt(icon) then return NS.CropIcon(tex, z) end
+        tex:SetTexCoord(0, 1, 0, 1)
+        return false
+    end
+    NS.IconFloor = function(z) return math.max(tonumber(z) or 0, NS.ICON_CROP) end
+end
+
 if not lib then
     -- Degrade, never error. The printer works (a short pre-library fallback) and says "not
     -- installed" ONCE, on the first line printed.
