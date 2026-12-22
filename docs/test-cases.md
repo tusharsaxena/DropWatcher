@@ -942,7 +942,7 @@ Total.
 - table: the Type column sits after Slot and is painted on every row
 - table: a two-word name on your own drop is cut, [YOU] whole, and the button is above the text
 
-### test_window_band.lua (9)
+### test_window_band.lua (10)
 
 - band: the Drops and History tables and both compact views draw through the library's VirtualBand
 - band: without the library's band every entry is drawn in order, the open card under its row
@@ -953,6 +953,7 @@ Total.
 - band: the open detail card keeps its place under its row wherever the band is
 - band: History's Expand all over 1,000 kept drops draws frames for the viewport alone
 - band: the compact cards at the 200-drop cap draw the viewport's cards alone, and the band on a scroll
+- band: a compact size change fired inside the band's own pass raises nothing and draws every card
 
 ### test_table_font.lua (11)
 
@@ -3297,7 +3298,7 @@ Total.
 | test_compact_chrome.lua | 32 |
 | test_compact_modes.lua | 7 |
 | test_window_group.lua | 53 |
-| test_window_band.lua | 9 |
+| test_window_band.lua | 10 |
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
@@ -3401,4 +3402,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2802** |
+| **Total** | **2803** |

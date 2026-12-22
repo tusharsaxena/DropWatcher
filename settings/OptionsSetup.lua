@@ -39,6 +39,10 @@ if not lib then
     H.ViewSwitch           = function(ctx, fn) if type(fn) == "function" then return fn(ctx) end end   -- LibKa0s v1.137.0, OptionsTabbed minor 4
     H.ForgetTabs           = function() end                                                         -- LibKa0s v1.137.0, OptionsTabbed minor 4
     H.KeepProbe            = function() end                                                         -- LibKa0s v1.138.0, OptionsTabbed minor 5
+    H.KeepOwn              = function() return false end                                            -- LibKa0s v1.139.0, OptionsTabbed minor 6
+    H.KeepDefer            = function()                                                             -- LibKa0s v1.139.0, OptionsTabbed minor 6
+        return function(fn) if type(fn) == "function" then fn() end return true end, function() end, false
+    end
     H.TabStrip             = function() end
     H.PageBanner           = function() end
     H.PageHeader           = function() end
