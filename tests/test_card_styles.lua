@@ -473,6 +473,24 @@ test("card preview: a slot you wear nothing in names no item id to the client", 
     ring.icon:__fire("OnLeave")
 end)
 
+-- red under: WindowGroup.SetItem's sample branch not setting `b.iconSrc` (IconStyle then crops the
+-- slot picture at the player's zoom, cutting its frame: 03_SPEC 1.2, framed UI art stays whole)
+test("card preview: the sample's paper-doll slot picture is drawn whole, at any Icon zoom", function()
+    local NS = T.enableAddon{ skin = "ka0s" }
+    NS.Gear.Snapshot = function() return { equipped = {} } end
+    local t = openWindowPage(NS).dwCardPreview
+    for _, card in ipairs({ t.cards[1], t.cards[2] }) do
+        assertEqual(card.icon.iconSrc, card.icon.art:GetTexture(), "IconStyle reads the picture drawn")
+        assertEqual(card.icon.iconZoom, 0, "a slot picture is never cropped")
+        assertEqual(select(1, card.icon.art:GetTexCoord()), 0, "drawn whole")
+    end
+    assertTrue(NS.SchemaRuntime.Set("icons.zoom", 0.25))
+    NS.IconStyle.Refresh()
+    for _, card in ipairs({ t.cards[1], t.cards[2] }) do
+        assertEqual(card.icon.iconZoom, 0, "the Icon zoom leaves it whole")
+    end
+end)
+
 test("card preview: a slot you wear keeps your own item, its real tooltip and icon", function()
     local NS, _, m = T.enableAddon{ skin = "ka0s" }
     NS.Gear.Snapshot = function()

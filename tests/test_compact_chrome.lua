@@ -142,6 +142,24 @@ test("chrome: compact and minimized in test mode, TEST shows beside the title an
     NS.SetTestMode(false)
 end)
 
+-- red under: no title-bar OnSizeChanged hook of the addon's (the library's SkinPaintTitle lays the
+-- title again on every size change, centered at 0, and the drag kept that until onResizeStop)
+test("chrome: a resize drag keeps the compact title where the window places it, the word beside it", function()
+    local NS, f = shown("compact")
+    NS.SetTestMode(true)
+    NS.Window.SetMinimized(true)
+    local want = f.title.__points[#f.title.__points]
+    assertTrue(want[4] < 0, "placed left of center by half the word")
+    f.titleBar:__setGeom(300, 24)
+    f.titleBar:__fire("OnSizeChanged", 300, 24)
+    local pts = f.title.__points
+    assertEqual(#pts, 1, "one point, the window's")
+    assertEqual(pts[1][1], "CENTER"); assertTrue(pts[1][2] == f.titleBar)
+    assertTrue(pts[1][4] < 0, "still shifted by the word, mid-drag: " .. tostring(pts[1][4]))
+    NS.Window.SetMinimized(false)
+    NS.SetTestMode(false)
+end)
+
 test("chrome: a simulation reads SIM in compact, in its cyan; expanded, the sim strip marks it with the short wrapped line", function()
     local NS, f = shown("compact")
     assertEqual(NS.WindowTitleBar.FoldWord("sim"), "SIM", "the folded word (its cyan: tests/test_window_shell.lua)")

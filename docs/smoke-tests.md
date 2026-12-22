@@ -5174,7 +5174,7 @@ at the least (skinning-§11; the owner's R10 and R11 of 2026-12-21): Window › 
 (the question mark an item with no icon shows) and the stock paper-doll slot pictures are drawn whole.
 The Drops and History tables and both compact views draw their visible rows through the library's
 `W.VirtualBand` (LibKa0s#162), which replaced this addon's own band, `modules/WindowSpan.lua`.
-Owed: IR138-1 to IR138-6.
+Owed: IR138-1 to IR138-7.
 
 **IR138-1. Every item icon is cropped, the Rolls panel's header icon too.** Client: both. `/dw test`,
 expand a row, switch to the compact layout and back, open History and a kept entry, let a toast show,
@@ -5223,6 +5223,13 @@ Result:
 narrowest: the title stays centered while it fits, then slides left and ends in an ellipsis, never
 running under the marks. Open the Rolls panel, the Offer panel, `/dw debug` and `/dw sim panel` and
 check each title the same way. Fail: a title cut off mid-letter with no ellipsis, or under a mark.
+Result:
+
+**IR138-7. A resize drag keeps the compact title beside its mode word.** Client: both. `/dw test`,
+switch to the compact layout and minimize the window, so TEST shows beside the title. Drag the resize
+grip slowly narrower and wider without letting go: through the whole drag the title and TEST stay
+centered together, TEST clear of the right-hand marks, with no jump when you release. Fail: the title
+jumping to the bar's middle mid-drag, TEST running under the marks, or a snap on release.
 Result:
 
 ## Pending sign-off

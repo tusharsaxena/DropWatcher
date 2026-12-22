@@ -1225,7 +1225,9 @@ function WG.TickCountdowns()
 end
 
 --- The drawn pane's rows and headers, in order, for the suites: { headers, rows, entries, columns,
---- pane, card, cardDropId, empty, summary } (`cardDropId` nil while no card is open on screen;
+--- pane, card, cardDropId, empty, summary } (`cardDropId` the expanded drop whose card the band laid,
+--- nil while none is expanded: past the band the card is measured, then back in its pool hidden, so
+--- `card:IsShown()`, not `cardDropId`, says it is on screen (W.VirtualBand);
 --- `empty` the empty state's frame; `summary` the footer summary's MineCells.Summary, nil while nothing is tradeable).
 --- @return table|nil
 function WG.Drawn()

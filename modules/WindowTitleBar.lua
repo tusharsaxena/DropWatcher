@@ -647,6 +647,13 @@ function TB.Build(f, host)
 
     buildNewChip(f, bar)
     buildControls(f, bar)
+    -- From LibKa0s v1.138.0 (SkinPaintTitle minor 1) the skin lays the title again on every size
+    -- change of the bar, a resize drag's included, and Window.Refresh only runs at onResizeStop. This
+    -- hook, made after S.TitleBar's, puts the window's own place back after each of the library's
+    -- lays (the compact shift for the mode word, centerShift), once the first Refresh placed it.
+    bar:HookScript("OnSizeChanged", function()
+        if f.titleX ~= nil then NS.CompactChrome.PlaceTitle(f) end
+    end)
 
     -- The body's anchor under the bar, never a line (R4-SEP of Ka0sAddonsCommonTasks
     -- docs/2026-11-03-SMOKE_ROUND4: no window draws a separator under its title, as the Skin

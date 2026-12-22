@@ -10,8 +10,10 @@ local _, NS = ...
 -- H6). It is drawn through Core's CropIcon and floored at Core's ICON_CROP, 0.08, when it draws
 -- (skinning-§11; the owner's R10 and R11 of 2026-12-21, NS.IconFloor in core/CoreSetup.lua), so a
 -- profile saved at 0 before the slider's floor draws at 0.08 and is never rewritten. That is game
--- icon art alone: what the button shows is `b.iconSrc` (WindowGroup's SetItem sets it), and a Ka0s
--- glyph (the gi:help an item with no icon draws) is drawn whole.
+-- icon art alone (NS.IsIconArt: a file id or an Interface\Icons\ path): what the button shows is
+-- `b.iconSrc` (WindowGroup's SetItem sets it), and anything else is drawn whole at any zoom (03_SPEC
+-- 1.2): a Ka0s glyph (the gi:help an item with no icon draws) and framed UI art (the card preview's
+-- sample, the client's paper-doll slot picture, settings/Editors.lua's PREVIEW_RING and PREVIEW_LEGS).
 --
 -- THE BORDER is LibKa0s-Options' composed block (options-ui-§16; settings/ComposedRows.lua): Show
 -- border, Border style (a LibSharedMedia border), Border thickness, Border color and its Use class
