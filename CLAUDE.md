@@ -46,7 +46,7 @@ stands on its own, `docs/testing.md` -> `## Suite order and --jobs`) and
 `tests/_kit/` (vendored; re-vendor instead). Never auto-stage/commit/push and never bump the version
 without an explicit instruction.
 
-Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.139.1 (MIT).
+Bundles [LibKa0s](https://github.com/tusharsaxena/LibKa0s) v1.140.0 (MIT).
 LibKa0s icons: arrow-down, arrow-right, arrow-up, ban, cancel, chat, chevron-down, chevron-right, chevron-up, clear, close, confirm, copy, edit, expand, external-link, eye, fullscreen-enter, fullscreen-exit, gi:help, info, link-intact, lock, minimise, move, people, ph:hourglass, reset, settings, speech-bubble, transfer, volume-high.
 LibKa0s forever: no.
 
