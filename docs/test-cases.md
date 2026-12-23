@@ -2508,7 +2508,7 @@ Total.
 - load notices: enabled() is on by default, off with the setting off, stood down, perf-held or in test mode
 - load notices: the setting announce.indexing is on by default, a bool on General › Chat
 - load notices: the feed restore's stepper descriptor carries announce = feedRestore and host = DropWatcher
-- load notices: a reload restore prints one Indexing line and one Indexing done line with its time, under the prefix; the setting off prints none
+- load notices: a reload restore prints one Indexing done line with its time, under the prefix, and no start line; the setting off prints none
 
 ### test_content_tabs.lua (6)
 

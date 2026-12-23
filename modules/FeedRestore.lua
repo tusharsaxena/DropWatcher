@@ -212,7 +212,7 @@ end
 -- ── the load-time notice (LN-AD-DropWatcher, the owner's request of 2026-12-23) ───────────────
 --
 -- The reload's restore is this addon's one load-time indexing: its stepper announces itself as the
--- "drop feed" job through LibKa0s-Stepper-1.0's announcer (one start line, one end line with its time,
+-- "drop feed" job through LibKa0s-Stepper-1.0's announcer (one end line with its time, no start line,
 -- under the addon's chat prefix). Drop Watcher takes part in no shared library job (no ForeverDB load,
 -- no recipe index), so its host lists none. The host is registered once at OnEnable and stays: like
 -- the settings category it is setup, and `enabled()` reads the latch at every Begin and line, so a

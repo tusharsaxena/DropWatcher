@@ -303,7 +303,7 @@ NS.C = {
             stepDelay = 1,
         },
 
-        -- The load-time notice (LN-AD-DropWatcher): a start and an end line in chat for the indexing
+        -- The load-time notice (LN-AD-DropWatcher): one end line in chat (no start line) for the indexing
         -- a load runs (the reload's feed restore), on for every profile (owner, 2026-12-23).
         announce = {
             indexing = true,

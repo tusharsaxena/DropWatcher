@@ -2,7 +2,8 @@
 -- of 2026-12-23): Drop Watcher hosts LibKa0s-Stepper-1.0's announcer at OnEnable (no shared library
 -- job: it runs no ForeverDB load and no recipe index), its `enabled()` is the "Announce load-time
 -- indexing in chat" setting and not stood down, not perf-held and not in test mode, and the reload's
--- feed restore stepper announces itself as the "drop feed" job, one start and one end line in chat.
+-- feed restore stepper announces itself as the "drop feed" job, one end line in chat (LibKa0s v1.140.1
+-- prints no start line).
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
@@ -133,7 +134,7 @@ test("load notices: the feed restore's stepper descriptor carries announce = fee
     assertTrue(NS.FeedRestore.Stepper() ~= nil)
 end)
 
-test("load notices: a reload restore prints one Indexing line and one Indexing done line with its time, under the prefix; the setting off prints none", function()
+test("load notices: a reload restore prints one Indexing done line with its time, under the prefix, and no start line; the setting off prints none", function()
     local NS, m = reloadWithDrops()
     m.prints = {}
     m.__fire("PLAYER_ENTERING_WORLD", false, true)
@@ -141,11 +142,9 @@ test("load notices: a reload restore prints one Indexing line and one Indexing d
     assertEqual(#NS.LootFeed.Drops(), 10, "every drop back")
     local lines = indexingLines(m)
     -- red under: no host, or a descriptor without `announce`
-    assertEqual(#lines, 2, table.concat(lines, " | "))
+    assertEqual(#lines, 1, table.concat(lines, " | "))
     assertTrue(lines[1]:find(NS.PREFIX, 1, true) == 1, lines[1])
-    assertTrue(lines[1]:find("Indexing: drop feed...", 1, true) ~= nil, lines[1])
-    assertTrue(lines[2]:find(NS.PREFIX, 1, true) == 1, lines[2])
-    assertTrue(lines[2]:find("Indexing done: drop feed %d+%.%d%d s") ~= nil, lines[2])
+    assertTrue(lines[1]:find("Indexing done: drop feed %d+%.%d%d s") ~= nil, lines[1])
 
     local NS2, m2 = reloadWithDrops()
     NS2.addon.db.profile.announce.indexing = false
