@@ -781,6 +781,8 @@ local CLIENT_SKIN = ({ retail = "ka0s", forever = "forever" })[os.getenv("KA0S_K
 
 local PINNED_ROWS = {
     { "alpha", "number", "1" },
+    -- LN-AD-DropWatcher (load-time notice, owner 2026-12-23): General › Chat, a new row, on by default.
+    { "announce.indexing", "bool", "true" },
     { "autoOpen", "bool", "true" },
     -- DW-7 (issue #7): Drops › Situations › Loot specialization, Retail's alone, off by default.
     { "lootSpecReminder", "bool", "false" },

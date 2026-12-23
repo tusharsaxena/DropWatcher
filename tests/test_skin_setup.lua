@@ -319,7 +319,7 @@ test("Skin seam: the Skin tab sits after Simulator and Window and before Keybind
     end
     -- The same on both clients since the settings rework of 2026-12-09 moved WoW Forever's Role tab
     -- to Comparison › Scoring (tests/test_role_override.lua).
-    assertEqual(table.concat(keys, "|"), "Master controls|Simulator|Window|Appearance|Keybindings")
+    assertEqual(table.concat(keys, "|"), "Master controls|Simulator|Window|Chat|Appearance|Keybindings")
     clickTab(m, ctx, "Appearance")
     assertEqual(ctx.activeTab, "Appearance")
 end)

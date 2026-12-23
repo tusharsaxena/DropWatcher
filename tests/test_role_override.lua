@@ -126,7 +126,7 @@ end
 test("role override: General's strip is the same on both clients, and Comparison's is Scoring, Weights, Unwanted types", function()
     local NS, m = boot()
     -- red under: the Role tab still on General (WoW Forever), a one-line tab that is not the page's first
-    assertEqual(stripOf((openPage(NS, m, "general"))), "Master controls|Simulator|Window|Appearance|Keybindings")
+    assertEqual(stripOf((openPage(NS, m, "general"))), "Master controls|Simulator|Window|Chat|Appearance|Keybindings")
     -- red under: the Role row with a group of its own, which opens a fourth tab rather than joining Scoring
     local ctx, drawn = openPage(NS, m, "comparison")
     assertEqual(stripOf(ctx), "Scoring|Weights|Unwanted types")
