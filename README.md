@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2803%2F2803_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2808%2F2808_passing-green)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif)
 

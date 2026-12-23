@@ -303,6 +303,12 @@ NS.C = {
             stepDelay = 1,
         },
 
+        -- The load-time notice (LN-AD-DropWatcher): a start and an end line in chat for the indexing
+        -- a load runs (the reload's feed restore), on for every profile (owner, 2026-12-23).
+        announce = {
+            indexing = true,
+        },
+
         -- The skin this addon wears (skinning-§2: per addon, per profile), applied through
         -- core/SkinSetup.lua and written only through the schema seam (settings/SchemaRows.lua's
         -- skipRender rows; General › Skin draws them). `source` is "ka0s" (the Ka0s skins) or "eui"

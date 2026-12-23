@@ -817,6 +817,10 @@ function DW:OnEnable()
     -- stored disabled stands down below, which puts it out again.
     if NS.ArmSkinPicker then NS.ArmSkinPicker(true) end
 
+    -- The load-time notice's host (modules/FeedRestore.lua, LN-AD-DropWatcher): before the reload's
+    -- PLAYER_ENTERING_WORLD starts the restore, which announces itself.
+    if NS.FeedRestore and NS.FeedRestore.HostAnnounce then NS.FeedRestore.HostAnnounce() end
+
     -- THE LATCH, taken from the stored path. Last, so everything above is up before it can be
     -- taken back down.
     if NS.Lifecycle then NS.Lifecycle:Set(NS.HOLD_DISABLED, not storedEnabled(self)) end

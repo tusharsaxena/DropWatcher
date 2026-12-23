@@ -127,6 +127,20 @@ message box, the Rolls panel, the roll popup's side cards and the simulator's an
 popups, and the library's own windows (the debug console, the copy window, the Simulation step panel).
 `/dw set general.fadeIn 0.5` reaches each row too.
 
+## General → Chat
+
+One switch (LN-AD-DropWatcher, the owner's request of 2026-12-23), **Announce load-time indexing in
+chat** (`announce.indexing`, on by default): the indexing a load runs prints a start line
+(`Indexing: drop feed...`) and an end line with its time (`Indexing done: drop feed 0.42 s (12 steps)`)
+under the `[DW]` prefix. Drop Watcher's one such job is the reload's feed restore
+(`modules/FeedRestore.lua`, its stepper's `announce = "feedRestore"`), through LibKa0s-Stepper-1.0's
+announcer, which `FR.HostAnnounce` registers at OnEnable with no shared job (this addon runs no ForeverDB
+load and no recipe index). The tooltip says what it prints and that work the Ka0s addons share (the
+ForeverDB load, the recipe index) is announced once, by one addon. The switch is read at each
+announcement (`FR.AnnounceEnabled`, which is also off while stood down, perf-held or in test mode), so
+it carries no reaction; `/dw set announce.indexing false` reaches it too. The tab sits after Simulator
+and Window and before Skin and Keybindings.
+
 ## General → Skin
 
 The library's own tab (skinning-§3), drawn by `O.AppearanceTab({ owner, get = NS.SkinChoice, set =

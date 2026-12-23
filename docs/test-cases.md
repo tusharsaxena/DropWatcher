@@ -2502,6 +2502,14 @@ Total.
 - restore: a drop looted live before the restore's first step comes back once, not twice (PL-R-DropWatcher review)
 - restore: a feed cleared while the restore runs stays cleared (PL-R-DropWatcher review)
 
+### test_load_notices.lua (5)
+
+- load notices: OnEnable hosts Drop Watcher on the announcer, with no shared job and its own label
+- load notices: enabled() is on by default, off with the setting off, stood down, perf-held or in test mode
+- load notices: the setting announce.indexing is on by default, a bool on General › Chat
+- load notices: the feed restore's stepper descriptor carries announce = feedRestore and host = DropWatcher
+- load notices: a reload restore prints one Indexing line and one Indexing done line with its time, under the prefix; the setting off prints none
+
 ### test_content_tabs.lua (6)
 
 - content per tab: Drops offers This instance and This session, History adds All
@@ -3366,6 +3374,7 @@ Total.
 | test_insights_filters.lua | 12 |
 | test_insights_stats.lua | 18 |
 | test_feed_restore.lua | 18 |
+| test_load_notices.lua | 5 |
 | test_content_tabs.lua | 6 |
 | test_insights_rows.lua | 20 |
 | test_window_insights.lua | 28 |
@@ -3402,4 +3411,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2803** |
+| **Total** | **2808** |

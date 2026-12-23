@@ -99,11 +99,15 @@ local CEIL = {
     insightsPick                  = { bytes = 556200, api = 735, frames = 0, widgets = 0 },
     insightsReset                 = { bytes = 656800, api = 965, frames = 0, widgets = 0 },
     simStart                      = { bytes = 2382600, api = 1333, frames = 48, widgets = 0, lines = 4 },
-    page_general                  = { bytes = 364300, api = 16, frames = 8, widgets = 26 },
-    page_general_Simulator        = { bytes = 62000, api = 3, frames = 0, widgets = 4 },   -- IR-RV: LibKa0s v1.138.0 (Options 43)
-    page_general_Window           = { bytes = 99000, api = 3, frames = 0, widgets = 8 },
+    -- LN-AD-DropWatcher: General gains its Chat tab (the load-time notice switch), one more tab button
+    -- drawn on every General transition and the AceGUI pool left one deeper for Window › Columns
+    -- (364300, 62000, 99000, 107800 and 303100 bytes before; measured on both kit profiles, +2%).
+    page_general                  = { bytes = 380400, api = 16, frames = 8, widgets = 26 },
+    page_general_Simulator        = { bytes = 65900, api = 3, frames = 0, widgets = 4 },   -- IR-RV: LibKa0s v1.138.0 (Options 43)
+    page_general_Window           = { bytes = 104100, api = 3, frames = 0, widgets = 8 },
+    page_general_Chat             = { bytes = 66300, api = 3, frames = 0, widgets = 4 },
     page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
-    page_general_Keybindings      = { bytes = 107800, api = 6, frames = 0, widgets = 9 },
+    page_general_Keybindings      = { bytes = 111700, api = 6, frames = 0, widgets = 9 },
     page_feed                     = { bytes = 947900, api = 37, frames = 29, widgets = 65 },
     page_feed_Quality             = { bytes = 123200, api = 3, frames = 0, widgets = 10 },
     page_feed_Items               = { bytes = 335000, api = 3, frames = 0, widgets = 33 },
@@ -116,8 +120,11 @@ local CEIL = {
     page_messages                 = { bytes = 173100, api = 13, frames = 5, widgets = 11 },
     page_messages_Autoask         = { bytes = 85100, api = 3, frames = 0, widgets = 8 },
     page_messages_Templates       = { bytes = 805200, api = 9, frames = 0, widgets = 43 },
-    page_window                   = { bytes = 1197200, api = 291, frames = 35, widgets = 48 },
-    page_window_Columns           = { bytes = 303100, api = 3, frames = 0, widgets = 31 },
+    -- LN-AD-DropWatcher: the Forever kit profile's first draw of Window takes a table growth the extra
+    -- General row moved onto it (1114007 -> 1441687 bytes; Retail 1172604, and Messages › Templates and
+    -- Alerts › Upgrade glow fell by 230-330 KB): 1197200 before.
+    page_window                   = { bytes = 1470600, api = 291, frames = 35, widgets = 48 },
+    page_window_Columns           = { bytes = 347400, api = 3, frames = 0, widgets = 31 },
     page_window_Startingview      = { bytes = 261500, api = 3, frames = 0, widgets = 22 },
     page_window_Icons             = { bytes = 277100, api = 7, frames = 0, widgets = 28 },
     page_alerts                   = { bytes = 253500, api = 12, frames = 4, widgets = 21 },

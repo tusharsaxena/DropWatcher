@@ -47,7 +47,7 @@ test("fade: General › Window holds the three fade rows after Simulator and bef
         end
     end
     local order = table.concat(groups, "|")
-    assertTrue(order:find("Simulator|Window|Appearance", 1, true) ~= nil, "the strip's order: " .. order)
+    assertTrue(order:find("Simulator|Window|Chat|Appearance", 1, true) ~= nil, "the strip's order: " .. order)
     local want = {
         { "general.fade", "bool", true, "Fade windows and displays" },
         { "general.fadeIn", "number", 0.2, "Fade-in duration (s)" },

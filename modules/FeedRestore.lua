@@ -204,8 +204,50 @@ function FR.OnEnteringWorld(isInitialLogin, isReloadingUi)
     if not (isReloadingUi == true and not isInitialLogin) then return end
     local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
     stepper = S and S:New{ name = "DropWatcher feed restore", step = FR.Step, lifecycle = NS.Lifecycle,
-        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end }
+        debug = function(tag, msg) NS.Debug(tag, "%s", msg) end,
+        announce = FR.ANNOUNCE_JOB, host = FR.ANNOUNCE_HOST }
     if stepper then stepper:Start() else FR.Run() end
+end
+
+-- ── the load-time notice (LN-AD-DropWatcher, the owner's request of 2026-12-23) ───────────────
+--
+-- The reload's restore is this addon's one load-time indexing: its stepper announces itself as the
+-- "drop feed" job through LibKa0s-Stepper-1.0's announcer (one start line, one end line with its time,
+-- under the addon's chat prefix). Drop Watcher takes part in no shared library job (no ForeverDB load,
+-- no recipe index), so its host lists none. The host is registered once at OnEnable and stays: like
+-- the settings category it is setup, and `enabled()` reads the latch at every Begin and line, so a
+-- stood-down addon is silent (its canceled run is dropped unprinted by the library) with no Unhost.
+
+FR.ANNOUNCE_HOST = "DropWatcher"
+FR.ANNOUNCE_JOB  = "feedRestore"
+
+--- The announcer's `enabled()`: the "Announce load-time indexing in chat" setting, and not stood down,
+--- not perf-held and not in test mode.
+--- @return boolean
+function FR.AnnounceEnabled()
+    local db = NS.addon and NS.addon.db
+    local p = db and db.profile
+    if not (p and type(p.announce) == "table" and p.announce.indexing == true) then return false end
+    if NS.IsStoodDown() then return false end
+    if NS.Lifecycle and NS.Lifecycle:IsHeld(NS.HOLD_PERF) then return false end
+    return NS.State.testMode ~= true
+end
+
+local function announceLabel(jobKey)
+    if jobKey == FR.ANNOUNCE_JOB then return NS.L["drop feed"] end
+    return nil
+end
+
+--- Register this addon on the announcer (OnEnable, core/DropWatcher.lua). A no-op when the winning
+--- Stepper copy is older than minor 2 and has no Announce. Answers whether it registered.
+--- @return boolean
+function FR.HostAnnounce()
+    local S = LibStub and LibStub("LibKa0s-Stepper-1.0", true)
+    local A = S and S.Announce
+    if type(A) ~= "table" or type(A.Host) ~= "function" then return false end
+    A:Host(FR.ANNOUNCE_HOST, { print = function(text) NS.Print(text) end, enabled = FR.AnnounceEnabled,
+        label = announceLabel, L = NS.L })
+    return true
 end
 
 NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()

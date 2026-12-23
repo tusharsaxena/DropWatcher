@@ -822,6 +822,19 @@ local function simulation()
         { page = "general", group = L["Simulator"], validate = SC.ValidStepDelay })
 end
 
+-- ── General › Chat (LN-AD-DropWatcher): the load-time notice ─────────────────────────────────
+--
+-- One switch, on by default (owner, 2026-12-23): a start and an end line in chat, with the time, for
+-- the indexing a load runs. Its tab follows Simulator and Window (settings/Panel.lua puts the fade
+-- rows after the last Simulator row), before Skin and Keybindings. Read at each announcement
+-- (modules/FeedRestore.lua's FR.AnnounceEnabled), so it needs no reaction.
+
+local function chat()
+    bool("announce.indexing", P.announce.indexing, L["Announce load-time indexing in chat"],
+        L["Prints a line in chat when Drop Watcher starts the indexing it runs at load (after a /reload, rebuilding the Drops tab from History) and a line when it is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."],
+        { page = "general", group = L["Chat"] })
+end
+
 -- ── General › Skin (skinning-§2/§3): the skin this addon wears ──────────────────────────────
 --
 -- Per addon, per profile. The tab is the library's O.AppearanceTab (settings/Panel.lua), which
@@ -874,6 +887,7 @@ local function skin()
 end
 
 simulation()
+chat()
 skin()
 situations()
 feed()

@@ -1071,6 +1071,9 @@ L["Your loot specialization is %s, but you are playing %s."] = "Your loot specia
 L["Your loot specialization is not the specialization you are playing."] =
     "Your loot specialization is not the specialization you are playing."
 
+-- modules/FeedRestore.lua: the reload restore's job name in the load-time notice (LN-AD-DropWatcher)
+L["drop feed"] = "drop feed"
+
 -- Read by settings/
 L["Containers"] = "Containers"
 L["Role"] = "Role"

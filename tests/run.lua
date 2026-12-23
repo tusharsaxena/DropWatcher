@@ -438,6 +438,7 @@ Kit.run{
         "test_insights_filters",
         "test_insights_stats",
         "test_feed_restore",
+        "test_load_notices",
         "test_content_tabs",
         "test_insights_rows",
         "test_window_insights",

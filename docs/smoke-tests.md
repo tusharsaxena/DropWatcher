@@ -5250,6 +5250,22 @@ default error frame). Fail: the `WidgetsVirtualBand.lua` error, or the new drop 
 another until the next scroll.
 Result:
 
+## Load-time indexing notice (LN-AD-DropWatcher)
+
+The owner's request of 2026-12-23 (Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_NOTICES/`): whatever
+indexing runs at load prints a start and an end line in chat, with the time it took. Drop Watcher's one
+load-time indexing is the reload's feed restore (`modules/FeedRestore.lua`), announced as `drop feed`
+through LibKa0s v1.140.0's announcer; the switch is General → Chat → **Announce load-time indexing in
+chat** (`announce.indexing`, on). `tests/test_load_notices.lua` guards the headless side. Owed: LN-DW-1.
+
+**LN-DW-1. A reload announces the feed restore once, and the switch silences it.** Client: both.
+/reload with the setting on: one 'Indexing: ...' line and one 'Indexing done: ...' line with times in
+chat, under this addon prefix; setting off: no lines. (Have a few drops in the Drops tab this session
+before the /reload, so the restore has work; `[DW]` is the prefix, and `drop feed` the job's name.)
+Fail: no line, more than one start or end line from `[DW]`, a line under another prefix, or any line
+with the setting off.
+Result:
+
 ## Pending sign-off
 
 On 2026-10-23 the owner reported every check in this file then written passed in the client, SIM-17

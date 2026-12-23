@@ -445,6 +445,10 @@ L["Alerts"] = "Alerts"
 L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] =
     "Reset the Alerts page's settings (toast and upgrade glow) to their defaults."
 L["Simulator"] = "Simulator"
+L["Chat"] = "Chat"
+L["Announce load-time indexing in chat"] = "Announce load-time indexing in chat"
+L["Prints a line in chat when Drop Watcher starts the indexing it runs at load (after a /reload, rebuilding the Drops tab from History) and a line when it is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."] =
+    "Prints a line in chat when Drop Watcher starts the indexing it runs at load (after a /reload, rebuilding the Drops tab from History) and a line when it is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."
 -- settings/SchemaRows.lua: Comparison › Scoring › Role (Forever port design §11.4)
 L["Tank"] = "Tank"
 L["Healer"] = "Healer"
