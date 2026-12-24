@@ -38,7 +38,7 @@ marked as such rather than listed as a requirement.
   own addon, Ka0s Item Search (<https://github.com/tusharsaxena/ItemSearch>, WoW Forever;
   DropWatcher#19), so Drop Watcher no longer names ForeverDB or Auctionator in `## OptionalDeps:`
   or `.pkgmeta` and reads none of the three. The vendored LibKa0s-WaypointArrow-1.0 loads and is
-  never called; LibKa0s-ForeverDB-1.0 is not shipped (`LibKa0s forever: no.`, LibKa0s v1.139.1).
+  never called; LibKa0s-ForeverDB-1.0 is not shipped (`LibKa0s forever: no.`, LibKa0s v1.141.0).
 - **Large data: none.** Drop Watcher loads no load-on-demand data addon and no data module (it
   ships no LibKa0s-ForeverDB-1.0). Its largest data is its own SavedVariables, the
   History log, at most `NS.History.CEILING` (5,000) entries; the diagnostics' `timing` section

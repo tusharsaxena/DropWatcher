@@ -22,6 +22,9 @@
 local VIEWPORT = 440
 local STEP_DROPS = 50   -- the audit's Forever figures: 50 gear drops re-judged, about 1 s
 local SLOW_MS = 7       -- a first valuation's cost; a judge on a fresh scorer values about three
+-- The fixed clock: 2026-01-01 12:00 local time (noon in whatever zone the suite runs in), so the
+-- log's span covers the same five calendar days everywhere and no day boundary falls near it.
+local CLOCK = os.time({ year = 2026, month = 1, day = 1, hour = 12 })
 
 local CEIL = {
     -- VIRT (the Drops table and the compact cards draw the viewport's rows alone)
@@ -73,6 +76,12 @@ return function(loadAddon)
         end
         -- A stepped build reads the clock to keep its step to the budget: the mock's is fixed.
         mock.debugprofilestop = function() return os.clock() * 1000 end
+        -- The wall clock pinned (DW-16, issue #16, as tests/perf.lua pins its Insights pass): the
+        -- History log below spans the 100 hours before time(), and Insights draws a bar per local
+        -- calendar day it covers. Run before 03:00 local, that is six days, not five, and the
+        -- Insights rows read 20 more API calls and make 2 more frames than at any other hour.
+        -- time(table) still converts, so the day buckets (InsightsFilters.Midnight, DayAfter) work.
+        mock.time = function(t) if t == nil then return CLOCK end return os.time(t) end
         api = PB.countCalls(mock)
     end })
     NS.addon:OnInitialize()
