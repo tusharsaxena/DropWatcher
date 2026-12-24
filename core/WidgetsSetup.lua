@@ -310,14 +310,6 @@ function NS.FadeHide(frame)
     frame:Hide()
 end
 
---- NS.FadeShow when `on`, else NS.FadeHide.
---- @param frame table
---- @param on boolean
-function NS.FadeSetShown(frame, on)
-    if on then return NS.FadeShow(frame) end
-    return NS.FadeHide(frame)
-end
-
 --- Whether `frame` is LOGICALLY shown: shown and not fading out.
 --- @param frame table|nil
 --- @return boolean
