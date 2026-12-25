@@ -458,7 +458,7 @@ test("insights tab: without LibKa0s-Widgets-1.0 no dropdown draws and the cards 
         if rel:find("/Widgets") then skip[#skip + 1] = rel end
     end
     local NS, _, _, d = insights({ skip = skip, samples = true })
-    assertFalse(NS.HasWidgets())
+    assertTrue(NS.MakeDropdown(nil, 100) == nil, "no Widgets library: the dropdown seam builds nothing")
     assertTrue(next(d.dropdowns) == nil, "no dropdown")
     assertTrue(tonumber(cardValue(d, 1)) > 0)
     assertEqual(NS.State.insightsFilters.char, "all")

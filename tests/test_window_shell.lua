@@ -75,7 +75,7 @@ test("shell: the title bar holds the centered gold title, the badge, minimize an
     assertTrue(f.minimizeButton.icon ~= nil and f.minimizeButton.icon:IsShown(), "the catalog mark, not the glyph")
     assertEqual(f.minimizeButton:GetArt(), "minimise")
     assertTrue(f.closeButton ~= nil)
-    assertTrue(NS.HasWidgets())
+    assertTrue(NS.MakeDropdown(f, 100) ~= nil, "the Widgets library loaded: the dropdown seam builds")
 end)
 
 -- R4-SEP (Ka0sAddonsCommonTasks docs/2026-11-03-SMOKE_ROUND4, the owner's "no separator line below
@@ -1257,7 +1257,7 @@ test("shell: without the Widgets library the window builds with no dead dropdown
     end
     assertTrue(#skip >= 1)
     local NS = shown({ skip = skip })
-    assertFalse(NS.HasWidgets())
+    assertTrue(NS.MakeDropdown(nil, 100) == nil, "no Widgets library: the dropdown seam builds nothing")
     local c = NS.WindowFilterBar.Controls()
     assertTrue(c.view == nil and c.quality == nil and c.content == nil)
     assertTrue(c.search == nil, "no search box either: the bar degrades as the dropdowns do (LibKa0s#52)")
@@ -1277,7 +1277,7 @@ test("rx30: without the Widgets library the bare footer keeps the tab's controls
         if rel:find("/Widgets") then skip[#skip + 1] = rel end
     end
     local NS = shown({ skip = skip })
-    assertFalse(NS.HasWidgets())
+    assertTrue(NS.MakeDropdown(nil, 100) == nil, "no Widgets library: the dropdown seam builds nothing")
     local _, foot = NS.WindowFooter.Parts()
     assertEqual(#foot.marks, NS.FooterRow.SLOTS, "every slot a tab can bind")
     assertEqual(table.concat(NS.FooterRow.Shown(), ","), "fold,scan", "Drops' controls, the toggle in the corner")

@@ -30,7 +30,7 @@ lists too, while this repo held that contract; they stay as the frozen record.
 
 Item Search's two WoW Forever seeds, the generated recipe reagents (`core/RecipeReagentsForever.lua`,
 `tools/seeds/recipes.py`) and the hand-curated gathering nodes (`core/GatherNodes.lua`), went with
-Item Search to Ka0s Item Search (DropWatcher#19), whose own `docs/validate-seeds.md` keeps them. The
+Item Search to Ka0s Item Search, now Ka0s Search Master (DropWatcher#19), whose own `docs/validate-seeds.md` keeps them. The
 `*-forever-recipes*` bundles under `docs/seed-research/` stay here as the frozen record of the runs
 made while Drop Watcher held them.
 

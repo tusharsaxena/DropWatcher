@@ -325,7 +325,7 @@ the feed restore) and "large loads: none".
 ## Item Search
 
 Item Search's budgets (the item hover, ForeverDB and ForeverDB_Full, the recipe table) and its
-five `itemSearchTip*` scenarios went with it to Ka0s Item Search (DropWatcher#19); nothing of
+five `itemSearchTip*` scenarios went with it to Ka0s Item Search, now Ka0s Search Master (DropWatcher#19); nothing of
 Drop Watcher reads ForeverDB.
 
 ## In game

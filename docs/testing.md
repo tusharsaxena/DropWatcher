@@ -36,7 +36,7 @@ provenance line names, so a run before the tag is cut reads two fewer passes tha
 
 ## The harness
 
-`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 74, never edited).
+`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 81, never edited).
 `tests/loader.lua` builds a fresh, isolated addon per case from the TOC's own file list and the
 library files `libs/LibKa0s/LibKa0s.xml` names; `tests/wow_mock.lua` extends the kit's base mock with
 what this addon reads (combat state, the client's addon list, the chat sink, the launcher's two
@@ -988,7 +988,6 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 
 | Member | What a suite does with it |
 |---|---|
-| `NS.HasWidgets` | tells the library-absent arm from the live one |
 | `A.IsFlushing` (`modules/Asks.lua`) | reads the private flush timer |
 | `CC.Plain` (`modules/CompactCards.lua`) | reads a card's lines as text, in a Card style (four in the default, DW-9) |
 | `DCard.Editor` (`modules/DetailCard.lua`) | reaches the private Edit message box |

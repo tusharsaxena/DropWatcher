@@ -35,8 +35,8 @@ marked as such rather than listed as a requirement.
   reported by `core/DropWatcher.lua` `logDependencies` and the diagnostics' `integrations` and
   Scoring sections (`modules/Diagnostics.lua`), the latter naming the scorer actually in use.
 - **Not ForeverDB, Auctionator or TomTom.** Only Item Search read them, and Item Search moved to its
-  own addon, Ka0s Item Search (<https://github.com/tusharsaxena/ItemSearch>, WoW Forever;
-  DropWatcher#19), so Drop Watcher no longer names ForeverDB or Auctionator in `## OptionalDeps:`
+  own addon, now Ka0s Search Master (<https://github.com/tusharsaxena/SearchMaster>, WoW Forever;
+  DropWatcher#19, renamed in ItemSearch#11), so Drop Watcher no longer names ForeverDB or Auctionator in `## OptionalDeps:`
   or `.pkgmeta` and reads none of the three. The vendored LibKa0s-WaypointArrow-1.0 loads and is
   never called; LibKa0s-ForeverDB-1.0 is not shipped (`LibKa0s forever: no.`, LibKa0s v1.142.0).
 - **Large data: none.** Drop Watcher loads no load-on-demand data addon and no data module (it
