@@ -104,12 +104,6 @@ function NS.Fold(frame, spec)
     return W.Fold(frame, spec)
 end
 
---- Whether the dropdown seam can build anything at all.
---- @return boolean
-function NS.HasWidgets()
-    return W ~= nil
-end
-
 --- A mode strip (the library's W.TestStrip, born hidden): the amber test-mode flavor, or the cyan
 --- simulation flavor for kind "sim". Nil when the library is absent. `dock` is the strip's docking
 --- (Widgets minor 27, preview-mode's *Where the strip sits*): `{ titleBar, window, onOffset }` puts

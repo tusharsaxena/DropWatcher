@@ -209,7 +209,7 @@ end
 
 test("window: with no Widgets the window builds, test mode on raises nothing, f.banner is nil and the panes reserve 0", function()
     local NS, _, m = T.enableAddon({ skip = noWidgets() })
-    assertFalse(NS.HasWidgets())
+    assertTrue(NS.MakeDropdown(nil, 100) == nil, "no Widgets library: the dropdown seam builds nothing")
     assertTrue(NS.MakeTestStrip(m.UIParent, "x") == nil, "the seam answers nil")
     NS.ShowWindow()
     local f = NS.Window.Frame()

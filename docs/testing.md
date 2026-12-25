@@ -988,7 +988,6 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 
 | Member | What a suite does with it |
 |---|---|
-| `NS.HasWidgets` | tells the library-absent arm from the live one |
 | `A.IsFlushing` (`modules/Asks.lua`) | reads the private flush timer |
 | `CC.Plain` (`modules/CompactCards.lua`) | reads a card's lines as text, in a Card style (four in the default, DW-9) |
 | `DCard.Editor` (`modules/DetailCard.lua`) | reaches the private Edit message box |
