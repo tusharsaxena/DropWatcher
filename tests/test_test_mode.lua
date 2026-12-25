@@ -255,6 +255,37 @@ test("history: the account's kept groups come back when test mode ends", functio
     assertTrue(H.Groups()[1] == kept)
 end)
 
+test("test mode: the start leaves the sample History for its first read, which builds it once", function()
+    -- red under: fill building TD.History itself (one call at the start, a transition held to its
+    -- 16 ms budget, performance-§13; 8c8c67a), or TM.HistoryLog rebuilding on every read (two calls).
+    -- Until this case only tests/perf_budgets.lua (outside the gate) watched it (test and sim
+    -- re-look 2026-12-26, TS-1).
+    local NS, _, m = T.enableAddon()
+    m.seedGearJournal()
+    local TD = NS.TestData
+    local real, calls = TD.History, 0
+    TD.History = function(...)
+        calls = calls + 1
+        return real(...)
+    end
+    local ok, err = pcall(function()
+        NS.SetTestMode(true)
+        assertEqual(calls, 0, "the start built the sample History")
+        assertTrue(NS.State.testHistory ~= nil and NS.State.testHistory.build ~= nil,
+            "the start left no build for the first read")
+        local log = NS.History.Log()
+        assertEqual(calls, 1, "the first read did not build it")
+        assertEqual(#log.groups, #TD.HISTORY, "the sample groups")
+        assertNil(NS.State.testHistory.build, "the build stayed after it ran")
+        NS.History.Log()
+        assertEqual(calls, 1, "a second read built it again")
+        NS.SetTestMode(false)
+        assertNil(NS.State.testHistory, "the samples outlived test mode")
+    end)
+    TD.History = real
+    if not ok then error(err, 0) end
+end)
+
 -- ── the window ──────────────────────────────────────────────────────────────────────────────
 
 test("window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row", function()
