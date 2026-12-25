@@ -271,8 +271,9 @@ is in [`taint.md`](taint.md).
 ## Known Limitations
 
 What the addon does not do yet, or cannot know without the client. In short: the owner has recorded a
-client pass for nearly every in-game check, the encounter-time chat and loot readings and the raid
-trade rule among them, apart from nine marked passed provisionally (issue #15); a non-English client shows no upgrade-track change; a delve's tier is not read, and a
+client pass for most in-game checks, the encounter-time chat and loot readings and the raid trade
+rule among them; nine are marked passed only provisionally (issue #15) and some newer checks have
+no result yet; a non-English client shows no upgrade-track change; a delve's tier is not read, and a
 tier token's slot is read from its English text (TT-1), and a token it misses is judged in any slot;
 a caged battle pet (a `|Hbattlepet:` link) is never watched, a recipe's known state is read from its
 *Already known* tooltip line (`ITEM_SPELL_KNOWN`), a lockbox from its *Locked* or *<Right Click to
