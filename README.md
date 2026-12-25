@@ -52,13 +52,19 @@ Supports Retail and WoW Forever.
 
 ## Usage
 
-Type `/dw show`, or pick Show window from the minimap button's right-click menu. Often you won't need to: wherever it watches (see below; Raid Finder only if you turn it on), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put.
+### Getting started
+
+Type `/dw show`, or pick Show window from the minimap button's right-click menu. Often you won't need to: wherever it watches (see below; Raid Finder only if you turn it on), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put. `/dw hide` closes it and `/dw toggle` flips it, and `/dw disable` switches the whole addon off until `/dw enable`.
+
+### The window
 
 During a run it's a narrow column of cards (the compact view), and afterwards the full table. The button next to minimize switches between them, as do `/dw compact` and `/dw full`. On the Drops tab the compact view grows and shrinks with its cards, up to the height you drag its corner to. Settings › Window › Layout turns that off, and its **Card style** gives lighter cards; the tooltips keep every number.
 
-The lock button on the title bar (or `/dw lock`) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off.
+The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off.
 
-**Drops** lists every drop, yours included, under the boss or key it came from.
+### The Drops tab
+
+**Drops** lists every drop, yours included, under the boss or key it came from. `/dw mine` opens it, and `/dw clear` empties this session's drops from it.
 
 - Me and Them say whether it's an upgrade for you and for the looter: green ▲ up, yellow ≈ about the same, red ▼ down, with the item-level difference. Rings, trinkets and one-handers get a mark per item you wear, so `321 ▼10 / 324 ▼23` means 10 under one ring and 23 under the other. If your spec can't use it but another of yours can, Me says so in cyan: `▲20 Holy` (Retail only).
 - Trade is Yes, No or ? with a short reason, like `No Bonus roll` or `Yes Not their upgrade`. On Retail, Trade window shows the time they have left. On WoW Forever bind-on-pickup is soulbound on loot, so Trade reads `No Soulbound`, only bind-on-equip drops can change hands, and there's no Trade window column.
@@ -66,21 +72,31 @@ The lock button on the title bar (or `/dw lock`) pins the window and hides its r
 
 Upgrades you could actually get glow, green for your spec and blue for an off-spec (Retail only). Click a row for the full reasoning, or hover a cell for its basis.
 
+### Item kinds and lists
+
 It isn't only gear. Mounts, battle pets, toys and recipes show as **New** or **Collected** (`Collected 1/3` for a pet), with no Ask and no toast. Tier tokens are judged like the piece they become and can be asked for. Lockboxes, bags (and on WoW Forever quivers and ammo pouches) and crafting reagents are held to gear's minimum quality. Cosmetics are off by default, and so is Everything else that is rolled on; Settings › Drops › Items › Kinds switches each kind. Drops › Item lists has **Always watch** and **Never watch**, which override the filters either way. `/dw whitelist add` and `/dw blacklist add` take an item ID or link (`remove` and `list` too).
+
+### Rolling now and the Rolls panel
 
 **Rolling now** sits above the bosses while a group-loot roll is open: the item, its verdict for you, a line of icons counting Need (dice), Greed (coin), Disenchant (Retail only), Pass and who has still to roll, and the time left. Hover it for every roll or click it for the roll table, which stays on the drop's card and in History once it's won. The game's roll popup gets a small card beside it with your verdict and the same counts. Under master loot, anything at or above the loot threshold in the corpse you opened waits here until it's handed out, and **Ask** whispers the master looter.
 
 While a roll is on, the **Rolls panel** sits against the window and lists each watched item with everyone's roll, Need first, with the numbers and yours marked `[YOU]`. The winner's row turns gold, and the panel closes about ten seconds after the last roll ends. `/dw rolls` shows or hides it, and Settings › Drops › Rolls sets its side and timing or turns it, Rolling now or the popup card off. It only reads: you roll on the game's popup.
 
-Your own drops get **Offer** instead. It ranks the group by how much each person would gain, and you can whisper one of them or **Announce to group**. With no other player in the group (followers and delve companions don't count) the row reads No action. The bottom strip counts what you can trade, and **Post my tradeables** lists it in group chat. **Scan group** inspects everyone before the loot starts.
+### Offer, toasts and auto-ask
 
-**History** keeps 30 days of drops across logouts and alts, with what became of each; right-click a row to mark it declined. Settings › Drops › Retention sets how long (a week up to six months, or for good) and has **Purge history…**. **Insights** (`/dw insights`) turns that history into cards and charts: your upgrades, your asks and how often they worked, where upgrades came from and who hands loot over most, filtered by character, instance, date, quality and more. Trades recorded before 2.0.0 didn't note the ask, so the old success rate reads a bit high.
+Your own drops get **Offer** instead of Ask. It ranks the group by how much each person would gain, and you can whisper one of them or **Announce to group**. With no other player in the group (followers and delve companions don't count) the row reads No action. The bottom strip counts what you can trade, and **Post my tradeables** lists it in group chat. **Scan group** (or `/dw scan`) inspects everyone before the loot starts, and `/dw offer` with an item link opens Offer for something in your bags.
 
 When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why.
 
-Settings › General › Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` opens the picker again. A skin previews as you hover it, **Apply** keeps it, and closing the picker any other way puts your old one back. The eye toggles test mode so there are sample drops to look at. The same tab sets the font, bar texture and outlines.
+### History and Insights
+
+**History** (`/dw history`) keeps 30 days of drops across logouts and alts, with what became of each; right-click a row to mark it declined. Settings › Drops › Retention sets how long (a week up to six months, or for good) and has **Purge history…**. **Insights** (`/dw insights`) turns that history into cards and charts: your upgrades, your asks and how often they worked, where upgrades came from and who hands loot over most, filtered by character, instance, date, quality and more. Trades recorded before 2.0.0 didn't note the ask, so the old success rate reads a bit high.
+
+### Test mode, the simulator and skins
 
 With no group around, `/dw test` (or Test mode under Settings › General › Master controls) fills the window with sample drops of every kind, a sample roll and four weeks of made-up history. An amber TEST strip marks it and nothing is whispered; `/dw test` again, combat or Reset all settings ends it. The simulator plays a made-up group through a whole run, judged like real loot but sending nothing and saving nothing: `/dw sim start key` (`dungeon`, `raid` and `world` work on both clients, `key`, `lfr` and `delve` on Retail only). A cyan SIM strip marks it, and `/dw sim stop` ends it. While it runs, `/dw sim roll`, `raid` and `ml` add a group roll, a 40-player raid roll and a master-loot item, and `/dw sim drop mount` (or `token`, `pet` and the rest) one item of that kind.
+
+Settings › General › Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` opens the picker again. A skin previews as you hover it, **Apply** keeps it, and closing the picker any other way puts your old one back. The eye toggles test mode so there are sample drops to look at. The same tab sets the font, bar texture and outlines.
 
 Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw help` (or `/dropwatcher help`) lists the commands.
 
