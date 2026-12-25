@@ -252,7 +252,7 @@ client's DB2 on wago.tools (clients-§10, product `wow` for Retail and `wowf` fo
 (`tools/seeds/<flavor>_rulings.json`) and each run is a frozen bundle under
 `docs/seed-research/`. The procedure is [`validate-seeds.md`](validate-seeds.md). The generated
 recipe-reagent table and the hand-curated gathering nodes went with Item Search to Ka0s Item
-Search (DropWatcher#19), with their generator `tools/seeds/recipes.py`.
+Search, now Ka0s Search Master (DropWatcher#19), with their generator `tools/seeds/recipes.py`.
 
 | Feature | Client | Gated in |
 |---|---|---|
@@ -389,6 +389,7 @@ HUD strip), so the drag strip's settings mark (DragHandle minor 14) has nothing 
 | `tests/test_*.lua` | one suite per subject (see [`testing.md`](testing.md)) |
 | `tests/perf.lua` | the offline scenarios, outside the gate |
 | `tests/perf_budgets.lua` | not a suite: the frame-budget checks `tests/perf.lua` runs after its scenarios, on a fresh addon of their own, through the kit's `tests/_kit/perf_budget.lua` (performance-§13; [`performance.md`](performance.md), Frame budgets) |
+| `tests/perf_ceilings.lua` | not a suite: the frame budgets at the data ceilings (Drops at 200 drops, History and Insights at 5,000 entries, the reload restore and the gear re-judge) that `tests/perf.lua` runs after `tests/perf_budgets.lua` ([`performance.md`](performance.md)) |
 
 ## Tools
 

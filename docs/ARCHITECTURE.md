@@ -22,7 +22,7 @@ and Insights warms in `modules/WindowHistory.lua` and `modules/WindowInsights.lu
 re-judge in `modules/FeedRejudge.lua` and the reload's restore in `modules/FeedRestore.lua`) and
 six unwired: `LibKa0s-IconBrowser-1.0`, since this addon offers no icon picker, `LibKa0s-Callout-1.0`,
 since it draws no callout, `LibKa0s-WaypointArrow-1.0`, which only Item Search read and which went
-with it to Ka0s Item Search (DropWatcher#19), `LibKa0s-Feed-1.0`, since the addon hosts no feed
+with it to Ka0s Item Search, now Ka0s Search Master (DropWatcher#19), `LibKa0s-Feed-1.0`, since the addon hosts no feed
 widget, `LibKa0s-Export-1.0`, since none of its views offers an export (v1.129.0 re-vendor,
 [`revendor/2026-12-08-v1.129.0/01_DELTA.md`](revendor/2026-12-08-v1.129.0/01_DELTA.md)), and `LibKa0s-TooltipBlock-1.0`, whose port of the tip grid and the
 item-tooltip refill hook the owner declined (v1.124.0 re-vendor,
@@ -133,7 +133,7 @@ unregister and re-register its own receivers in its stand-down and stand-up step
 resolves the library itself.
 
 Eleven messages are sent today; the Forever port added the eleventh, `PENDING_CHANGED` (DW-FP14),
-which the Drops tab's Rolling now section and the roll popup mark receive (and the window's
+which the Drops tab's Rolling now section, the roll popup mark and the Rolls panel receive (and the window's
 auto-open, when a roll item holding your popup opens or is claimed by it, RX-16, RX-20), and the
 master-loot ask rides `ASK_STATE_CHANGED` as kind `askML` (DW-FP19). The window only listens: it
 reads records through the engine's read-only accessors, and a button goes through the host handler
@@ -270,9 +270,9 @@ is in [`taint.md`](taint.md).
 
 ## Known Limitations
 
-What the addon does not do yet, or cannot know without the client. In short: no in-game check has a
-recorded client pass yet, so the encounter-time chat and loot readings and the raid trade rule are
-unconfirmed; a non-English client shows no upgrade-track change; a delve's tier is not read, and a
+What the addon does not do yet, or cannot know without the client. In short: the owner has recorded a
+client pass for nearly every in-game check, the encounter-time chat and loot readings and the raid
+trade rule among them, apart from nine marked passed provisionally (issue #15); a non-English client shows no upgrade-track change; a delve's tier is not read, and a
 tier token's slot is read from its English text (TT-1), and a token it misses is judged in any slot;
 a caged battle pet (a `|Hbattlepet:` link) is never watched, a recipe's known state is read from its
 *Already known* tooltip line (`ITEM_SPELL_KNOWN`), a lockbox from its *Locked* or *<Right Click to
@@ -289,7 +289,7 @@ the roll clock's units, your popup's own timer and when a roll's numbers appear 
 P-R7); under master loot two copies of one item on one corpse collapse to one awaiting item, and a
 raider may not see the master looter's slots at all (probe P-ML1), nor is the loot threshold a
 raider reads confirmed (probe P-ML3); the simulator and test mode have no master-loot timeline step
-or sample beyond `/dw sim ml`; the Forever port's features have no recorded client pass yet; the
+or sample beyond `/dw sim ml`; the Forever port's probe sheet is still unanswered; the
 History card shows only what a kept entry holds; Insights reads only the kept history (the retention
 window, pruned a whole group at a time), infers asks and offers from trades settled before they were
 stamped (so the old success rate reads high, and an old gain is the verdict as last judged), has no
@@ -297,8 +297,8 @@ per-boss breakdown inside a Mythic+ key, and reads a collectible recorded before
 equipment; an install missing LibKa0s shows no toast (its shell is LibKa0s-Toast-1.0); and a
 simulation does not exercise every live path (a member's spec, cross-source de-duplication, a
 situation's tracking switch); auto-close's settings row sits on the line beneath Auto-open the
-window rather than indented (RX-10). Item Search's limitations went with it to Ka0s Item Search
-(DropWatcher#19). Every limitation, with its smoke-check id, is in
+window rather than indented (RX-10). Item Search's limitations went with it to Ka0s Item Search, now Ka0s Search
+Master (DropWatcher#19). Every limitation, with its smoke-check id, is in
 [`known-limitations.md`](known-limitations.md).
 
 ## Documentation map

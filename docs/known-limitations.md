@@ -180,8 +180,8 @@ the code reads every case the design leaves open, module by module, is in
   countdown are absent there by design (`module-map.md` → Per-client features); a bound-on-pickup
   drop is soulbound once looted, so only a bind-on-equip drop is ever tradeable, and the Drops table
   has no Trade window column. Verdicts there are score-first. The class data, the armor level rule,
-  the ranged slot, Pawn by talent tree and the names have no recorded client pass yet: the FOREVER
-  smoke theme and the probe sheet ([`forever-probes.md`](forever-probes.md)) are the owner's to run.
+  the ranged slot, Pawn by talent tree and the names carry the owner's pass of the FOREVER smoke
+  theme (2026-12-25); the probe sheet ([`forever-probes.md`](forever-probes.md)) is still the owner's to run.
 - **Auto-close's indent.** Rolls UX design §3.6 asks for Auto-close indented beneath Auto-open the
   window; the settings flow (LibKa0s-Options) has no indent, so it sits on the line beneath it, and
   its tooltip says it needs Auto-open the window (options-ui-§21).
@@ -260,8 +260,8 @@ the code reads every case the design leaves open, module by module, is in
   headless mock does not model; PROFILE-1 is its in-game check.
 - **The logo** is a placeholder generated for the scaffold; the owner may replace the art
   (regenerate the TGAs with the recipe in `DEPENDENCIES.md`).
-- **Item Search is no longer here**: it moved to its own addon, Ka0s Item Search
-  (https://github.com/tusharsaxena/ItemSearch, WoW Forever; DropWatcher#19), with its known
+- **Item Search is no longer here**: it moved to its own addon, Ka0s Item Search, now
+  Ka0s Search Master (https://github.com/tusharsaxena/SearchMaster, WoW Forever; DropWatcher#19), with its known
   limitations. Nothing of its data comes with it (the split design's R5): schema step 19 deletes
   the `itemSearch` settings and recorded prices Drop Watcher kept, and a key bound to the old Item
   Search binding stays bound in the game's own binding set to an action that no longer exists, until

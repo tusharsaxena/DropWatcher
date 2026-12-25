@@ -172,7 +172,7 @@ companion items are.
 - Void Core tracking, loot-spec nudges.
 - Item Search: where an item comes from, its quests and recipes, and a Keep / Hold / Auction /
   Vendor / Toss badge on every item tooltip (DropWatcher#17). It moved to its own addon, Ka0s Item
-  Search (https://github.com/tusharsaxena/ItemSearch, WoW Forever), and Drop Watcher keeps nothing
+  Search, now Ka0s Search Master (https://github.com/tusharsaxena/SearchMaster, WoW Forever), and Drop Watcher keeps nothing
   of it (DropWatcher#19).
 
 Each is a GitHub issue rather than a silent omission (design spec §14). It never sends a chat
