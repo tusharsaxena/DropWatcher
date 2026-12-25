@@ -2287,7 +2287,7 @@ small `x` shows inside the box's right edge; hover it → a `Clear` tooltip abov
 the hint returns, every row is back at once and the box keeps the keys. Press Enter mid-word → the filter applies at
 once. Repeat on History and in the compact layout (`/dw compact`, the box behind Filters). The settings pages show no
 `x` on any edit box. Fail: a repaint per key, no `x`, an `x` left showing on an empty box, a click that leaves rows
-filtered, or a Lua error. Result:
+filtered, or a Lua error. Result: owner reported pass (2026-12-25)
 
 The next six checks are PL-R-DropWatcher's frame-budget fixes (docs/performance.md, At the ceilings). Turn
 `/dw debug on` first: each timed open and transition writes a `[TIMING]` line in the debug console, with
@@ -2298,7 +2298,7 @@ The next six checks are PL-R-DropWatcher's frame-budget fixes (docs/performance.
 Drops table top to bottom with the wheel and by dragging the scrollbar → every row is there as it scrolls into view,
 none blank or doubled, no hitch. Open a card mid-list, scroll past it and back → it is still open. `/dw compact`
 and scroll the cards the same way. Resize the window taller → the newly visible rows fill at once. Fail: a blank or
-missing row, a row drawn twice, a scroll that jumps, a hitch, or a Lua error. Result:
+missing row, a row drawn twice, a scroll that jumps, a hitch, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-122. The History tab at a large log: its first switch, search, Expand all (CACHE).** Client: both. On a
 character with a long History (hundreds of kept drops or more), open the window on Drops, wait two seconds, then
@@ -2307,19 +2307,19 @@ transition, performance-§13). Type
 in the search box, clear it, then Expand all and Collapse all → each `[TIMING]` line under 16 ms
 (`history expand all`, `history collapse all`), the rows match what was there before. Loot a drop (or `/dw sim
 drop`) while History is shown → its group updates. Fail: a hitch you can feel, a wrong or stale row, a group
-that does not update, or a Lua error. Result:
+that does not update, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-123. Insights at a large log: the first switch, a filter pick, Reset (CACHE+GC+IDLE).** Client: both. Same
 character: open the window on Drops, wait two seconds, click Insights → no hitch; pick a Date range, a Quality,
 then Reset filters → each redraws at once with no hitch, the counts the same as before this change for the same
 picks. Record a drop while Insights is shown → the cards move once the burst settles (about 1.5 s). Fail: a hitch,
-a count that differs from the same pick before, a pass that never settles, or a Lua error. Result:
+a count that differs from the same pick before, a pass that never settles, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-124. A gear change re-judges the drops a few a frame (STEP).** Client: WoW Forever with Pawn first, then
 Retail. With 20 or more gear drops on Drops, swap a weapon or a trinket → no stall; Me and the verdicts update
 within a second, newest first. Swap again at once → they settle on the newest gear. Swap in combat → the
 verdicts update once the fight ends. Fail: a stall you can feel, a verdict left on the old gear, a drop never
-re-judged, or a Lua error. Result:
+re-judged, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-125. A reload brings the session's drops back a few a frame, not on the loading screen (STEP).** Client:
 WoW Forever with Pawn first, then Retail. With 20 or more drops this session, `/reload` → the loading screen is no
@@ -2327,20 +2327,20 @@ longer than without them; the Drops rows return over about a second after it, ol
 judged, and Asked still reads Asked. `/reload` in combat and loot a drop in that fight → they return after the
 fight, the new drop once. `/reload`, then `/dw clear` while they are still coming back → the Drops tab stays
 empty. Fail: a longer loading screen or a stall after it, a missing or doubled drop, a drop back after the clear,
-or a Lua error. Result:
+or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-126. The login prune waits out combat; the diagnostics' timing section (COMBAT, MEASURE).** Client: both.
 With Keep history for at 7 days and older groups kept, log in and pull at once (within 5 s) → nothing is deleted
 in the fight; after it the older groups are gone within 5 s (`/dw debug on` shows `history: login prune`). Then
 `/dw diagnostics` → its last section, `timing`, lists the timed labels with their counts and largest ms, a
 `steps:` line for the History warm, the Insights warm, the gear re-judge and the feed restore, and `large loads:
-none`. Fail: a prune in combat, no timing section, or a Lua error. Result:
+none`. Fail: a prune in combat, no timing section, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **FEED-127. Test mode's start, and a History entry's first card (PL-R-DropWatcher review).** Client: both.
 `/reload`, `/dw debug on`, open the window on Drops, then `/dw test` → the samples, the TEST strip and the toast
 show at once with no hitch; `/dw test` off and on again → no hitch. Click History → its first switch has no hitch;
 click a sample row → its card opens under it (the first card of the session is built now), no hitch. Fail: a
-hitch you can feel, a missing sample, strip or toast, an empty History tab in test mode, or a Lua error. Result:
+hitch you can feel, a missing sample, strip or toast, an empty History tab in test mode, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## Roster
 
@@ -2628,7 +2628,7 @@ start a pull while members are still queued, and when it ends watch the `[RES] r
 (`reason/canSendChat/canInspect/canTrade/inCombat`) → record whether the line whose last field turns
 `false` comes before the one whose third field turns `true`, or is the same line. Either way the rest of the queue follows within a second or two of
 the later one: `[INSPECT]` lines resume, and `/dw diagnostics` shows `parked=false`. Fail: the queue
-stays parked (`queued=` above 0, no `[INSPECT]` line) until a roster change or `/dw scan`. Result:
+stays parked (`queued=` above 0, no `[INSPECT]` line) until a roster change or `/dw scan`. Result: owner reported pass (2026-12-25)
 
 ## Trade
 
@@ -2859,7 +2859,7 @@ does not match your group.`, nothing is posted, and the button reads Retry; hove
 with the same words, never `noChannel`. Leave the party and press it again → `Not sent: You are not
 in a group, so there is no channel to post in.` (or the Offer refusal of ASK-13 first). Set it back to
 Automatic after. A raw key (`noChannel`, `noApi`) or a file path in chat or in the tooltip is the
-failure. Result:
+failure. Result: owner reported pass (2026-12-25)
 
 **ASK-15. Auto-ask prompts; the whisper is your click (DW-5).** Client: both. The headless
 `test_auto_ask`, `test_offspec_ask` and `test_sim_scenario` cover it; it moves ASK-8's expected result,
@@ -2871,7 +2871,7 @@ seconds after the kill or the drop a toast titled `Auto-ask: click Ask to whispe
 (no countdown), and nothing is whispered. Click its Ask → one whisper with `Whispered <name>:
 [item]` (in test mode `Test mode, not sent: …`) and the prompt goes. Repeat with Settings › Alerts ›
 Toast off → the prompt still shows; click its close mark → it goes and nothing is whispered. Fail: a
-whisper with no click, a prompt that closes itself, or a Lua error. Result:
+whisper with no click, a prompt that closes itself, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **ASK-16. Post my tradeables is paced, and says a failure once (DW-6).** Client: both. The headless
 `test_offer_panel` (`handlers: Post my tradeables sends its first line now`, `a stand-down mid-post`,
@@ -2881,7 +2881,7 @@ posts at once and each next one about 1.5 seconds after the one before, every li
 (not a raid), set Settings › Messages › Announce channel = **Raid** and click it → exactly one chat line,
 `Not announced: Your announce channel, Raid, does not match your group.`, and nothing posted. Set it
 back to Automatic after. Fail: every line in the same instant, one failure line per post line, or a
-Lua error. Result:
+Lua error. Result: owner reported pass (2026-12-25)
 
 ## Situations
 
@@ -3137,7 +3137,7 @@ back. Right-click a cell, and a compact card (`/dw compact`) → the same menu. 
 it is open → it moves to the pointer with that row's entry. A press elsewhere, Escape on the window or
 `/dw hide` closes it. The menu wears the skin in force (cycle a few). Fail: the client's menu, a menu under
 the row instead of at the pointer, or a pick that changes nothing.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Insights
 
@@ -3239,7 +3239,7 @@ window open on the Insights tab, `/dw perf start`, then loot a boss whose drops 
 after the last drop of a burst, not once per drop, and a filter pick during the burst updates at once.
 `/dw perf finish` and record the capture with `/dev-copilot:wow-perf-analysis` → its
 `insights.compute` bucket shows one call per burst, not one per drop. Fail: a stale tab after 3
-seconds, a pick that waits, or a Lua error. Result:
+seconds, a pick that waits, or a Lua error. Result: owner reported pass (2026-12-25)
 
 ## Toast
 
@@ -3574,7 +3574,7 @@ the window's gray outline (the toast's black). Change the window's Scale (Settin
 and back, then the client's UI Scale → the edge stays exactly one pixel at each, never blurred or two
 pixels. Set Border thickness to 3 with Use the skin's border off → three pixels. Fail: an edge thicker,
 thinner or blurrier than before, one that does not re-snap after a scale change, or a Lua error.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Transmog
 
@@ -3810,7 +3810,7 @@ Result: passed in the client, 2026-10-23 (the owner).
 **SIM-18. The item pool after the journal shims moved (FX-DW-SIZE).** Client: Retail. The Encounter Journal's reads moved
 to `core/CompatJournal.lua`. `/reload` → no Lua error. Run SIM-6's first steps: `/dw debug on`, then
 `/dw sim start key` → the debug log shows the `[SIM] pool:` line with journal items, and the journal's
-selection comes back as it was. Fail: a Lua error, or the fallback line with the journal closed. Result:
+selection comes back as it was. Fail: a Lua error, or the fallback line with the journal closed. Result: owner reported pass (2026-12-25)
 
 **SIM-19. Master controls' Sim mode box (R6-SIM).** Client: both. The owner's ask: a sim checkbox next to Test.
 `/dw config` → General → Master controls: **Sim mode** sits on the line under Minimap button and Test
@@ -3867,7 +3867,7 @@ lands under its boss with its ROLLS box on the detail card; the stand-in goes wi
 in six everyone passes: the row reads `Everyone passed` for a minute, then goes, and nothing reaches
 the boss groups or History. The status line (`/dw sim status`) counts the rolls. `/dw sim stop` with a
 roll open → the stand-in and the open roll go at once. Nothing is whispered and saved history is
-untouched (SIM-1). Result:
+untouched (SIM-1). Result: owner reported pass (2026-12-25)
 
 **SIM-23. `/dw sim ml` and the master-loot ask (DW-FP18, DW-FP19).** Client: both. `/dw sim start
 dungeon`, then `/dw sim ml` → *Simulated master loot: [Epic], waiting for <member>.*; Drops' Rolling
@@ -3878,7 +3878,7 @@ gray `No action` otherwise). Hover the button → its tooltip names the master l
 Messages › Templates `Ask the master looter` template, its gain written `+N`. About twenty seconds
 later the master looter hands the Epic to you or a member: the row leaves Rolling now and the drop
 lands as a plain receipt under its boss, its History entry marked as asked. `/dw sim ml` without a
-running simulation → refused, nothing is held. Result:
+running simulation → refused, nothing is held. Result: owner reported pass (2026-12-25)
 
 **SIM-24. `/dw sim raid` (RX-19; rolls panel design §3.6).** Client: both. `/dw sim` → the usage
 lists `/dw sim raid: a simulated 40-player raid roll on several items, to show the Rolls panel's
@@ -3890,7 +3890,7 @@ raiders, every name apart and none numbered (on WoW Forever each a two-word name
 about two seconds apart, each won or everyone passing as `/dw sim roll`'s; a won one lands under its
 boss. The status line counts the six. `/dw sim stop` while they roll → the rolls and the stand-ins
 go at once; the panel's blocks read `done` and leave after the linger. Nothing is whispered and
-saved history is untouched (SIM-1). Result:
+saved history is untouched (SIM-1). Result: owner reported pass (2026-12-25)
 
 **SIM-25. Every start shows the step panel (FB2-DW-01; LibKa0s v1.113.0, Sim 5).** Client: both.
 The headless `test_sim_panel` covers each start path (its `every start shows it` cases). The owner's
@@ -3900,7 +3900,7 @@ close the panel, then `/dw sim start raid 9` → it opens again. Close it while 
 `/dw sim restart` → the restarted sim shows it. `/dw sim stop` and close it; Settings › General › Master controls → tick
 Sim mode → the panel opens (as before). In test mode (`/dw test`), `/dw sim start dungeon` → refused
 with its one line, and no panel opens. Fail: a start that plays with no panel, a refused start that
-opens one, or a Lua error. Result:
+opens one, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **SIM-26. The simulated group and the raid's rollers are the library's sample crowd (FB2-DW-01,
 LibKa0s#104).** Client: both. The headless `test_sample_names` and `test_sim_pool` cover it. `/dw sim
@@ -3908,7 +3908,7 @@ start dungeon` → the group's four are `Sample…` and `Mock…` names (on WoW 
 none of the old invented ones (`Brakk`, `Seta`, `Kaelis`, `Tavi Frostvale`, …), and on Retail most
 share your realm while about one in three reads `Samplerealm` or `Mockrealm`. `/dw sim raid` → all
 forty in the Rolls panel are named apart, every one a `Sample…`/`Mock…` name, none numbered. Fail: an
-old name, a real-looking realm, a numbered name, or a Lua error. Result:
+old name, a real-looking realm, a numbered name, or a Lua error. Result: owner reported pass (2026-12-25)
 
 **SIM-27. The Sim mode box hears the panel through the library (LibKa0s v1.129.0, Sim minor 7, RV-DropWatcher).**
 Client: both. SIM-20 again, now that the library says when its panel shows and hides (`panel.onShown`) and Drop
@@ -4069,7 +4069,7 @@ again, hover Character and pick a character in its child level → the pick appl
 Click Filters ▾ again → it closes, as before. Escape still closes the window. Fail: the menu left open after an
 outside press, or closed by a Character pick. (Since V89A-DW, 2026-11-06, the library's menu does this itself;
 until then a hand-built panel listened for the press.)
-Result:
+Result: owner reported pass (2026-12-25)
 
 **COMPACT-11. The Filters ▾ cascade (V89A-DW, SM-04).** Client: both. `/dw compact`, `/dw test`, click Filters ▾ → a menu
 under the button with four rows, `Quality`, `Content`, `Character` and `Sort`, each with the submenu arrow.
@@ -4082,7 +4082,7 @@ the list filters with each pick. Pick a Sort → one choice ticked, the cards re
 On History, Quality is grayed and opens nothing. `/dw full` → the bar's dropdowns read the same choices; back in
 compact the dropdowns are not on the bar. The menu wears the skin in force (cycle a few). Fail: a child whose
 tick disagrees with the full bar, a Character pick that closes the menu, or a dropdown visible on the compact bar.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **COMPACT-12. Card style: the four styles on Drops and History (DW-9, issue #9).** Client: both.
 `/dw compact`, `/dw test`. Settings › Window › Layout → a **Cards** heading between Mode and Tables, with
@@ -4473,18 +4473,18 @@ Fail: a list of plain names, a blank row, or a list holding only the no-media en
 → the active tab's label is the skin's accent and the idle one gray, as before. Switch skin on the Skin
 tab with the window open → both labels change at once and keep the right role; repeat after switching
 tab. Fail: both labels the same color, a label stuck in the old skin's color until a tab click, or an
-empty label. Result:
+empty label. Result: owner reported pass (2026-12-25)
 
 **SKIN-35. The tables' plain text color after the repaint change (FX-DW-PERF).** Client: both. With `/dw test` on, set
 Window › Layout › Tables' Font color to a clear color → the plain text takes it at once. Tick Use
 class color → your class color. Untick it and reset the swatch to its default → plain text goes back
 to the skin's plain color with nothing left behind. Fail: a stale color in any row after the reset, in
-either layout. Result:
+either layout. Result: owner reported pass (2026-12-25)
 
 **SKIN-36. Tooltip text after the locale split (FX-DW-SIZE).** Client: both. Hover a Drops row's Trade, You, Them and
 Looter cells, the title bar's buttons, the filter bar and the footer → every tooltip reads as before,
 in English sentences. A key showing where a sentence should be is impossible on enUS; the failure to
-look for is a Lua error at login or a blank tooltip row. Result:
+look for is a Lua error at login or a blank tooltip row. Result: owner reported pass (2026-12-25)
 
 **SKIN-37. LibKa0s v1.85.0 loads, and the look changes it brings for free (FS-DW-RV).** Client: Retail. Fresh client start → no Lua error. `/dw sim` → the Steps panel's title band is 30 high with its title on the middle and no close mark while a session runs (the panel is pinned for the session since LibKa0s v1.130.0, SIM-28; idle it has its close mark), a tooltip title on that panel takes the skin's tooltip title color, and the test and simulation strips' icons take the skin's icon tint. Result: pass (owner-marked 2026-12-10)
 
@@ -4508,21 +4508,21 @@ the Situations table's heads and labels wear the skin's body face; ticked, the c
 or head clipped, a wash left on a row after the pointer leaves, a toned label changing color on
 hover. Result: Passed (owner, 2026-11-02)
 
-**SKIN-44. A stored pick of the deleted Friz lands on Ka0s Ubuntu (R3-FRIZ, schema 12).** Client: both. Before updating, set Window › Layout's table Font (or the Skin tab's Font) to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and fully restart the client (a new font file) → the table draws in Ubuntu and the Font row reads *Ka0s Ubuntu*; switch to the other profile → the same. A font set to Blizzard's own *Friz Quadrata TT* keeps it. Fail: the table on the game's default face, or a row still naming Ka0s Friz Quadrata TT. Result:
+**SKIN-44. A stored pick of the deleted Friz lands on Ka0s Ubuntu (R3-FRIZ, schema 12).** Client: both. Before updating, set Window › Layout's table Font (or the Skin tab's Font) to *Ka0s Friz Quadrata TT* in two profiles and log out. Update and fully restart the client (a new font file) → the table draws in Ubuntu and the Font row reads *Ka0s Ubuntu*; switch to the other profile → the same. A font set to Blizzard's own *Friz Quadrata TT* keeps it. Fail: the table on the game's default face, or a row still naming Ka0s Friz Quadrata TT. Result: owner reported pass (2026-12-25)
 
 **SKIN-45. Item icon borders are 1 pixel in every skin (R3-FIX).** Client: both. With Window › Icons → *Use the skin's border* ticked, `/dw test` on, pick Ka0s Default, Azeroth, Ember, WoW Midnight and WoW Default → every item icon (the Drops rows, the cards, the toast) has a flat 1-pixel edge, never 2 pixels and never the tooltip-style edge WoW Default drew before. Untick the box → your stored style and thickness come back. Fail: a 2-pixel or tooltip edge under any skin. Result: Passed (owner, 2026-11-05, provisional: not yet run in the client; #15)
 
-**SKIN-46. No line under any window's title (R4-SEP).** Client: both. The Skin Tester's showroom is the reference: its title band meets the body with no rule between them. Under Ka0s Default, `/dw show` → the title band is a dark gold gradient and the body starts right under it with no gray line, in the full and the compact layout and minimized. Switch to Obsidian, Glass and WoW Midnight → still no line. Then open `/dw debug`, its Copy window, the skin selector (`/dw skin` or the Skin tab's picker) and `/dw sim`'s Steps panel → none draws a line under its title. The thin rules above the Drops and History bottom strips are body rules and stay. Fail: a 1-pixel line under any of those titles in any skin. Result:
+**SKIN-46. No line under any window's title (R4-SEP).** Client: both. The Skin Tester's showroom is the reference: its title band meets the body with no rule between them. Under Ka0s Default, `/dw show` → the title band is a dark gold gradient and the body starts right under it with no gray line, in the full and the compact layout and minimized. Switch to Obsidian, Glass and WoW Midnight → still no line. Then open `/dw debug`, its Copy window, the skin selector (`/dw skin` or the Skin tab's picker) and `/dw sim`'s Steps panel → none draws a line under its title. The thin rules above the Drops and History bottom strips are body rules and stay. Fail: a 1-pixel line under any of those titles in any skin. Result: owner reported pass (2026-12-25)
 
-**SKIN-47. LibKa0s v1.85.0, round 5 re-cut (R5-RV).** Client: Retail. Under Ka0s Default, `/dw show` → the title band is darker than round 4's, the same olive-gold gradient with its gold title. Open the skin selector (`/dw skin` or the Skin tab's picker) and open its skin list, then press in turn: the selector's own body, the game world, and its Font dropdown → each press closes the list, and the last also opens the Font list. Open `/dw debug`, its Copy window and `/dw sim`'s Steps panel under Ka0s Default and WoW Midnight → each has its title band flush inside the edge, the title and the close mark centered on it top to bottom (the Steps panel has no close mark since TS-2, SIM-28: its title alone). Fail: the band as light as round 4's, a skin list left open after any of the three presses, or a title or close mark sitting above or below the band's middle. Result:
+**SKIN-47. LibKa0s v1.85.0, round 5 re-cut (R5-RV).** Client: Retail. Under Ka0s Default, `/dw show` → the title band is darker than round 4's, the same olive-gold gradient with its gold title. Open the skin selector (`/dw skin` or the Skin tab's picker) and open its skin list, then press in turn: the selector's own body, the game world, and its Font dropdown → each press closes the list, and the last also opens the Font list. Open `/dw debug`, its Copy window and `/dw sim`'s Steps panel under Ka0s Default and WoW Midnight → each has its title band flush inside the edge, the title and the close mark centered on it top to bottom (the Steps panel has no close mark since TS-2, SIM-28: its title alone). Fail: the band as light as round 4's, a skin list left open after any of the three presses, or a title or close mark sitting above or below the band's middle. Result: owner reported pass (2026-12-25)
 
-**SKIN-48. Every window's header on the band, like Ka0s Loot History's (R5-WIN).** Client: both. Under Ka0s Default, `/dw test`, then `/dw show` → the title band sits flush inside the window's edge with no dark strip between the edge and the band, and the title, the TEST MODE word, the minimize, layout and close marks are centered on the band top to bottom; in the compact layout and minimized the same, and minimized the window is the band and its edges alone. Open your own drop's Offer panel and the Edit message box (a drop's detail card → Edit message) → each has the same full band across its top, its title and close mark centered on it, and its content starting below the band, not touching it. Switch to WoW Midnight (a 2 px edge), Obsidian and EllesmereUI if installed → still flush, still centered, the minimized window showing the whole band. Fail: a strip of body color between the edge and a band, a band clipped by the edge, or a title or close mark above or below the band's middle. Result:
+**SKIN-48. Every window's header on the band, like Ka0s Loot History's (R5-WIN).** Client: both. Under Ka0s Default, `/dw test`, then `/dw show` → the title band sits flush inside the window's edge with no dark strip between the edge and the band, and the title, the TEST MODE word, the minimize, layout and close marks are centered on the band top to bottom; in the compact layout and minimized the same, and minimized the window is the band and its edges alone. Open your own drop's Offer panel and the Edit message box (a drop's detail card → Edit message) → each has the same full band across its top, its title and close mark centered on it, and its content starting below the band, not touching it. Switch to WoW Midnight (a 2 px edge), Obsidian and EllesmereUI if installed → still flush, still centered, the minimized window showing the whole band. Fail: a strip of body color between the edge and a band, a band clipped by the edge, or a title or close mark above or below the band's middle. Result: owner reported pass (2026-12-25)
 
-**SKIN-49. Item icons: a gray 1-pixel outline in the window, black on the toast (R5-ICON).** Client: both. Images 53 to 56 are the before. With Window › Icons at its defaults, `/dw test`, `/dw compact` → under Ka0s Default every card's big item icon has a thin mid-gray edge (#4D4D57), clearly visible against the dark card, one screen pixel wide and the same width on all four sides, its art cropped (no rough native rim); the same on the full layout's Drops rows and their Me and Them gear icons, the detail card's header and Replaces rows, History and the Offer panel. Show a toast (Alerts › Toast) → its icon keeps the black edge. Switch to WoW Forever → the window icons' edge is a warm gray-brown that stands out from the card (#5A5048), not the card-colored edge of image 56; the toast's is the skin's HUD edge. Change the UI scale (System › Graphics › UI Scale), the window's Scale and Alerts › Toast's Scale → the edge stays one pixel at once, before any new drop repaints a row. Tick Color by item quality → the quality colors still win; untick Use the skin's color → your swatch everywhere. Fail: a window icon edged in black under Ka0s Default, an edge two pixels or uneven, or the toast's icon gray. SKIN-38's black border now holds for the toast alone. Result:
+**SKIN-49. Item icons: a gray 1-pixel outline in the window, black on the toast (R5-ICON).** Client: both. Images 53 to 56 are the before. With Window › Icons at its defaults, `/dw test`, `/dw compact` → under Ka0s Default every card's big item icon has a thin mid-gray edge (#4D4D57), clearly visible against the dark card, one screen pixel wide and the same width on all four sides, its art cropped (no rough native rim); the same on the full layout's Drops rows and their Me and Them gear icons, the detail card's header and Replaces rows, History and the Offer panel. Show a toast (Alerts › Toast) → its icon keeps the black edge. Switch to WoW Forever → the window icons' edge is a warm gray-brown that stands out from the card (#5A5048), not the card-colored edge of image 56; the toast's is the skin's HUD edge. Change the UI scale (System › Graphics › UI Scale), the window's Scale and Alerts › Toast's Scale → the edge stays one pixel at once, before any new drop repaints a row. Tick Color by item quality → the quality colors still win; untick Use the skin's color → your swatch everywhere. Fail: a window icon edged in black under Ka0s Default, an edge two pixels or uneven, or the toast's icon gray. SKIN-38's black border now holds for the toast alone. Result: owner reported pass (2026-12-25)
 
-**SKIN-50. LibKa0s v1.85.0, round 6 re-cut (R6-RV).** Client: Retail. Only the skin selector moved (OptionsSkinPicker minor 11). `/dw skin` → the selector opens in front of everything, its skin list opens and closes, a pick previews live on the window, Apply keeps it, and reopening and closing with the close mark or Escape puts the stored skin back. `/dw debug` → no Lua error at login or on any of those steps. Fail: a Lua error, a selector behind the window, or a close that keeps an unapplied pick. Result:
+**SKIN-50. LibKa0s v1.85.0, round 6 re-cut (R6-RV).** Client: Retail. Only the skin selector moved (OptionsSkinPicker minor 11). `/dw skin` → the selector opens in front of everything, its skin list opens and closes, a pick previews live on the window, Apply keeps it, and reopening and closing with the close mark or Escape puts the stored skin back. `/dw debug` → no Lua error at login or on any of those steps. Fail: a Lua error, a selector behind the window, or a close that keeps an unapplied pick. Result: owner reported pass (2026-12-25)
 
-**SKIN-51. The skin selector's preview is test mode, and every close puts it back (R6-PV).** Client: both. Images 62, 63 and 66 are the owner's ask. With test mode off and the window closed (`/dw hide`), `/dw skin` → test mode turns on: the window opens with its TEST MODE strip and placeholder drops, and the selector stays in front of it. The eye is lit; hover it → its tooltip says test mode is on. Click the eye → test mode turns off and the window closes; the eye dims and its tooltip says test mode is off. Click it again → on, the window back. Now close the selector, once by each route in turn, reopening it each time with the window closed: the close mark, Escape, **Apply**, the gear (it also opens General → Skin) → after each, test mode is off and the window closed, as before the selector opened; the Master controls Test mode box and the launcher's Test mode entry agree. Then `/dw test` (test mode on, window open), `/dw skin`, click the eye (off), close with Escape → test mode is on again, its window open. Then `/dw show` with test mode off, `/dw skin` → the window stays as it is, test mode stays off and the eye is dimmed; close → the window still open. In combat with the selector up and test mode off, click the eye → `Test mode is not available in combat.` and nothing moves; close → nothing changes. Last, with test mode off and the window closed, `/dw skin` (test mode on, the window open), then `/dw disable` → the selector closes and the window goes; `/dw enable` → test mode stays off and the window stays closed. Fail: the selector behind the window, an eye that only turns test mode on, test mode or the window left changed by any close, or a window back after `/dw enable` that only the selector's test mode had opened. Result:
+**SKIN-51. The skin selector's preview is test mode, and every close puts it back (R6-PV).** Client: both. Images 62, 63 and 66 are the owner's ask. With test mode off and the window closed (`/dw hide`), `/dw skin` → test mode turns on: the window opens with its TEST MODE strip and placeholder drops, and the selector stays in front of it. The eye is lit; hover it → its tooltip says test mode is on. Click the eye → test mode turns off and the window closes; the eye dims and its tooltip says test mode is off. Click it again → on, the window back. Now close the selector, once by each route in turn, reopening it each time with the window closed: the close mark, Escape, **Apply**, the gear (it also opens General → Skin) → after each, test mode is off and the window closed, as before the selector opened; the Master controls Test mode box and the launcher's Test mode entry agree. Then `/dw test` (test mode on, window open), `/dw skin`, click the eye (off), close with Escape → test mode is on again, its window open. Then `/dw show` with test mode off, `/dw skin` → the window stays as it is, test mode stays off and the eye is dimmed; close → the window still open. In combat with the selector up and test mode off, click the eye → `Test mode is not available in combat.` and nothing moves; close → nothing changes. Last, with test mode off and the window closed, `/dw skin` (test mode on, the window open), then `/dw disable` → the selector closes and the window goes; `/dw enable` → test mode stays off and the window stays closed. Fail: the selector behind the window, an eye that only turns test mode on, test mode or the window left changed by any close, or a window back after `/dw enable` that only the selector's test mode had opened. Result: owner reported pass (2026-12-25)
 
 **SKIN-52. An expanded row stands apart from the stripes (AD-82-DW, LibKa0s#82/#84).** Client: both.
 Skin Ka0s Default (`/dw skin`). `/dw test`, Drops → expand one row on an even line (striped) and one
@@ -4585,7 +4585,7 @@ word, the numbers once the client gives them. Click the header → the section c
 header. The roll ends → the row leaves the section at once and the drop lands under its boss as a
 normal row, its looter the winner. `/dw compact` during a roll → the same roll as a card above the
 groups. Fail: a rolling drop listed under a boss before it is won, or a section that stays after the
-last roll ends. Result:
+last roll ends. Result: owner reported pass (2026-12-25)
 
 **ROLLS-2. The resolved drop's Rolls box, and History (DW-FP15, DW-FP16).** Client: Retail. After
 ROLLS-1's roll is won, expand the drop's row → its detail card has a ROLLS box: the winner first,
@@ -4593,14 +4593,14 @@ marked `Won`, then every player with their choice and number; a player Blizzard'
 passed over reads `(protected)`; past ten lines the box ends `and n more`. Open History → the same
 drop's detail card shows the same ROLLS box, and after a `/reload` it is still there. A roll where
 everyone passes → the row reads `Everyone passed` for about a minute, then goes, and nothing is added
-to the boss group or History. Result:
+to the boss group or History. Result: owner reported pass (2026-12-25)
 
 **ROLLS-3. Drops › Rolls (DW-FP15, DW-FP16, DW-FP20).** Client: Retail. Settings → Drops › Rolls holds
 Show rolls, Keep rolls in history and Mark the roll popup, all on. Untick Show rolls during an open
 roll → the Rolling now section and the resolved drop's ROLLS box go at once; tick it again → they are
 back, the rolls in between still tracked. Untick Keep rolls in history, then win a roll → its History
 entry has no ROLLS box (earlier entries keep theirs). Untick Mark the roll popup with a popup up → the
-card beside it goes at once. Result:
+card beside it goes at once. Result: owner reported pass (2026-12-25)
 
 **ROLLS-4. Your verdict on Blizzard's roll popup (DW-FP20).** Client: Retail. With a roll popup up
 (the game's own Need, Greed and Pass frame) → a small card in the window's skin sits beside its
@@ -4610,16 +4610,16 @@ use), line 2 the count line (dice, coin, Disenchant, pass and still-to-roll icon
 ROLLS-8) as the choices land; hover the card → every roll in its tooltip. Choose on the popup → the
 popup and its card go together. A drop the Drops tab's own filters hide still gets line 1, without
 line 2. Nothing on the popup itself moves, its buttons and their tooltips work as before, and it
-works in combat. Turn the addon off (`/dw disable`) → the next popup has no card. Result:
+works in combat. Turn the addon off (`/dw disable`) → the next popup has no card. Result: owner reported pass (2026-12-25)
 
 **ROLLS-5. Two copies of one item (Review Focus 1).** Client: Retail. A boss that drops two copies of
 the same item to a roll → Rolling now has two rows, each with its own summary; the two popups each
 carry their own count line, matched oldest first, and choosing differently on each moves only its
-own count. Each resolves into its own drop with its own ROLLS box. Result:
+own count. Each resolves into its own drop with its own ROLLS box. Result: owner reported pass (2026-12-25)
 
 **ROLLS-6. A `/reload` mid-roll (Review Focus 3).** Client: Retail. With a roll open, `/reload` → the
 roll is back in Rolling now once, not twice, with the choices already made; the popup's card is back
-beside the popup. It resolves into exactly one drop with its ROLLS box. Result:
+beside the popup. It resolves into exactly one drop with its ROLLS box. Result: owner reported pass (2026-12-25)
 
 **ROLLS-7. Guild Master Loot: the awaiting item and Ask master looter (DW-FP18, DW-FP19).** Client:
 Retail. In a guild group under Guild Master Loot, as a raider who is not the master looter, open a
@@ -4630,7 +4630,7 @@ sidegrade for you. Click Ask → one whisper to the master looter with the `Ask 
 template, its gain written `+N`; the button reads Asked. The master looter hands it out → the row
 goes and the drop lands under its boss, its History entry marked as asked. Re-opening the corpse
 adds no second row. Become the master looter → your held items go. Whether the loot window lists the
-slots to a raider at all is probe P-ML1; record what it showed. Result:
+slots to a raider at all is probe P-ML1; record what it showed. Result: owner reported pass (2026-12-25)
 
 **ROLLS-8. The icon count line and the every-roll tooltip (RX-06, rolls UX rulings 1 and 2).**
 Client: both. The headless `test_roll_cells` and `test_window_pending` cover the counts and the
@@ -4647,7 +4647,7 @@ and tooltip group when the roll table names one; the loot history gives no Disen
 (probe P-R7, a known limitation), so record what a Disenchant pick showed. On WoW Forever no
 Disenchant icon, group or word appears anywhere: not on the line, in the tooltip, in the ROLLS box
 or on the popup's card (clients-§4). Fail: a `?` where the name is plain, a count that disagrees
-with the tooltip, or the word Disenchant on Forever. Result:
+with the tooltip, or the word Disenchant on Forever. Result: owner reported pass (2026-12-25)
 
 **ROLLS-9. The roll popup's side card and its flip (RX-07, rolls UX ruling 1; Review Focus 1).**
 Client: both. The headless `test_roll_popup` covers the anchors. With Blizzard's roll popup where
@@ -4661,7 +4661,7 @@ left, top-aligned. A boss with several rolls at once (four if you can get them) 
 with its own card; no card covers a popup or another card, on either side. Choose on one popup →
 its card goes with it and the others stay. `/dw sim start dungeon`, then `/dw sim roll` twice → two
 stand-ins stacked, each with its own card on its right (the stand-ins sit mid-screen, so they never
-show the flip). Nothing on Blizzard's popups moves or stops working, in combat too. Result:
+show the flip). Nothing on Blizzard's popups moves or stops working, in combat too. Result: owner reported pass (2026-12-25)
 
 **ROLLS-10. The roll's time left (RX-02, rolls UX design §3.4; Review Focus 5).** Client: both.
 The headless `test_roll_cells` and `test_compat_loot` cover the guard. Run probes P-R4 and P-R6
@@ -4671,7 +4671,7 @@ own timer bar; the tooltip's Time left reads the same. Choose on the popup → t
 or goes away, and never jumps to a large number. A roll with no popup of yours (one you can't roll
 on, or one whose timer stopped answering after your choice) → a time of at most 5:00, or none at
 all. At the end → `Roll ended` or the winner, never a negative time. Record on each client what the
-row read at the start and after your choice. Result:
+row read at the start and after your choice. Result: owner reported pass (2026-12-25)
 
 **ROLLS-11. Lockboxes, bags and the catch-all (RX-04, RX-15, rolls UX ruling 3; Review Focus 3).**
 Client: both. Probe P-BOX first. The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_pending` and `test_feed`
@@ -4689,7 +4689,7 @@ a quest item rolled together with the defaults → the lockbox and the bag show,
 not. (A reagent is its own kind since DW-RG1: COLL-10.)
 Untick Lockboxes → the next lockbox roll is not in the window, though the popup's card still reads
 its kind, and a bag still shows; tick it again and untick Containers → the next bag roll is not in
-the window, and a lockbox still shows. Result:
+the window, and a lockbox still shows. Result: owner reported pass (2026-12-25)
 
 ROLLS-12 to ROLLS-18 are the Rolls panel (rolls panel design, RX-17 to RX-19). The headless
 `test_rolls_panel` covers the rules; these checks are what it cannot see. Each runs on both clients
@@ -4714,7 +4714,7 @@ roll` again while one is open → a second block under the first, both open. Hov
 item's own tooltip with every roll under it and the click hint; hover a row → the player, choice, roll
 and class; hover the strip, the buttons and the close → each has a tooltip. The header's and every
 row's tooltip opens outside the panel, beside its right edge (the side away from the window), its
-top level with the hovered line's top, never over the panel's own rows (RX-26). Result:
+top level with the hovered line's top, never over the panel's own rows (RX-26). Result: owner reported pass (2026-12-25)
 
 **ROLLS-13. The panel's side and its flip (RX-17; design §3.1; Review Focus 1).** Client: both. With a
 roll in the panel (ROLLS-12), drag the window toward the screen's right edge until the panel would
@@ -4728,7 +4728,7 @@ left, the Offer panel on the right, no overlap; close the Offer panel → the Ro
 Drag the window to the screen's left edge and open the Offer panel again → the Rolls panel hides
 while it is up and comes back when it closes (RX-20). With the panel docked left, hover an item
 header and a row → each tooltip opens beside the panel's left edge, away from the window (RX-26). With
-a roll popup's side card up too, note which frames touch. Result:
+a roll popup's side card up too, note which frames touch. Result: owner reported pass (2026-12-25)
 
 **ROLLS-14. The linger and the hover (RX-17, RX-21; design part A ruling 9).** Client: both. `/dw
 sim roll` twice, and let the first end before the second → the first stays with its result while the
@@ -4744,7 +4744,7 @@ it (RX-28). Rest the pointer on the panel as the last roll ends, then close the 
 it, or press Alt-Z) without moving the pointer → reopen it with the pointer elsewhere: the count
 runs and the panel closes about 10 seconds later, nothing held (RX-28). Each roll's countdown bar
 starts full at the roll's own length and drains to empty (half full half way through the roll,
-RX-28). Result:
+RX-28). Result: owner reported pass (2026-12-25)
 
 **ROLLS-15. Raid mode, the collapsers (RX-18, RX-21; design §3.3).** Client: both. `/dw sim start
 dungeon`, then `/dw sim raid` → the title reads `Rolls`; every item is open. Need and Greed list
@@ -4763,14 +4763,14 @@ open one → `Expand all`. A roll that starts after Collapse all is open, and th
 `Collapse all` again. A resolved collapsed block is a dimmed header reading its winner and roll,
 `done`. The body scrolls when the blocks pass the window's height, its bar shown only then; the
 frame rate holds while 40 players choose. Untick Fold Pass and Waiting in a raid → every player is a
-row. In a real raid (more than five members) a roll reads the same. Result:
+row. In a real raid (more than five members) a roll reads the same. Result: owner reported pass (2026-12-25)
 
 **ROLLS-16. The compact layout (RX-18, RX-21; design §3.1).** Client: both. With a roll in the panel in
 each layout (ROLLS-12, ROLLS-15), `/dw compact` → the panel narrows (250 against the full layout's
 290), stays docked flush to the compact window's side and flips the same way; names and the roll
 number never overlap, a long name cut with `…`; `/dw full` → it widens again. Window › Layout ›
 Font size 15 → the panel widens with the text (435 full, 375 compact); Default → back to 290 and 250
-(RX-28). Result:
+(RX-28). Result: owner reported pass (2026-12-25)
 
 **ROLLS-17. Minimized or closed, the close button and `/dw rolls` (RX-17; design §3.1, §3.4).**
 Client: both. With a roll in the panel, minimize the window → the panel hides; expand it → the panel
@@ -4785,7 +4785,7 @@ the panel. Hover the title bar's Expand / Collapse toggle and click it without m
 the tooltip changes with the mark (`Collapse all` to `Expand all` and back); the same on the window
 footer's Expand all / Collapse all mark (RX-28). With the panel docked right, hover a Drops row's item
 → its tooltip opens beyond the Rolls panel's right edge, never over the panel (RX-28; a row level
-with the panel; a row below it opens flush to the window, ROLLS-20). Result:
+with the panel; a row below it opens flush to the window, ROLLS-20). Result: owner reported pass (2026-12-25)
 
 **ROLLS-18. Test mode's sample in the panel (RX-19, RX-21; design §3.6, part A ruling 1).** Client:
 both. With no roll on, `/dw test` → the window opens (or stays) with the sample roll in Rolling now,
@@ -4796,7 +4796,7 @@ carries no TEST MODE word; its words wrap to a second line rather than end in `�
 under both lines, RX-28). `/dw test` off → the panel's sample leaves at once and the panel hides;
 `/dw test` on again → it is back. `/dw test` off, then `/dw rolls` → the empty panel shows no strip.
 Hover the folded lines, a row and the header: every tooltip is bulleted rows, no glyph boxes.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **ROLLS-19. Test mode's roll popup (RX-22; part A ruling 11).** Client: both. With Mark Blizzard's roll
 popup ticked, `/dw test` → a stand-in titled `Roll popup (test)` shows above the middle of the screen
@@ -4804,7 +4804,7 @@ with the sample roll's item, and its side card beside it reads the sample's verd
 and its count line; an amber TEST strip sits on the top edge of each, outside it, and takes no
 click (RX-23); hover the card → every roll, by choice, with each number. `/dw test` off → the
 stand-in and its card go at once. `/dw test` on, then enter combat → test mode ends and both go.
-With the popup mark unticked, `/dw test` → no stand-in. Result:
+With the popup mark unticked, `/dw test` → no stand-in. Result: owner reported pass (2026-12-25)
 
 **ROLLS-20. A Drops row's tooltip sits flush to the window unless it would cover the Rolls panel
 (AF-DW-TIP; the owner's img-15 and img-16).** Client: both. `/dw test` with the Rolls panel docked on
@@ -4816,7 +4816,7 @@ before (img-16). Hover a row in the Rolls panel itself → its tooltip opens on 
 from the window, unchanged. Close the Rolls panel and hover the high row again → flush to the window.
 Drag the window to the screen's right edge, so the right side has no room → the same two cases on
 the left, the panel docked left: flush to the window's left edge below the panel, beyond the panel
-level with it. Item tooltips with comparisons open further out on the same side. Result:
+level with it. Item tooltips with comparisons open further out on the same side. Result: owner reported pass (2026-12-25)
 
 **ROLLS-21. The roll popup's side card carries a small Drop Watcher header (AF-DW-ROLLHDR; the
 owner's img-17 and img-18).** Client: both. With Mark the roll popup ticked, `/dw test` → the side
@@ -4829,7 +4829,7 @@ the card, above the header. Hover the header → the every-roll tooltip, as anyw
 click or drag on it does nothing. Drag the stand-in to the screen's right edge → the card flips to
 its left with the header. Switch the skin (`/dw skin`) to two others → the header follows each
 skin's title band, as the main window's does. On a real group-loot roll the card beside Blizzard's
-popup carries the same header, top-aligned with the popup. Result:
+popup carries the same header, top-aligned with the popup. Result: owner reported pass (2026-12-25)
 
 **ROLLS-22. The Rolls panel's countdown bar, winner wash and `[YOU]` in the skin's accent (SD-SK-DW).**
 Client: both. Until this build they read a color name no skin defines, so they drew nothing (or no
@@ -4856,7 +4856,7 @@ as `<WoW>\_forever_\Interface\AddOns\DropWatcher` (the collection's `symlinks.tx
 `mklink /d` line), start the Forever client and open the AddOns list → Drop Watcher is listed, not
 out of date (the TOC's `## Interface: 120105, 16001`). `/reload` → no Lua error and no chat line;
 `/dw version` answers; the minimap gem shows. A fresh profile wears the WoW Forever skin (General →
-Skin), not Ka0s Default. `/dw diagnostics` → the report opens with no error line. Result:
+Skin), not Ka0s Default. `/dw diagnostics` → the report opens with no error line. Result: owner reported pass (2026-12-25)
 
 **FOREVER-2. The Retail-only features are absent (DW-FP10, DW-FP11, DW-FP21).** Client: WoW Forever.
 Settings → Drops › Situations lists Dungeon, Raid, PvP, Open-world group and Solo only: no Mythic+,
@@ -4867,20 +4867,20 @@ no Trade window row and no warning slider; the Drops table has no Trade window c
 are the plain row height. A drop's detail card has no look chip and no Track row. `/dw diagnostics`
 → no CanIMogIt or transmog line, no `transmogAsk=`, and an auto-ask waiting line has no `offSpec=`.
 `/dw sim start key` (and `lfr`, `delve`) → refused as an unknown scenario; `/dw sim start` lists
-dungeon, raid and world. Fail: any of those words or rows on Forever. Result:
+dungeon, raid and world. Fail: any of those words or rows on Forever. Result: owner reported pass (2026-12-25)
 
 **FOREVER-3. Two-word names (DW-FP04, DW-FP19; Review Focus 4).** Client: WoW Forever. Probe P-NAME
 first. With a member whose name has a surname ("Doom Dock") → the Looter column, the group header's
 party and the Offer panel read the whole name, never "Doom" nor "Doom-Dock". They loot a drop you
 want → Ask whispers "Doom Dock" and the whisper arrives. Their name in a ROLLS box and as a master
-looter (`Master looter: Doom Dock`, the Ask master looter whisper) reads the same. Result:
+looter (`Master looter: Doom Dock`, the Ask master looter whisper) reads the same. Result: owner reported pass (2026-12-25)
 
 **FOREVER-4. The class data and armor by level (DW-FP05; Review Focus 5).** Client: WoW Forever.
 Probe P-LVL first. On a Hunter below level 40, a mail drop → Me reads Can't use with the reason `an
 armor type the class wears only at a higher level`, never `Need: upgrade` or an upgrade; a leather
 drop is judged as gear. At 40 or above, mail is judged as gear. The same on a Warrior or Paladin with
 plate. A drop with a primary stat your class does not favor is judged on its level, not refused.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **FOREVER-5. Pawn by talent tree, and the weights strip (DW-FP07).** Client: WoW Forever. Probe P-PAWN
 first. With Pawn installed and Comparison's scorer Pawn → a drop's detail card names the scale it
@@ -4890,63 +4890,63 @@ first; a weight set on one tree scores that tree's drops. The secondary stats th
 probe P-STATS: record which of them Forever items carry. On a Feral Druid in a group with no
 assigned roles: Settings → Comparison → Scoring → Role's tooltip (General → Role until 2026-12-09) ends `Automatic now picks Damage: your talents
 (Feral Combat).`; pick Tank → a drop's card names the bear scale (Pawn 3), and `/dw reset char.role`
-goes back to the cat's (design §11.4). Result:
+goes back to the cat's (design §11.4). Result: owner reported pass (2026-12-25)
 
 **FOREVER-6. Score-first verdicts (DW-FP08).** Client: WoW Forever. With a scorer in use, a drop that
 scores higher than what you wear at a lower item level → Me reads an upgrade, and its detail card
 says `An upgrade by score, though its item level is lower.` with `Decided by: the score (item level
 breaks a tie)`. With the scorer None → verdicts are by item level, as on Retail. The toast and
-auto-ask take a score-led upgrade as passing their least gain. Result:
+auto-ask take a score-led upgrade as passing their least gain. Result: owner reported pass (2026-12-25)
 
 **FOREVER-7. The ranged slot (DW-FP06).** Client: WoW Forever. Probe P-SLOT first. On a Hunter, a bow,
 gun, crossbow or thrown drop → Me compares it with the item in slot 18, never your main hand. On a
 Paladin, Druid or Shaman, a relic (libram, idol, totem) → compared with slot 18; a wand on a caster
-likewise. The detail card's Replaces row names the slot 18 item. Result:
+likewise. The detail card's Replaces row names the slot 18 item. Result: owner reported pass (2026-12-25)
 
 **FOREVER-8. BoE and BoP trade (DW-FP11).** Client: WoW Forever. Probe P-BOP first. Another member's
 bind-on-pickup drop → Trade reads `No` with `Soulbound`, its tooltip `Bind on Pickup items can't
 change hands once looted.`, and its icon never glows. A bind-on-equip drop → Trade reads Yes with `BoE`, its
 tooltip `Bind on equip: anyone can trade this.` Your own BoE drop → Offer opens the Offer panel, whose item line
 reads `You: … · 305 · No limit (BoE)` with no words `Trade window`. No chat line ever warns of a
-trade window ending. Result:
+trade window ending. Result: owner reported pass (2026-12-25)
 
 **FOREVER-9. The situations (DW-FP09).** Client: WoW Forever. Probe P-INST first. Enter a dungeon →
 the footer reads Dungeon and the window opens as its row says; Molten Core or another raid → Raid;
 a battleground → PvP; a group in the open world → Open-world group; alone → Solo. The group header
-names the instance and the difficulty the client answers. Result:
+names the instance and the difficulty the client answers. Result: owner reported pass (2026-12-25)
 
 **FOREVER-10. Rolls live (DW-FP13 to DW-FP15).** Client: WoW Forever. ROLLS-1 on Forever, where group
 loot is the party's and the raid's default: an open roll in Rolling now with your verdict, the count line
 (never a Disenchant icon, ROLLS-8) and the time left (ROLLS-10); a click opens its ROLLS box. Run
 probes P-R1, P-R2, P-R4 and P-R6 during the roll and
-record whether the numbers show before the close. Result:
+record whether the numbers show before the close. Result: owner reported pass (2026-12-25)
 
 **FOREVER-11. Rolls final (DW-FP15, DW-FP16).** Client: WoW Forever. ROLLS-2 on Forever: the won drop's
 ROLLS box on Drops and in History, `(protected)`, `Everyone passed`, and the box after a `/reload`.
 A roll on trash or an open-world elite → recorded under the encounter the client files it under
-(probe P-R3). Result:
+(probe P-R3). Result: owner reported pass (2026-12-25)
 
 **FOREVER-12. Master-loot pending and Ask master looter (DW-FP18, DW-FP19).** Client: WoW Forever.
 Probe P-ML1 first. ROLLS-7 under Forever's master loot (any group, no guild needed), with the master
 looter a two-word name (FOREVER-3). The threshold is the party's Loot Threshold (Uncommon unless
-the leader moves it): a green at or above it is held, and nothing below it (probe P-ML3). Result:
+the leader moves it): a green at or above it is held, and nothing below it (probe P-ML3). Result: owner reported pass (2026-12-25)
 
 **FOREVER-13. The roll popup mark (DW-FP20).** Client: WoW Forever. Probe P-POPUP first. ROLLS-4 on
 Forever, plus the bound-on-pickup wording: a BoP upgrade's card reads `▲ Need: upgrade +N`, a BoP
 drop you can't use `Greed / Pass: you can't use it`; a BoE drop keeps the verdict word. Two copies
 of one item (ROLLS-5) each keep their own count. ROLLS-9 on Forever: the card beside the popup,
 flipping to its left near the screen's right edge. Turn on the gamepad UI → no card is drawn (the
-client lists rolls in its own gamepad frame, a known limitation). Result:
+client lists rolls in its own gamepad frame, a known limitation). Result: owner reported pass (2026-12-25)
 
 **FOREVER-14. The simulator (DW-FP09, DW-FP17).** Client: WoW Forever. `/dw sim start dungeon` → the
 group is Forever's classes with whole names, and the item pool is your own gear (the Encounter
 Journal is disabled there); each boss also drops one group-loot roll, which
 plays through Rolling now as SIM-22 describes. `/dw sim roll` and `/dw sim ml` as SIM-22 and SIM-23.
-No bonus roll ever appears. Result:
+No bonus roll ever appears. Result: owner reported pass (2026-12-25)
 
 **FOREVER-15. Test mode (DW-FP09, DW-FP17).** Client: WoW Forever. STATE-7 on Forever: the sample
 groups are Forever's places and classes, with no Mythic+ run, no off-spec sample and no look chip;
-the sample roll sits in Rolling now and one History sample keeps its ROLLS box. Result:
+the sample roll sits in Rolling now and one History sample keeps its ROLLS box. Result: owner reported pass (2026-12-25)
 
 **FOREVER-16. Running the `both` checks on Forever (DW-FP22).** Client: WoW Forever. Every check
 outside this theme tagged `Client: both.` runs on Forever too: record its Forever result on its own
@@ -4969,7 +4969,7 @@ COLL-8, SIM-2, SIM-6, SIM-18, COMPACT-6; Forever's are FOREVER-14 and FOREVER-15
 gate and Retail's tier tokens (ITEM-5 to ITEM-7; Forever's soft gate is FOREVER-4), the past LibKa0s
 re-vendors (INSTALL-4 to INSTALL-6, PANEL-11, SKIN-1, SKIN-37, SKIN-47, SKIN-50), EllesmereUI
 (SKIN-17, SKIN-18) and the collection census (SLASH-7). ROLLS-1 to ROLLS-7 stay Retail's: FOREVER-10
-to FOREVER-13 run them on Forever with its probes. Result:
+to FOREVER-13 run them on Forever with its probes. Result: owner reported pass (2026-12-25)
 
 **FOREVER-17. Forever's defaults (RX-01, rolls UX ruling 7).** Client: WoW Forever. Settings ›
 Profiles → create a new profile. Drops › Situations → Open-world group has Track and Auto-open
@@ -4979,7 +4979,7 @@ Always show upgrades for me ticked, and the closing line reads `In force now: Qu
 the filter bar's Quality reads `Uncommon+`. In a group in the open world, someone loots a green you
 could use → the window opens by itself with the drop, and closes as STATE-9 says. Switch back to
 your old profile → its stored values are unchanged. On Retail a new profile keeps the open-world
-group untracked and Fixed at Rare (SIT-7, QUAL-1). Result:
+group untracked and Fixed at Rare (SIT-7, QUAL-1). Result: owner reported pass (2026-12-25)
 
 **FOREVER-18. Where a drop comes from, with ForeverDB (SF-DW-01, LibKa0s#105).** Superseded by
 Item Search (IS-DW-07 retired the chip), which has since moved to its own addon (FOREVER-21). Kept as the record. Client: WoW
@@ -5030,7 +5030,7 @@ Keybindings → Ka0s Drop Watcher → the same one row. `/dw diagnostics` → th
 `stored=19 code=19`, and no `itemSearch:` line. `/dump DropWatcherDB.global.itemSearch` and `/dump
 DropWatcherDB.profiles.Default.itemSearch` → `nil`. On Retail, the same title bar, slash list and
 settings pages. Fail: any Item Search surface, ForeverDB loaded, a stored `itemSearch` table, or a
-Lua error. Result:
+Lua error. Result: owner reported pass (2026-12-25)
 
 ## Fade
 
@@ -5156,14 +5156,14 @@ Ka0s Default (centered). After each, the title stands clear of the right-hand ma
 of the restriction badge in combat). Drag the window's grip narrower and wider after each pick: the
 title does not jump to another place or run under the marks. Fail: a title under the close,
 minimize, layout or lock mark, or one that moves on a resize and stays there until the next repaint.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **RV138-2. Compact and minimized in test mode, TEST sits beside the title, the two centered together.**
 Client: both. `/dw test`, switch to the compact layout, minimize the window. The title shifts left so
 the title and `TEST` center on the bar together, with `TEST` just after the title. Expand: `TEST` goes,
 the title centers alone. Repeat with `/dw sim start`: the sim strip marks it and the title stays centered
 alone. Fail: the title centered alone with `TEST` pushed right of center, or `TEST` over the marks.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Icon crop and the virtual band (IR-R-DropWatcher)
 
@@ -5183,7 +5183,7 @@ Them icons, the detail card's header and Replaces rows, a compact card, History,
 panel) shows no dark bevel at its edge, cropped as before at the 0.10 default. The Rolls panel's
 block header icon, drawn whole until now, is cropped too (about 8% a side). Fail: a bevel left on any
 item icon, or the Rolls header icon drawn whole.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-2. The Icon zoom slider starts at 0.08, and a lower saved value draws at it.** Client: both.
 Settings › Window › Icons › Icon zoom: the slider's left end reads 0.08 and its right end 0.25. Drag
@@ -5192,14 +5192,14 @@ edges: 0.08 trims the dark edge baked into most item icons, 0.25 crops a quarter
 profile saved at a zoom under 0.08 (an old profile, or `icons.zoom` set to 0 in the SavedVariables file
 with the game closed), every item icon still draws cropped 0.08, and the slider shows its left end. Fail: an item icon drawn whole, or the stored 0 changed in the
 SavedVariables without a write.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-3. Glyphs and slot pictures are drawn whole.** Client: both. An item the client has no icon
 for shows the question-mark glyph (a fresh drop of an uncached item, for a moment): the glyph is
 whole, its outer ring not clipped. Settings › Window › Layout › Cards: with nothing worn in the ring or
 legs slot, the preview's sample items show the stock paper-doll slot picture whole, its frame not
 cut. Fail: a glyph or a slot picture with its edge cut off.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-4. The band draws every row you scroll to, the open card under its row.** Client: both.
 `/dw test` (or a long raid's drops), every group open. Scroll the Drops table from top to bottom and
@@ -5210,27 +5210,27 @@ stripes keep alternating past it. History: Expand all, then scroll the whole log
 an entry's card. Repeat both in the compact layout, then switch full ↔ compact while scrolled halfway:
 the view keeps its scroll position across the switch. Fail: a blank row or gap, an overlap with the
 card, a card away from its row, or the scroll position lost on the switch.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-5. Settings keep each page's content through every switch (LibKa0s#160).** Client: both.
 Open Settings, visit General, Drops, Comparison, Messages, Window and Alerts, and a few tabs in each;
 then switch the profile (Profiles), switch the skin, and come back to each page. Each page shows its
 own rows, with the values in force, the first rows drawn at once and the rest following. Fail: a page
 showing another page's rows, a stale value after the profile or skin switch, or a blank page.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-6. No title is clipped (LibKa0s#140).** Client: both. `/dw show`, drag the window to its
 narrowest: the title stays centered while it fits, then slides left and ends in an ellipsis, never
 running under the marks. Open the Rolls panel, the Offer panel, `/dw debug` and `/dw sim panel` and
 check each title the same way. Fail: a title cut off mid-letter with no ellipsis, or under a mark.
-Result:
+Result: owner reported pass (2026-12-25)
 
 **IR138-7. A resize drag keeps the compact title beside its mode word.** Client: both. `/dw test`,
 switch to the compact layout and minimize the window, so TEST shows beside the title. Drag the resize
 grip slowly narrower and wider without letting go: through the whole drag the title and TEST stay
 centered together, TEST clear of the right-hand marks, with no jump when you release. Fail: the title
 jumping to the bar's middle mid-drag, TEST running under the marks, or a snap on release.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## A loot with the window open (FU-DW-BAND)
 
@@ -5248,7 +5248,7 @@ window resized just before the loot. Each time the new drop appears at once, no 
 another, and no Lua error shows (BugSack or the
 default error frame). Fail: the `WidgetsVirtualBand.lua` error, or the new drop missing or drawn over
 another until the next scroll.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Load-time indexing notice (LN-AD-DropWatcher)
 
@@ -5265,7 +5265,7 @@ and no 'Indexing: ...' line; setting off: no lines. (Have a few drops in the Dro
 before the /reload, so the restore has work; `[DW]` is the prefix, and `drop feed` the job's name.)
 Fail: no line, an 'Indexing: ...' start line, more than one 'Indexing done' line from `[DW]`, a line under another prefix, or any line
 with the setting off.
-Result:
+Result: owner reported pass (2026-12-25)
 
 ## Pending sign-off
 
@@ -5415,3 +5415,11 @@ documentation spill) change no code the client runs, and have no in-client check
 | DW-P21 (F11, F12) | PANEL-8, DEGRADED-2, TOAST-4 | yes | pass (owner, 2026-10-23) | |
 | Regression | INSTALL-1..3, PROFILE-1, STATE-1, STATE-3, PANEL-3, SIM-1 | yes | pass (owner, 2026-10-23) | |
 | Cross-addon | SLASH-7 | yes | pass (owner, 2026-10-23) | |
+
+## Release load check
+
+- **REL-LOAD-1. The release build loads clean on each client (releasing-§2.B7).** With Lua errors on
+  (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
+  Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
+  any Lua error naming this addon or LibKa0s, at login or after the reload.
+  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
