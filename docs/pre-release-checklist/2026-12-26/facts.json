@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/DropWatcher",
   "addon": "DropWatcher",
-  "head": "8989bdb92513c53f33db9e3739de3f78ec2ad318",
+  "head": "951124883a79da07576e51b19f0b565d76a17e1c",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -11,9 +11,7 @@
     "current": "master",
     "default": "master",
     "dirty": [],
-    "record": [
-      "?? docs/pre-release-checklist/"
-    ],
+    "record": [],
     "upstream": "origin/master",
     "ahead": 0,
     "behind": 0,
@@ -26,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 47,
+  "commits_since_tag": 49,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 490,
@@ -420,10 +418,10 @@
     "note": "whether each number is the current Live one is judged by the command (wow-bump-interface, clients-§1)"
   },
   "version": {
-    "toc": "2.1.0",
+    "toc": "2.2.0",
     "at_tag": "2.1.0",
-    "readme_top": "2.1.0",
-    "readme_top_date": "2026-12-17"
+    "readme_top": "2.2.0",
+    "readme_top_date": "2026-12-26"
   },
   "proposal": {
     "base": "2.1.0",
@@ -444,6 +442,18 @@
       }
     ],
     "commits": [
+      {
+        "sha": "951124883a",
+        "subject": "Release 2.2.0",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
+      {
+        "sha": "27a803b41c",
+        "subject": "REL: complexity: split visibleDrops, WI.WarmStep and factsOf under CCN 15 for the 2.2.0 gate",
+        "level": "patch",
+        "why": "player files changed, nothing new named"
+      },
       {
         "sha": "848c233959",
         "subject": "TS3-1: gate case for the sample History built on its first read",
@@ -1409,6 +1419,16 @@
     "last_commit_date": "2026-12-12",
     "visual_candidates": [
       {
+        "sha": "951124883a",
+        "date": "2026-12-26",
+        "subject": "Release 2.2.0"
+      },
+      {
+        "sha": "27a803b41c",
+        "date": "2026-12-26",
+        "subject": "REL: complexity: split visibleDrops, WI.WarmStep and factsOf under CCN 15 for the 2.2.0 gate"
+      },
+      {
         "sha": "848c233959",
         "date": "2026-12-26",
         "subject": "TS3-1: gate case for the sample History built on its first read"
@@ -1587,6 +1607,7 @@
       "*.bak"
     ],
     "player_files_changed": [
+      "DropWatcher.toc",
       "README.md",
       "core/CoreSetup.lua",
       "core/DebugLogSetup.lua",
