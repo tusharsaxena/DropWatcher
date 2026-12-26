@@ -41,7 +41,9 @@ local _, NS = ...
 -- or red by sign and each stat's name takes its own fixed color (C.STAT_TONE); the Replaces row reads
 -- `292 [icon] Old Helm`, the item level first (`lead`), the name in its quality color (TM.ItemName).
 --
---   chip = { text, tone?, glyph?, tip = { title, lines... } }
+--   chip = { text, value?, tone?, glyph?, tip = { title, lines... } }
+--     (`value`: the part of a labeled chip's text that is its value, `2/3` of `Collected 2/3`; the
+--      card draws the rest, its label, muted)
 --   side = { title, verdict = { text, tone, glyph?, tip },
 --            rows = { { key, label, text, tone, tip, link, lead, arrow, classFile, you } } }
 --     (`lead`: the text before the icon; `arrow`: the glyph and the number after the text; `more`:
@@ -149,10 +151,12 @@ end
 local function makesChip(f)
     local slot, classes = NS.CollectCells.TokenMakes(f)
     local word = slot or "?"
-    local text = L["Makes: %s"]:format(classes and ("%s · %s"):format(word, classes) or word)
+    local value = classes and ("%s · %s"):format(word, classes) or word
     local _, users = NS.CollectCells.TokenUsers(f)
-    return chip(text, L["Tier token"], trow(L["Makes"], slot or L["a slot that could not be read"]),
-        trow(L["Usable by"], users or L["not read"]))
+    local c = chip(L["Makes: %s"]:format(value), L["Tier token"],
+        trow(L["Makes"], slot or L["a slot that could not be read"]), trow(L["Usable by"], users or L["not read"]))
+    c.value = value
+    return c
 end
 
 local function slotChip(f)

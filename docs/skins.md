@@ -61,12 +61,24 @@ and the window, the Offer panel and every toast on screen repaint on `NS.Skin.On
 - **The window's own surfaces (FS-DW-FIX, causes A1, L4, L8, L9).** The flat button is `S.Button`,
   its box remapped to `dw.btnBg` and `dw.btnBorder`; the library does not reach `b.label` or `b.art`,
   which carry a state tone (decision D1), so `NS.WindowTitleBar.PaintButtonLook` draws an untoned one
-  in `btn.text`, `btn.hover` and `btn.icon`. The detail boxes are `S.Card`, the tabs `S.Tab` (decision
+  in `btn.text`, `btn.hover` and `btn.icon`. The detail boxes are `S.Card` (their
+  fill and edge remapped to `dw.cardBg` and `dw.cardBorder`; the header's chips are not, next), the tabs `S.Tab` (decision
   D11 reversed: they gain the skin's backing, and an idle label reads `tab.text`), the column heads
   `S.SortHeaderBar`, the title bar `S.TitleBar` with `place` (the one `title.bg`
   layer: the window's `S.Shell` takes `noTopBar`), and a row takes `list.hover` through `S.ListRow`,
   from a cell or an item button inside it too (`NS.WindowRows.WashRowOf`). Without the
   library the tabs keep their text roles and underline. `tests/test_skin_host.lua`.
+- **Figure boxes (the owner's ruling of 2026-12-26).** A small box showing a figure looks the same in
+  every Ka0s addon, as Loot History's Farm Session boxes do: the skin's Card with no token remap, the
+  label muted, the figure in `text.highlight` under it, or the value in `text.body` after it in a
+  one-line box. Here they are the detail card's and the History card's header chips (`Hero 2/6 · 311`,
+  `ilvl 311`, `Collected 2/3`, `Makes: Head`, and the plain words beside them in the same row): a chip's
+  `value` names the part of its text that is not label, and `DetailCard.PaintChip` draws the rest in
+  `text.muted`. A value keeps a color of its own only where it means something (`New look`, a pet not
+  yet collected, a History outcome). Not figure boxes, so they keep the owner tokens and their looks:
+  the card itself, the trade box (a sentence), the comparison and Rolls boxes (lists) and the verdict
+  badges. Insights' cards are the library's (`ctx:card`). `tests/test_skin_chrome.lua`,
+  `tests/test_detail_card.lua`.
 - **Headers on the band (R5-WIN, LibKa0s v1.85.0's `S.Band` and `S.Header`).** Every window's header
   sits on the title band S.Shell lays, flush inside the edge at its inset (`win.borderSize` in from
   a flat edge, else 1) and `title.height` high, as Ka0s Loot History's. The main window's title bar

@@ -66,6 +66,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SKIN-52 | [Skins](#skins) | LibKa0s v1.105.0's row floors (AD-82-DW): an expanded row's gold wash stands apart from a striped row under Ka0s Default |
 | SKIN-53 | [Skins](#skins) | LibKa0s v1.108.0's composer (SD-RV-DW): the tables' Font color gains Use the skin's color, on by default; a pick stored before keeps drawing (step 14) |
 | SKIN-54..55 | [Skins](#skins) | The skin-defaults audit (SD-SK-DW, LibKa0s#97): an expanded row's wash is the skin's selection (SKIN-54, U-18); the Edit message box's text is skinned (SKIN-55, U-19) |
+| SKIN-56 | [Skins](#skins) | The figure boxes (the owner's ruling of 2026-12-26): the detail and History cards' header chips look like Loot History's Farm Session boxes |
 | ROLLS-1..22 | [Rolls](#rolls) | Everyone's loot rolls on Retail (Forever port design §5 to §7, DW-FP13 to DW-FP20): the Rolling now section live (ROLLS-1), the resolved drop's Rolls box and its History roll table (ROLLS-2), Drops › Rolls' three rows (ROLLS-3), the roll popup mark (ROLLS-4), two copies of one item (ROLLS-5), a `/reload` mid-roll (ROLLS-6), Guild Master Loot's awaiting item and Ask master looter (ROLLS-7); the rolls UX round on both clients: the icon count line and its tooltip (ROLLS-8, RX-06), the popup's side card and its flip (ROLLS-9, RX-07), the roll's time left (ROLLS-10, RX-02), lockboxes, containers and the catch-all (ROLLS-11, RX-04, RX-15); the Rolls panel (RX-17 to RX-19): the dungeon layout (ROLLS-12), the side and its flip (ROLLS-13), the linger and the hover (ROLLS-14), raid mode and the collapsers (ROLLS-15), the compact layout (ROLLS-16), a minimized or closed window, the close button and `/dw rolls` (ROLLS-17), test mode's sample in it (ROLLS-18); test mode's roll popup (ROLLS-19, RX-22); a Drops row's tooltip flush to the window unless it would cover the Rolls panel (ROLLS-20, AF-DW-TIP); the side card's Drop Watcher header (ROLLS-21, AF-DW-ROLLHDR); the countdown bar, winner wash and `[YOU]` in the skin's accent (ROLLS-22, SD-SK-DW) |
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
@@ -4224,13 +4225,13 @@ layouts, expand a detail card, open your own drop's Offer panel, the compact Fil
 and the settings pages → every color is the one drawn before the skinning run: the verdict tones
 (green upgrade, yellow sidegrade, red downgrade, cyan Offer and off-spec, dim red Can't use, gray Not
 wanted), the gold column labels and headings, the stripes and the open row's wash, the chevrons, the
-countdown bar and its track, the detail card's boxes and chips, the amber TEST MODE strip. The look changes of the full skinning run (SKIN-43, FS-DW-FIX) are expected too. Three
+countdown bar and its track, the detail card's boxes and verdict badges, the amber TEST MODE strip. The header's chips changed on purpose on 2026-12-26 (SKIN-56). The look changes of the full skinning run (SKIN-43, FS-DW-FIX) are expected too. Three
 things look new from the rollout, all expected: every string reads in **Oxanium** (a squared, technical face) instead
 of Friz Quadrata, the verdict glyphs ▲ ≈ ▼ keeping their monospace face; the title bar wears a
 **darker band** behind the title (the shell's top bar, D3); and the four scroll bars (Drops, History,
 compact, the Offer panel) are a **corridor with one flat knob** instead of Blizzard's art (D2). Record
 whether the owner keeps the title band (D3 asks). Fail: any other changed color, edge or spacing, text
-clipped or overlapping because the face is wider, or a glyph drawn as a box. Result: Passed (owner, 2026-11-02)
+clipped or overlapping because the face is wider, or a glyph drawn as a box. Amended 2026-12-26 (the header's chips); its pass of 2026-11-02 was of the older look. Result:
 
 **SKIN-3. The icon border's one-time reset, under Ka0s Default (DW-03; O2, X5).** Client: both. Before checking out
 the branch, set Window › Icons → Border style to something other than Solid (Blizzard Tooltip, say) and
@@ -4564,6 +4565,18 @@ a few words → the same. Switch to WoW Forever and Obsidian with the box open (
 and color follow each skin. Tick Ignore fonts on the Skin tab → the box's text goes back to chat's
 face. Fail: chat's face under a skin that sets one, a text color that never changes with the skin, or
 a Lua error. Result: Passed (owner, 2026-11-24).
+
+**SKIN-56. The header's chips look like Loot History's Farm Session boxes (the owner's ruling of
+2026-12-26).** Client: both. Skin Ka0s Default, `/dw test`, Drops → open a drop: the chips under the
+item's name are the skin's card (a shade lighter than the card they sit on), their words light gray,
+no wider and no taller than before. Open a tier token → `Makes:` is a dimmer gray than the slot and
+classes after it; a pet → `Collected` is dimmer than its count, and the count is green at 0 and gray
+once you own one. History → open an entry: `ilvl` is dimmer than its number, and the outcome keeps its
+color. The verdict badges (`UPGRADE`, `LIKELY TRADEABLE`), the trade box and the FOR YOU and FOR LOOTER
+boxes look as they did. Put Loot History's Farm Session panel beside it → its chips and these read as
+one style. Switch to Obsidian, WoW Midnight and High Contrast with a card open → the chips and their
+muted labels follow each skin. Fail: a label as bright as its value, a chip left in the old skin's
+colors, a verdict badge that lost its color, a chip that grew, or a Lua error. Result:
 
 ## Rolls
 
@@ -5366,6 +5379,9 @@ mode word is the fold's marker), new. Results blank. An agent never marks one pa
 Owed by the owner's feedback round 8 (2026-12-15, R8-DW1 of Ka0sAddonsCommonTasks
 `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`): FADE-11 (the folded mode word in the title's size), new. Result blank.
 An agent never marks one passed.
+
+Owed by the figure boxes (2026-12-26, the owner's ruling): SKIN-56, new; SKIN-2, amended (the header's
+chips), its Result cleared. Results blank. An agent never marks one passed.
 
 Owed by the owner's feedback round 8b (2026-12-16, R8B-GRIP of Ka0sAddonsCommonTasks
 `docs/2026-12-15-OWNER_FEEDBACK_ROUND8/`; `docs/revendor/2026-12-16-v1.135.0/`): STATE-16 (a locked window hides

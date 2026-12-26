@@ -149,7 +149,8 @@ NS.SKIN_TOKENS = {
     ["dw.btnBorder"]  = { default = { 0.24, 0.24, 0.27, 0.85 }, follow = "btn.border" },
     -- DW-G12: the Drops and History bottom strips' top rule.
     ["dw.rule"]       = { default = { 1.00, 1.00, 1.00, 0.10 }, follow = "divider" },
-    -- DW-G13: the detail card's boxes and chips, and the editor's text box.
+    -- DW-G13: the detail card, its titled boxes and verdict badges, and the editor's text box. The
+    -- header's chips are figure boxes and take the skin's own card.bg and card.border.
     ["dw.cardBg"]     = { default = { 0.08, 0.08, 0.10, 0.9 }, follow = "card.bg" },
     ["dw.cardBorder"] = { default = { 0.24, 0.24, 0.27, 0.85 }, follow = "card.border" },
     -- DW-G15: a tooltip row's label and bullet.
@@ -175,6 +176,9 @@ NS.SKIN_FALLBACK = {
     ["win.inner"]  = { 0.24, 0.24, 0.27, 0.85 },
     ["title.text"] = { 1, 0.82, 0, 1 },
     ["divider"]    = { 0.24, 0.24, 0.27, 0.85 },
+    -- The detail card's header chips (modules/DetailCard.lua).
+    ["card.bg"]     = { 0.1, 0.1, 0.12, 0.85 },
+    ["card.border"] = { 0.24, 0.24, 0.27, 0.9 },
     -- The window's own surfaces (DW-02): its text roles, lists, tabs, controls and tooltip lines.
     ["text.body"]        = { 0.9, 0.9, 0.9, 1 },
     ["text.muted"]       = { 0.7, 0.7, 0.72, 1 },

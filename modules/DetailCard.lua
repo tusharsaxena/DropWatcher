@@ -112,6 +112,10 @@ end
 -- A box is the skin's Card (FS-DW-FIX, cause A1), its fill and edge remapped to the owner tokens
 -- `dw.cardBg` / `dw.cardBorder` (Ka0s Default: today's 0.08 fill and the shared window edge's inner
 -- line). paintBox is the degraded arm's, where S.Card draws nothing.
+-- A FIGURE BOX is the skin's Card with no remap, the look every Ka0s addon's small figure boxes share
+-- (the owner's ruling of 2026-12-26; Loot History's Farm Session panel): here the header's chips,
+-- where the item level, a pet's count and a token's slot stand. The card, its titled boxes and the
+-- verdict badges are not figure boxes, and keep the owner tokens.
 local BOX_OPTS = { tokens = { bg = "dw.cardBg", border = "dw.cardBorder" } }
 
 local function paintBox(f)
@@ -119,14 +123,19 @@ local function paintBox(f)
     f:SetBackdropBorderColor(NS.SkinColor("dw.cardBorder"))
 end
 
-local function box(parent)
+local function paintFigureBox(f)
+    f:SetBackdropColor(NS.SkinColor("card.bg"))
+    f:SetBackdropBorderColor(NS.SkinColor("card.border"))
+end
+
+local function box(parent, figure)
     local f = CreateFrame("Frame", nil, parent, "BackdropTemplate")
     local S = NS.SKIN
     if f.SetBackdrop and S and S.bgFile then
         f:SetBackdrop({ bgFile = S.bgFile, edgeFile = S.edgeFile, edgeSize = S.edgeSize })
-        NS.SkinPaint(f, paintBox)
+        NS.SkinPaint(f, figure and paintFigureBox or paintBox)
     end
-    NS.Skin.Card(f, BOX_OPTS)
+    NS.Skin.Card(f, not figure and BOX_OPTS or nil)
     return f
 end
 
@@ -154,9 +163,11 @@ local function glyphWidth(g)
     return w
 end
 
--- A chip: a bordered label with a tooltip, and a glyph before it for a verdict.
-local function newChip(parent)
-    local c = box(parent)
+-- A chip: a bordered line with a tooltip, and a glyph before it for a verdict. `figure` makes it a
+-- figure box (the header's chips); without it, it is a verdict's badge.
+local function newChip(parent, figure)
+    local c = box(parent, figure)
+    c.figure = figure
     c:SetHeight(K.CHIP_H)
     c.text = faced(c, "GameFontHighlightSmall")
     c.text:SetPoint("CENTER", c, "CENTER", 0, 0)
@@ -166,9 +177,29 @@ local function newChip(parent)
     return c
 end
 
+-- A chip's words: a labeled one's label (all of `text` but its `value`) in `text.muted`, on
+-- whichever side of the value the language puts it.
+local function chipWords(chip)
+    local muted = NS.SkinEscape("text.muted")
+    local from, to
+    if chip.value and muted then from, to = chip.text:find(chip.value, 1, true) end
+    if not from then return chip.text end
+    local function label(s) return s ~= "" and muted .. s .. "|r" or "" end
+    return label(chip.text:sub(1, from - 1)) .. chip.value .. label(chip.text:sub(to + 1))
+end
+
+-- A figure box's value is `text.body` unless its tone means something (New look, an outcome).
+local function toneChip(c, chip)
+    if c.figure and (chip.tone or "plain") == "plain" then
+        c.text:SetTextColor(NS.SkinColor("text.body"))
+    else
+        setTone(c.text, chip.tone)
+    end
+end
+
 local function paintChip(c, chip)
-    c.text:SetText(chip.text)
-    setTone(c.text, chip.tone)
+    c.text:SetText(chipWords(chip))
+    toneChip(c, chip)
     c.tipLines = chip.tip
     local w = textWidth(c.text, chip.text) + 2 * CHIP_PAD
     c.glyph:SetShown(chip.glyph ~= nil)
@@ -203,7 +234,7 @@ local function buildHeader(card)
     NS.WindowGroup.ItemHover(card.nameTip, card.icon)
     card.chips = {}
     for i = 1, MAX_CHIPS do
-        local c = newChip(card)
+        local c = newChip(card, true)
         if i == 1 then
             c:SetPoint("BOTTOMLEFT", card.icon, "BOTTOMRIGHT", P, 0)
         else

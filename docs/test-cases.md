@@ -1027,12 +1027,13 @@ Total.
 - collect cells: your own tradeable collectible is not counted by the Drops strip, nor Interesting
 - collect cells: a tier token is not feed-only: it still asks and toasts as gear
 
-### test_collect_surfaces.lua (15)
+### test_collect_surfaces.lua (16)
 
 - collect surfaces: the Slot cell is the collectible's kind, a cosmetic's slot in its tooltip
 - collect surfaces: the Type cell is a recipe's profession, a dash for the other collectibles
 - collect surfaces: a token kept with no classes reads a dash, never Any class
 - collect surfaces: the detail card's chips: the kind, a recipe's profession, a pet's count
+- collect surfaces: a chip with a label names its value, the part the card draws apart from it
 - collect surfaces: FOR YOU reads NEW TO COLLECTION over Kind and Collection rows, no gear rows
 - collect surfaces: FOR THE LOOTER on someone else's collectible is a dash, judged for you alone
 - collect surfaces: a History row reads the kept kind, verdict and a dash for the looter
@@ -1045,7 +1046,7 @@ Total.
 - collect surfaces: the View menu, its tooltip and History both carry New to my collection
 - collect surfaces: the feed.view.newCollect row seeds a fresh tab and defaults off
 
-### test_detail_card.lua (37)
+### test_detail_card.lua (38)
 
 - cells: the header's chips name slot, armor, bind, track and rank, primary stat, socket and tertiary
 - tracks: no Track row or {track} token on Forever
@@ -1065,6 +1066,7 @@ Total.
 - cells: on your own drop Offer takes the Ask's place; Edit, Retry and Trade are off, each with its reason
 - card: a row click expands it inline; the rows below move down by the card's height
 - card: one row at a time; a click on a cell or the item button opens it too
+- card: a header chip reads as a figure box: a muted label, the value in the body color or its own tone
 - card: the header, both comparisons and the trade box are painted, each with a reason
 - cells: the titles name YOU and LOOTER in the muted gold, the looter's name in its class color
 - cells: the Stats row colors each value by its sign and each stat's name in its own color
@@ -3312,8 +3314,8 @@ Total.
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
 | test_collect_cells.lua | 12 |
-| test_collect_surfaces.lua | 15 |
-| test_detail_card.lua | 37 |
+| test_collect_surfaces.lua | 16 |
+| test_detail_card.lua | 38 |
 | test_own_drops.lua | 16 |
 | test_tip_marks.lua | 27 |
 | test_drops_strip.lua | 12 |
@@ -3412,4 +3414,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2809** |
+| **Total** | **2811** |
