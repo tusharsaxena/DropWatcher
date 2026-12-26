@@ -5178,6 +5178,18 @@ the title centers alone. Repeat with `/dw sim start`: the sim strip marks it and
 alone. Fail: the title centered alone with `TEST` pushed right of center, or `TEST` over the marks.
 Result: owner reported pass (2026-12-25)
 
+## LibKa0s v1.143.0 re-vendor
+
+From this tag the library draws the Insights cards as the figure box (the owner's ruling of 2026-12-26).
+Owed: RV143-1.
+
+**RV143-1. The Insights cards look like the Farm Session boxes.** Client: both. `/dw test`, the Insights
+tab, Loot History's Farm Session panel open beside it. Every card has its small gray label on top and
+its larger white figure under it, centered, on the same card; a figure with a color of its own keeps it;
+the cards are the size they were. Switch skins → they follow with no reload. Fail: a gold figure, a
+figure over its label, the two overlapping, or a card that keeps the old skin.
+Result:
+
 ## Icon crop and the virtual band (IR-R-DropWatcher)
 
 The rollout of LibKa0s v1.138.0 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
