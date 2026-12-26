@@ -6,7 +6,7 @@
 <br>
 ![License](https://img.shields.io/badge/License-MIT-orange)
 ![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)
-![Tests](https://img.shields.io/badge/Tests-2808%2F2808_passing-green)
+![Tests](https://img.shields.io/badge/Tests-2809%2F2809_passing-green)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2380/936/dropwatcher-showcase-gif.gif)
 
@@ -54,7 +54,7 @@ Supports Retail and WoW Forever.
 
 ### Getting started
 
-Type `/dw show`, or pick Show window from the minimap button's right-click menu. Often you won't need to: wherever it watches (see below; Raid Finder only if you turn it on), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put. `/dw hide` closes it and `/dw toggle` flips it, and `/dw disable` switches the whole addon off until `/dw enable`.
+Type `/dw show`, or pick Show window from the minimap button's right-click menu. Often you won't need to: wherever it watches (see below; Raid Finder only if you turn it on), it opens by itself when someone loots something it shows or a roll popup comes up for one. A window that opened by itself closes about 10 seconds after the last roll ends and the last drop comes in, never while your pointer is over it; one you opened yourself stays put. `/dw hide` closes it and `/dw toggle` flips it, and `/dw disable` switches the whole addon off until `/dw enable`. `/dw profile` lists your profiles, and `/dw profile Name` switches to one.
 
 ### The window
 
@@ -98,7 +98,7 @@ With no group around, `/dw test` (or Test mode under Settings › General › Ma
 
 Settings › General › Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` opens the picker again. A skin previews as you hover it, **Apply** keeps it, and closing the picker any other way puts your old one back. The eye toggles test mode so there are sample drops to look at. The same tab sets the font, bar texture and outlines.
 
-Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, and `/dw help` (or `/dropwatcher help`) lists the commands.
+Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, which `/dw` (or `/dw config`) opens, and `/dw help` (or `/dropwatcher help`) lists the commands.
 
 ## How the loot watching works
 

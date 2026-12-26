@@ -433,7 +433,7 @@ live entry carries; each member's class, spec and GUID, DW#20), `test_test_mode`
 test mode, while the pool loads, with no pool at all, by combat, by the stand-down and by Reset all
 settings, with nothing left on after the first-run picker's preview (TS-5), the Test mode row's
 default `false` the library's own (OptionsComposeMaster minor 2) and its set taking a value; the History
-tab's samples never written to `global.history`; the window built headless with every sample drawn
+tab's samples never written to `global.history`, and built on their first read rather than in the start's frame, once (test and sim re-look 2026-12-26, TS-1); the window built headless with every sample drawn
 with a real icon, a reason on every cell, the TEST MODE text and banner, your own samples on Drops;
 feedback-18's Me: with your real gear all at 999, every sample's You in both layouts is its own worn
 gear, the first slot the item its detail card replaces; feedback-19's drawn Me cell cyan with the

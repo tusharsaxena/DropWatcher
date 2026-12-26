@@ -1275,7 +1275,7 @@ Total.
 - tooltip placement: the Insights charts' marks open beside the window group (host.group)
 - tooltip placement: the addon's own code names no cursor or corner anchor (anti-pattern #119)
 
-### test_test_mode.lua (31)
+### test_test_mode.lua (32)
 
 - feed: AddTest puts a sample in the test feed as given, never in the live one
 - feed: AddTest refuses a spec with no item, no looter or no group, and while stood down
@@ -1287,6 +1287,7 @@ Total.
 - test mode: the Drops tab shows View: All while on, and the player's View comes back
 - history: test mode shows its sample groups, every outcome, and never writes the account's history
 - history: the account's kept groups come back when test mode ends
+- test mode: the start leaves the sample History for its first read, which builds it once
 - window: test mode shows an off-spec verdict, cyan with the spec's name, and its detail card's Spec row
 - window: test mode draws every sample, under the two key runs and the six bosses, with real icons
 - window: every cell of every sample row says something and has a reason
@@ -3322,7 +3323,7 @@ Total.
 | test_mine_cells.lua | 16 |
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
-| test_test_mode.lua | 31 |
+| test_test_mode.lua | 32 |
 | test_test_mode_data.lua | 28 |
 | test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
@@ -3411,4 +3412,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2808** |
+| **Total** | **2809** |
