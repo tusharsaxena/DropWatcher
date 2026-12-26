@@ -183,7 +183,7 @@ end
 
 --- The Slot column of a tier token: `Token: Head`, `Token: any slot`, or a muted `Token`.
 --- @param f table the token's facts
---- @return table cell { text, tone, tip }
+--- @return table cell { text, value?, tone, tip } (`value`: the slot word, apart from its label)
 function CC.TokenSlot(f)
     local word = CC.TokenMakes(f)
     if not word then
@@ -191,7 +191,8 @@ function CC.TokenSlot(f)
     end
     local text = L["Token: %s"]:format(word)
     local with = f.tokenSlot == "any" and L["the tier slot it helps most"] or L["what is worn there"]
-    return { text = text, tone = "plain", tip = { text, TM.Row(L["Makes"], word), TM.Row(L["Compared with"], with) } }
+    return { text = text, value = word, tone = "plain",
+        tip = { text, TM.Row(L["Makes"], word), TM.Row(L["Compared with"], with) } }
 end
 
 -- Who may use a token naming no classes, by its `tokenUsers`: the cell's word and the tooltip's.
@@ -305,13 +306,14 @@ end
 
 --- A pet's `Collected 2/3` chip, or nil (no count read, or not a pet).
 --- @param f table the drop's facts
---- @return table|nil chip { text, tone, tip }
+--- @return table|nil chip { text, value, tone, tip }
 function CC.CountChip(f)
     local collect = type(f.collect) == "table" and f.collect or {}
     local count, limit = num(collect.count), num(collect.limit)
     if f.category ~= "pet" or not (count and limit) then return nil end
     local text = L["Collected %d/%d"]:format(count, limit)
-    return { text = text, tone = count > 0 and "bad" or "good", tip = { L["Collection"], TM.Row(L["You have"], text) } }
+    return { text = text, value = ("%d/%d"):format(count, limit), tone = count > 0 and "bad" or "good",
+        tip = { L["Collection"], TM.Row(L["You have"], text) } }
 end
 
 --- The detail card's rows of a collection verdict (a live drop's or History's stored one), in

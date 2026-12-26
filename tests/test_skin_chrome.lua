@@ -91,6 +91,9 @@ local function surfaces(NS, f, m)
         { "footer rule", function() return f.footerHost.line.__colorTexture end, "divider" },
         { "detail box fill", function() return pane.card.trade.__backdropColor end, "dw.cardBg" },
         { "detail box edge", function() return pane.card.trade.__backdropBorder end, "dw.cardBorder" },
+        { "header chip fill", function() return pane.card.chips[1].__backdropColor end, "card.bg" },
+        { "header chip edge", function() return pane.card.chips[1].__backdropBorder end, "card.border" },
+        { "verdict badge fill", function() return pane.card.me.verdict.__backdropColor end, "dw.cardBg" },
         { "row chevron", function() return chevron.__vertex end, "dw.chevron" },
     }
 end
@@ -107,6 +110,9 @@ test("skin chrome: under Ka0s Default the window draws the pixels it drew before
         ["badge text"] = { 1, 0.6, 0.2 }, ["badge lock"] = { 1, 0.6, 0.2 },
         ["column head"] = { 1, 0.82, 0 }, ["footer rule"] = { 0.24, 0.24, 0.27, 0.85 },
         ["detail box fill"] = { 0.08, 0.08, 0.10, 0.9 }, ["detail box edge"] = { 0.24, 0.24, 0.27, 0.85 },
+        -- The header's chips are figure boxes: the skin's own Card, no remap (2026-12-26).
+        ["header chip fill"] = { 0.1, 0.1, 0.12, 0.85 }, ["header chip edge"] = { 0.24, 0.24, 0.27, 0.9 },
+        ["verdict badge fill"] = { 0.08, 0.08, 0.10, 0.9 },
         ["row chevron"] = { 1, 1, 1, 0.55 },
     }
     for _, s in ipairs(surfaces(NS, f, m)) do near(s[1], s[2](), want[s[1]]) end

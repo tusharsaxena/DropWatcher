@@ -122,6 +122,19 @@ test("collect surfaces: the detail card's chips: the kind, a recipe's profession
     assertEqual(texts(DC.Chips(look)):find(L["New look"], 1, true) ~= nil, not T.forever, "a cosmetic keeps the look's chip")
 end)
 
+test("collect surfaces: a chip with a label names its value, the part the card draws apart from it", function()
+    -- red under: a labeled chip with no `value`, which the card then draws in one color
+    local NS = ns()
+    local pet = NS.CollectCells.CountChip({ category = "pet", collect = { count = 2, limit = 3 } })
+    assertEqual(pet.value, "2/3")
+    local facts = { isTierToken = true, category = "tierToken", tokenSlot = "INVTYPE_HEAD" }
+    local makes = NS.DetailCells.Chips({ facts = facts })[1]
+    assertEqual(makes.value, "Head"); assertEqual(makes.text, "Makes: Head")
+    local slot = NS.CollectCells.TokenSlot(facts)
+    assertEqual(slot.value, "Head"); assertEqual(slot.text, "Token: Head")
+    assertEqual(NS.DetailCells.Chips(drop())[1].value, nil, "a bare word has no label")
+end)
+
 test("collect surfaces: FOR YOU reads NEW TO COLLECTION over Kind and Collection rows, no gear rows", function()
     local NS = ns()
     local L = NS.L

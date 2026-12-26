@@ -72,7 +72,7 @@ local function row(key, label, text, tone, title, ...)
     return { key = key, label = label, text = text, tone = tone or "plain", tip = { title, ... } }
 end
 
-local function chipOf(c, tone) return { text = c.text, tone = tone or c.tone, tip = c.tip } end
+local function chipOf(c, tone) return { text = c.text, value = c.value, tone = tone or c.tone, tip = c.tip } end
 
 local function chips(drop)
     local out = { chipOf(WC.Slot(drop)) }
@@ -80,7 +80,7 @@ local function chips(drop)
     if kind.known then out[#out + 1] = chipOf(kind) end
     local ilvl = WC.Ilvl(drop)
     local text = num(drop.facts.ilvl) and L["ilvl %s"]:format(ilvl.text) or ilvl.text
-    out[#out + 1] = { text = text, tone = ilvl.tone, tip = ilvl.tip }
+    out[#out + 1] = { text = text, value = ilvl.text, tone = ilvl.tone, tip = ilvl.tip }
     -- The Outcome cell's tooltip without its row-menu hint: the card's own buttons mark declined.
     local outcome = NS.WindowHistory.Outcome(drop)
     out[#out + 1] = { text = outcome.text, tone = outcome.tone, tip = { outcome.tip[1], outcome.tip[2] } }

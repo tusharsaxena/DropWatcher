@@ -421,6 +421,30 @@ test("card: one row at a time; a click on a cell or the item button opens it too
     assertEqual(rowFor(drawn, 1).chevron:GetTexture(), NS.Icon("chevron-down"), "the row it left points down again")
 end)
 
+test("card: a header chip reads as a figure box: a muted label, the value in the body color or its own tone", function()
+    local NS = shownTable()
+    NS.WindowGroup.ToggleExpand(1)
+    local card = NS.WindowGroup.Drawn().card
+    local function near(fs, r, g, b, why)
+        local x, y, z = fs:GetTextColor()
+        assertTrue(math.abs(x - r) + math.abs(y - g) + math.abs(z - b) < 1e-6, why)
+    end
+    local r, g, b = NS.SkinColor("text.body")
+    -- red under: the value in the tables' plain tone
+    near(card.chips[1].text, r, g, b, "the slot"); near(card.chips[4].text, r, g, b, "the item level")
+    local paint, muted, good = NS.DetailCard.PaintChip, NS.SkinEscape("text.muted"), NS.Constants.TONE.good
+    -- red under: a label in its value's color, or a value whose tone means something repainted
+    paint(card.chips[1], { text = "Collected 0/3", value = "0/3", tone = "good" })
+    assertEqual(textOf(card.chips[1].text), muted .. "Collected |r0/3")
+    near(card.chips[1].text, good.r, good.g, good.b, "a state's own tone")
+    -- a translation that puts the label after its value
+    paint(card.chips[1], { text = "620 ilvl", value = "620", tone = "plain" })
+    assertEqual(textOf(card.chips[1].text), "620" .. muted .. " ilvl|r")
+    near(card.chips[1].text, r, g, b, "plain is the body color")
+    -- the verdict badges keep their tones, and have no label
+    near(card.me.verdict.text, good.r, good.g, good.b, "the verdict's tone")
+end)
+
 test("card: the header, both comparisons and the trade box are painted, each with a reason", function()
     local NS = shownTable()
     NS.WindowGroup.ToggleExpand(1)

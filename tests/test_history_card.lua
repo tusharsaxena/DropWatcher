@@ -55,6 +55,7 @@ test("history card: the header's chips name slot, type, item level and the outco
     local texts = {}
     for _, c in ipairs(m.chips) do texts[#texts + 1] = c.text end
     assertEqual(table.concat(texts, ","), "Neck,Jewelry,ilvl 610,Expired")
+    assertEqual(m.chips[3].value, "610", "the figure apart from its label")
     assertEqual(m.chips[4].tone, "red", "the outcome's own tone")
     assertEqual(m.chips[4].tip[1], "Outcome: Expired")
     -- red under: a chip that keeps the table cell's right-click hint (the card has no row menu)
@@ -216,6 +217,8 @@ test("history card: the card paints the snapshot, each part with a tooltip", fun
     NS.WindowHistory.ToggleExpand(g.drops[1])
     local card = NS.WindowHistory.Drawn().card
     assertEqual(textOf(card.name), "Item 501"); assertEqual(card.icon.link, link(501))
+    -- red under: the label and its figure in one color
+    assertEqual(textOf(card.chips[3].text), NS.SkinEscape("text.muted") .. "ilvl |r610")
     assertEqual(textOf(card.chips[4].text), "Asked")
     assertFalse(card.chips[5]:IsShown())
     assertEqual(textOf(card.me.title), "FOR YOU · AT THE TIME")
