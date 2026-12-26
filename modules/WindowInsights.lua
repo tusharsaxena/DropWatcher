@@ -258,18 +258,33 @@ function WI.RowsBuilt() return kept.built end
 --- (NS.InsightsStats.Facts), until `budget` ms have passed; true once the rows are kept.
 --- @param budget number ms
 --- @return boolean done
-function WI.WarmStep(budget)
-    -- One warm a frame: the History tab's (started by the same show) goes first.
+-- Whether the History tab's warm is running (one warm a frame: it goes first).
+local function historyWarming()
     local first = NS.WindowHistory.Warmer and NS.WindowHistory.Warmer()
-    if first and first:IsRunning() then return false end
-    local log = NS.History.Log()
-    local groups = log and log.groups or {}
-    if kept.rows and kept.log == log and kept.groups == groups and kept.rev == rowsRev then return true end
+    return first ~= nil and first:IsRunning() == true
+end
+
+-- Whether a table read `log` and `groups` at the current rows revision.
+local function readsCurrent(t, log, groups)
+    return t ~= nil and t.log == log and t.groups == groups and t.rev == rowsRev
+end
+
+-- The warm under way for this log, or a new one.
+local function warmFor(log, groups)
     local w = kept.warm
-    if not (w and w.log == log and w.groups == groups and w.rev == rowsRev) then
+    if not readsCurrent(w, log, groups) then
         w = { log = log, groups = groups, rev = rowsRev, rows = {}, memo = {}, at = {}, next = 1 }
         kept.warm = w
     end
+    return w
+end
+
+function WI.WarmStep(budget)
+    if historyWarming() then return false end
+    local log = NS.History.Log()
+    local groups = log and log.groups or {}
+    if kept.rows and readsCurrent(kept, log, groups) then return true end
+    local w = warmFor(log, groups)
     local clock = debugprofilestop
     local t0 = clock and clock()
     while w.next <= #groups do

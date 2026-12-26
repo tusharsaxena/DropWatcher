@@ -271,6 +271,83 @@ function WH.Header(group, shown, now, situationLabel, collapsed, hidden, filter)
         L["the history, kept across sessions"], hidden, filter, collapsed) }
 end
 
+-- The group's kept sort, while its entries have not moved (`fresh`) and the sort and count match.
+local function keptSort(keep, group, fresh, sortKey, n)
+    local srt = keep and keep.sorted[group]
+    if srt and not (fresh and srt.sort == sortKey and srt.n == n) then return nil end
+    return srt
+end
+
+-- Whether the cache's base reads for `group` are still good (fresh entries, the same base filters);
+-- the group's base signature is then stamped for the next read.
+local function baseState(keep, group, fresh)
+    if not keep then return false end
+    local bf = keep.baseFor[group]
+    local ok = fresh and bf ~= nil and bf.sig == keep.sigBase
+    keep.baseFor[group] = { sig = keep.sigBase }
+    return ok and true or false
+end
+
+-- An entry's record: the kept one (only its id moved when `fresh`), rewritten, or made anew.
+local function recordFor(records, e, id, group, fresh)
+    local d = records and records[e]
+    if d and fresh then
+        d.id = id   -- the entry is as it was read: only the filter moved
+    elseif d then
+        d = WH.AsDropInto(d, e, id, group)
+    else
+        d = WH.AsDrop(e, id, group)
+    end
+    if records then records[e] = d end
+    return d
+end
+
+-- The cache reads every filter but Search once while they and the entry stay as they were
+-- (`baseWhy`), then the Search text alone: FB.HiddenBy's own order, view, char, content, search.
+local function cachedWhy(d, ctx, keep, baseOk)
+    local b
+    if baseOk then b = keep.baseWhy[d] end
+    if b == nil then
+        b = ctx.hiddenByBase(d) or false
+        keep.baseWhy[d] = b
+    end
+    local why = b or nil
+    if why == nil and not NS.WindowFilterBar.MatchesSearch(d, ctx.search) then why = "search" end
+    return why
+end
+
+-- One filter read a drop: what hides it, nil when nothing does (FB.Matches is that nil).
+local function hiddenWhy(d, ctx, keep, baseOk)
+    if keep and ctx.hiddenByBase then return cachedWhy(d, ctx, keep, baseOk) end
+    if ctx.hiddenBy then return ctx.hiddenBy(d) end
+    if not ctx.matches(d) then return "filter" end
+    return nil
+end
+
+-- A hidden drop's line, the kept one written again when the cache holds it.
+local function hiddenLine(hides, d, why)
+    local h = hides and hides[d]
+    if h then h.why = why else h = { drop = d, why = why } end
+    if hides then hides[d] = h end
+    return h
+end
+
+-- The shown drops in Sort's order: the kept sort filtered, or the group's records sorted and kept.
+local function keptShown(keep, group, srt, all, sortKey, n, passes, compare)
+    if not srt then
+        table.sort(all, compare)
+        srt = { sort = sortKey, n = n, list = all }
+        keep.sorted[group] = srt
+    end
+    local shown = {}
+    for _, d in ipairs(srt.list) do if passes[d] then shown[#shown + 1] = d end end
+    return shown
+end
+
+local function sortKeyOf(ctx)
+    return type(ctx.filter) == "table" and ctx.filter.sort or false
+end
+
 -- `keep` (the entries cache's, nil for a pure call): each entry's record, and each record's hidden
 -- line, kept and written again rather than made anew; and the group's records in Sort's order, kept
 -- while the group's entries have not moved (`fresh`), so a moved filter only reads which of them
@@ -279,64 +356,27 @@ local function visibleDrops(group, ctx, base, keep, fresh)
     local shown, hidden = {}, {}
     local records, hides = keep and keep.records, keep and keep.hides
     local list = group.drops or {}
-    local sortKey = type(ctx.filter) == "table" and ctx.filter.sort or false
-    local srt = keep and keep.sorted[group]
-    if srt and not (fresh and srt.sort == sortKey and srt.n == #list) then srt = nil end
+    local sortKey = sortKeyOf(ctx)
+    local srt = keptSort(keep, group, fresh, sortKey, #list)
     local passes = keep and keep.passes
     local all = keep and not srt and {} or nil
-    local bf = keep and keep.baseFor[group]
-    local baseOk = fresh and bf ~= nil and bf.sig == keep.sigBase
-    if keep then keep.baseFor[group] = { sig = keep.sigBase } end
+    local baseOk = baseState(keep, group, fresh)
     for i, e in ipairs(list) do
-        local d = records and records[e]
-        if d and fresh then
-            d.id = base + i   -- the entry is as it was read: only the filter moved
-        elseif d then
-            d = WH.AsDropInto(d, e, base + i, group)
-        else
-            d = WH.AsDrop(e, base + i, group)
-        end
-        if records then records[e] = d end
+        local d = recordFor(records, e, base + i, group, fresh)
         if all then all[#all + 1] = d end
-        -- One filter read a drop: what hides it, nil when nothing does (FB.Matches is that nil). The
-        -- cache reads every filter but Search once while they and the entry stay as they were
-        -- (`baseWhy`), then the Search text alone: FB.HiddenBy's own order, view, char, content, search.
-        local why
-        if keep and ctx.hiddenByBase then
-            local b
-            if baseOk then b = keep.baseWhy[d] end
-            if b == nil then
-                b = ctx.hiddenByBase(d) or false
-                keep.baseWhy[d] = b
-            end
-            why = b or nil
-            if why == nil and not NS.WindowFilterBar.MatchesSearch(d, ctx.search) then why = "search" end
-        elseif ctx.hiddenBy then
-            why = ctx.hiddenBy(d)
-        elseif not ctx.matches(d) then
-            why = "filter"
-        end
+        local why = hiddenWhy(d, ctx, keep, baseOk)
         if passes then passes[d] = why == nil end
-        if why == nil then
-            if not keep then shown[#shown + 1] = d end
-        else
-            local h = hides and hides[d]
-            if h then h.why = why else h = { drop = d, why = why } end
-            if hides then hides[d] = h end
-            hidden[#hidden + 1] = h
+        if why ~= nil then
+            hidden[#hidden + 1] = hiddenLine(hides, d, why)
+        elseif not keep then
+            shown[#shown + 1] = d
         end
     end
     if not keep then
         table.sort(shown, ctx.compare)
         return shown, hidden
     end
-    if not srt then
-        table.sort(all, ctx.compare)
-        srt = { sort = sortKey, n = #list, list = all }
-        keep.sorted[group] = srt
-    end
-    for _, d in ipairs(srt.list) do if passes[d] then shown[#shown + 1] = d end end
-    return shown, hidden
+    return keptShown(keep, group, srt, all, sortKey, #list, passes, ctx.compare), hidden
 end
 
 -- One group's header, then its shown drops unless it is collapsed (`items`, the group's kept drop

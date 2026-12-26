@@ -138,6 +138,26 @@ end
 -- PACKED: on the row, not a table of their own, and a false is left nil, so a typical row's facets
 -- and reads fit the hash its eleven facets already take (sixteen slots): the reads cost no table
 -- and no growth at the log's ceiling. `verdict` is never nil once read: it is the mark.
+-- A drop of yours: whether and when you offered it.
+local function mineFacts(row, e, IF)
+    row.mine = true
+    if NS.History.WasOffered(e) then
+        row.offered, row.offerDay = true, IF.Midnight(e.offeredAt or row.at)
+        if legacyOffer(e) then row.offerLegacy = true end
+    end
+end
+
+-- Someone else's drop: its trade state, whether and when you asked, and what it gained you.
+local function theirsFacts(row, e, IF)
+    local tr = e.trade
+    row.tradeState = type(tr) == "table" and type(tr.state) == "string" and tr.state or "unknown"
+    if NS.History.WasAsked(e) then
+        row.asked, row.askDay = true, IF.Midnight(e.askedAt or row.at)
+        if legacyAsk(e) then row.askLegacy = true end
+    end
+    if e.outcome == "received" then row.gain, row.gainLegacy = IS.Gain(e) end
+end
+
 local function factsOf(row)
     if row.verdict ~= nil then return row end
     local e, IF = row.e, NS.InsightsFilters
@@ -145,21 +165,7 @@ local function factsOf(row)
     row.verdict, row.slot = verdict, slotKey(row)
     if IS.UpgradeForMe(e) then row.up = true end
     if verdict == "cantUse" and NS.OffSpec.Of(e.me) ~= nil then row.cantUseOff = true end
-    if mine(e) then
-        row.mine = true
-        if NS.History.WasOffered(e) then
-            row.offered, row.offerDay = true, IF.Midnight(e.offeredAt or row.at)
-            if legacyOffer(e) then row.offerLegacy = true end
-        end
-    else
-        local tr = e.trade
-        row.tradeState = type(tr) == "table" and type(tr.state) == "string" and tr.state or "unknown"
-        if NS.History.WasAsked(e) then
-            row.asked, row.askDay = true, IF.Midnight(e.askedAt or row.at)
-            if legacyAsk(e) then row.askLegacy = true end
-        end
-        if e.outcome == "received" then row.gain, row.gainLegacy = IS.Gain(e) end
-    end
+    if mine(e) then mineFacts(row, e, IF) else theirsFacts(row, e, IF) end
     return row
 end
 
