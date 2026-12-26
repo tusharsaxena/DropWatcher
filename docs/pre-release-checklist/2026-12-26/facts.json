@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/DropWatcher",
   "addon": "DropWatcher",
-  "head": "951124883a79da07576e51b19f0b565d76a17e1c",
+  "head": "083197d70d7fdf9808fa8355df1ec4e6f68c2c8e",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-17",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 49,
+  "commits_since_tag": 50,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 490,
@@ -442,6 +442,12 @@
       }
     ],
     "commits": [
+      {
+        "sha": "083197d70d",
+        "subject": "REL: pre-release record after the bump and the CurseForge sync",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "951124883a",
         "subject": "Release 2.2.0",
