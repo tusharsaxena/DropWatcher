@@ -5190,6 +5190,17 @@ the cards are the size they were. Switch skins → they follow with no reload. F
 figure over its label, the two overlapping, or a card that keeps the old skin.
 Result:
 
+## LibKa0s v1.145.0 re-vendor
+
+From this tag a chart's name and number columns are as wide as their longest text. Owed: RV145-1.
+
+**RV145-1. The Insights bars reach close to their names and numbers.** Client: both. `/dw test`, the
+Insights tab. In every section the bars start a small gap after the longest name and end a small gap before
+the numbers, and all bars of a section start and end level; a legend stands under its section's bars. Change
+the skin and the window's scale → the same. Fail: a wide empty strip beside the numbers, text over a bar, or
+a name newly cut with "…".
+Result:
+
 ## Icon crop and the virtual band (IR-R-DropWatcher)
 
 The rollout of LibKa0s v1.138.0 (Ka0sAddonsCommonTasks `docs/2026-12-21-IS_REDESIGN_LK140/`,
