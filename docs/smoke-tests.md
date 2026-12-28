@@ -46,7 +46,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
-| INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
+| INSIGHT-1..10 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4); the heatmap When items drop (INSIGHT-10, DW-169) |
 | TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
@@ -3193,15 +3193,15 @@ Offers sent, Traded away). Hover each → its numbers. Ask success reads a dash 
 and is green from 50%. Below the cards the sections sit under four dividers, Loot, Upgrades, Trades
 and Activity, in this order: Drops by outcome (with its legend), Your verdicts, Trade estimates on
 others' drops, Upgrades for me by instance, Upgrades for me by boss, Top instances for upgrades beside
-Most generous group members, Item level gained from items received, Asks per day, Drops per day, and
-drops by looter class, quality, slot and category. Hover a bar, a segment, a list row and a day →
+Most generous group members, Item level gained from items received, Asks per day, Drops per day, When
+items drop, and drops by looter class, quality, slot and category. Hover a bar, a segment, a list row and a day →
 each shows its numbers. Pick a filter that leaves a section with nothing (for example Situation:
 Mythic+ for Upgrades for me by boss) → the section keeps its heading with one muted line under it
 (`No upgrades for you from a boss kill in these filters. Mythic+ keys are kept as whole runs.`). A
 Date range with no drops at all → the cards and sections hide and one line reads `No drops match these
 filters.` The footer shows no Sort on Insights, and Sort is back on History. The shared filter bar is
 hidden on Insights and back on History. Fail: an overlapping section, a hover with no numbers, a
-blank section with no line, a Sort in the Insights footer, or a Lua error. Result: Passed (owner, 2026-11-05)
+blank section with no line, a Sort in the Insights footer, or a Lua error. Result:
 
 **INSIGHT-4. An ask that ends in a trade, then equip the item.** Client: both. Needs a group member and a tradeable
 drop that is an upgrade for you, as HIST-1. Note Asks sent, Items received and Ask success. Press its
@@ -3258,6 +3258,14 @@ after the last drop of a burst, not once per drop, and a filter pick during the 
 `/dw perf finish` and record the capture with `/dev-copilot:wow-perf-analysis` → its
 `insights.compute` bucket shows one call per burst, not one per drop. Fail: a stale tab after 3
 seconds, a pick that waits, or a Lua error. Result: owner reported pass (2026-12-25)
+
+**INSIGHT-10. When items drop, by weekday and hour (DW-169, LibKa0s#169).** Client: both. The headless
+`test_insights_stats`, `test_insights_rows` and `test_insights_sections` (`the heatmap`, `When items drop`)
+cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day, the heatmap When
+items drop shows days down and hours across, quiet hours green, the busiest red, empty hours dark, with a
+Fewer to More legend at the right of its heading. Hover a cell, a day and an hour → each names itself and
+its count. Pick another period or instance → the map follows. Change the skin → the map recolors at once.
+Fail: a count under the wrong day or hour, a map that keeps the old skin's colors, or a Lua error. Result:
 
 ## Toast
 
@@ -5461,6 +5469,9 @@ says), new. Results blank. An agent never marks one passed.
 Owed by DW-26A and DW-26B (2026-12-28, issue #26; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): COLL-11
 and COLL-12, new; COLL-10, ROLLS-11 and STATE-13, whose steps or expected results name the new kind and whose
 pass marks went with them. Results blank. An agent never marks one passed.
+
+Owed by DW-169 (2026-12-28, LibKa0s#169; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): INSIGHT-10, new;
+INSIGHT-3, whose order of sections gains the heatmap and whose pass mark went with it. Results blank. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step

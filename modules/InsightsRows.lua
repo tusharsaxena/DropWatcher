@@ -18,7 +18,7 @@ local _, NS = ...
 -- window it sits in, then the drops and groups shown.
 --
 -- THE SECTIONS (spec §1.4). One builder a section (OutcomeRows, InstanceRows, BossRows, RateRows,
--- GenerousRows, GainRows, DayBuckets, MixRows) answers the rows its Charts renderer takes, colors as
+-- GenerousRows, GainRows, DayBuckets, HeatGrid, MixRows) answers the rows its Charts renderer takes, colors as
 -- `{ r, g, b }` tables, and `{}` when there is nothing to draw.
 --
 -- PURE: plain tables in, strings and numbers out; NS.L, NS.HistoryRetention.Label, the calendar
@@ -511,6 +511,48 @@ function IR.DayBuckets(stats, kind)
         out[i] = { count = count, label = IR.Day(b.day), info = { bucketHead(b, stats.weekly), line } }
     end
     return out, total
+end
+
+-- The heatmap's days, Monday first, short for the row labels and whole for the hovers.
+local DAY_SHORT = { L["Mon"], L["Tue"], L["Wed"], L["Thu"], L["Fri"], L["Sat"], L["Sun"] }
+local DAY_NAME = { L["Monday"], L["Tuesday"], L["Wednesday"], L["Thursday"], L["Friday"], L["Saturday"], L["Sunday"] }
+local HEAT_HOURS = 24
+local HEAT_LABEL_EVERY = 6      -- hours between two labels under the map
+
+local function hourText(hour) return ("%02d:00"):format(hour) end
+local function dropsWord(count) return plural(count, L["1 drop"], L["%d drops"]) end
+
+-- The drops of one day (every hour), or of one hour (every day).
+local function daySum(cells, day)
+    local sum = 0
+    for h = 0, HEAT_HOURS - 1 do sum = sum + cells[day][h] end
+    return sum
+end
+
+local function hourSum(cells, hour)
+    local sum = 0
+    for day = 1, #cells do sum = sum + cells[day][hour] end
+    return sum
+end
+
+--- When items drop (DW-169): the grid `Ctx:renderHeatmap` draws, days down and hours across, on the
+--- chart's own colors. Its columns count from 1, its hours from 0.
+--- @param stats table InsightsStats.Compute's
+--- @return table grid
+function IR.HeatGrid(stats)
+    local cells, max = stats.heat.cells, stats.heat.max
+    return {
+        rows = DAY_SHORT, cols = HEAT_HOURS, max = max,
+        count = function(r, c) return cells[r][c - 1] end,
+        colLabel = function(c)
+            if (c - 1) % HEAT_LABEL_EVERY == 0 then return ("%02d"):format(c - 1) end
+        end,
+        info = function(r, c, count) return { L["%s %s"]:format(DAY_NAME[r], hourText(c - 1)), dropsWord(count) } end,
+        rowTip = function(r) return { DAY_NAME[r], dropsWord(daySum(cells, r)) } end,
+        colTip = function(c) return { hourText(c - 1), dropsWord(hourSum(cells, c - 1)) } end,
+        legend = { few = L["Fewer"], many = L["More"],
+            tip = { L["Drops in an hour"], L["The busiest hour has %d. An empty hour has no color."]:format(max) } },
+    }
 end
 
 -- ── I..N: the mixes ─────────────────────────────────────────────────────────────────────────

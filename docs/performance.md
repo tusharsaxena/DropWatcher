@@ -173,7 +173,7 @@ The rows that were over budget only at the data ceilings (Drops at 200, History 
 
 Watch: `testModeOnFirst` (21-26 ms; 319 frames on Retail, 288 on Forever since the fortieth sample (DW-26B): the samples' rows, the
 toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
-`tabInsightsFirst` (12-17 ms, 233 frames) are over the raw 16 ms though within the factor; each is a
+`tabInsightsFirst` (12-17 ms and 233 frames before the heatmap, 418 frames with it, DW-169) are over the raw 16 ms though within the factor; each is a
 first build. A later test mode start is 9-12 ms.
 `reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
 the library's schema CLI.
@@ -267,7 +267,7 @@ first switches to History and Insights and the first full-to-compact switch are 
 | | `history5000Warm` (stepped) | - | 7-9 steps, at most 5.3-6.8 ms |
 | CACHE+GC+IDLE: Insights keeps its rows, each row's reads packed onto it; a warm | `insights5000First` (transition) | 46 ms, 8.6 MB | 15-18 ms, 3.8 MB |
 | | `insights5000Pick` / `Reset` / `Changed` | 64 / 58 / 69 ms, 5.2-5.8 MB | 14-16 / 12-15 / 12-16 ms, 0.5-1.1 MB |
-| | `insightsPickKept` (pure pass, `perf.lua`) vs `insightsCompute` | 4958064 bytes a pass | 409136 bytes a pick (the cold build unchanged, once per log move) |
+| | `insightsPickKept` (pure pass, `perf.lua`) vs `insightsCompute` | 4958064 bytes a pass | 409136 bytes a pick (the cold build unchanged, once per log move); 425368 with the heatmap (DW-169) |
 | STEP: the gear re-judge and the reload's restore a step at a time; LibKa0s#152's caches on the feed's judge | `gear50Step` (50 gear drops, a ~20 ms-a-judge stand-in scorer) | 730 ms in one frame | 38-44 steps, at most 7.5 ms |
 | | `restore50Step` | 628 ms in the PLAYER_ENTERING_WORLD frame | 52-58 steps, at most 7.9 ms, none in that frame |
 | COMBAT: the login prune waits out combat | - | ran in combat, its HistoryChanged rebuilding the open History pane | none in combat; 0-5 s after the fight |
@@ -278,6 +278,13 @@ DEBOUNCE (the audit's item 3) needed no change here: the search boxes are LibKa0
 **What a single step cannot split.** A step is one judge at least, and on the stand-in a drop's own
 valuation is 7 ms: over the 5 ms step budget, under the offline 10 ms limit. `FeedJudge.WarmScorer`
 values the items you wear first, a budget at a time, so no step pays for them all.
+
+**The heatmap (DW-169, 2026-12-28).** When items drop draws 168 cells, 13 labels and a nine-step legend:
+190 frames made on the first switch to Insights (`insights5000First` 284 frames, 8.2 MB) and none
+after, then about 0.35 MB and 830 API calls a layout for the cells' places, shades and hovers
+(`insights5000Pick` / `Reset` / `Changed` 1.4-1.7 / 0.83 / 0.84 MB). The first switch and the repaints
+stay inside the offline limit; the pure pass gains one table lookup a drop and one calendar read per
+quarter hour the log touches.
 
 **Recorded, not done (deviations of PL-R-DropWatcher):**
 

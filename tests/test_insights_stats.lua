@@ -223,6 +223,26 @@ test("insights stats: a period over 62 days buckets by week", function()
     assertEqual(n, 70)
 end)
 
+test("insights stats: the heatmap counts drops by weekday and local hour", function()
+    -- NOW is Thursday 5 November 2026, 15:00; the third drop falls on the Sunday, ten past midnight.
+    local sun = NOW + 2 * DAY + 9 * 3600 + 600
+    local s, S = compute({
+        group(nil, { drop({ at = NOW - 3600 }), drop({ at = NOW - 3600 }) }),
+        group({ at = sun }, { drop({ at = sun }) }),
+    })
+    local cells = s.heat.cells
+    assertEqual(cells[4][14], 2, "Thursday 14:00"); assertEqual(cells[7][0], 1, "Sunday 00:00")
+    assertEqual(cells[1][0], 0, "an empty hour reads 0"); assertEqual(s.heat.max, 2)
+    assertEqual(#cells, 7)
+    local sum = 0
+    for _, day in ipairs(cells) do
+        for h = 0, 23 do sum = sum + day[h] end
+    end
+    assertEqual(sum, 3, "each drop once")
+    local none = S.Compute({}, nil).heat
+    assertEqual(none.max, 0); assertEqual(none.cells[7][23], 0)
+end)
+
 test("insights stats: the mixes: class, quality, slot, category, verdicts and trade estimates", function()
     local s = compute({ group(nil, {
         drop({ equipLoc = "INVTYPE_ROBE", quality = 3 }), drop({ equipLoc = "INVTYPE_CHEST", class = "MAGE" }),

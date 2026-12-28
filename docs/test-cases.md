@@ -2473,7 +2473,7 @@ Total.
 - insights filters: difficulties in their natural order, situations in the constants' order
 - insights filters: you first among the characters, then by count; qualities and categories ordered
 
-### test_insights_stats.lua (19)
+### test_insights_stats.lua (20)
 
 - insights stats: asks from the stamp, the held outcomes and the legacy received; success over them
 - insights stats: offers and traded away, your own drops only, the legacy one counted
@@ -2487,6 +2487,7 @@ Total.
 - insights stats: the gain is the frozen verdict's, the legacy one as last judged, none skipped
 - insights stats: the days are continuous with empty ones, asks on the day they were sent
 - insights stats: a period over 62 days buckets by week
+- insights stats: the heatmap counts drops by weekday and local hour
 - insights stats: the mixes: class, quality, slot, category, verdicts and trade estimates
 - insights stats: a Watched item counts as itself, listed after every category
 - insights stats: a lockbox, a bag and a rolled reagent count as their own kinds
@@ -2533,7 +2534,7 @@ Total.
 - content per tab: the feed.content row offers This instance and This session, default This session
 - database: step 8 turns a stored feed.content all into session in every profile, and keeps the rest
 
-### test_insights_rows.lua (20)
+### test_insights_rows.lua (21)
 
 - insights rows: eight cards in grid order, the owner's six then Offers sent and Traded away (Q4)
 - insights rows: each card's figure and hover read the stats' totals
@@ -2554,6 +2555,7 @@ Total.
 - insights rows: F draws each gain from 0, signed, legacy marked, the summed gain in the heading
 - insights rows: F past ten rows keeps the ten biggest gains, oldest first, and counts the rest
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
+- insights rows: the heatmap's grid names its days, hours and counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
 ### test_window_insights.lua (28)
@@ -2587,9 +2589,10 @@ Total.
 - insights tab: without LibKa0s-Widgets-1.0 no dropdown draws and the cards still do
 - insights tab: compact lays the cards out two to a row and wraps the bar
 
-### test_insights_sections.lua (9)
+### test_insights_sections.lua (10)
 
 - insights sections: a filled log draws every section, each heading shown and in the spec's order
+- insights sections: When items drop is a map of the week by hour, between Drops per day and the classes
 - insights sections: the hovers carry the numbers
 - insights sections: a section with no rows shows its heading and one line, its renderer never called
 - insights sections: F with only items no level was compared for says so
@@ -3387,13 +3390,13 @@ Total.
 | test_history.lua | 52 |
 | test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
-| test_insights_stats.lua | 19 |
+| test_insights_stats.lua | 20 |
 | test_feed_restore.lua | 18 |
 | test_load_notices.lua | 5 |
 | test_content_tabs.lua | 6 |
-| test_insights_rows.lua | 20 |
+| test_insights_rows.lua | 21 |
 | test_window_insights.lua | 28 |
-| test_insights_sections.lua | 9 |
+| test_insights_sections.lua | 10 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
 | test_glow.lua | 18 |
@@ -3426,4 +3429,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2823** |
+| **Total** | **2826** |

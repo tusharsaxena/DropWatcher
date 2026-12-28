@@ -721,14 +721,14 @@ DW-N1: every spec §1 definition on fixture logs, asks and offers from the stamp
 and the legacy trades, the success rate, the outcome rows, upgrades with the off-spec part, by
 instance, by boss and per visit with its 2-visit floor, the most generous members ordered by count
 and then by the latest trade's settle stamp, the gain from `got` against the legacy one, the days
-and weeks, the mixes, the empty pass, and each reducer seeing each row once in one pass),
+and weeks, the heatmap's weekday and local hour (DW-169), the mixes, the empty pass, and each reducer seeing each row once in one pass),
 `test_insights_rows` (what the tab draws as plain data, DW-N2 and DW-N3: the eight cards' figures,
 hovers and tone with `IR.DASH` when there is nothing to show, the card grid at 4 and 2 columns,
 `BarPlan`'s wrap at the full, a middle and the compact width, the period caption in the singular and
-the plural, the empty lines, and every section builder's rows and colors), `test_insights_sections`
+the plural, the empty lines, the heatmap's grid, and every section builder's rows and colors), `test_insights_sections`
 (the chart sections on screen, DW-N3: the spec's order under its four dividers, a section with no
 rows drawing its heading and one muted line and never calling its renderer, the two list panels side
-by side and stacked in compact, the hover numbers, a second pass building no new frame, the empty
+by side and stacked in compact, the hover numbers, the heatmap's 168 cells following the filters, a second pass building no new frame, the empty
 state hiding every section, a skin switch re-laying them out) and `test_window_insights` (the tab in
 the window, DW-N2 to DW-N4: the `ownBar` plumbing that hides the shared bar and the footer's Sort
 and moves the mode strips; the seven dropdowns, a pick and Reset; the cache, where an unrelated

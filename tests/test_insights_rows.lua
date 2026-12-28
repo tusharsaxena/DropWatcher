@@ -350,6 +350,29 @@ test("insights rows: G and H bucket each day, the zero days kept, the hover nami
     assertEqual(R.DayBuckets(s, "drops")[1].info[1], "Week of " .. R.Day(s.perDay[1].day))
 end)
 
+test("insights rows: the heatmap's grid names its days, hours and counts", function()
+    local s, NS = statsOf({
+        group(nil, { drop({ at = NOW - 3600 }), drop({ at = NOW - 3600 }), drop({ at = NOW - 3 * 3600 }) }),
+    })
+    local g = NS.InsightsRows.HeatGrid(s)
+    assertEqual(table.concat(g.rows, ","), "Mon,Tue,Wed,Thu,Fri,Sat,Sun"); assertEqual(g.cols, 24)
+    assertEqual(g.max, 2); assertEqual(g.count(4, 15), 2, "columns from 1, hours from 0")
+    assertEqual(g.count(1, 1), 0)
+    local labels = {}
+    for c = 1, 24 do
+        if g.colLabel(c) then labels[#labels + 1] = c .. "=" .. g.colLabel(c) end
+    end
+    assertEqual(table.concat(labels, ","), "1=00,7=06,13=12,19=18")
+    assertEqual(table.concat(g.info(4, 15, 2), " | "), "Thursday 14:00 | 2 drops")
+    assertEqual(table.concat(g.info(4, 13, 1), " | "), "Thursday 12:00 | 1 drop")
+    assertEqual(table.concat(g.rowTip(4), " | "), "Thursday | 3 drops")
+    assertEqual(table.concat(g.colTip(15), " | "), "14:00 | 2 drops")
+    assertEqual(g.legend.few, "Fewer"); assertEqual(g.legend.many, "More")
+    assertEqual(table.concat(g.legend.tip, " | "),
+        "Drops in an hour | The busiest hour has 2. An empty hour has no color.")
+    assertNil(g.ramp, "the skin's own colors")
+end)
+
 test("insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count", function()
     local s, NS = statsOf({ group(nil, {
         drop({ class = "PRIEST", quality = 3, me = { verdict = "cantUse", offSpec = { verdict = "upgrade" } } }),

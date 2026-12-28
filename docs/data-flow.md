@@ -1176,9 +1176,11 @@ window repaint ─> Window.Refresh ─> WindowInsights refresh(pane): the cache 
                           (zero-count picks back to All, in ORDER; each dropdown's rows and counts)
                      ─> Filter(rows, f', now) ─> Period(rows, R.Days(), f'.date, now)
                      ─> InsightsStats.Compute(rows, period)   one pass: REDUCERS, then FINALIZERS
+                          (rHeat counts each drop by weekday and local hour: stats.heat, DW-169)
                      ─> InsightsRows builders (cards, sections, PeriodText, the empty lines)
                      ─> InsightsSections.Layout ─> the Charts context (NS.Charts:New(content,
-                          NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips
+                          NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips,
+                          and When items drop, a heatmap (IR.HeatGrid ─> ctx:renderHeatmap)
 HistoryChanged ─> WindowInsights' receiver ─> revision + 1, then
                     on screen: (re)arm one C_Timer of C.INSIGHTS_SETTLE (1.5s, DW-4); while armed a
                       pass whose key moved only by the revision keeps the last pass; its end

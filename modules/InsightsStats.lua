@@ -26,6 +26,8 @@ local _, NS = ...
 --             difficulty, upgrades } }, topRate = { { key, upgrades, visits, rate } },
 --             generous = { { looter, class, n, last, items } }, received = { { e, looter, gain,
 --             legacy, at } }, perDay = { { day, days, drops, asks, offers, upgrades } }, weekly,
+--             heat = { cells = { [1..7] = { [0..23] = n } }, max }, the drops by weekday (1 Monday) and
+--             local hour, every one of the 168 filled (DW-169),
 --             byClass, byQuality, bySlot, byCategory, verdicts, tradeStates = { { key, n, label? } },
 --             cantUseOff }
 --
@@ -104,7 +106,7 @@ local function newAcc()
             mine = zeros(IS.SEGMENTS.mine) },
         inst = {}, visits = {}, boss = {}, givers = {}, received = {}, days = {}, mix = {
             byClass = {}, byQuality = {}, bySlot = {}, byCategory = {}, verdicts = {}, tradeStates = {} },
-        cantUseOff = 0,
+        cantUseOff = 0, heat = {}, heatMax = 0, heatAt = {},
     }
 end
 
@@ -266,6 +268,27 @@ local function rDays(acc, row)
     if not t.last or row.at > t.last then t.last = row.at end
 end
 
+-- A time's place on the heatmap, 0 to 167: Monday 00:00 first. One calendar read a quarter hour, as
+-- NS.InsightsFilters reads the midnights: never the seconds since midnight, which are an hour out on a
+-- day the clocks change.
+local function heatSlot(memo, at)
+    local q = math.floor(at / NS.InsightsFilters.QUARTER)
+    local slot = memo[q]
+    if not slot then
+        local d = date("*t", at)
+        slot = (d.wday + 5) % 7 * 24 + d.hour
+        memo[q] = slot
+    end
+    return slot
+end
+
+local function rHeat(acc, row)
+    local slot = heatSlot(acc.heatAt, row.at)
+    local count = (acc.heat[slot] or 0) + 1
+    acc.heat[slot] = count
+    if count > acc.heatMax then acc.heatMax = count end
+end
+
 local function rMix(acc, row)
     local m, f = acc.mix, (row.verdict and row or factsOf(row))
     -- bump, written out: the hottest reducer, run on every row of every pass.
@@ -284,7 +307,7 @@ local function rMix(acc, row)
     end
 end
 
-IS.REDUCERS = { rCounts, rAsks, rOffers, rOutcomes, rPlaces, rReceived, rDays, rMix }
+IS.REDUCERS = { rCounts, rAsks, rOffers, rOutcomes, rPlaces, rReceived, rDays, rHeat, rMix }
 
 -- ── the finalizers ──────────────────────────────────────────────────────────────────────────
 
@@ -388,6 +411,17 @@ local function fDays(acc, out, period)
     end
 end
 
+-- Every cell filled, an hour with no drop 0.
+local function fHeat(acc, out)
+    local cells = {}
+    for day = 1, 7 do
+        local hours = {}
+        for h = 0, 23 do hours[h] = acc.heat[(day - 1) * 24 + h] or 0 end
+        cells[day] = hours
+    end
+    out.heat = { cells = cells, max = acc.heatMax }
+end
+
 local function byCount(t)
     local out = {}
     for k, n in pairs(t) do out[#out + 1] = { key = k, n = n } end
@@ -444,7 +478,7 @@ local function fMix(acc, out)
     out.cantUseOff = acc.cantUseOff
 end
 
-IS.FINALIZERS = { fTotals, fPlaces, fTrades, fDays, fMix }
+IS.FINALIZERS = { fTotals, fPlaces, fTrades, fDays, fHeat, fMix }
 
 --- Every number the Insights tab shows, in one pass over the filtered rows (see the header).
 --- @param rows table NS.InsightsFilters.Filter's

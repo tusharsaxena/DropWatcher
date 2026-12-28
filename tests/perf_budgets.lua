@@ -94,7 +94,10 @@ local CEIL = {
     -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); and its
     -- bands built with the pane, 4131800 before.
     tabHistoryFirst               = { bytes = 4306700, api = 1953, rows = 6, frames = 99, widgets = 0 },
-    tabInsightsFirst              = { bytes = 9536200, api = 1984, frames = 238, widgets = 0 },
+    -- DW-169: the heatmap When items drop, 168 cells, 13 labels and 9 legend steps made once (9536200
+    -- bytes, 1984 API calls and 238 frames before); a pick and a Reset place and shade the cells again
+    -- and make each its hover (556200 and 656800 bytes, 735 and 965 calls before), and no frame.
+    tabInsightsFirst              = { bytes = 13850300, api = 2964, frames = 423, widgets = 0 },
     tabDrops                      = { bytes = 344100, api = 586, rows = 11, frames = 0, widgets = 0 },
     tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },
     tabInsights                   = { bytes = 20800, api = 27, frames = 0, widgets = 0 },
@@ -103,8 +106,8 @@ local CEIL = {
     -- switch; 430000 bytes, 709 API calls and no frame before).
     historyCardOpen               = { bytes = 3264600, api = 1365, rows = 6, frames = 73, widgets = 0 },
     historyCollapseAll            = { bytes = 289700, api = 631, rows = 0, frames = 0, widgets = 0 },
-    insightsPick                  = { bytes = 556200, api = 735, frames = 0, widgets = 0 },
-    insightsReset                 = { bytes = 656800, api = 965, frames = 0, widgets = 0 },
+    insightsPick                  = { bytes = 762000, api = 1383, frames = 0, widgets = 0 },
+    insightsReset                 = { bytes = 864700, api = 1612, frames = 0, widgets = 0 },
     simStart                      = { bytes = 2382600, api = 1333, frames = 48, widgets = 0, lines = 4 },
     -- LN-AD-DropWatcher: General gains its Chat tab (the load-time notice switch), one more tab button
     -- drawn on every General transition and the AceGUI pool left one deeper for Window › Columns

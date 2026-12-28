@@ -56,8 +56,8 @@
 local INSIGHTS_CEILING = 5200000
 -- The same pass over rows the tab already keeps (PL-R-DropWatcher CACHE, a filter pick): Options,
 -- Filter, Period and Compute, no row and no read made. Measured 2026-12-20; the ceiling that plus
--- about 2%.
-local INSIGHTS_PICK_CEILING = 418000
+-- about 2%. DW-169: the heatmap's place read once per quarter hour the log touches (418000 before).
+local INSIGHTS_PICK_CEILING = 433900
 -- The Rolls panel's raid refresh (rolls panel design §3.3, RX-18) is RollsPanel.Refresh over six
 -- watched rolls of 40 players in a group of 40: the reconcile, each block's header and its rows and
 -- folded lines, every frame from the pools. Its ceiling is that work: first measured 2026-11-15 at
