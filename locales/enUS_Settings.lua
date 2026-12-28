@@ -308,8 +308,8 @@ L["Draw the border in the skin's icon border style and thickness. The Border sty
     "Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."
 L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."] =
     "The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."
-L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."] =
-    "The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."
+L["The size of the drop tables' text, on both tabs. All the way left (0), shown as Default, is the game's own small table font, as in Ka0s Loot History."] =
+    "The size of the drop tables' text, on both tabs. All the way left (0), shown as Default, is the game's own small table font, as in Ka0s Loot History."
 L["Default"] = "Default"
 L["The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."] =
     "The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."

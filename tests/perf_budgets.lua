@@ -104,7 +104,9 @@ local CEIL = {
     -- (364300, 62000, 99000, 107800 and 303100 bytes before; measured on both kit profiles, +2%).
     page_general                  = { bytes = 380400, api = 16, frames = 8, widgets = 26 },
     page_general_Simulator        = { bytes = 65900, api = 3, frames = 0, widgets = 4 },   -- IR-RV: LibKa0s v1.138.0 (Options 43)
-    page_general_Window           = { bytes = 104100, api = 3, frames = 0, widgets = 8 },
+    -- RV-DW (LibKa0s#167): the tab draws its fourth row, Tool window scale (102034 -> 126890 bytes on both
+    -- kit profiles, 7 -> 8 widgets).
+    page_general_Window           = { bytes = 129500, api = 3, frames = 0, widgets = 9 },
     page_general_Chat             = { bytes = 66300, api = 3, frames = 0, widgets = 4 },
     page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
     page_general_Keybindings      = { bytes = 111700, api = 6, frames = 0, widgets = 9 },
@@ -118,7 +120,9 @@ local CEIL = {
     page_comparison_Weights       = { bytes = 363800, api = 12, frames = 4, widgets = 20 },
     page_comparison_Unwantedtypes = { bytes = 181500, api = 12, frames = 4, widgets = 13 },
     page_messages                 = { bytes = 173100, api = 13, frames = 5, widgets = 11 },
-    page_messages_Autoask         = { bytes = 85100, api = 3, frames = 0, widgets = 8 },
+    -- RV-DW: on Retail the extra General row moves a table growth of 327680 bytes onto this tab (84621 ->
+    -- 412301; without the row it is 84621 again), as LN-AD-DropWatcher's moved one onto Window, below.
+    page_messages_Autoask         = { bytes = 420600, api = 3, frames = 0, widgets = 8 },
     page_messages_Templates       = { bytes = 805200, api = 9, frames = 0, widgets = 43 },
     -- LN-AD-DropWatcher: the Forever kit profile's first draw of Window takes a table growth the extra
     -- General row moved onto it (1114007 -> 1441687 bytes; Retail 1172604, and Messages › Templates and

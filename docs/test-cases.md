@@ -155,7 +155,7 @@ Total.
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
 - rows: Compact view in a run names a Mythic+ key and a delve on Retail alone (clients-§4)
 
-### test_settings_pages.lua (54)
+### test_settings_pages.lua (55)
 
 - pages: General, Drops, Comparison, Messages, Window and Alerts are built, in that order, on both clients
 - pages: each page's strip is its own tabs, one per group, in declaration order
@@ -201,6 +201,7 @@ Total.
 - pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template
 - pages: Window's Columns note shows on Columns only; its Trade window mark and Starting view moved in
 - pages: a page's Defaults resets that page's rows and no other page's
+- pages: a composed row's tooltip says its default once
 - pages: the Drops page's Defaults tooltip names the situations it now resets (DRO-L03)
 - editors: the counter label counts bytes and turns red past the limit
 - editors: the preview's drop is the newest that fits its template, an upgrade for you first
@@ -620,9 +621,11 @@ Total.
 - grip lock: the library's re-sync alone hides and shows it, by the addon's owner
 - grip lock: the fold carries no lock of its own, and the lock is not canResize's
 
-### test_window_fade.lua (9)
+### test_window_fade.lua (11)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: the rows are this addon's fade config, read at every fade
 - fade: the window fades in to the Master opacity on open and out before its real Hide on close
 - fade: a second toggle during the fade-out reverses it, and the window stays open
@@ -1513,7 +1516,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 9
+- verdict setup: the vendored minors this host is built on: Verdict 5, Sim 9
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -3116,12 +3119,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -3273,7 +3277,7 @@ Total.
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
-| test_settings_pages.lua | 54 |
+| test_settings_pages.lua | 55 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_confirm_combat.lua | 5 |
@@ -3297,7 +3301,7 @@ Total.
 | test_window_shell.lua | 77 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
-| test_window_fade.lua | 9 |
+| test_window_fade.lua | 11 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3407,11 +3411,11 @@ Total.
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2811** |
+| **Total** | **2815** |

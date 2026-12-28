@@ -1053,6 +1053,33 @@ test("pages: a page's Defaults resets that page's rows and no other page's", fun
     assertTrue(next(NS.Setting("comparison.weights")) == nil, "the weights map reset whole")
 end)
 
+-- LibKa0s#168 (v1.148.0): a composed row's tooltip says its default, worked out at the hover. The
+-- library adds nothing to words that already hold "Default: ", so this addon's own must not.
+test("pages: a composed row's tooltip says its default once", function()
+    -- red under: "All the way left (0) is Default: the game's own ..." in Font size's words
+    local NS, _, m = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local ctx = H.__panelFor("general")
+    local function hover(path)
+        local w = H.RenderField(ctx, NS.SchemaRuntime.FindRow(path), H.EnsureScroll(ctx))
+        local tip, body = m.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        tip.AddLine = function(_, text) body = text end
+        w:__fire("OnEnter")
+        tip.AddLine = saved
+        return body
+    end
+    for path, want in pairs({
+        ["scale"] = "Default: 1.", ["window.fontSize"] = "Default: 0.",
+        ["general.fadeIn"] = "Default: 0.2 seconds.", ["general.toolScale"] = "Default: 1.",
+    }) do
+        local body = hover(path)
+        local _, n = body:gsub("Default: ", "")
+        assertEqual(n, 1, path .. ": " .. body)
+        assertTrue(body:find(want, 1, true) ~= nil, path .. ": " .. body)
+    end
+end)
+
 test("pages: the Drops page's Defaults tooltip names the situations it now resets (DRO-L03)", function()
     local NS = T.enableAddon()
     local tip = NS.addon.Settings.Helpers.__panelFor("feed").panel.defaultsTooltip

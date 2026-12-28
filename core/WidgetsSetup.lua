@@ -267,9 +267,10 @@ end
 
 -- ── the fade ────────────────────────────────────────────────────────────────────────────────
 
--- This addon's fade config: the profile's `general` table (General › Window's three rows), read at
--- every show and hide, so a settings write or a profile switch needs nothing more. Before the store
--- exists it answers nil and the library's defaults apply.
+-- This addon's fade config: the profile's `general` table (General › Window's rows), read at
+-- every show and hide, and for `toolScale` by each library window (LibKa0s#167), so a settings write or
+-- a profile switch needs nothing more. Before the store exists it answers nil and the library's
+-- defaults apply.
 if W and W.RegisterFade then
     W.RegisterFade(addonName, function()
         local db = NS.addon and NS.addon.db

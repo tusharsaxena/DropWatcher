@@ -1009,6 +1009,8 @@ local PINNED_ROWS = {
     { "general.fade", "bool", "true" },
     { "general.fadeIn", "number", "0.2" },
     { "general.fadeOut", "number", "0.2" },
+    -- RV-DW (LibKa0s#167, v1.148.0): FadeRows' fourth row, Tool window scale, a new stored path.
+    { "general.toolScale", "number", "1" },
     -- The Item Search page's itemSearch.* rows went with Item Search (DropWatcher#19), their stored
     -- values deleted by schema step 19.
 }

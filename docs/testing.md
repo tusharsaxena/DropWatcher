@@ -920,7 +920,8 @@ The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1
 `NS.FadeShow` / `NS.FadeHide` completes inside its call and a suite asserting end states needs nothing.
 The cases that test the ramp set `W.FadeMode("live")` on the suite's own `LibKa0s-Widgets-1.0`, advance
 with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `W.FadeMode(nil)`:
-`test_window_fade` (General › Window's three rows and their place in the strip, the registered config,
+`test_window_fade` (General › Window's three fade rows and their place in the strip, Tool window scale as the
+fourth and its reach to an open debug console, the registered config,
 and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
 reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
 across the deferred OnHide, an opacity change, and the window test mode opens: its fade-in and

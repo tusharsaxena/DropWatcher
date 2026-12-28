@@ -78,9 +78,10 @@ end
 Settings.StampClosureRows(MASTER_ROWS)
 NS.SchemaRuntime.AddRows(MASTER_ROWS, 1)
 
--- General › Window (LibKa0s#98, options-ui v2.133.0): the library's three fade rows over the profile's
--- `general` table, which core/WidgetsSetup.lua registers as this addon's fade config (read at every
--- fade, so no row needs a reaction). The tab sits after Master controls and Simulator, the schema-drawn
+-- General › Window (LibKa0s#98, options-ui v2.133.0): the library's three fade rows and its Tool window
+-- scale (LibKa0s#167) over the profile's `general` table, which core/WidgetsSetup.lua registers as this
+-- addon's fade config: read at every fade, and the scale row's own onChange, the library's, resizes the
+-- open windows, so no row needs a reaction. The tab sits after Master controls and Simulator, the schema-drawn
 -- tabs, and before Skin and Keybindings: the rows go in right after the last Simulator row. The stub's
 -- FadeRows answers no rows: no tab.
 local function windowRowsAt()
@@ -90,7 +91,7 @@ local function windowRowsAt()
     end
     return at
 end
-local WINDOW_ROWS = Helpers.FadeRows{ base = "general" } or {}
+local WINDOW_ROWS = Helpers.FadeRows{ base = "general", toolScale = true } or {}
 Settings.StampClosureRows(WINDOW_ROWS)
 NS.SchemaRuntime.AddRows(WINDOW_ROWS, windowRowsAt())
 

@@ -115,7 +115,8 @@ controls, the library's Skin tab, Keybindings), the placement options-ui-§13 an
 
 ## General → Window
 
-The library's three fade rows (LibKa0s#98; `O.FadeRows{ base = "general" }`, OptionsAppearance minor 9),
+The library's three fade rows and its Tool window scale (LibKa0s#98 and #167;
+`O.FadeRows{ base = "general", toolScale = true }`, OptionsWindowTab minor 1),
 put in by `settings/Panel.lua` right after the last Simulator row, so the tab sits after Master controls
 and Simulator (the schema-drawn tabs) and before Skin and Keybindings (options-ui v2.133.0):
 **Fade windows and displays** (`general.fade`, on), **Fade-in duration (s)** (`general.fadeIn`) and
@@ -126,6 +127,14 @@ reaction and a profile switch needs nothing. What fades: the main window, the Of
 message box, the Rolls panel, the roll popup's side cards and the simulator's and test mode's stand-in
 popups, and the library's own windows (the debug console, the copy window, the Simulation step panel).
 `/dw set general.fadeIn 0.5` reaches each row too.
+
+| Row | Path | Range | What it does |
+|---|---|---|---|
+| Tool window scale | `general.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, simulator, performance and skin picker windows; separate from Master scale. |
+
+The tooltip is the library's and also names its export and icon windows, which this addon has none of. A change
+resizes the open windows at once, each around its own center (the row's `onChange` is the library's), and
+the fade switch does not dim the row.
 
 ## General → Chat
 

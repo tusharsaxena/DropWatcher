@@ -71,7 +71,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
 | WT-1 | [Window titles](#window-titles) | The owner's window-title ruling of 2026-12-18 (WT-DW): the main window, the sim panel, the debug console and the perf panel read `Drop Watcher`, without `Ka0s` |
-| FADE-1..12 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3) |
+| FADE-1..14 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3); Tool window scale, the tab's fourth row (FADE-13, RV-DW, LibKa0s v1.148.0), and the default a composed row's tooltip says (FADE-14, RV-DW) |
 
 ## Before you start
 
@@ -5140,6 +5140,22 @@ and its side card fade in, each with the cyan SIM strip (never the yellow TEST o
 they fade out and nothing is left on screen. Fail: a window, stand-in or card that pops in or out, a
 TEST strip on a simulated roll, a stand-in or card left behind after the stop, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
+**FADE-13. Tool window scale (RV-DW, LibKa0s#167).** Client: both. Settings → General → Window → a fourth row,
+**Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/dw debug`) → the console
+grows around its own center. Open the copy window (the console's Copy), the performance panel (`/dw perf`),
+the Simulation step panel (`/dw sim`) and the skin picker (`/dw skin`) → all are larger, and each opens where
+it did before. The Drop Watcher window itself does not change size. Fold the console → its title bar stays
+put. Set the row back to 1 → every open one returns to its size.
+At scale 2, on the smallest screen you use, the console's title bar and close mark can still be reached. Drag
+the console, `/reload`, open it → it is on screen. Fail: a window that jumps, one that opens somewhere else or
+off screen, a close mark out of reach, or a Lua error. Result:
+
+**FADE-14. A composed row's tooltip says its default (RV-DW, LibKa0s#168).** Client: both. Hover three rows the library
+composes: Settings → General → Master controls → Master scale, Window → Layout → Tables → Font size, and
+General → Window → Fade-in duration. Each tooltip gives the default once ("Default: 1.", "Default: 0." and
+"Default: 0.2 seconds."), and before any "Needs ..." line. Fail: no default, the default twice, or a Lua
+error. Result:
+
 ## Window titles
 
 The owner's ruling of 2026-12-18 (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-DW): a
@@ -5420,6 +5436,10 @@ one passed.
 
 Owed by the test and sim mode re-look (2026-12-16; `docs/test-sim/2026-12-16/`): FADE-12 (TS2-2 and TS2-3, what
 test mode and a simulation open fade in and out), new. Result blank. An agent never marks one passed.
+
+Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-DW of Ka0sAddonsCommonTasks
+`docs/2026-12-28-ISSUE_BATCH/`): FADE-13 (Tool window scale) and FADE-14 (the default a composed row's tooltip
+says), new. Results blank. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step
