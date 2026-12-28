@@ -79,6 +79,24 @@ test("collect cells: a lockbox, a bag and an item of no kind read their kind, pl
     end
 end)
 
+-- DW-26A (DropWatcher#26): a tradeable quest item names its kind, in gold; an entry History kept as an
+-- item of no kind, before the kind existed, still reads Item.
+-- red under: CollectCells with no questItem word (`?`), the plain tone, or old entries renamed
+test("collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item", function()
+    local NS = ns()
+    local CC, L = NS.CollectCells, NS.L
+    assertEqual(CC.Text({ verdict = "questItem", category = "questItem" }), "Quest item")
+    assertEqual(CC.Text({ verdict = "item", category = "other" }), "Item")
+    local e = collect("questItem", { category = "questItem", reasons = { { key = "notGear" } } })
+    local c = CC.Verdict(e, "me", L["For you"])
+    assertEqual(c.tone, "questItem"); assertEqual(c.tip[1], "For you: Quest item")
+    assertTrue(tipHas(c.tip, L["not gear: no gain for anyone"]))
+    assertEqual(NS.Constants.TONE_TOKEN.questItem, "dw.questItem", "gold, a skin token")
+    assertEqual(CC.Chip(c).text, "QUEST ITEM"); assertEqual(CC.KindLabel("questItem"), "Quest item")
+    local rows = CC.DetailRows(e, { category = "questItem" })
+    assertEqual(#rows, 1, "its Kind row alone, no Collection"); assertEqual(rows[1].text, "Quest item")
+end)
+
 test("collect cells: the tooltip's title, Means and one Why row per reason", function()
     local NS = ns()
     local L = NS.L

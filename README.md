@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2815%2F2815_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2820%2F2820_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
@@ -74,7 +74,7 @@ Upgrades you could actually get glow, green for your spec and blue for an off-sp
 
 ### Item kinds and lists
 
-It isn't only gear. Mounts, battle pets, toys and recipes show as **New** or **Collected** (`Collected 1/3` for a pet), with no Ask and no toast. Tier tokens are judged like the piece they become and can be asked for. Lockboxes, bags (and on WoW Forever quivers and ammo pouches) and crafting reagents are held to gear's minimum quality. Cosmetics are off by default, and so is Everything else that is rolled on; Settings › Drops › Items › Kinds switches each kind. Drops › Item lists has **Always watch** and **Never watch**, which override the filters either way. `/dw whitelist add` and `/dw blacklist add` take an item ID or link (`remove` and `list` too).
+It isn't only gear. Mounts, battle pets, toys and recipes show as **New** or **Collected** (`Collected 1/3` for a pet), with no Ask and no toast. Tier tokens are judged like the piece they become and can be asked for. Lockboxes, bags (and on WoW Forever quivers and ammo pouches) and crafting reagents are held to gear's minimum quality, and so are quest items that can be traded, such as Zul'Gurub coins, which read **Quest item**. Cosmetics are off by default, and so is Everything else that is rolled on; Settings › Drops › Items › Kinds switches each kind. Drops › Item lists has **Always watch** and **Never watch**, which override the filters either way. `/dw whitelist add` and `/dw blacklist add` take an item ID or link (`remove` and `list` too).
 
 ### Rolling now and the Rolls panel
 
@@ -103,7 +103,7 @@ Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, which `/dw`
 ## How the loot watching works
 
 - Drop Watcher reads your group's loot lines as they come in, along with the boss-loot and loot-history events, and merges the reports of one item into one drop.
-- Every item gets a kind (gear, tier token, mount, pet, toy, recipe, cosmetic, lockbox, container: a bag, and on WoW Forever a quiver or ammo pouch, or crafting reagent) and a kind you've turned off goes no further, nor does anything on Never watch. Quest items and the like aren't watched, unless a group rolls on one while Everything else that is rolled on is switched on, or you put it on Always watch.
+- Every item gets a kind (gear, tier token, mount, pet, toy, recipe, cosmetic, lockbox, container: a bag, and on WoW Forever a quiver or ammo pouch, crafting reagent, or tradeable quest item) and a kind you've turned off goes no further, nor does anything on Never watch. Soulbound quest items and the like aren't watched, unless a group rolls on one while Everything else that is rolled on is switched on, or you put it on Always watch.
 - Drops you don't care about stop there. Where you are (dungeons, raids and solo play are watched by default, on Retail keys, follower dungeons, delves and scenarios too, and on WoW Forever open-world groups), the minimum quality (Rare on Retail and Uncommon on WoW Forever, out of the box) and the filters decide that before anyone is inspected.
 - A drop still being rolled for, or waiting for the master looter, has no looter yet, so it waits in Rolling now and joins the list when it's won or handed out.
 - Each drop is compared with what you wear in that slot, and with what the looter wears once their gear has been inspected. Inspects go one at a time and never in combat.

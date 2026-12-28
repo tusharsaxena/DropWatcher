@@ -229,7 +229,7 @@ local KNOWN = { newCollect = false, collected = true }
 -- cosmetic keeps its own; its state is its look's).
 -- A kind that is neither gear nor collected (TS-3) has no slot and no collection state; `other`, the
 -- catch-all, is no item's category, so its facts carry none.
-local PLAIN_KIND = { lockbox = true, container = true, reagent = true, other = true }
+local PLAIN_KIND = { lockbox = true, container = true, reagent = true, questItem = true, other = true }
 
 local function stampKind(facts, spec, kind)
     if PLAIN_KIND[kind] then
@@ -587,7 +587,7 @@ local COLLECT_REASON = { newCollect = "collectNew", collected = "collectKnown", 
     cantUse = "notYourProfession" }
 -- The verdicts that are a kind word (a lockbox, a container, a reagent, an item of no kind: TS-3), as
 -- NS.Collectibles.Verdict answers them: no count, the one `notGear` reason.
-local KIND_VERDICT = { lockbox = true, container = true, reagent = true, item = true }
+local KIND_VERDICT = { lockbox = true, container = true, reagent = true, questItem = true, item = true }
 
 local function collectEv(spec)
     if KIND_VERDICT[spec[1]] then

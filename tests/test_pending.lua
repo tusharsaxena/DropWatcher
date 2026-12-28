@@ -299,9 +299,9 @@ local function lockbox() return { name = "Ornate Bronze Lockbox", quality = 2, i
     subClassID = 0, bindType = 0, stats = {} } end
 local function reagent() return { name = "Linen Cloth", quality = 2, ilvl = 5, equipLoc = "", classID = 7,
     subClassID = 5, bindType = 0, stats = {} } end
--- An item of no kind (DW-RG1 made a reagent its own kind): a quest item, the Quest class (12).
+-- An item of no kind (DW-RG1 made a reagent its own kind): a soulbound quest item, the Quest class (12).
 local function questItem() return { name = "Sealed Missive", quality = 2, ilvl = 5, equipLoc = "", classID = 12,
-    subClassID = 0, bindType = 0, stats = {} } end
+    subClassID = 0, bindType = 1, stats = {} } end
 
 test("pending: a rolled lockbox and reagent are pending as their kinds; a quest item only with the catch-all on", function()
     local NS, m, P = party()
@@ -332,6 +332,29 @@ test("pending: a rolled lockbox and reagent are pending as their kinds; a quest 
     m.__fire("LOOT_HISTORY_UPDATE_DROP", 2900, 3)
     local drops = NS.LootFeed.Drops()
     assertEqual(#drops, 1, "the won quest item is a drop"); assertEqual(drops[1].me.verdict, "item")
+end)
+
+-- DW-26A (DropWatcher#26): a quest item that does not bind is a kind of its own, watched by default,
+-- rolled on or not; its switch hides it. Both clients.
+-- red under: the engine's host without `questItems` (the item pends only with the catch-all on)
+test("pending: a tradeable quest item is pending as its own kind by default; its switch hides it", function()
+    local NS, m, P = party()
+    assertTrue(NS.SchemaRuntime.Set("feed.quality.fixed", 2))
+    local coin = questItem()
+    coin.name, coin.bindType = "Tradeable Coin", 0
+    m.addItem(link(404), coin)
+    local open = openDrop(404)
+    m.lootHistory["2900:1"] = open
+    m.__fire("LOOT_HISTORY_UPDATE_ENCOUNTER", 2900)
+    assertEqual(only(P).me.verdict, "questItem"); assertEqual(only(P).me.category, "questItem")
+    assertNil(only(P).me.ilvlDelta, "no gain")
+    brakkWins(open)
+    m.__fire("LOOT_HISTORY_UPDATE_DROP", 2900, 1)
+    assertEqual(NS.LootFeed.Drops()[1].me.verdict, "questItem", "and in the feed once won")
+    assertTrue(NS.SchemaRuntime.Set("feed.categories.questItem", false))
+    m.lootHistory["2900:2"] = openDrop(404)
+    m.__fire("LOOT_HISTORY_UPDATE_ENCOUNTER", 2900)
+    assertEqual(#P.All(), 0, "its switch off: not pending")
 end)
 
 test("pending: a rolled kindless item's chat line first is shown once its roll merges in", function()

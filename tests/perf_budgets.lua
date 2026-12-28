@@ -112,10 +112,13 @@ local CEIL = {
     page_general_Keybindings      = { bytes = 111700, api = 6, frames = 0, widgets = 9 },
     page_feed                     = { bytes = 947900, api = 37, frames = 29, widgets = 65 },
     page_feed_Quality             = { bytes = 123200, api = 3, frames = 0, widgets = 10 },
-    page_feed_Items               = { bytes = 335000, api = 3, frames = 0, widgets = 33 },
+    -- DW-26A: the tab draws its twelfth Kinds switch, Tradeable quest items (330859 -> 340803 bytes, 32 ->
+    -- 33 widgets), and on Retail the row moves a table growth of 114688 bytes onto Rolls (245106 ->
+    -- 359794; without the row it is 245106 again).
+    page_feed_Items               = { bytes = 347700, api = 3, frames = 0, widgets = 33 },
     page_feed_Itemlists           = { bytes = 157700, api = 5, frames = 3, widgets = 11 },
     page_feed_Retention           = { bytes = 211900, api = 3, frames = 0, widgets = 18 },
-    page_feed_Rolls               = { bytes = 248800, api = 3, frames = 0, widgets = 24 },
+    page_feed_Rolls               = { bytes = 367000, api = 3, frames = 0, widgets = 24 },
     page_comparison               = { bytes = 202200, api = 14, frames = 5, widgets = 14 },
     page_comparison_Weights       = { bytes = 363800, api = 12, frames = 4, widgets = 20 },
     page_comparison_Unwantedtypes = { bytes = 181500, api = 12, frames = 4, widgets = 13 },

@@ -1015,10 +1015,11 @@ Total.
 - table: a dual mark that does not fit its cell at a larger font is the one mark instead (R5)
 - table: a word starts after the level, and a cell with nothing worn starts at its left edge
 
-### test_collect_cells.lua (12)
+### test_collect_cells.lua (13)
 
 - collect cells: each collection verdict's word and tone
 - collect cells: a lockbox, a bag and an item of no kind read their kind, plain
+- collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item
 - collect cells: the tooltip's title, Means and one Why row per reason
 - collect cells: WindowCells.Verdict hands a collection verdict to CollectCells, never a glyph
 - collect cells: History's stored collection verdict renders through the same cell
@@ -1937,7 +1938,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (64)
+### test_feed.lua (65)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1999,12 +2000,13 @@ Total.
 - candidate: your unwanted types are read by your spec key, on Forever your talent tree's
 - filter: a lockbox passes by default; an item of no kind only rolled on, with the catch-all on
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
+- filter: a tradeable quest item passes by default, rolled on or not; a soulbound one has no kind
 - judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
 - feed: the judge and the re-judge path are their own modules, and the feed stays under its split point
 
-### test_pending.lua (18)
+### test_pending.lua (19)
 
 - pending: an UPDATE_ENCOUNTER with an open drop opens one roll item
 - pending: Count answers each store's size with no list built; a missing test store is empty
@@ -2016,6 +2018,7 @@ Total.
 - pending: all passed closes after 60 s with no feed record
 - pending: a drop below the quality gate is not pending
 - pending: a rolled lockbox and reagent are pending as their kinds; a quest item only with the catch-all on
+- pending: a tradeable quest item is pending as its own kind by default; its switch hides it
 - pending: a rolled kindless item's chat line first is shown once its roll merges in
 - pending: the ticker stops when no roll is open
 - pending: standing down unregisters every event and stops the ticker
@@ -2086,10 +2089,11 @@ Total.
 - detail card: the score row names a best-of-class scale, and the looter's spec row names theirs
 - detail card: the shipped card asks ScoreFor for both scores
 
-### test_roll_popup.lua (25)
+### test_roll_popup.lua (26)
 
 - roll popup: an upgrade roll shows the mark on GroupLootFrame1
 - roll popup: a lockbox reads Lockbox, a reagent Reagent and a quest item Item, never Unknown
+- roll popup: a tradeable quest item reads Quest item, its kind switched off too
 - roll popup: two identical items on two popups each show their own count line
 - roll popup: the side card flips to the popup's left near the screen's right edge
 - roll popup: four popups by the right edge each flip and no card overlaps a frame
@@ -2466,7 +2470,7 @@ Total.
 - insights filters: difficulties in their natural order, situations in the constants' order
 - insights filters: you first among the characters, then by count; qualities and categories ordered
 
-### test_insights_stats.lua (18)
+### test_insights_stats.lua (19)
 
 - insights stats: asks from the stamp, the held outcomes and the legacy received; success over them
 - insights stats: offers and traded away, your own drops only, the legacy one counted
@@ -2483,6 +2487,7 @@ Total.
 - insights stats: the mixes: class, quality, slot, category, verdicts and trade estimates
 - insights stats: a Watched item counts as itself, listed after every category
 - insights stats: a lockbox, a bag and a rolled reagent count as their own kinds
+- insights stats: a tradeable quest item counts as its own kind, before an item of no kind
 - insights stats: nothing in gives zeros and empty lists
 - insights stats: one pass: each reducer sees each row once
 - insights stats: each row's reads are made once and kept on the row; a second pass reads none (PL-R-DropWatcher CACHE)
@@ -3317,7 +3322,7 @@ Total.
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
-| test_collect_cells.lua | 12 |
+| test_collect_cells.lua | 13 |
 | test_collect_surfaces.lua | 16 |
 | test_detail_card.lua | 38 |
 | test_own_drops.lua | 16 |
@@ -3358,13 +3363,13 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 36 |
-| test_feed.lua | 64 |
-| test_pending.lua | 18 |
+| test_feed.lua | 65 |
+| test_pending.lua | 19 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
 | test_roll_cells.lua | 11 |
 | test_window_pending.lua | 13 |
-| test_roll_popup.lua | 25 |
+| test_roll_popup.lua | 26 |
 | test_rolls_panel.lua | 68 |
 | test_feed_counts.lua | 10 |
 | test_collect_feed.lua | 18 |
@@ -3379,7 +3384,7 @@ Total.
 | test_history.lua | 51 |
 | test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
-| test_insights_stats.lua | 18 |
+| test_insights_stats.lua | 19 |
 | test_feed_restore.lua | 18 |
 | test_load_notices.lua | 5 |
 | test_content_tabs.lua | 6 |
@@ -3418,4 +3423,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2815** |
+| **Total** | **2820** |

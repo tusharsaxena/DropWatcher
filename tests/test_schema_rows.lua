@@ -320,6 +320,11 @@ test("rows: Drops › Items › Kinds has one switch per category, in C.CATEGORI
     assertEqual(#order, #NS.Constants.CATEGORIES)
     for i, cat in ipairs(NS.Constants.CATEGORIES) do assertEqual(order[i], cat.key, "row " .. i) end
     assertFalse(NS.C.PROFILE.feed.categories.cosmetic, "cosmetics off by default")
+    -- DW-26A (DropWatcher#26): one switch for tradeable quest items, on; twelve is a section's ceiling
+    -- (options-ui-§34).
+    -- red under: the row left out, off by default, or a thirteenth switch
+    assertEqual(#order, 12); assertEqual(order[11], "questItem")
+    assertTrue(NS.C.PROFILE.feed.categories.questItem, "on by default (owner ruling R6)")
     assertNil(NS.SchemaRuntime.FindRow("feed.gearOnly")); assertNil(NS.SchemaRuntime.FindRow("feed.includeTokens"))
     assertNil(NS.C.PROFILE.feed.gearOnly); assertNil(NS.C.PROFILE.feed.includeTokens)
     assertFalse(NS.SchemaRuntime.Set("feed.categories.mount", "no"), "a switch takes a boolean alone")
@@ -807,6 +812,8 @@ local PINNED_ROWS = {
     { "feed.categories.container", "bool", "true" },
     -- DW-RG1: crafting reagents, a new stored path (additive, defaulted by AceDB: no schema step).
     { "feed.categories.reagent", "bool", "true" },
+    -- DW-26A (DropWatcher#26): tradeable quest items, a new stored path (additive: no schema step).
+    { "feed.categories.questItem", "bool", "true" },
     { "feed.categories.other", "bool", "false" },
     -- DW-CAT5 (issue #13): the Always watch and Never watch item lists, new stored paths.
     { "feed.blacklist", "map", "{}" },

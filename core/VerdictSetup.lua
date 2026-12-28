@@ -22,6 +22,7 @@ local _, NS = ...
 --              (v.R, Verdict minor 3, LibKa0s#111), and the simulator's seam covers v.R in place
 --              (Sim:Cover, below), so a provider or a guard keyed by a read's name answers the
 --              instance's read too.
+--   questItems true: a quest item that does not bind is the `questItem` kind (Verdict 5, DW-26A).
 --   deferWhile NS.Restrictions.InCombat: a bag event in combat waits for the combat's end.
 --   events     registered through NS.FEATURE_EVENTS (core/DropWatcher.lua), one row per event the
 --              instance listens to, so the stand-down drops them with every other row and the
@@ -163,6 +164,7 @@ local host = {
     L = NS.L,
     -- The one read this addon answers itself; NS.Compat's member is the seam-wrapped one.
     reads = { PlayerRole = NS.Compat.PlayerRole },
+    questItems = true,
     config = function() return NS.LootFeed and NS.LootFeed.VerdictConfig() or nil end,
     debug = function(tag, msg) NS.Debug(tag, "%s", msg) end,
     deferWhile = function() return NS.Restrictions ~= nil and NS.Restrictions.InCombat() end,

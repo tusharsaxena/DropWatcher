@@ -83,8 +83,11 @@ L["Everything else that is rolled on"] = "Everything else that is rolled on"
 L["Crafting reagents"] = "Crafting reagents"
 L["Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."] =
     "Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."
-L["Any other item a group rolls on, such as a quest item, shown as Item: no gain for anyone."] =
-    "Any other item a group rolls on, such as a quest item, shown as Item: no gain for anyone."
+L["Tradeable quest items"] = "Tradeable quest items"
+L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."] =
+    "Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."
+L["Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."] =
+    "Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."
 L["Minimum item level"] = "Minimum item level"
 L["Off, absolute (the level below), or relative (how far under your average equipped level a drop may be)."] =
     "Off, absolute (the level below), or relative (how far under your average equipped level a drop may be)."

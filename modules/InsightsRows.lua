@@ -522,7 +522,7 @@ local VERDICT = {
     newCollect = { L["New to your collection"], "good" }, collected = { L["Already collected"], "bad" },
     collectUnknown = { L["Collection unknown"], "muted" },
     lockbox = { L["Lockbox"], "plain" }, container = { L["Container"], "plain" },
-    reagent = { L["Reagent"], "plain" }, item = { L["Item"], "plain" },
+    reagent = { L["Reagent"], "plain" }, questItem = { L["Quest item"], "questItem" }, item = { L["Item"], "plain" },
 }
 local TRADE = { yes = L["Yes"], likely = L["Likely"], no = L["No"], unknown = L["Unknown"] }
 

@@ -236,6 +236,10 @@ NS.Scoring = S
 
 local CO = V.Collect
 
+-- What this addon asks of the read beside the facts: the questItem kind (DW-26A), as the instance's
+-- own read does through the host's `questItems` (core/VerdictSetup.lua).
+local READ_OPTS = { questItems = true }
+
 NS.Collectibles = {
     --- The category the facts and the probe's collection answers name, first match wins.
     CategoryOf = function(facts, probe) return CO.CategoryOf(facts, probe) end,
@@ -244,5 +248,5 @@ NS.Collectibles = {
     --- The `me` evaluation of a collectible, a kind word or an item of no kind; nil for gear.
     Verdict = function(facts, forced) return CO.Verdict(facts, forced, client()) end,
     --- Fill `facts.category` and `facts.collect` through the instance's reads; answers the table.
-    Read = function(facts) return CO.Read(facts, engine().R) end,
+    Read = function(facts) return CO.Read(facts, engine().R, READ_OPTS) end,
 }

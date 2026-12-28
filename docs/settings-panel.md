@@ -275,9 +275,10 @@ column, where a situation sets its own.
 **Items:** two subsections. **Kinds** (*Item kinds* until the settings rework of 2026-12-09): one switch per watched kind, two to a line in
 `C.CATEGORIES`' order: Equipment | Tier tokens, Mounts | Battle pets, Toys | Recipes and patterns,
 Cosmetics (off by default) | Lockboxes (on), Containers (on: bags, and on WoW Forever quivers and
-ammo pouches; RX-15) | Crafting reagents (on: the Trade Goods class, DW-RG1), and Everything else
-that is rolled on alone on the last line (off by default, the catch-all for an item of no kind a
-group rolls on, RX-04) (DW-CAT2, issue #13; they replaced Gear only | Include tier
+ammo pouches; RX-15) | Crafting reagents (on: the Trade Goods class, DW-RG1), and Tradeable quest
+items (on: quest items that do not bind, DW-26A) | Everything else that is rolled on (off by default,
+the catch-all for an item of no kind a group rolls on, RX-04): twelve switches, a section's ceiling
+(options-ui-§34) (DW-CAT2, issue #13; they replaced Gear only | Include tier
 tokens, schema step 13). A change applies to drops from then on. **Item level:** Minimum item level
 alone on its line, then the mode's own value: Absolute minimum in the absolute mode, Levels under my
 average in the relative mode, and neither under Off (LibKa0s#67).

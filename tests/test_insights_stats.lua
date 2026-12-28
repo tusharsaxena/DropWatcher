@@ -275,6 +275,25 @@ test("insights stats: a lockbox, a bag and a rolled reagent count as their own k
     assertEqual(CC.KindLabel("other"), "Other loot")
 end)
 
+-- DW-26A (DropWatcher#26): a tradeable quest item is its own kind, between the reagents and the
+-- catch-all, and its verdict before `item`.
+-- red under: questItem missing from IS.VERDICT_ORDER or C.CATEGORIES (both then sort it last)
+test("insights stats: a tradeable quest item counts as its own kind, before an item of no kind", function()
+    local NS, _, S = load()
+    local s = compute({ group(nil, {
+        drop({ equipLoc = "", category = "other", me = { verdict = "item", collect = true } }),
+        drop({ equipLoc = "", category = "other", me = { verdict = "item", collect = true } }),
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true } }),
+        drop({ equipLoc = "", category = "reagent", me = { verdict = "reagent", collect = true } }),
+    }) })
+    assertEqual(pairsOf(s.byCategory), "reagent=1,questItem=1,other=2")
+    assertEqual(pairsOf(s.verdicts), "reagent=1,questItem=1,item=2")
+    assertEqual(pairsOf(s.bySlot), "Other loot=2,Quest item=1,Reagent=1")
+    local rows = NS.InsightsRows.MixRows(s, "verdicts")
+    assertEqual(rows[2].label, "Quest item")
+    assertTrue(S ~= nil)
+end)
+
 -- ── the pass ────────────────────────────────────────────────────────────────────────────────
 
 test("insights stats: nothing in gives zeros and empty lists", function()

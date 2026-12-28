@@ -94,8 +94,8 @@ test("constants: the categories in display order, the tier slots and the empty t
     local c = C()
     local keys, collectible = {}, {}
     for i, cat in ipairs(c.CATEGORIES) do keys[i] = cat.key; collectible[#collectible + 1] = tostring(cat.collectible) end
-    assertEqual(table.concat(keys, ","), "equipment,tierToken,mount,pet,toy,recipe,cosmetic,lockbox,container,reagent,other")
-    assertEqual(table.concat(collectible, ","), "false,false,true,true,true,true,true,false,false,false,false")
+    assertEqual(table.concat(keys, ","), "equipment,tierToken,mount,pet,toy,recipe,cosmetic,lockbox,container,reagent,questItem,other")
+    assertEqual(table.concat(collectible, ","), "false,false,true,true,true,true,true,false,false,false,false,false")
     -- The tier slots and the token table are the verdict engine's (LibKa0s-Verdict-1.0's C).
     local v = (T.newAddon()).Verdict.C
     assertEqual(table.concat(v.TIER_SLOTS, ","), "INVTYPE_HEAD,INVTYPE_SHOULDER,INVTYPE_CHEST,INVTYPE_HAND,INVTYPE_LEGS")

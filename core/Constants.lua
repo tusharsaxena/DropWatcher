@@ -183,11 +183,13 @@ C.LAYERS = {
 -- (feedback-19 spec §1), close to Offer's cyan by the owner's choice, so the two can part later;
 -- `redMuted` the Can't use verdict and Trade's Can't use, and a stat lost on the Stats row
 -- (feedback-21, H5); `greenMuted` a stat gained (feedback-21 H5), dimmer than `good`; `mutedGold` a
--- tooltip row's label and bullet (feedback-21 H3).
+-- tooltip row's label and bullet (feedback-21 H3); `questItem` a tradeable quest item's kind word
+-- (DW-26A), the one kind word that is gold.
 C.TONE_TOKEN = {
     good = "dw.upgrade", bad = "dw.notWanted", warn = "dw.urgent", yellow = "dw.sidegrade",
     red = "dw.downgrade", cyan = "dw.offer", offspec = "dw.offSpec", redMuted = "dw.cantUse",
     greenMuted = "dw.statGain", mutedGold = "dw.tipLabel", plain = "dw.plain", muted = "text.muted",
+    questItem = "dw.questItem",
 }
 
 C.TONE = {}
@@ -352,10 +354,12 @@ C.QUALITY_MODES = { "fixed", "dynamicSlot", "dynamicCharacter" }
 -- Every category a drop can fall in, in display order. `collectible` ones get a collection verdict
 -- (new or collected) instead of a gear one, and are feed-only. NS.Collectibles.CategoryOf decides
 -- which one an item is, in its own precedence order. `kind` ones (RX-04, rolls UX design §3.5) are
--- not gear and not collected: their verdict is their kind word (Lockbox, Container, Item), and they
+-- not gear and not collected: their verdict is their kind word (Lockbox, Container, Quest item, Item), and they
 -- are feed-only too. `lockbox` is Miscellaneous Junk that opens (RX-15: its own kind, not a
 -- container); `container` is a bag, or on WoW Forever a quiver or ammo pouch (the Quiver class);
 -- `reagent` is a crafting reagent, the Trade Goods class (DW-RG1: Jade, cloth, herbs, ore);
+-- `questItem` is a quest item that does not bind, so it can be traded (DW-26A: Darkmoon cards,
+-- Zul'Gurub coins; the verdict engine names it for this host's `questItems`);
 -- `other` is no item's category: the feed's filter takes an item of no kind under it when it is
 -- rolled on (NS.FeedFilter), its catch-all.
 C.CATEGORIES = {
@@ -364,7 +368,8 @@ C.CATEGORIES = {
     { key = "toy", collectible = true }, { key = "recipe", collectible = true },
     { key = "cosmetic", collectible = true },
     { key = "lockbox", collectible = false, kind = true }, { key = "container", collectible = false, kind = true },
-    { key = "reagent", collectible = false, kind = true }, { key = "other", collectible = false, kind = true },
+    { key = "reagent", collectible = false, kind = true }, { key = "questItem", collectible = false, kind = true },
+    { key = "other", collectible = false, kind = true },
 }
 
 -- The kind History records for a drop the Always watch list let in that fits no category (a quest

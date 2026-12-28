@@ -25,13 +25,13 @@ local _, NS = ...
 -- Character dropdown (feedback-2 spec §4, modules/CharFilter.lua); an entry kept before they existed
 -- has neither.
 -- `category` is the drop's item kind (issue #13, categories design spec §3.3: equipment, tierToken,
--- mount, pet, toy, recipe, cosmetic, lockbox, container, reagent; `other` for an item of no kind
--- rolled on, RX-04, RX-15, DW-RG1),
+-- mount, pet, toy, recipe, cosmetic, lockbox, container, reagent, questItem; `other` for an item of no
+-- kind rolled on, RX-04, RX-15, DW-RG1, DW-26A),
 -- `tokenSlot` a tier token's made slot and `tokenUsers` who may
 -- use a token naming no classes (`every`, a Curio; `yours`, a Use text alone; libs/LibKa0s/VerdictFacts.lua),
 -- since TT-1 (an older token entry has none, and its Type reads a dash); an entry kept before
 -- they existed has neither and reads as equipment (Insights: a tier token for the slot
--- INVTYPE_NON_EQUIP_IGNORE). An Always watch item of no kind (a reagent, a quest item) is kept as
+-- INVTYPE_NON_EQUIP_IGNORE). An Always watch item of no kind (a potion, a soulbound quest item) is kept as
 -- `watched` (NS.Constants.CATEGORY_WATCHED), a History-only kind, so it never reads as one of those
 -- older entries. A collectible's `me` keeps its collection verdict
 -- (`collect` true, the `category`, a pet's `count` and `limit`, and `reasonKey` = notYourProfession

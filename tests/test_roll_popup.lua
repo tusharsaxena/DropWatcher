@@ -113,11 +113,26 @@ test("roll popup: a lockbox reads Lockbox, a reagent Reagent and a quest item It
     show(m, 2, 13)
     assertEqual(line1(RP, 2), NS.L["Reagent"])
     m.addItem(link(402), { name = "Sealed Missive", quality = 2, ilvl = 5, equipLoc = "", classID = 12, subClassID = 0,
-        bindType = 0, stats = {} })
+        bindType = 1, stats = {} })   -- soulbound: no kind (DW-26A gave the unbound ones theirs)
     myRoll(m, 14, 402)
     m.__fire("START_LOOT_ROLL", 14, 60000)
     show(m, 3, 14)
     assertEqual(line1(RP, 3), NS.L["Item"])
+end)
+
+-- DW-26A (DropWatcher#26): the popup names a tradeable quest item whether or not its kind is watched.
+-- red under: the popup's word left Item, or read through the feed's kind switch
+test("roll popup: a tradeable quest item reads Quest item, its kind switched off too", function()
+    local NS, m, RP = party()
+    m.addItem(link(403), { name = "Tradeable Coin", quality = 2, ilvl = 5, equipLoc = "", classID = 12, subClassID = 0,
+        bindType = 0, stats = {} })
+    for i, on in ipairs({ true, false }) do
+        assertTrue(NS.SchemaRuntime.Set("feed.categories.questItem", on))
+        myRoll(m, 11 + i, 403)
+        m.__fire("START_LOOT_ROLL", 11 + i, 60000)
+        show(m, i, 11 + i)
+        assertEqual(line1(RP, i), "Quest item")
+    end
 end)
 
 -- Review Focus 1: two copies of one item on one boss, each on its own popup, each with its own
