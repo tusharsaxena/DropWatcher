@@ -34,9 +34,9 @@ local _, NS = ...
 -- INVTYPE_NON_EQUIP_IGNORE). An Always watch item of no kind (a potion, a soulbound quest item) is kept as
 -- `watched` (NS.Constants.CATEGORY_WATCHED), a History-only kind, so it never reads as one of those
 -- older entries. A collectible's `me` keeps its collection verdict
--- (`collect` true, the `category`, a pet's `count` and `limit`, and `reasonKey` = notYourProfession
--- for a recipe of a profession you lack), so History draws it with no live drop; an entry keeps the
--- verdict its drop last had while live, and an older entry is a record, never judged again. The
+-- (`collect` true, the `category`, a pet's `count` and `limit`, a Darkmoon card's `word` =
+-- darkmoonCard, and `reasonKey` = notYourProfession for a recipe of a profession you lack), so
+-- History draws it with no live drop; an entry keeps the verdict its drop last had while live, and an older entry is a record, never judged again. The
 -- fields are additive: `v` stays 1.
 -- `looter` is the Name-Realm and `class` its classFile. `before` is the outcome a hand-set
 -- `declined` replaced, so clearing it puts that back; `beforeExpired` the one an automatic `expired`
@@ -159,11 +159,13 @@ end
 
 -- A verdict, kept small: the verdict and its deltas, nothing that names a frame or a table.
 -- A collection verdict's part (issue #13): its flag, category, a pet's count and limit (plain
--- numbers only) and the one reason a cell names, a recipe of a profession you lack.
+-- numbers only), a Darkmoon card's `word` (DW-26B) and the one reason a cell names, a recipe of a
+-- profession you lack.
 local function collectSnap(snap, eval)
     if eval.collect ~= true then return snap end
     snap.collect, snap.count, snap.limit = true, num(eval.count), num(eval.limit)
     snap.category = type(eval.category) == "string" and eval.category or nil
+    snap.word = type(eval.word) == "string" and eval.word or nil
     for _, r in ipairs(type(eval.reasons) == "table" and eval.reasons or {}) do
         if r.key == "notYourProfession" then snap.reasonKey = r.key end
     end

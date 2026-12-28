@@ -245,8 +245,16 @@ NS.Collectibles = {
     CategoryOf = function(facts, probe) return CO.CategoryOf(facts, probe) end,
     --- Whether a category gets a collection verdict.
     IsCollectible = function(facts) return CO.IsCollectible(facts) end,
-    --- The `me` evaluation of a collectible, a kind word or an item of no kind; nil for gear.
-    Verdict = function(facts, forced) return CO.Verdict(facts, forced, client()) end,
+    --- The `me` evaluation of a collectible, a kind word or an item of no kind; nil for gear. A
+    --- Darkmoon card's carries `word` = "darkmoonCard" (C.DARKMOON_CARDS, DW-26B): how it is named,
+    --- its verdict and category still `questItem`. The table is the engine's, fresh at each call.
+    Verdict = function(facts, forced)
+        local eval = CO.Verdict(facts, forced, client())
+        if eval and eval.verdict == "questItem" and NS.Constants.DARKMOON_CARDS[facts.itemID] then
+            eval.word = "darkmoonCard"
+        end
+        return eval
+    end,
     --- Fill `facts.category` and `facts.collect` through the instance's reads; answers the table.
     Read = function(facts) return CO.Read(facts, engine().R, READ_OPTS) end,
 }

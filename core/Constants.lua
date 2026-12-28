@@ -372,6 +372,17 @@ C.CATEGORIES = {
     { key = "other", collectible = false, kind = true },
 }
 
+-- The 32 Darkmoon cards, by item ID, first and last of each run (DW-26B, DropWatcher#26): a tradeable
+-- quest item on this list reads `Darkmoon card` (NS.Collectibles.Verdict's `word`), every other one
+-- `Quest item`. Matched by ID, never by name. The four decks (19228, 19257, 19267, 19277) are left
+-- out: they are made from the cards, not rolled on as cards. Retail files the cards as Trade Goods, so
+-- there they stay reagents and the list is never asked.
+local CARD_RUNS = { { 19227, 19227 }, { 19230, 19236 }, { 19258, 19265 }, { 19268, 19276 }, { 19278, 19284 } }
+C.DARKMOON_CARDS = {}
+for _, run in ipairs(CARD_RUNS) do
+    for id = run[1], run[2] do C.DARKMOON_CARDS[id] = true end
+end
+
 -- The kind History records for a drop the Always watch list let in that fits no category (a quest
 -- item): History-only, never a CATEGORIES key or a feed filter's, so Insights files it as
 -- its own Watched item, sorted after every category, not as equipment (the pre-#13 fallback).

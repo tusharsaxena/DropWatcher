@@ -760,6 +760,23 @@ test("history: Snapshot keeps the category, the token slot and a collectible's v
     assertNil(gear.category, "facts without a category"); assertNil(gear.me.collect)
 end)
 
+-- DW-26B (DropWatcher#26): a Darkmoon card's word is kept with its verdict, so History reads as the
+-- drop did; an entry kept before the word reads Quest item.
+-- red under: collectSnap dropping `word`, or keeping one that is no string
+test("history: Snapshot keeps a Darkmoon card's word; a quest item without one reads Quest item", function()
+    local NS = T.newAddon()
+    local Hi, WC = NS.History, NS.WindowCells
+    local facts = { category = "questItem", itemID = 19276, classID = 12, equipLoc = "" }
+    local e = Hi.Snapshot(rec({ facts = facts, me = NS.Collectibles.Verdict(facts), them = false }), 1)
+    assertEqual(e.category, "questItem"); assertEqual(e.me.verdict, "questItem"); assertEqual(e.me.word, "darkmoonCard")
+    assertEqual(WC.Verdict(e.me, "me", "x").text, "Darkmoon card")
+    e.me.word = nil
+    assertEqual(WC.Verdict(e.me, "me", "x").text, "Quest item")
+    local odd = Hi.Snapshot(rec({ facts = facts, me = { verdict = "questItem", collect = true, category = "questItem",
+        word = 7 }, them = false }), 1)
+    assertNil(odd.me.word)
+end)
+
 -- DW-N1 (review 2026-11-05): an Always watch item that fits no kind is kept as `watched`, so
 -- Insights never files a drop recorded today as one from before #13 (equipment or a tier token).
 test("history: Snapshot records an Always watch item of no kind as Watched item", function()

@@ -21,9 +21,9 @@
 -- WHAT IS COVERED, by the audit's rows (Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS,
 -- inputs/audit/DropWatcher.md):
 --   W1      the main window's first open (empty feed), hide and re-show;
---   S-4     test mode's start (its first in the session, and again) and end (the 39 samples, eight
+--   S-4     test mode's start (its first in the session, and again) and end (the 40 samples, eight
 --           groups), and a simulation's start (solo);
---   W2/W3   the Drops tab's repaint over test mode's 39 rows, every group open;
+--   W2/W3   the Drops tab's repaint over test mode's 40 rows, every group open;
 --   W4      a search write and a View pick on Drops (the filter repaint; the box's own debounce is
 --           LibKa0s's, test_window_shell);
 --   W5      the tab switches Drops -> History -> Insights -> Drops, first and again;
@@ -47,6 +47,13 @@
 -- THE CEILINGS: measured 2026-12-20 on both kit profiles, the larger of the two over two runs each,
 -- plus about 2%, rounded up (a byte ceiling never below 200). A count that has to grow moves its row
 -- in the same commit, and the commit says why.
+--
+-- DW-26B (DropWatcher#26): test mode's fortieth sample, the Darkmoon card, is one more row wherever the
+-- samples draw, on the full window, the compact one and under the offer dialog, so testModeOn*, drops*,
+-- offer*, compact*, fullSwitch, unfold and tabDrops each moved by that row (11130100 bytes and 297
+-- frames before for the first start). page_comparison_Unwantedtypes took a string table's growth of
+-- 327680 bytes that landed elsewhere before the new words (on Forever it moved to page_messages_Templates,
+-- off page_window).
 
 local CEIL = {
     windowFirstOpen               = { bytes = 4156000, api = 927, rows = 0, frames = 118, widgets = 0 },
@@ -58,29 +65,29 @@ local CEIL = {
     windowReshow                  = { bytes = 15900, api = 35, rows = 0, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: test mode's start measured (S-4). Its sample History is built on the
     -- log's first read (the History warm's step), and a synchronous repaint drops the queued one.
-    testModeOnFirst               = { bytes = 11130100, api = 6280, rows = 10, frames = 297, widgets = 0 },
-    testModeOn                    = { bytes = 1285100, api = 1732, rows = 10, frames = 0, widgets = 0 },
+    testModeOnFirst               = { bytes = 11957600, api = 6424, rows = 11, frames = 319, widgets = 0 },
+    testModeOn                    = { bytes = 1312000, api = 1732, rows = 11, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: one repaint, not two (41900 bytes and 92 API calls before).
     testModeOff                   = { bytes = 20100, api = 33, rows = 0, frames = 0, widgets = 0 },
-    dropsRepaint                  = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
+    dropsRepaint                  = { bytes = 325000, api = 522, rows = 11, frames = 0, widgets = 0 },
     -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
     -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); 267600 before.
-    dropsSearch                   = { bytes = 274500, api = 428, rows = 10, frames = 0, widgets = 0 },
+    dropsSearch                   = { bytes = 293600, api = 452, rows = 10, frames = 0, widgets = 0 },
     dropsViewPick                 = { bytes = 138200, api = 265, rows = 2, frames = 0, widgets = 0 },
     -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
     -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); 309100 before.
-    dropsSortPick                 = { bytes = 316400, api = 494, rows = 11, frames = 0, widgets = 0 },
-    dropsCardOpen                 = { bytes = 304000, api = 494, rows = 11, frames = 0, widgets = 0 },
-    dropsCardClose                = { bytes = 303900, api = 494, rows = 11, frames = 0, widgets = 0 },
+    dropsSortPick                 = { bytes = 337300, api = 522, rows = 11, frames = 0, widgets = 0 },
+    dropsCardOpen                 = { bytes = 324700, api = 522, rows = 11, frames = 0, widgets = 0 },
+    dropsCardClose                = { bytes = 324700, api = 522, rows = 11, frames = 0, widgets = 0 },
     editorFirstOpen               = { bytes = 377800, api = 60, frames = 10, widgets = 0 },
-    offerFirstOpen                = { bytes = 910600, api = 645, frames = 21, widgets = 0 },
-    offerReopen                   = { bytes = 322300, api = 550, frames = 0, widgets = 0 },
-    compactSwitchFirst            = { bytes = 9257200, api = 2850, frames = 215, widgets = 0 },
-    compactSwitch                 = { bytes = 370900, api = 692, frames = 0, widgets = 0 },
-    compactRepaint                = { bytes = 354300, api = 685, frames = 0, widgets = 0 },
-    fullSwitch                    = { bytes = 329900, api = 546, rows = 11, frames = 0, widgets = 0 },
+    offerFirstOpen                = { bytes = 933900, api = 679, frames = 21, widgets = 0 },
+    offerReopen                   = { bytes = 343900, api = 584, frames = 0, widgets = 0 },
+    compactSwitchFirst            = { bytes = 9925200, api = 3045, frames = 223, widgets = 0 },
+    compactSwitch                 = { bytes = 400800, api = 739, frames = 0, widgets = 0 },
+    compactRepaint                = { bytes = 378700, api = 729, frames = 0, widgets = 0 },
+    fullSwitch                    = { bytes = 352200, api = 583, rows = 11, frames = 0, widgets = 0 },
     fold                          = { bytes = 15600, api = 24, frames = 0, widgets = 0 },   -- IR-RV: the title's point read (CompactChrome placedAt)
-    unfold                        = { bytes = 321400, api = 551, rows = 11, frames = 0, widgets = 0 },
+    unfold                        = { bytes = 341800, api = 585, rows = 11, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: the entry card waits for its first open, and the Character rows come
     -- from the warm (6465700 bytes, 1969 API calls and 176 frames before).
     -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
@@ -88,7 +95,7 @@ local CEIL = {
     -- bands built with the pane, 4131800 before.
     tabHistoryFirst               = { bytes = 4306700, api = 1953, rows = 6, frames = 99, widgets = 0 },
     tabInsightsFirst              = { bytes = 9536200, api = 1984, frames = 238, widgets = 0 },
-    tabDrops                      = { bytes = 322600, api = 552, rows = 11, frames = 0, widgets = 0 },
+    tabDrops                      = { bytes = 344100, api = 586, rows = 11, frames = 0, widgets = 0 },
     tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },
     tabInsights                   = { bytes = 20800, api = 27, frames = 0, widgets = 0 },
     historyRepaint                = { bytes = 359900, api = 679, rows = 6, frames = 0, widgets = 0 },
@@ -121,7 +128,7 @@ local CEIL = {
     page_feed_Rolls               = { bytes = 367000, api = 3, frames = 0, widgets = 24 },
     page_comparison               = { bytes = 202200, api = 14, frames = 5, widgets = 14 },
     page_comparison_Weights       = { bytes = 363800, api = 12, frames = 4, widgets = 20 },
-    page_comparison_Unwantedtypes = { bytes = 181500, api = 12, frames = 4, widgets = 13 },
+    page_comparison_Unwantedtypes = { bytes = 514900, api = 12, frames = 4, widgets = 13 },
     page_messages                 = { bytes = 173100, api = 13, frames = 5, widgets = 11 },
     -- RV-DW: on Retail the extra General row moves a table growth of 327680 bytes onto this tab (84621 ->
     -- 412301; without the row it is 84621 again), as LN-AD-DropWatcher's moved one onto Window, below.

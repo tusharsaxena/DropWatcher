@@ -343,7 +343,8 @@ history = { retentionDays = 30, v = 1, groups = {
   then reads a dash, an `any` slot never taken for a Curio); an Always watch item that fits no kind
   is kept as `watched` (`C.CATEGORY_WATCHED`, a History-only kind, never a `C.CATEGORIES` key); a
   lockbox is kept as `lockbox`, a bag, quiver or ammo pouch as `container` (RX-15), a tradeable quest
-  item as `questItem` (DW-26A; one kept before it stays `other` or `watched`), and a drop the
+  item as `questItem` (DW-26A; one kept before it stays `other` or `watched`), its `me` with
+  `word` `darkmoonCard` for one of the 32 Darkmoon cards (DW-26B), and a drop the
   rolled-on catch-all let in as `other` (RX-04). A collectible's `me` keeps its collection verdict:
   `collect` true, its `category`, a pet's `count` and `limit`, and `reasonKey` `notYourProfession`
   for a recipe of a profession you lack. The fields are additive: no migration, and `v` stays 1. An

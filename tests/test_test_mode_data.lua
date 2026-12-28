@@ -279,10 +279,10 @@ test("test mode data: the session drops what such groups see; History holds far 
         local n = #s.yours + #s.theirs
         sessionDrops = sessionDrops + n
         if s.content == "key" or s.content == "dungeon" then assertEqual(n, 2, "a key run's chest, a dungeon boss: two items")
-        elseif s.n == 6 then assertEqual(n, 10, "the boss with the item kinds: its gear and nine of them (TS-3)")
+        elseif s.n == 6 then assertEqual(n, 11, "the boss with the item kinds: its gear and ten of them (TS-3, DW-26B)")
         else assertTrue(n >= 4 and n <= 5, "a raid boss of twenty: four or five, not " .. n) end
     end
-    assertEqual(#TD.SESSION, 8); assertEqual(sessionDrops, 39)
+    assertEqual(#TD.SESSION, 8); assertEqual(sessionDrops, 40)
     local total = 0
     for _, g in ipairs(TD.HISTORY) do
         per[g.content] = true
@@ -553,18 +553,19 @@ test("test mode data: the sixth boss drops every item kind, each with its collec
     assertEqual(token.group.key, mount.group.key, "one boss drops them all")
 end)
 
--- red under: no lockbox, container, reagent or catch-all row on the sixth boss (modules/TestData.lua),
--- so neither test mode nor a scenario drew those four kinds (TS-3 of docs/test-sim/2026-12-09/)
-test("test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word", function()
+-- red under: no lockbox, container, reagent, Darkmoon card or catch-all row on the sixth boss
+-- (modules/TestData.lua), so neither test mode nor a scenario drew those kinds (TS-3 of
+-- docs/test-sim/2026-12-09/, DW-26B)
+test("test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word", function()
     local NS, specs = placeholders()
     local byVerdict, sixth = {}, nil
     for _, s in ipairs(specs) do
         if s.facts.category == "mount" then sixth = s.group.key end
         local v = type(s.me) == "table" and s.me.verdict
-        if v == "lockbox" or v == "container" or v == "reagent" or v == "item" then byVerdict[v] = s end
+        if v == "lockbox" or v == "container" or v == "reagent" or v == "questItem" or v == "item" then byVerdict[v] = s end
     end
     for _, want in ipairs({ { "lockbox", "lockbox" }, { "container", "container" }, { "reagent", "reagent" },
-            { "item", "other" } }) do
+            { "questItem", "questItem" }, { "item", "other" } }) do
         local v, category = want[1], want[2]
         local s = byVerdict[v]
         assertTrue(s ~= nil, "a " .. v .. " sample")
@@ -583,7 +584,7 @@ test("test mode data: the sixth boss drops a lockbox, a container, a reagent and
         assertEqual(s.trade.state, "unknown"); assertEqual(s.trade.reasonKey, "collectible")
         -- The cell's word is the kind (NS.CollectCells.Text), not a verdict.
         assertEqual(NS.CollectCells.Text(s.me), ({ lockbox = "Lockbox", container = "Container",
-            reagent = "Reagent", item = "Item" })[v])
+            reagent = "Reagent", questItem = "Darkmoon card", item = "Item" })[v])
         assertFalse(NS.Toast.Qualifies(s, 0), v .. ": never toasts")
     end
 end)
@@ -700,7 +701,7 @@ test("test mode data: a key run and four bosses, every item a pool item that kee
     end
     hasAll(groups, T.forever and { "encounter" } or { "encounter", "run" }, "group")
     hasAll(slots, { "INVTYPE_HEAD", "INVTYPE_FINGER", "INVTYPE_TRINKET", "INVTYPE_CLOAK", "INVTYPE_WEAPON" }, "slot")
-    assertEqual(#specs, 39)
+    assertEqual(#specs, 40)
     -- Re-pinned at AD-87-DW: Seta is Samplemender, the library's sample priest.
     assertTrue(NS.TestData.MEMBERS.m01.name:find("^Samplemender") ~= nil, "the names are invented")
 end)
@@ -752,7 +753,7 @@ test("test mode data: an empty pool gives no sample, and a pool short of a slot 
     assertEqual(#TD.History(1000, YOU, TD.Source({}, {}, nil)).groups, 0)
     local src, ids = source(NS, { "INVTYPE_FINGER" })
     local specs = TD.Placeholders(1000, YOU, src)
-    assertEqual(#specs, 39, "every state still shows")
+    assertEqual(#specs, 40, "every state still shows")
     for _, s in ipairs(specs) do assertTrue(ids[idOf(s.link)] == true) end
 end)
 

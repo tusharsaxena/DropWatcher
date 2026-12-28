@@ -1015,11 +1015,12 @@ Total.
 - table: a dual mark that does not fit its cell at a larger font is the one mark instead (R5)
 - table: a word starts after the level, and a cell with nothing worn starts at its left edge
 
-### test_collect_cells.lua (13)
+### test_collect_cells.lua (14)
 
 - collect cells: each collection verdict's word and tone
 - collect cells: a lockbox, a bag and an item of no kind read their kind, plain
 - collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item
+- collect cells: a Darkmoon card reads Darkmoon card, any other quest item Quest item
 - collect cells: the tooltip's title, Means and one Why row per reason
 - collect cells: WindowCells.Verdict hands a collection verdict to CollectCells, never a glyph
 - collect cells: History's stored collection verdict renders through the same cell
@@ -1334,7 +1335,7 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
-- test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word
+- test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
@@ -1492,12 +1493,13 @@ Total.
 - textparse: ClassSet maps the listed names and asks for the map only on a match
 - textparse: ScanLines answers the first parse over the wanted type, through the guards it is handed
 
-### test_constants.lua (14)
+### test_constants.lua (15)
 
 - constants: without Enum the item ids fall back to the documented literals
 - constants: with Enum present the ids are read from it, not from the literals
 - constants: the category ids fall back to the 12.x literals and read Enum by name (issue #13)
 - constants: each recipe subclass names its profession's skill line; book and first aid none
+- constants: the 32 Darkmoon cards, the decks left out
 - constants: the categories in display order, the tier slots and the empty token table
 - constants: the quality defaults are Rare fixed (Uncommon on WoW Forever) and an Uncommon floor (spec §6.2)
 - constants: the inventory slot ids are the client's, 1 through 19, slot 18 on Forever alone
@@ -2381,7 +2383,7 @@ Total.
 - transmog diagnostics: the integrations name the look's source, messaging the opt-in
 - transmog: no transmog template, row or event on Forever
 
-### test_history.lua (51)
+### test_history.lua (52)
 
 - history: Normalize gives the shape in place and keeps the retention row
 - history: Snapshot keeps the drop small: link, looter, verdicts, trade, `seen`
@@ -2422,6 +2424,7 @@ Total.
 - history tab: the pure Ago reads seconds, hours, then days
 - history tab: rows draw the Drops rows' chevron and indent; the headers' chevrons are gold
 - history: Snapshot keeps the category, the token slot and a collectible's verdict
+- history: Snapshot keeps a Darkmoon card's word; a quest item without one reads Quest item
 - history: Snapshot records an Always watch item of no kind as Watched item
 - history: a collection verdict that moves refreshes the entry; one that does not changes nothing
 - history: Stamp sets askedAt and offeredAt once, and Advance, Settle and declined keep them
@@ -3322,7 +3325,7 @@ Total.
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
-| test_collect_cells.lua | 13 |
+| test_collect_cells.lua | 14 |
 | test_collect_surfaces.lua | 16 |
 | test_detail_card.lua | 38 |
 | test_own_drops.lua | 16 |
@@ -3344,7 +3347,7 @@ Total.
 | test_compat_collect.lua | 6 |
 | test_compat_loot.lua | 21 |
 | test_text_parse.lua | 10 |
-| test_constants.lua | 14 |
+| test_constants.lua | 15 |
 | test_offspec.lua | 2 |
 | test_verdict_setup.lua | 22 |
 | test_tier_token.lua | 30 |
@@ -3381,7 +3384,7 @@ Total.
 | test_trade_helper.lua | 6 |
 | test_asks.lua | 33 |
 | test_transmog.lua | 14 |
-| test_history.lua | 51 |
+| test_history.lua | 52 |
 | test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
 | test_insights_stats.lua | 19 |
@@ -3423,4 +3426,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2820** |
+| **Total** | **2823** |

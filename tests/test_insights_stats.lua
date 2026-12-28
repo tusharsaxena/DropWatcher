@@ -292,6 +292,12 @@ test("insights stats: a tradeable quest item counts as its own kind, before an i
     local rows = NS.InsightsRows.MixRows(s, "verdicts")
     assertEqual(rows[2].label, "Quest item")
     assertTrue(S ~= nil)
+    -- DW-26B: a Darkmoon card counts with them, one row (red under: a card counted by its word)
+    s = compute({ group(nil, {
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true, word = "darkmoonCard" } }),
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true } }),
+    }) })
+    assertEqual(pairsOf(s.byCategory), "questItem=2"); assertEqual(pairsOf(s.verdicts), "questItem=2")
 end)
 
 -- ── the pass ────────────────────────────────────────────────────────────────────────────────

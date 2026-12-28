@@ -414,9 +414,10 @@ before any file loads; the sample "you" keeps your real class; no sample without
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
-session's eight groups and thirty-nine drops, the sixth boss's six the item kinds of issue #13 with
-their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its four
-more a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word (TS-3),
+session's eight groups and forty drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its five
+more a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only
+with its kind word (TS-3, DW-26B),
 and
 History's world boss with a mount and a pet, History's twenty-plus groups across every content
 within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's

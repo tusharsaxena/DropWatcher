@@ -158,7 +158,7 @@ gear journal seeded so test mode fills from real-looking items. Each prints one 
 
 What they cover: the main window's first open (empty feed), hide and re-show; test mode's start (its
 first in the session, and again) and end; the
-Drops tab over test mode's 39 samples (repaint, search, View and Sort picks, a row's detail card); the
+Drops tab over test mode's 40 samples (repaint, search, View and Sort picks, a row's detail card); the
 message editor's first open; the Offer panel's first open and re-open; full and compact (the cards'
 first build, the switch again, the compact repaint, back to full); fold and unfold; the tab switches,
 first and again; the History tab over the sample log (repaint, an entry's card, Collapse all);
@@ -171,7 +171,7 @@ The rows that were over budget only at the data ceilings (Drops at 200, History 
 5,000, full and compact at 200, the stepped re-judge and restore) are measured in
 `tests/perf_ceilings.lua` (*At the ceilings*, below).
 
-Watch: `testModeOnFirst` (21-26 ms; 297 frames on Retail, 267 on Forever: the samples' rows, the
+Watch: `testModeOnFirst` (21-26 ms; 319 frames on Retail, 288 on Forever since the fortieth sample (DW-26B): the samples' rows, the
 toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
 `tabInsightsFirst` (12-17 ms, 233 frames) are over the raw 16 ms though within the factor; each is a
 first build. A later test mode start is 9-12 ms.

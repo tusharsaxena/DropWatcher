@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2820%2F2820_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2823%2F2823_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
@@ -74,7 +74,7 @@ Upgrades you could actually get glow, green for your spec and blue for an off-sp
 
 ### Item kinds and lists
 
-It isn't only gear. Mounts, battle pets, toys and recipes show as **New** or **Collected** (`Collected 1/3` for a pet), with no Ask and no toast. Tier tokens are judged like the piece they become and can be asked for. Lockboxes, bags (and on WoW Forever quivers and ammo pouches) and crafting reagents are held to gear's minimum quality, and so are quest items that can be traded, such as Zul'Gurub coins, which read **Quest item**. Cosmetics are off by default, and so is Everything else that is rolled on; Settings › Drops › Items › Kinds switches each kind. Drops › Item lists has **Always watch** and **Never watch**, which override the filters either way. `/dw whitelist add` and `/dw blacklist add` take an item ID or link (`remove` and `list` too).
+It isn't only gear. Mounts, battle pets, toys and recipes show as **New** or **Collected** (`Collected 1/3` for a pet), with no Ask and no toast. Tier tokens are judged like the piece they become and can be asked for. Lockboxes, bags (and on WoW Forever quivers and ammo pouches) and crafting reagents are held to gear's minimum quality, and so are quest items that can be traded, such as Zul'Gurub coins: they read **Quest item**, and on WoW Forever a Darkmoon card reads **Darkmoon card**. Cosmetics are off by default, and so is Everything else that is rolled on; Settings › Drops › Items › Kinds switches each kind. Drops › Item lists has **Always watch** and **Never watch**, which override the filters either way. `/dw whitelist add` and `/dw blacklist add` take an item ID or link (`remove` and `list` too).
 
 ### Rolling now and the Rolls panel
 

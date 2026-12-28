@@ -49,7 +49,8 @@ the code reads every case the design leaves open, module by module, is in
 - **Tradeable quest items** (DW-26A). The kind is the Quest class with no binding, exactly. A quest
   item locked to classes is read as a tier token first, as before (35 of WoW Forever's 126 unbound
   quest items: the Ahn'Qiraj idols, the Dire Maul class books, the Punctured Voodoo Dolls), and is
-  judged against what you wear. Entries History kept before the kind existed keep their old label.
+  judged against what you wear. Retail files the Darkmoon cards as Trade Goods, so there they read
+  Reagent, under Crafting reagents. Entries History kept before the kind existed keep their old label.
 - **Item kinds and item lists apply to drops from then on.** Turning an item kind off, or putting an
   item on Always watch or Never watch, filters the drops that arrive after; a drop already in the
   feed stays, and a drop restored after a `/reload` is not filtered by a Never watch entry added

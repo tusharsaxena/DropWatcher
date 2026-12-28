@@ -134,7 +134,7 @@ Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|bl
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the
 situation gate; Never watch hides it, gear included, and wins over Always watch. An ID sits on one
 list at a time. Test mode's sixth boss draws every kind: a mount, a pet, a toy, a recipe, a cosmetic
-and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent and a catch-all item,
+and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent, a Darkmoon card and a catch-all item,
 each a kind the pool lacks drawn on another item and named for its kind. The simulator
 (`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens and the collectibles; the
 lockbox, container, reagent, quest item and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
@@ -152,7 +152,7 @@ lockbox, container, reagent, quest item and catch-all kinds reach it only when t
 | Lockboxes | on | Miscellaneous › Junk [0] whose tooltip carries the whole `LOCKED` ("Locked") or `ITEM_OPENABLE` ("<Right Click to Open>") line (RX-04, RX-15, rolls UX design §3.5) | n/a: not gear | Lockbox |
 | Containers | on | Container [1] (a bag), or Quiver [11] (WoW Forever's quivers and ammo pouches; RX-15) | n/a: not gear | Container |
 | Crafting reagents | on | Trade Goods [7] (Jade, cloth, herbs, ore, gems; DW-RG1, owner report 2026-11-19); the minimum quality still applies | n/a: not gear | Reagent |
-| Tradeable quest items | on | Quest [12] with no binding (`bindType` 0; DW-26A, DropWatcher#26, owner ruling 2026-12-28): Darkmoon cards on WoW Forever, Zul'Gurub coins and bijous; the minimum quality still applies | n/a: not gear | Quest item |
+| Tradeable quest items | on | Quest [12] with no binding (`bindType` 0; DW-26A, DropWatcher#26, owner ruling 2026-12-28): Darkmoon cards on WoW Forever, Zul'Gurub coins and bijous; the minimum quality still applies | n/a: not gear | Quest item, or Darkmoon card for the 32 cards (`C.DARKMOON_CARDS`, by item ID; DW-26B) |
 | Everything else that is rolled on | off | no kind above, and a group rolls on it (a roll table, or Rolling now): the catch-all | n/a: not gear | Item |
 
 A collectible (mount, pet, toy, recipe, cosmetic), a lockbox, a container, a reagent, a tradeable quest item, and an item the catch-all
