@@ -101,7 +101,7 @@ test("readme: the H1, the dual-client WoW badge and the closing clients sentence
         1, true) ~= nil, "the Retail badge")
     assertTrue(readme:find("![Interface](https://img.shields.io/badge/Forever-1.60.1-brown)",
         1, true) ~= nil, "the Forever badge")
-    local desc = readme:match("%-green%)\n(.-)\n## ")
+    local desc = readme:match("%-green%)%]%(docs/automated%-tests/RESULTS%.md%)\n(.-)\n## ")
     assertTrue(desc ~= nil and desc:find("\n\nSupports Retail and WoW Forever%.\n$") ~= nil, tostring(desc))
     assertTrue(readme:find("WoW Forever support is planned", 1, true) == nil, "no port-pending sentence left")
 end)

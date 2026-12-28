@@ -1,6 +1,6 @@
 # Seed validation — Drop Watcher
 
-The seed-validation contract `/dev-copilot:validate-seeds DropWatcher <flavor>` runs. The command
+The seed-validation contract `/dev-copilot:wow-validate-seeds DropWatcher <flavor>` runs. The command
 supplies the loop (clean tree, one date, status, derive, rule, apply, gate, hand-back) and its
 standing rules. This file supplies Drop Watcher's procedure: the tool, the files it writes, the
 precedent a ruling follows and the nuances of each client. The headings below are the interface
