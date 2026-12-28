@@ -390,7 +390,7 @@ def bundles(flavor: str, root: Path = RESEARCH) -> list[Path]:
 
 def status_line(live: str, found: list[Path]) -> str:
     """`CURRENT <build> (<bundle>)`, else `NEW <build> ...`; the first word is what
-    /dev-copilot:validate-seeds reads."""
+    /dev-copilot:wow-validate-seeds reads."""
     if not found:
         return "NEW %s (no bundle yet)" % live
     last = found[-1]
