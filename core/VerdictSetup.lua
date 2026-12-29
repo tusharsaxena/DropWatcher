@@ -22,6 +22,8 @@ local _, NS = ...
 --              (v.R, Verdict minor 3, LibKa0s#111), and the simulator's seam covers v.R in place
 --              (Sim:Cover, below), so a provider or a guard keyed by a read's name answers the
 --              instance's read too.
+--   debugEnabled whether logging is on (NS.State.debug): asked before a debug line is built, so none
+--              is while it is off (Verdict 6, LibKa0s#175).
 --   questItems true: a quest item that does not bind is the `questItem` kind (Verdict 5, DW-26A).
 --   deferWhile NS.Restrictions.InCombat: a bag event in combat waits for the combat's end.
 --   events     registered through NS.FEATURE_EVENTS (core/DropWatcher.lua), one row per event the
@@ -167,6 +169,7 @@ local host = {
     questItems = true,
     config = function() return NS.LootFeed and NS.LootFeed.VerdictConfig() or nil end,
     debug = function(tag, msg) NS.Debug(tag, "%s", msg) end,
+    debugEnabled = function() return NS.State.debug == true end,
     deferWhile = function() return NS.Restrictions ~= nil and NS.Restrictions.InCombat() end,
     registerEvent = function(event, fn)
         if not ROUTED[event] then

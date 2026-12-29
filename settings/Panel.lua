@@ -84,6 +84,14 @@ NS.SchemaRuntime.AddRows(MASTER_ROWS, 1)
 -- open windows, so no row needs a reaction. The tab sits after Master controls and Simulator, the schema-drawn
 -- tabs, and before Skin and Keybindings: the rows go in right after the last Simulator row. The stub's
 -- FadeRows answers no rows: no tab.
+--
+-- The scale row's tooltip names what TOOL_SCALE lists (LibKa0s#179): the library windows this addon opens
+-- and no others, so an export window or an icon browser added here one day joins the list. masterScale
+-- because Master controls hold a Master scale row.
+local TOOL_SCALE = {
+    windows = { "debugConsole", "copy", "simulator", "performance", "skinPicker" },
+    masterScale = true,
+}
 local function windowRowsAt()
     local at
     for i, row in ipairs(Settings.Schema) do
@@ -91,7 +99,7 @@ local function windowRowsAt()
     end
     return at
 end
-local WINDOW_ROWS = Helpers.FadeRows{ base = "general", toolScale = true } or {}
+local WINDOW_ROWS = Helpers.FadeRows{ base = "general", toolScale = TOOL_SCALE } or {}
 Settings.StampClosureRows(WINDOW_ROWS)
 NS.SchemaRuntime.AddRows(WINDOW_ROWS, windowRowsAt())
 

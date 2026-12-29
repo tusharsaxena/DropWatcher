@@ -46,10 +46,12 @@ the code reads every case the design leaves open, module by module, is in
   that opens is neither. The catch-all ("Everything else that is rolled on") knows an item is
   rolled on from its roll table (Pending's open roll, or the drop's own): a master-loot hold and a
   personal-loot line are not rolled on, so an item of no kind never shows there.
-- **Tradeable quest items** (DW-26A). The kind is the Quest class with no binding, exactly. A quest
-  item locked to classes is read as a tier token first, as before (35 of WoW Forever's 126 unbound
-  quest items: the Ahn'Qiraj idols, the Dire Maul class books, the Punctured Voodoo Dolls), and is
-  judged against what you wear. Retail files the Darkmoon cards as Trade Goods, so there they read
+- **Tradeable quest items** (DW-26A, LK-27). The kind is the Quest class with no binding, exactly: one
+  that binds when equipped or used has no kind, and reads Item when rolled on. An unbound one locked to
+  classes is of this kind too (35 of WoW Forever's 126 unbound quest items: the Ahn'Qiraj idols, the
+  Dire Maul class books, the Punctured Voodoo Dolls), so it reads Quest item whatever your class, and
+  the addon does not say which classes can use it. One that binds on pickup is still read as a tier
+  token and judged against what you wear. Retail files the Darkmoon cards as Trade Goods, so there they read
   Reagent, under Crafting reagents. Entries History kept before the kind existed keep their old label.
 - **Item kinds and item lists apply to drops from then on.** Turning an item kind off, or putting an
   item on Always watch or Never watch, filters the drops that arrive after; a drop already in the

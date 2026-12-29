@@ -621,10 +621,11 @@ Total.
 - grip lock: the library's re-sync alone hides and shows it, by the addon's owner
 - grip lock: the fold carries no lock of its own, and the lock is not canResize's
 
-### test_window_fade.lua (11)
+### test_window_fade.lua (12)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
 - window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: Tool window scale's tooltip names this addon's own tool windows and Master scale
 - window tab: a new Tool window scale reaches the open debug console at once
 - fade: the rows are this addon's fade config, read at every fade
 - fade: the window fades in to the Master opacity on open and out before its real Hide on close
@@ -1517,11 +1518,12 @@ Total.
 - offspec: Enabled(client) answers per client; the module's gate is C.FEATURE.offSpec (clients-§4)
 - offspec: not initialized, no rows, no askOffSpec on Forever
 
-### test_verdict_setup.lua (22)
+### test_verdict_setup.lua (23)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 5, Sim 9
+- verdict setup: the vendored minors this host is built on: Verdict 6, Sim 9
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
+- verdict setup: no verdict debug line is built while logging is off
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
 - verdict setup: the rows are the library's EventsFor of both clients, tagged by the set they are in
@@ -1941,7 +1943,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (65)
+### test_feed.lua (66)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -2004,6 +2006,7 @@ Total.
 - filter: a lockbox passes by default; an item of no kind only rolled on, with the catch-all on
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
 - filter: a tradeable quest item passes by default, rolled on or not; a soulbound one has no kind
+- feed: a tradeable class-locked quest item is a tradeable quest item and no tier token, its kind on or off
 - judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
@@ -3313,7 +3316,7 @@ Total.
 | test_window_shell.lua | 77 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
-| test_window_fade.lua | 11 |
+| test_window_fade.lua | 12 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3353,7 +3356,7 @@ Total.
 | test_text_parse.lua | 10 |
 | test_constants.lua | 15 |
 | test_offspec.lua | 2 |
-| test_verdict_setup.lua | 22 |
+| test_verdict_setup.lua | 23 |
 | test_tier_token.lua | 30 |
 | test_offspec_cells.lua | 23 |
 | test_offspec_ask.lua | 15 |
@@ -3370,7 +3373,7 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 36 |
-| test_feed.lua | 65 |
+| test_feed.lua | 66 |
 | test_pending.lua | 19 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
@@ -3430,4 +3433,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2827** |
+| **Total** | **2830** |
