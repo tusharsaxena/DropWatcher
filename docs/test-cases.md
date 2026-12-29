@@ -155,7 +155,7 @@ Total.
 - rows: the layout changes keep every stored path, its type and its default (DW-LY guard)
 - rows: Compact view in a run names a Mythic+ key and a delve on Retail alone (clients-§4)
 
-### test_settings_pages.lua (54)
+### test_settings_pages.lua (55)
 
 - pages: General, Drops, Comparison, Messages, Window and Alerts are built, in that order, on both clients
 - pages: each page's strip is its own tabs, one per group, in declaration order
@@ -201,6 +201,7 @@ Total.
 - pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template
 - pages: Window's Columns note shows on Columns only; its Trade window mark and Starting view moved in
 - pages: a page's Defaults resets that page's rows and no other page's
+- pages: a composed row's tooltip says its default once
 - pages: the Drops page's Defaults tooltip names the situations it now resets (DRO-L03)
 - editors: the counter label counts bytes and turns red past the limit
 - editors: the preview's drop is the newest that fits its template, an upgrade for you first
@@ -620,9 +621,11 @@ Total.
 - grip lock: the library's re-sync alone hides and shows it, by the addon's owner
 - grip lock: the fold carries no lock of its own, and the lock is not canResize's
 
-### test_window_fade.lua (9)
+### test_window_fade.lua (11)
 
 - fade: General › Window holds the three fade rows after Simulator and before the Skin tab
+- window tab: Tool window scale is the fourth row, 0.5 to 2, default 1
+- window tab: a new Tool window scale reaches the open debug console at once
 - fade: the rows are this addon's fade config, read at every fade
 - fade: the window fades in to the Master opacity on open and out before its real Hide on close
 - fade: a second toggle during the fade-out reverses it, and the window stays open
@@ -1012,10 +1015,12 @@ Total.
 - table: a dual mark that does not fit its cell at a larger font is the one mark instead (R5)
 - table: a word starts after the level, and a cell with nothing worn starts at its left edge
 
-### test_collect_cells.lua (12)
+### test_collect_cells.lua (14)
 
 - collect cells: each collection verdict's word and tone
 - collect cells: a lockbox, a bag and an item of no kind read their kind, plain
+- collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item
+- collect cells: a Darkmoon card reads Darkmoon card, any other quest item Quest item
 - collect cells: the tooltip's title, Means and one Why row per reason
 - collect cells: WindowCells.Verdict hands a collection verdict to CollectCells, never a glyph
 - collect cells: History's stored collection verdict renders through the same cell
@@ -1330,7 +1335,7 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
-- test mode data: the sixth boss drops a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word
+- test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
@@ -1488,12 +1493,13 @@ Total.
 - textparse: ClassSet maps the listed names and asks for the map only on a match
 - textparse: ScanLines answers the first parse over the wanted type, through the guards it is handed
 
-### test_constants.lua (14)
+### test_constants.lua (15)
 
 - constants: without Enum the item ids fall back to the documented literals
 - constants: with Enum present the ids are read from it, not from the literals
 - constants: the category ids fall back to the 12.x literals and read Enum by name (issue #13)
 - constants: each recipe subclass names its profession's skill line; book and first aid none
+- constants: the 32 Darkmoon cards, the decks left out
 - constants: the categories in display order, the tier slots and the empty token table
 - constants: the quality defaults are Rare fixed (Uncommon on WoW Forever) and an Uncommon floor (spec §6.2)
 - constants: the inventory slot ids are the client's, 1 through 19, slot 18 on Forever alone
@@ -1513,7 +1519,7 @@ Total.
 ### test_verdict_setup.lua (22)
 
 - verdict setup: one instance of the library's major, on this client
-- verdict setup: the vendored minors this host is built on: Verdict 4, Sim 9
+- verdict setup: the vendored minors this host is built on: Verdict 5, Sim 9
 - verdict setup: the host names PlayerRole alone; every other read is the library's, at the call
 - verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them
 - verdict setup: every event the instance registers has its row on this client, and no row is dead
@@ -1934,7 +1940,7 @@ Total.
 - inspect: secret GUIDs, units and specs are never used
 - inspect: the stand-down clears this broker's inspect, every timer and the state
 
-### test_feed.lua (64)
+### test_feed.lua (65)
 
 - feed: a member's loot is added once, judged for you, and asks for the looter's inspect
 - feed: the looter's inspect re-judges the drop: their verdict and the trade estimate
@@ -1996,12 +2002,13 @@ Total.
 - candidate: your unwanted types are read by your spec key, on Forever your talent tree's
 - filter: a lockbox passes by default; an item of no kind only rolled on, with the catch-all on
 - filter: a crafting reagent passes by default, rolled on or not; its switch and the quality gate still hold
+- filter: a tradeable quest item passes by default, rolled on or not; a soulbound one has no kind
 - judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)
 - feed: the looter's verdict takes the client's verdict mode and the scorer setting
 - own: each candidate's verdict takes the client's verdict mode and the scorer setting
 - feed: the judge and the re-judge path are their own modules, and the feed stays under its split point
 
-### test_pending.lua (18)
+### test_pending.lua (19)
 
 - pending: an UPDATE_ENCOUNTER with an open drop opens one roll item
 - pending: Count answers each store's size with no list built; a missing test store is empty
@@ -2013,6 +2020,7 @@ Total.
 - pending: all passed closes after 60 s with no feed record
 - pending: a drop below the quality gate is not pending
 - pending: a rolled lockbox and reagent are pending as their kinds; a quest item only with the catch-all on
+- pending: a tradeable quest item is pending as its own kind by default; its switch hides it
 - pending: a rolled kindless item's chat line first is shown once its roll merges in
 - pending: the ticker stops when no roll is open
 - pending: standing down unregisters every event and stops the ticker
@@ -2083,10 +2091,11 @@ Total.
 - detail card: the score row names a best-of-class scale, and the looter's spec row names theirs
 - detail card: the shipped card asks ScoreFor for both scores
 
-### test_roll_popup.lua (25)
+### test_roll_popup.lua (26)
 
 - roll popup: an upgrade roll shows the mark on GroupLootFrame1
 - roll popup: a lockbox reads Lockbox, a reagent Reagent and a quest item Item, never Unknown
+- roll popup: a tradeable quest item reads Quest item, its kind switched off too
 - roll popup: two identical items on two popups each show their own count line
 - roll popup: the side card flips to the popup's left near the screen's right edge
 - roll popup: four popups by the right edge each flip and no card overlaps a frame
@@ -2374,7 +2383,7 @@ Total.
 - transmog diagnostics: the integrations name the look's source, messaging the opt-in
 - transmog: no transmog template, row or event on Forever
 
-### test_history.lua (51)
+### test_history.lua (52)
 
 - history: Normalize gives the shape in place and keeps the retention row
 - history: Snapshot keeps the drop small: link, looter, verdicts, trade, `seen`
@@ -2415,6 +2424,7 @@ Total.
 - history tab: the pure Ago reads seconds, hours, then days
 - history tab: rows draw the Drops rows' chevron and indent; the headers' chevrons are gold
 - history: Snapshot keeps the category, the token slot and a collectible's verdict
+- history: Snapshot keeps a Darkmoon card's word; a quest item without one reads Quest item
 - history: Snapshot records an Always watch item of no kind as Watched item
 - history: a collection verdict that moves refreshes the entry; one that does not changes nothing
 - history: Stamp sets askedAt and offeredAt once, and Advance, Settle and declined keep them
@@ -2463,7 +2473,7 @@ Total.
 - insights filters: difficulties in their natural order, situations in the constants' order
 - insights filters: you first among the characters, then by count; qualities and categories ordered
 
-### test_insights_stats.lua (18)
+### test_insights_stats.lua (20)
 
 - insights stats: asks from the stamp, the held outcomes and the legacy received; success over them
 - insights stats: offers and traded away, your own drops only, the legacy one counted
@@ -2477,9 +2487,11 @@ Total.
 - insights stats: the gain is the frozen verdict's, the legacy one as last judged, none skipped
 - insights stats: the days are continuous with empty ones, asks on the day they were sent
 - insights stats: a period over 62 days buckets by week
+- insights stats: the heatmap counts drops by weekday and local hour
 - insights stats: the mixes: class, quality, slot, category, verdicts and trade estimates
 - insights stats: a Watched item counts as itself, listed after every category
 - insights stats: a lockbox, a bag and a rolled reagent count as their own kinds
+- insights stats: a tradeable quest item counts as its own kind, before an item of no kind
 - insights stats: nothing in gives zeros and empty lists
 - insights stats: one pass: each reducer sees each row once
 - insights stats: each row's reads are made once and kept on the row; a second pass reads none (PL-R-DropWatcher CACHE)
@@ -2522,7 +2534,7 @@ Total.
 - content per tab: the feed.content row offers This instance and This session, default This session
 - database: step 8 turns a stored feed.content all into session in every profile, and keeps the rest
 
-### test_insights_rows.lua (20)
+### test_insights_rows.lua (21)
 
 - insights rows: eight cards in grid order, the owner's six then Offers sent and Traded away (Q4)
 - insights rows: each card's figure and hover read the stats' totals
@@ -2543,6 +2555,7 @@ Total.
 - insights rows: F draws each gain from 0, signed, legacy marked, the summed gain in the heading
 - insights rows: F past ten rows keeps the ten biggest gains, oldest first, and counts the rest
 - insights rows: G and H bucket each day, the zero days kept, the hover naming the counts
+- insights rows: the heatmap's grid names its days, hours and counts
 - insights rows: the mixes read their words and colors, a token under its category and Can't use's off-spec count
 
 ### test_window_insights.lua (28)
@@ -2576,9 +2589,10 @@ Total.
 - insights tab: without LibKa0s-Widgets-1.0 no dropdown draws and the cards still do
 - insights tab: compact lays the cards out two to a row and wraps the bar
 
-### test_insights_sections.lua (9)
+### test_insights_sections.lua (10)
 
 - insights sections: a filled log draws every section, each heading shown and in the spec's order
+- insights sections: When items drop is a map of the week by hour, between Drops per day and the classes
 - insights sections: the hovers carry the numbers
 - insights sections: a section with no rows shows its heading and one line, its renderer never called
 - insights sections: F with only items no level was compared for says so
@@ -3116,12 +3130,13 @@ Total.
 - diagnostics contract: both forms run while the addon is disabled
 - diagnostics contract: no other name runs the report
 
-### test_lizard_sighted.lua (8)
+### test_lizard_sighted.lua (9)
 
 - lizard sighted: every hazard lizard loses a function over is neutralized
 - lizard sighted: fields, strings, comments and look-alike names come through unchanged
 - lizard sighted: a method definition is rewritten to its dot form with self
 - lizard sighted: no line is added or removed, CRLF included
+- lizard sighted: a multi-line loop header keeps its line count
 - lizard sighted: countFunctions counts the keyword, not strings, comments or longer names
 - lizard sighted: listedCounts reads the per-file table, once per file
 - lizard sighted: parity names every file whose counts differ, and only those
@@ -3273,7 +3288,7 @@ Total.
 | test_database.lua | 19 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
-| test_settings_pages.lua | 54 |
+| test_settings_pages.lua | 55 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_confirm_combat.lua | 5 |
@@ -3297,7 +3312,7 @@ Total.
 | test_window_shell.lua | 77 |
 | test_window_fold.lua | 11 |
 | test_window_grip_lock.lua | 10 |
-| test_window_fade.lua | 9 |
+| test_window_fade.lua | 11 |
 | test_window_compact.lua | 25 |
 | test_compact_fit.lua | 17 |
 | test_window_autoclose.lua | 37 |
@@ -3313,7 +3328,7 @@ Total.
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
-| test_collect_cells.lua | 12 |
+| test_collect_cells.lua | 14 |
 | test_collect_surfaces.lua | 16 |
 | test_detail_card.lua | 38 |
 | test_own_drops.lua | 16 |
@@ -3335,7 +3350,7 @@ Total.
 | test_compat_collect.lua | 6 |
 | test_compat_loot.lua | 21 |
 | test_text_parse.lua | 10 |
-| test_constants.lua | 14 |
+| test_constants.lua | 15 |
 | test_offspec.lua | 2 |
 | test_verdict_setup.lua | 22 |
 | test_tier_token.lua | 30 |
@@ -3354,13 +3369,13 @@ Total.
 | test_verdict_golden.lua | 11 |
 | test_loot_parser.lua | 29 |
 | test_inspect.lua | 36 |
-| test_feed.lua | 64 |
-| test_pending.lua | 18 |
+| test_feed.lua | 65 |
+| test_pending.lua | 19 |
 | test_pending_ml.lua | 13 |
 | test_ask_ml.lua | 12 |
 | test_roll_cells.lua | 11 |
 | test_window_pending.lua | 13 |
-| test_roll_popup.lua | 25 |
+| test_roll_popup.lua | 26 |
 | test_rolls_panel.lua | 68 |
 | test_feed_counts.lua | 10 |
 | test_collect_feed.lua | 18 |
@@ -3372,16 +3387,16 @@ Total.
 | test_trade_helper.lua | 6 |
 | test_asks.lua | 33 |
 | test_transmog.lua | 14 |
-| test_history.lua | 51 |
+| test_history.lua | 52 |
 | test_history_retention.lua | 17 |
 | test_insights_filters.lua | 12 |
-| test_insights_stats.lua | 18 |
+| test_insights_stats.lua | 20 |
 | test_feed_restore.lua | 18 |
 | test_load_notices.lua | 5 |
 | test_content_tabs.lua | 6 |
-| test_insights_rows.lua | 20 |
+| test_insights_rows.lua | 21 |
 | test_window_insights.lua | 28 |
-| test_insights_sections.lua | 9 |
+| test_insights_sections.lua | 10 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
 | test_glow.lua | 18 |
@@ -3407,11 +3422,11 @@ Total.
 | test_prose.lua | 16 |
 | test_layout_cap.lua | 13 |
 | test_diagnostics_contract.lua | 8 |
-| test_lizard_sighted.lua | 8 |
+| test_lizard_sighted.lua | 9 |
 | test_skin_values.lua | 3 |
 | test_skin_switch.lua | 110 |
 | test_client_globals.lua | 3 |
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2811** |
+| **Total** | **2826** |

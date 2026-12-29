@@ -4,7 +4,8 @@
 --
 -- General › Window carries the library's three rows (Fade windows and displays, on; Fade-in and Fade-out
 -- duration, 0.2 s each, 0 to 1 in 0.05 steps) at `general.fade`, `general.fadeIn` and `general.fadeOut`,
--- registered as this addon's fade config, so a write takes at the next show or hide. The main window
+-- registered as this addon's fade config, so a write takes at the next show or hide. A fourth row, Tool
+-- window scale (`general.toolScale`, LibKa0s#167), sizes the library's own windows. The main window
 -- shows and hides through the fader: it fades in to the Master opacity and out before its real Hide, a
 -- toggle reads the logical state (a second press during a fade-out reverses it), and the visibility
 -- ladder's hide (combat) keeps the player's choice across the deferred Hide.
@@ -17,7 +18,7 @@
 -- in tests/test_offer_panel.lua, tests/test_rolls_panel.lua and tests/test_roll_popup.lua.
 
 local T = _G.DW_TEST
-local test, assertEqual, assertTrue, assertFalse = T.test, T.assertEqual, T.assertTrue, T.assertFalse
+local test, assertEqual, assertTrue, assertFalse, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
 
 local function near(a, b, what)
     assertTrue(type(a) == "number" and math.abs(a - b) < 1e-6, (what or "") .. ": " .. tostring(a) .. " ~= " .. tostring(b))
@@ -62,6 +63,43 @@ test("fade: General › Window holds the three fade rows after Simulator and bef
     end
     local fadeIn = NS.SchemaRuntime.FindRow("general.fadeIn")
     assertEqual(fadeIn.min, 0); assertEqual(fadeIn.max, 1); assertEqual(fadeIn.step, 0.05)
+end)
+
+-- LK-167 (LibKa0s#167, v1.148.0): FadeRows' opt-in fourth row.
+test("window tab: Tool window scale is the fourth row, 0.5 to 2, default 1", function()
+    -- red under: FadeRows without `toolScale = true` (three rows), or a profile default without the key
+    local NS, _, m = T.enableAddon()
+    local rows = {}
+    for _, r in ipairs(NS.addon.Settings.Schema) do
+        if r.page == "general" and r.group == "Window" then rows[#rows + 1] = r end
+    end
+    assertEqual(#rows, 4)
+    local row = rows[4]
+    assertEqual(row.path, "general.toolScale"); assertEqual(row.type, "number")
+    assertEqual(row.label, "Tool window scale")
+    assertEqual(row.default, 1); assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
+    assertNil(row.disabledIf, "the fade switch does not dim it")
+    local W = m.LibStub("LibKa0s-Widgets-1.0")
+    assertEqual(NS.SchemaRuntime.Get("general.toolScale"), 1, "the profile default")
+    assertEqual(NS.addon.db.profile.general.toolScale, 1, "stored in the profile")
+    assertEqual(W.ToolScale("DropWatcher"), 1)
+    NS.SchemaRuntime.Set("general.toolScale", 1.5)
+    assertEqual(W.ToolScale("DropWatcher"), 1.5, "the fade source answers it")
+end)
+
+test("window tab: a new Tool window scale reaches the open debug console at once", function()
+    -- red under: a host onChange in place of the library's (the console keeps its size until reopened)
+    local NS = T.enableAddon()
+    NS.DebugLog:Show()
+    local f = NS.DebugLog._frameForTest
+    assertTrue(f ~= nil and f:IsShown(), "the console is open")
+    local got = {}
+    f.SetScale = function(_, s) got[#got + 1] = s end
+    f.GetScale = function() return got[#got] or 1 end
+    NS.SchemaRuntime.Set("general.toolScale", 1.5)
+    assertEqual(#got, 1, "resized while open"); near(got[1], 1.5, "the new scale")
+    NS.SchemaRuntime.Set("general.toolScale", 1)
+    assertEqual(#got, 2, "and back"); near(got[2], 1, "the default")
 end)
 
 test("fade: the rows are this addon's fade config, read at every fade", function()

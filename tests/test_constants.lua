@@ -90,12 +90,26 @@ test("constants: each recipe subclass names its profession's skill line; book an
     assertEqual(#keysOf(c.RECIPE_SKILL_LINE), 10)
 end)
 
+-- DW-26B (DropWatcher#26): the 32 Darkmoon cards by item ID; the four decks (19228, 19257, 19267,
+-- 19277) are not cards, and neither is a gap in the ids.
+-- red under: a card left out, or a deck let in
+test("constants: the 32 Darkmoon cards, the decks left out", function()
+    local cards, n = C().DARKMOON_CARDS, 0
+    for id, on in pairs(cards) do
+        n = n + 1
+        assertTrue(on == true and type(id) == "number")
+    end
+    assertEqual(n, 32)
+    for _, id in ipairs({ 19227, 19230, 19236, 19258, 19265, 19268, 19276, 19278, 19284 }) do assertTrue(cards[id], id) end
+    for _, id in ipairs({ 19226, 19228, 19229, 19237, 19257, 19266, 19267, 19277, 19285 }) do assertNil(cards[id], id) end
+end)
+
 test("constants: the categories in display order, the tier slots and the empty token table", function()
     local c = C()
     local keys, collectible = {}, {}
     for i, cat in ipairs(c.CATEGORIES) do keys[i] = cat.key; collectible[#collectible + 1] = tostring(cat.collectible) end
-    assertEqual(table.concat(keys, ","), "equipment,tierToken,mount,pet,toy,recipe,cosmetic,lockbox,container,reagent,other")
-    assertEqual(table.concat(collectible, ","), "false,false,true,true,true,true,true,false,false,false,false")
+    assertEqual(table.concat(keys, ","), "equipment,tierToken,mount,pet,toy,recipe,cosmetic,lockbox,container,reagent,questItem,other")
+    assertEqual(table.concat(collectible, ","), "false,false,true,true,true,true,true,false,false,false,false,false")
     -- The tier slots and the token table are the verdict engine's (LibKa0s-Verdict-1.0's C).
     local v = (T.newAddon()).Verdict.C
     assertEqual(table.concat(v.TIER_SLOTS, ","), "INVTYPE_HEAD,INVTYPE_SHOULDER,INVTYPE_CHEST,INVTYPE_HAND,INVTYPE_LEGS")

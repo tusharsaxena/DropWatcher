@@ -323,7 +323,7 @@ compact card and the toast styled live, the glow's frame level over the border, 
 re-reading it, and the edge's pixel size from LibKa0s-Core-1.0's `PixelSize`, with its count in UI units
 without the library, RV124A-DW), the ten skin suites (the skinning rollout, DW-01 to DW-04, the skin fonts run's two,
 the full skinning run's `test_skin_flip` and `test_skin_host`, and round 5's `test_header_band`):
-`test_skin_setup` (the seam: the owner and its facade, the twenty-four `dw.*` owner tokens at Ka0s
+`test_skin_setup` (the seam: the owner and its facade, the twenty-five `dw.*` owner tokens at Ka0s
 Default's pixels and their follow tokens elsewhere, `C.TONE` refilled in place, the eight `skin.*`
 rows, `/dw set` on a skin, an exception and an override, the write seam, the Skin tab's place, one
 pick one repaint, the profile's skin applied after AceDB and on every profile event, the factories
@@ -414,9 +414,10 @@ before any file loads; the sample "you" keeps your real class; no sample without
 inspect state, ask state, countdown and candidate status covered by the data, over pool items that
 keep their slot and level, the worn items the nearest of their slot, an empty pool giving none;
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
-session's eight groups and thirty-nine drops, the sixth boss's six the item kinds of issue #13 with
-their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its four
-more a lockbox, a container, a reagent and a catch-all item, each feed-only with its kind word (TS-3),
+session's eight groups and forty drops, the sixth boss's six the item kinds of issue #13 with
+their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its five
+more a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only
+with its kind word (TS-3, DW-26B),
 and
 History's world boss with a mount and a pet, History's twenty-plus groups across every content
 within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
@@ -720,14 +721,14 @@ DW-N1: every spec §1 definition on fixture logs, asks and offers from the stamp
 and the legacy trades, the success rate, the outcome rows, upgrades with the off-spec part, by
 instance, by boss and per visit with its 2-visit floor, the most generous members ordered by count
 and then by the latest trade's settle stamp, the gain from `got` against the legacy one, the days
-and weeks, the mixes, the empty pass, and each reducer seeing each row once in one pass),
+and weeks, the heatmap's weekday and local hour (DW-169), the mixes, the empty pass, and each reducer seeing each row once in one pass),
 `test_insights_rows` (what the tab draws as plain data, DW-N2 and DW-N3: the eight cards' figures,
 hovers and tone with `IR.DASH` when there is nothing to show, the card grid at 4 and 2 columns,
 `BarPlan`'s wrap at the full, a middle and the compact width, the period caption in the singular and
-the plural, the empty lines, and every section builder's rows and colors), `test_insights_sections`
+the plural, the empty lines, the heatmap's grid, and every section builder's rows and colors), `test_insights_sections`
 (the chart sections on screen, DW-N3: the spec's order under its four dividers, a section with no
 rows drawing its heading and one muted line and never calling its renderer, the two list panels side
-by side and stacked in compact, the hover numbers, a second pass building no new frame, the empty
+by side and stacked in compact, the hover numbers, the heatmap's 168 cells following the filters, a second pass building no new frame, the empty
 state hiding every section, a skin switch re-laying them out) and `test_window_insights` (the tab in
 the window, DW-N2 to DW-N4: the `ownBar` plumbing that hides the shared bar and the footer's Sort
 and moves the mode strips; the seven dropdowns, a pick and Reset; the cache, where an unrelated
@@ -920,7 +921,8 @@ The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1
 `NS.FadeShow` / `NS.FadeHide` completes inside its call and a suite asserting end states needs nothing.
 The cases that test the ramp set `W.FadeMode("live")` on the suite's own `LibKa0s-Widgets-1.0`, advance
 with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `W.FadeMode(nil)`:
-`test_window_fade` (General › Window's three rows and their place in the strip, the registered config,
+`test_window_fade` (General › Window's three fade rows and their place in the strip, Tool window scale as the
+fourth and its reach to an open debug console, the registered config,
 and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
 reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
 across the deferred OnHide, an opacity change, and the window test mode opens: its fade-in and

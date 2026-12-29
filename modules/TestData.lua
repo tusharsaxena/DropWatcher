@@ -44,11 +44,11 @@ local _, NS = ...
 -- carries the collection verdict (`{ verdict, collect = kind, count, limit }`), and its facts the
 -- kind and the state NS.Collectibles.Read leaves (`category`, `collect`; a token's `isTierToken`,
 -- `tokenSlot` and made `equipLoc`). The item is one of the pool's of that kind (its `extras`), else
--- another pool item that stands in for it. The same boss drops the four kinds that are neither gear
--- nor collected (TS-3 of docs/test-sim/2026-12-09/): a lockbox, a container, a reagent and an item of
--- no kind, each someone else's, each feed-only with its kind word for its verdict (`Lockbox`,
--- `Container`, `Reagent`, `Item`; the `notGear` reason, as NS.Collectibles.Verdict answers it), no
--- slot and no inspect; the catch-all's facts carry no category, as a live read leaves them.
+-- another pool item that stands in for it. The same boss drops the five kinds that are neither gear
+-- nor collected (TS-3 of docs/test-sim/2026-12-09/, DW-26B): a lockbox, a container, a reagent, a
+-- tradeable quest item (a Darkmoon card, its verdict's `word`) and an item of no kind, each
+-- someone else's, each feed-only with its kind word for its verdict (`Lockbox`, `Container`, `Reagent`,
+-- `Darkmoon card`, `Item`; the `notGear` reason, as NS.Collectibles.Verdict answers it), no slot and no inspect; the catch-all's facts carry no category, as a live read leaves them.
 --
 -- OFF-SPEC (feedback-19 spec §4). Your samples' spec is Protection (paladin, OFF_MAIN) and the
 -- off-spec they show is Holy: a Me of `{ "cantUse", reason = "primaryStat", off = { 65, verdict,
@@ -229,7 +229,7 @@ local KNOWN = { newCollect = false, collected = true }
 -- cosmetic keeps its own; its state is its look's).
 -- A kind that is neither gear nor collected (TS-3) has no slot and no collection state; `other`, the
 -- catch-all, is no item's category, so its facts carry none.
-local PLAIN_KIND = { lockbox = true, container = true, reagent = true, other = true }
+local PLAIN_KIND = { lockbox = true, container = true, reagent = true, questItem = true, other = true }
 
 local function stampKind(facts, spec, kind)
     if PLAIN_KIND[kind] then
@@ -585,14 +585,15 @@ local EITHER = { pair = true, weapon1H = true }
 -- collect = kind, count, limit }, its reason the verdict's, a pet's partial count beside it.
 local COLLECT_REASON = { newCollect = "collectNew", collected = "collectKnown", collectUnknown = "collectNoAnswer",
     cantUse = "notYourProfession" }
--- The verdicts that are a kind word (a lockbox, a container, a reagent, an item of no kind: TS-3), as
--- NS.Collectibles.Verdict answers them: no count, the one `notGear` reason.
-local KIND_VERDICT = { lockbox = true, container = true, reagent = true, item = true }
+-- The verdicts that are a kind word (a lockbox, a container, a reagent, a quest item, an item of no
+-- kind: TS-3, DW-26B), as NS.Collectibles.Verdict answers them: no count, the one `notGear` reason, and
+-- a Darkmoon card's `word`.
+local KIND_VERDICT = { lockbox = true, container = true, reagent = true, questItem = true, item = true }
 
 local function collectEv(spec)
     if KIND_VERDICT[spec[1]] then
         return { verdict = spec[1], equip = "collect", collect = true, category = spec.collect,
-            reasons = { { key = "notGear" } } }
+            word = spec.word, reasons = { { key = "notGear" } } }
     end
     local count, limit = spec.count, spec.limit
     local reasons = { { key = COLLECT_REASON[spec[1]] } }
@@ -900,6 +901,7 @@ SESSION_LISTS.retail = {
         { who = "m03", me = { "lockbox", collect = "lockbox" }, trade = { "unknown", "collectible" } },
         { who = "m08", me = { "container", collect = "container" }, trade = { "unknown", "collectible" } },
         { who = "m09", me = { "reagent", collect = "reagent" }, trade = { "unknown", "collectible" } },
+        { who = "m11", me = { "questItem", collect = "questItem", word = "darkmoonCard" }, trade = { "unknown", "collectible" } },
         { who = "m10", me = { "item", collect = "other" }, trade = { "unknown", "collectible" } },
       } },
 }

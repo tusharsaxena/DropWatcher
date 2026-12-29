@@ -83,8 +83,11 @@ L["Everything else that is rolled on"] = "Everything else that is rolled on"
 L["Crafting reagents"] = "Crafting reagents"
 L["Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."] =
     "Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."
-L["Any other item a group rolls on, such as a quest item, shown as Item: no gain for anyone."] =
-    "Any other item a group rolls on, such as a quest item, shown as Item: no gain for anyone."
+L["Tradeable quest items"] = "Tradeable quest items"
+L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."] =
+    "Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."
+L["Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."] =
+    "Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."
 L["Minimum item level"] = "Minimum item level"
 L["Off, absolute (the level below), or relative (how far under your average equipped level a drop may be)."] =
     "Off, absolute (the level below), or relative (how far under your average equipped level a drop may be)."
@@ -308,8 +311,8 @@ L["Draw the border in the skin's icon border style and thickness. The Border sty
     "Draw the border in the skin's icon border style and thickness. The Border style and Border thickness rows are not read while this is on. The Border color row has its own Use the skin's color."
 L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."] =
     "The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."
-L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."] =
-    "The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."
+L["The size of the drop tables' text, on both tabs. All the way left (0), shown as Default, is the game's own small table font, as in Ka0s Loot History."] =
+    "The size of the drop tables' text, on both tabs. All the way left (0), shown as Default, is the game's own small table font, as in Ka0s Loot History."
 L["Default"] = "Default"
 L["The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."] =
     "The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."

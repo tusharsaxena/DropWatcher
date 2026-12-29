@@ -90,7 +90,7 @@ test("insights sections: a filled log draws every section, each heading shown an
     local NS, _, d = insights(fullLog)
     local s = d.sections
     for _, key in ipairs({ "outcomes", "verdicts", "tradeStates", "byInstance", "byBoss", "topRate", "generous",
-        "gain", "asks", "drops", "byClass", "byQuality", "bySlot", "byCategory" }) do
+        "gain", "asks", "drops", "heat", "byClass", "byQuality", "bySlot", "byCategory" }) do
         assertTrue((s[key] or 0) > 0, key .. " drew rows")
     end
     local last
@@ -109,6 +109,25 @@ test("insights sections: a filled log draws every section, each heading shown an
     assertTrue(activeOf(NS, d, "gainScale") == 1, "the gain scale line")
     assertTrue(d.strips.asks:IsShown() and d.strips.drops:IsShown())
     assertTrue(d.pane.content:GetHeight() > 1000, "the content holds every section")
+end)
+
+test("insights sections: When items drop is a map of the week by hour, between Drops per day and the classes", function()
+    local NS, _, d = insights(fullLog)
+    assertEqual(d.headers.heat:GetText(), "When items drop")
+    assertEqual(d.sections.heat, 4, "the drops it counts")
+    local y = topOf(d.headers.heat)
+    assertTrue(y < topOf(d.headers.drops) and y > topOf(d.headers.byClass), "under the strip, above the classes")
+    assertEqual(activeOf(NS, d, "heat"), 168); assertEqual(activeOf(NS, d, "heatLegend"), 9)
+    assertEqual(activeOf(NS, d, "heatLabels"), 7 + 4 + 2, "the days, four hours and the legend's two words")
+    local function shaded()
+        local n = 0
+        for _, c in ipairs(d.ctx:Pool("heat").active) do if (c._level or 0) > 0 then n = n + 1 end end
+        return n
+    end
+    assertEqual(shaded(), 2, "today's hour and the visit two days ago")
+    NS.WindowInsights.SetFilter("situation", "raid")
+    assertEqual(NS.WindowInsights.Drawn().sections.heat, 3); assertEqual(shaded(), 1, "the map follows the filters")
+    assertEqual(activeOf(NS, d, "heat"), 168)
 end)
 
 test("insights sections: the hovers carry the numbers", function()
@@ -166,7 +185,7 @@ test("insights sections: with no drop through the filters every section hides", 
     for key, h in pairs(d.headers) do assertFalse(h:IsShown(), key) end
     for key, p in pairs(d.panels) do assertFalse(p:IsShown(), key) end
     for key, v in pairs(d.dividers) do assertFalse(v:IsShown(), key) end
-    assertEqual(activeOf(NS, d, "byClass"), 0)
+    assertEqual(activeOf(NS, d, "byClass"), 0); assertEqual(activeOf(NS, d, "heat"), 0)
 end)
 
 -- ── the list panels ─────────────────────────────────────────────────────────────────────────

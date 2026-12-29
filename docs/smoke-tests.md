@@ -37,7 +37,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | FEED-1..127 | Feed | The loot parser (FEED-1, DW-25), the feed (FEED-2..6, DW-27), a Devourer looter (FEED-7, DW-10/DW-11), the window's shell (FEED-8..9, DW-30), the Drops table (the Group drops table until DW-E3; FEED-10..12, DW-31), the detail card (FEED-13..15, DW-32), the header beside Loot History (FEED-16, DW-81), the filter bar beside it (FEED-17, DW-82) and the equipment columns, the two new filters and auto-open on every drop (FEED-18, DW-83); the two-Yoke regression, nothing hidden or refused silently and `n drops · m shown` (FEED-19, DW-A0); View: All by default, the checkboxes as multi-select View values, the bullet tooltip and the settings migration (FEED-20, DW-A1); item tooltips beside the window (FEED-21, DW-A2); group headers naming the party, class-colored, on Drops and History (FEED-22, DW-A3); the Character dropdown, Current by default, filtering History by who saw each drop (FEED-23, DW-A4); the tables' font and row height beside Loot History's, on both tabs (FEED-24, DW-A8); your own drops under the same group headers, and a tooltip that never covers the docked Offer panel (FEED-25, DW-A9) every row tooltip at the row's top right (FEED-26, DW-B2) and the filter bar's tooltips above their controls (FEED-27, DW-B1); group headers naming the instance, the boss, the difficulty and only your character (FEED-28, DW-B4); the filter bar's tooltips below their controls near the top of the screen (FEED-29, DW-B5; its tab counts retired by DW-E3); what a delve's header names, and whether the client gives its tier (FEED-30, DW-B4); one tone per verdict in Me and Them, the arrow before the number (FEED-31, DW-D0); the action buttons colored by whose move it is, full and compact, your own drops' Offer and the Offer panel (FEED-32, DW-D1); nothing dismisses or hides a drop (FEED-33, DW-D2); the Type column's values (FEED-34, DW-D3); gold column labels, the search box spanning to the window's edge and the least width equal to the default in both layouts (FEED-35..37, DW-D4); the gold header chevron (FEED-38, DW-E0), the row chevron and indent (FEED-39, DW-E0), the Actions width (FEED-40, DW-E0), the Trade window column on every drop, ticking each second (FEED-41, DW-E1), your own drop's Trade count (FEED-42, DW-E2), `(Details)` (`(Multiple)` until DW-F3) and the keep? rule (FEED-43, DW-E2), Offer and its tones (FEED-44, DW-E2), the strip and Post (FEED-45, DW-E3), the tabs Drops and History (FEED-46, DW-E3), the least width and the compact card's line 2 (FEED-47, DW-E4); the Trade window column fitted to its widest answer (FEED-48, DW-F0), My eq merged into Me and Their eq into Them, on Drops, History and compact line 3 (FEED-49, DW-F1), the retired My eq and Their eq toggles (FEED-50, DW-F1), Offer in cyan everywhere (FEED-51, DW-F2), the (Details) tooltip's lines and fit (FEED-52, DW-F3), no glyph boxes in any tooltip (FEED-53, DW-F3), the least width 1038 (FEED-54, DW-F1), no glyph boxes outside tooltips: the toast, the detail card and the Offer panel (FEED-55, DW-F5); the Offer panel's Their eq column and no Trade button (FEED-56, DW-G0), its rows without the class bar and striped (FEED-57, DW-G0), an icon on every action button (FEED-58, DW-G1), Trade `No` in red (FEED-59, DW-G2), `Name [YOU]` (FEED-60, DW-G2), `Upgrade for N` and Trade without its count (FEED-61, DW-G2), columnar gear tooltips with the table's arrows (FEED-62, DW-G3), Post above Sort and Scan group beside it (FEED-63, DW-G4), the empty state's buttons centered (FEED-64, DW-G4); Situations as one table, a line per situation (FEED-65, DW-H0); the toast as four rows beside a four-row icon, its colors, verdicts, trade reason and right-click close (FEED-66, DW-I0); the filled downgrade glyph `▼` (FEED-67, DW-J0), Offer's `external-link` icon (FEED-68, DW-J1), the compact cards' new lines with no countdown (FEED-69, DW-J2), Sort on the tab's strip beside Scan group, Post and Clear history (FEED-70, DW-J3); no `(…)` after a compact card's name while Them reads `…`, Them cut at the card's right inset (FEED-71, DW-K0), the gray `No action` button wherever a drop has no action (FEED-72, DW-K1); History's outcomes in the action buttons' colors (FEED-73, DW-L0); no `0 shown` header where Character or Content left a group empty (FEED-74, DW-L1); each tab's default filters (FEED-75, DW-M0); no Lua error from a gear tooltip in combat (FEED-76, DW-N0); Content per tab (FEED-77, DW-Q1); one footer button kind and Expand all / Collapse all on both tabs and layouts (FEED-78, DW-Q2); a group's tooltip as rows (FEED-79, feedback-17); an off-spec upgrade cyan with the spec's name and its detail card's chip and Spec row (FEED-80, DW-O1), an off-spec groupmate below main-spec upgrades in the Offer panel (FEED-81, DW-O3); the compact card's `Trade <word>` on line 3 and no ⊕ after a cross-realm looter, the gray `No action`'s tooltip while disabled and your own upgrade's trade reason, no Looter row on your own drop's detail card (FEED-82..84, feedback-20); Trade muted green beside Can't use and auto-open on Drops (FEED-85); a late bonus roll in the same dungeon joins the key's group (FEED-86); Can't use in dim red on every surface, Not wanted still gray (FEED-87, feedback-21), Trade's `Can't use` on a drop none of your specs can use and Yes or Likely kept beside an off-spec use (FEED-88, feedback-21), every tooltip as bulleted rows, one per fact (FEED-89, feedback-21), a gear grid under the title, muted gold labels and an arrow on every worn item (FEED-90, feedback-21 H3), the detail card's glyphs, titles, stat colors and Replaces row (FEED-91, feedback-21 H5), a mark per worn item on a two-item slot wherever a verdict mark is drawn (FEED-92, feedback-21 H7), one mark where the drop was judged against one item or a bag item, or a larger Font size leaves no room (FEED-93, feedback-21 R5); both rings on a unique-equipped ring drop (FEED-94), Trade as Yes, No or ? and a short reason, on its own compact line 4, the taller compact card and the wider Trade column (FEED-95), the glow only on a tradeable upgrade (FEED-96), the trade box above the comparisons on the detail card (FEED-97; feedback-22); the compact action button on lines 2 and 3, Them on line 4 when it does not fit beside You, and the 400 compact width (FEED-98, feedback-23); the settings pages regrouped (FEED-99, feedback-24); the test-mode banner as LibKa0s-Widgets' strip (FEED-100, DW-06); the filter bar's search box as LibKa0s-Widgets' SearchBox (FEED-101, DW-07); the cyan simulation strip, and the title words only while minimized (FEED-102, DW-10); Trade on the compact card's line 3 beside the button, You and Them on line 4 to the card's edge (FEED-103, feedback-25); line 2's caps with `[YOU]` whole and the action button on top (FEED-104, RX-05); one footer line, the status after the strip's words and the grip in its corner (FEED-105, RX-09); the strip under the title bar and the library's footer, both layouts and the Rolls panel (FEED-106, UC-DW); the footer's words on its own line, its controls icon marks with tooltips, Sort on the filter bar, both layouts and the Offer panel's Announce (FEED-107, RX-24); every window's title-bar marks on one strip, extras · settings · close, with a settings mark (FEED-108, AD-86-DW); every content tooltip beside the window group, level with the hovered row (FEED-109, AD-92-DW), every chrome tooltip centered above its control (FEED-110, AD-92-DW), the Insights charts' tooltips beside the window (FEED-111, AD-92-DW); the footer's words up to the first icon shown, no slot for a hidden one (FEED-112, SD-DW-94, LibKa0s#94); the Rolls panel, the Offer panel and the Edit message box as companions with no gear, the feed window keeping its own (FEED-113, FB-DW-01); the detail card's bare `Ask` (FEED-114, FB-DW-02); a dropdown's selected rows apart from the others in every skin (FEED-115, FB2-DW-01); an item tooltip the client fills in after Show placed again beside the window group (FEED-116, RV124A-DW); the window's minimize on the library's stock mark and fold, its faces and words (FEED-117, MIN-DW), and the folded state kept in the profile with the saved size and position untouched (FEED-118, MIN-DW); the fold through the stock mark in test mode and in a simulation (FEED-119, docs/test-sim/2026-12-14); the search box's clear mark and typing debounce (FEED-120, PL-R-DropWatcher); the frame-budget fixes at the ceilings: the viewport's rows alone (FEED-121), History's cache (FEED-122), Insights' (FEED-123), the stepped gear re-judge (FEED-124) and reload restore (FEED-125), the combat-gated prune and the timing section (FEED-126; PL-R-DropWatcher); test mode's start and a History entry's first card (FEED-127, the PL-R-DropWatcher review) |
 | ROSTER-1..3 | Roster | The group's members and the name resolver (DW-22); the roster kept current when another handler on its shared event raises (ROSTER-3, DW-P18) |
 | ITEM-1..7 | Item facts | The item readers' shapes and the track ids (ITEM-1..2, DW-23); a real drop read at its real level and quality, and the `drops` diagnostics line (ITEM-3, DW-80, BUG-1); the real game tooltip on every item (ITEM-4, DW-80, BUG-2); a multi-stat item judged for every primary stat (ITEM-5, the Fireproof Drape fix); a tier token's slot read from its own text: its Use text, a slot line or its name, the wait on a use spell not loaded yet, and an omni Curio by its name (ITEM-6, TT-1); a token judged against your worn piece, a Curio's best slot (ITEM-7; DW-CAT4, issue #13) |
-| COLL-1..10 | [Collectibles](#collectibles) | Issue #13 (DW-CAT1..DW-CAT7): the collection APIs' `/dump` shapes (COLL-1); a mount new to you that turns Collected once learned (COLL-2); a pet's count (COLL-3); a toy (COLL-4); a recipe known, and one for a profession you lack (COLL-5); a bound collectible's trade, yours and someone else's (COLL-6); Always watch and Never watch from the panel and the CLI, the refusals, Never watch hiding gear and the Drops Defaults keeping both lists (COLL-7); each `/dw sim drop <kind>` and test mode's item-kind samples (COLL-8); the View's New to my collection and a collectible's Slot, Type, detail card, History, item tooltip, Drops strip and diagnostics (COLL-9); crafting reagents, the owner's Jade report (COLL-10, DW-RG1) |
+| COLL-1..12 | [Collectibles](#collectibles) | Issue #13 (DW-CAT1..DW-CAT7): the collection APIs' `/dump` shapes (COLL-1); a mount new to you that turns Collected once learned (COLL-2); a pet's count (COLL-3); a toy (COLL-4); a recipe known, and one for a profession you lack (COLL-5); a bound collectible's trade, yours and someone else's (COLL-6); Always watch and Never watch from the panel and the CLI, the refusals, Never watch hiding gear and the Drops Defaults keeping both lists (COLL-7); each `/dw sim drop <kind>` and test mode's item-kind samples (COLL-8); the View's New to my collection and a collectible's Slot, Type, detail card, History, item tooltip, Drops strip and diagnostics (COLL-9); crafting reagents, the owner's Jade report (COLL-10, DW-RG1); tradeable quest items and the Darkmoon cards on WoW Forever (COLL-11, DW-26A, DW-26B), in test mode, in an old History and on Retail (COLL-12) |
 | GEAR-1..2 | Gear | Your gear snapshot, the owned best and the rebuild events (DW-24) |
 | INSPECT-1..6 | Inspect | The inspect broker: warm-up and spacing, the waits and the cache, courtesy and combat, the item level (DW-26); a looter who left keeps their read (feedback-21 H2); the queue resuming when the Combat restriction lifts after the combat (INSPECT-6, DW-14) |
 | TRADE-1..6 | Trade | Trade estimates and the raid rule (TRADE-1..4, DW-14), timers (TRADE-5, DW-28), the trade helper (TRADE-6, DW-29) |
@@ -46,7 +46,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
-| INSIGHT-1..9 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4) |
+| INSIGHT-1..10 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4); the heatmap When items drop (INSIGHT-10, DW-169) |
 | TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
@@ -71,7 +71,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
 | WT-1 | [Window titles](#window-titles) | The owner's window-title ruling of 2026-12-18 (WT-DW): the main window, the sim panel, the debug console and the perf panel read `Drop Watcher`, without `Ka0s` |
-| FADE-1..12 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3) |
+| FADE-1..14 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3); Tool window scale, the tab's fourth row (FADE-13, RV-DW, LibKa0s v1.148.0), and the default a composed row's tooltip says (FADE-14, RV-DW) |
 
 ## Before you start
 
@@ -635,15 +635,15 @@ names past the five (`Mockaxe`, `Mockstorm`, `Samplealt` as the alt) are retired
 a name outside the `Sample…`/`Mock…` shape, two people with one name, a class color that changed for
 a slot, or a Lua error. Result:
 
-**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent and a catch-all item (TS-3,
-docs/test-sim/2026-12-09/).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
-a container, a reagent and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
-Drops holds 39 drops; the sixth boss (the one with the mount, the pet and the tier token) also shows four rows
-whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, each someone else's, each with
+**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item (TS-3,
+docs/test-sim/2026-12-09/; DW-26B).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
+a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
+Drops holds 40 drops; the sixth boss (the one with the mount, the pet and the tier token) also shows five rows
+whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, and `Darkmoon card`, in gold, each someone else's, each with
 the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
-`Lockbox`, `Container`, `Reagent` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
-another item and named for its kind (on WoW Forever, whose pool is your own gear, all four are). Fail: a
-verdict or gain on one of the four, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (owner-marked 2026-12-10)
+`Lockbox`, `Container`, `Reagent`, `Darkmoon card` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
+another item and named for its kind (on WoW Forever, whose pool is your own gear, all five are). Fail: a
+verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result:
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -2535,7 +2535,7 @@ blacklist=n`, and each drop line names its `kind=`. Result: Passed (owner, 2026-
 **COLL-10. Crafting reagents (DW-RG1, owner report 2026-11-19: Jade never reached the feed).** Client:
 both (the report was WoW Forever). The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending` and
 `test_feed_counts` cover the rule. Settings › Drops › Items › Kinds → Crafting reagents (ticked)
-beside Containers, and Everything else that is rolled on alone on the last line. With the minimum
+beside Containers, and Tradeable quest items beside Everything else that is rolled on on the last line. With the minimum
 quality at Uncommon (WoW Forever's default), a group member (or you) loots Jade (item 1529, Trade
 Goods, Uncommon) → it shows under its boss reading `Reagent` in the neutral color where gear shows a
 verdict, with no ▲ or ▼ gain, no Ask and no toast; expand it → FOR YOU's chip reads `REAGENT`, and
@@ -2544,7 +2544,24 @@ gate, not the kind rule: `/dw diagnostics` counts it under `drops: hidden qualit
 popup's card and Rolling now read `Reagent` too, with Everything else that is rolled on unticked.
 History lists it, and Insights' item kind counts it as Reagent, apart from Other loot. Untick Crafting
 reagents → the next Jade is not in the window (`hidden category=`); tick it again → it shows.
-`/dw diagnostics` → `collect: on` ends with `container reagent`. Result: passed in the client, 2026-11-19 (the owner).
+`/dw diagnostics` → `collect: on` ends with `container reagent questItem`. Result:
+
+**COLL-11. Tradeable quest items and the Darkmoon cards (DW-26A, DW-26B, DropWatcher#26).** Client: WoW Forever.
+The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending`, `test_roll_popup` and
+`test_collect_cells` cover the rule. Settings › Drops › Items › Kinds → Tradeable quest items is ticked, beside
+Everything else that is rolled on. With default settings, have a Darkmoon card rolled on → the popup, Rolling
+now, Drops and History all say `Darkmoon card`, in gold. Ace of Portals says the same and is not a tier token. A
+Zul'Gurub coin or bijou says `Quest item`, in gold. A soulbound quest item does not appear. Untick Tradeable
+quest items → the next card stays out of Drops, but the popup still names it; tick it again. Fail: `Item` or `?`
+on a card or a coin, a gain, an Ask or a toast on one, a tier token's slot on Ace of Portals, or a Lua error.
+Result:
+
+**COLL-12. The Darkmoon card sample, old entries, and Retail's cards (DW-26B).** Client: both. `/dw test` → the
+last boss shows a drop reading `Darkmoon card`, in gold, someone else's, with the gray `No action`; its detail
+card's chip reads `DARKMOON CARD` and its Kind row `Darkmoon card`. End test mode → entries kept in History
+before this version keep their old word (`Item` for a card or a coin). On Retail a Darkmoon card still reads
+`Reagent`. Insights' Your verdicts counts the cards and the coins as one row, `Quest item`. Fail: an old entry
+renamed, two rows in Insights, or a Lua error. Result:
 
 ## Gear
 
@@ -3176,15 +3193,15 @@ Offers sent, Traded away). Hover each → its numbers. Ask success reads a dash 
 and is green from 50%. Below the cards the sections sit under four dividers, Loot, Upgrades, Trades
 and Activity, in this order: Drops by outcome (with its legend), Your verdicts, Trade estimates on
 others' drops, Upgrades for me by instance, Upgrades for me by boss, Top instances for upgrades beside
-Most generous group members, Item level gained from items received, Asks per day, Drops per day, and
-drops by looter class, quality, slot and category. Hover a bar, a segment, a list row and a day →
+Most generous group members, Item level gained from items received, Asks per day, Drops per day, When
+items drop, and drops by looter class, quality, slot and category. Hover a bar, a segment, a list row and a day →
 each shows its numbers. Pick a filter that leaves a section with nothing (for example Situation:
 Mythic+ for Upgrades for me by boss) → the section keeps its heading with one muted line under it
 (`No upgrades for you from a boss kill in these filters. Mythic+ keys are kept as whole runs.`). A
 Date range with no drops at all → the cards and sections hide and one line reads `No drops match these
 filters.` The footer shows no Sort on Insights, and Sort is back on History. The shared filter bar is
 hidden on Insights and back on History. Fail: an overlapping section, a hover with no numbers, a
-blank section with no line, a Sort in the Insights footer, or a Lua error. Result: Passed (owner, 2026-11-05)
+blank section with no line, a Sort in the Insights footer, or a Lua error. Result:
 
 **INSIGHT-4. An ask that ends in a trade, then equip the item.** Client: both. Needs a group member and a tradeable
 drop that is an upgrade for you, as HIST-1. Note Asks sent, Items received and Ask success. Press its
@@ -3241,6 +3258,14 @@ after the last drop of a burst, not once per drop, and a filter pick during the 
 `/dw perf finish` and record the capture with `/dev-copilot:wow-perf-analysis` → its
 `insights.compute` bucket shows one call per burst, not one per drop. Fail: a stale tab after 3
 seconds, a pick that waits, or a Lua error. Result: owner reported pass (2026-12-25)
+
+**INSIGHT-10. When items drop, by weekday and hour (DW-169, LibKa0s#169).** Client: both. The headless
+`test_insights_stats`, `test_insights_rows` and `test_insights_sections` (`the heatmap`, `When items drop`)
+cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day, the heatmap When
+items drop shows days down and hours across, quiet hours green, the busiest red, empty hours dark, with a
+Fewer to More legend at the right of its heading. Hover a cell, a day and an hour → each names itself and
+its count. Pick another period or instance → the map follows. Change the skin → the map recolors at once.
+Fail: a count under the wrong day or hour, a map that keeps the old skin's colors, or a Lua error. Result:
 
 ## Toast
 
@@ -4694,15 +4719,15 @@ Ornate Bronze Lockbox) → Rolling now shows it with `Lockbox` where gear shows 
 neutral color, with no ▲ or ▼ gain; the popup's card reads `Lockbox` too. Once won it lands under
 its boss reading `Lockbox`, with no gain and no Ask, and in History. A bag rolled on → `Container`;
 on WoW Forever a quiver or an ammo pouch rolled on → `Container` too. Nothing reads `Unknown`. A
-quest item or other item of no kind rolled on → not in the window; tick Everything else that is
+soulbound quest item or other item of no kind rolled on → not in the window; tick Everything else that is
 rolled on → the next one shows as `Item`, neutral, no gain, and lands in History, where Insights'
 item kind counts it as Other loot, a lockbox as Lockbox and a bag as Container, three separate
 labels. The same item looted with no roll → still not shown, the catch-all on. A lockbox, a bag and
-a quest item rolled together with the defaults → the lockbox and the bag show, the quest item does
-not. (A reagent is its own kind since DW-RG1: COLL-10.)
+a soulbound quest item rolled together with the defaults → the lockbox and the bag show, the quest item does
+not. (A reagent is its own kind since DW-RG1: COLL-10; a quest item that does not bind since DW-26A: COLL-11.)
 Untick Lockboxes → the next lockbox roll is not in the window, though the popup's card still reads
 its kind, and a bag still shows; tick it again and untick Containers → the next bag roll is not in
-the window, and a lockbox still shows. Result: owner reported pass (2026-12-25)
+the window, and a lockbox still shows. Result:
 
 ROLLS-12 to ROLLS-18 are the Rolls panel (rolls panel design, RX-17 to RX-19). The headless
 `test_rolls_panel` covers the rules; these checks are what it cannot see. Each runs on both clients
@@ -5140,6 +5165,22 @@ and its side card fade in, each with the cyan SIM strip (never the yellow TEST o
 they fade out and nothing is left on screen. Fail: a window, stand-in or card that pops in or out, a
 TEST strip on a simulated roll, a stand-in or card left behind after the stop, or a Lua error. Result: pass (owner-marked 2026-12-17)
 
+**FADE-13. Tool window scale (RV-DW, LibKa0s#167).** Client: both. Settings → General → Window → a fourth row,
+**Tool window scale**, 0.5 to 2, at 1. Set it to 1.5 with the debug console open (`/dw debug`) → the console
+grows around its own center. Open the copy window (the console's Copy), the performance panel (`/dw perf`),
+the Simulation step panel (`/dw sim`) and the skin picker (`/dw skin`) → all are larger, and each opens where
+it did before. The Drop Watcher window itself does not change size. Fold the console → its title bar stays
+put. Set the row back to 1 → every open one returns to its size.
+At scale 2, on the smallest screen you use, the console's title bar and close mark can still be reached. Drag
+the console, `/reload`, open it → it is on screen. Fail: a window that jumps, one that opens somewhere else or
+off screen, a close mark out of reach, or a Lua error. Result:
+
+**FADE-14. A composed row's tooltip says its default (RV-DW, LibKa0s#168).** Client: both. Hover three rows the library
+composes: Settings → General → Master controls → Master scale, Window → Layout → Tables → Font size, and
+General → Window → Fade-in duration. Each tooltip gives the default once ("Default: 1.", "Default: 0." and
+"Default: 0.2 seconds."), and before any "Needs ..." line. Fail: no default, the default twice, or a Lua
+error. Result:
+
 ## Window titles
 
 The owner's ruling of 2026-12-18 (Ka0sAddonsCommonTasks `docs/2026-12-18-WINDOW_TITLES/`, WT-DW): a
@@ -5420,6 +5461,17 @@ one passed.
 
 Owed by the test and sim mode re-look (2026-12-16; `docs/test-sim/2026-12-16/`): FADE-12 (TS2-2 and TS2-3, what
 test mode and a simulation open fade in and out), new. Result blank. An agent never marks one passed.
+
+Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-DW of Ka0sAddonsCommonTasks
+`docs/2026-12-28-ISSUE_BATCH/`): FADE-13 (Tool window scale) and FADE-14 (the default a composed row's tooltip
+says), new. Results blank. An agent never marks one passed.
+
+Owed by DW-26A and DW-26B (2026-12-28, issue #26; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): COLL-11
+and COLL-12, new; COLL-10, ROLLS-11 and STATE-13, whose steps or expected results name the new kind and whose
+pass marks went with them. Results blank. An agent never marks one passed.
+
+Owed by DW-169 (2026-12-28, LibKa0s#169; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): INSIGHT-10, new;
+INSIGHT-3, whose order of sections gains the heatmap and whose pass mark went with it. Results blank. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step

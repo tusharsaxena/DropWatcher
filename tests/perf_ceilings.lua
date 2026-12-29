@@ -52,10 +52,13 @@ local CEIL = {
     -- PL-R-DropWatcher review: the warm keeps each row's place (an entry changed meanwhile reads
     -- again there), 5334248 bytes measured (5300000 before). Its step count follows the clock.
     insights5000Warm     = { bytes = 5650000, api = 3000, frames = 0 },
-    insights5000First    = { bytes = 4020000, api = 651, frames = 94 },
-    insights5000Pick     = { bytes = 1090000, api = 418, frames = 18 },
-    insights5000Reset    = { bytes = 482100, api = 228, frames = 0 },
-    insights5000Changed  = { bytes = 496000, api = 264, frames = 0 },
+    -- DW-169: the heatmap's 190 frames on the first switch (4020000 bytes, 651 API calls and 94 frames
+    -- before), and its 168 cells placed, shaded and given a hover on every layout: 1090000, 482100 and
+    -- 496000 bytes and 418, 228 and 264 calls before for Pick, Reset and Changed.
+    insights5000First    = { bytes = 8354100, api = 1706, frames = 284 },
+    insights5000Pick     = { bytes = 1709800, api = 1248, frames = 18 },
+    insights5000Reset    = { bytes = 847100, api = 1058, frames = 0 },
+    insights5000Changed  = { bytes = 861400, api = 1094, frames = 0 },
     -- STEP (the reload's restore and the gear re-judge a step at a time; the slow stand-in scorer).
     -- Their step counts follow the clock, and so do the bytes and API calls each step reads.
     restore50Step        = { bytes = 1000000, api = 1600, frames = 0 },

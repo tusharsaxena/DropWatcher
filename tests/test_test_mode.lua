@@ -100,7 +100,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     local LF = NS.LootFeed
     m.seedGearJournal()
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 39)
+    assertEqual(#LF.Drops("test"), 40)
     assertEqual(#LF.Drops("live"), 0)
     -- The journal is Retail's alone (Forever port design §4.4): WoW Forever's pool is your own gear.
     if not T.forever then
@@ -127,7 +127,7 @@ test("test mode: on fills the test feed from the item pool, off empties it; the 
     NS.SetTestMode(false)
     assertEqual(#LF.Drops("test"), 0)
     NS.SetTestMode(true)
-    assertEqual(#LF.Drops("test"), 39, "turned on again: filled again, not doubled")
+    assertEqual(#LF.Drops("test"), 40, "turned on again: filled again, not doubled")
 end)
 
 test("test mode: while the pool loads the tab says so and holds no drop; the drops fill in when it is ready", function()
@@ -144,7 +144,7 @@ test("test mode: while the pool loads the tab says so and holds no drop; the dro
     m.loadJournal()
     m.advance(1)
     assertFalse(NS.TestMode.IsLoading())
-    assertEqual(#NS.LootFeed.Drops("test"), 39)
+    assertEqual(#NS.LootFeed.Drops("test"), 40)
 end, T.RETAIL_ONLY)
 
 test("test mode: turned off while the pool loads, nothing arrives later", function()

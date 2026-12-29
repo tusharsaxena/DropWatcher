@@ -6,7 +6,7 @@ local _, NS = ...
 -- THE ORDER (spec §5). Four groups under a divider each: LOOT (A drops by outcome, M your verdicts,
 -- N trade estimates), UPGRADES (B by instance, C by boss, D top instances beside E most generous
 -- members, stacked in compact), TRADES (F item level gained, G asks per day) and ACTIVITY (H drops
--- per day, I looter class, J quality, K slot, L category). SECTIONS walks them, each answering the
+-- per day, when items drop, I looter class, J quality, K slot, L category). SECTIONS walks them, each answering the
 -- cursor under what it drew; a list panel's height is turned into one here.
 --
 -- EMPTY (spec §5.3). The bar, stacked, range and strip renderers hide their heading for no rows, so
@@ -40,6 +40,7 @@ SX.HEADERS = {
     { key = "gain", title = L["Item level gained from items received"] },
     { key = "asks", title = L["Asks per day"], weekly = L["Asks per week"] },
     { key = "drops", title = L["Drops per day"], weekly = L["Drops per week"] },
+    { key = "heat", title = L["When items drop"] },
     { key = "byClass", title = L["Drops by looter class"] },
     { key = "byQuality", title = L["Drops by quality"] },
     { key = "bySlot", title = L["Drops by slot"] },
@@ -69,6 +70,7 @@ SX.EMPTY = {
     gainNone = L["No item received here has an item level comparison."],
     asks = L["No asks in these filters."],
     drops = L["No drops match these filters."],
+    heat = L["No drops match these filters."],
     byClass = L["No drops match these filters."],
     byQuality = L["No drops match these filters."],
     bySlot = L["No drops match these filters."],
@@ -268,11 +270,20 @@ local function strip(key)
     end
 end
 
+-- The week by hour (DW-169): how many drops fell at each, on the skin's own chart colors.
+local function sHeat(p, stats, y, w, pad)
+    local total = stats.totals and stats.totals.drops or 0
+    retitle(p, "heat")
+    p.drawn.heat = total
+    if total == 0 then return SX.Empty(p, "heat", SX.EMPTY.heat, y, w, pad) end
+    return (p.ctx:renderHeatmap("heat", p.headers.heat, NS.InsightsRows.HeatGrid(stats), y, w, pad))
+end
+
 SX.SECTIONS = {
     divider("loot"), sOutcomes, mix("verdicts"), mix("tradeStates"),
     divider("upgrades"), sInstances, sBosses, sLists,
     divider("trades"), sGain, strip("asks"),
-    divider("activity"), strip("drops"), mix("byClass"), mix("byQuality"), mix("bySlot"), mix("byCategory"),
+    divider("activity"), strip("drops"), sHeat, mix("byClass"), mix("byQuality"), mix("bySlot"), mix("byCategory"),
 }
 
 --- Lay every section out from the cursor `y` across `w` (the content's width, `pad` its margins),

@@ -123,6 +123,7 @@ test("Skin seam: the palette's Ka0s Default values are the owner tokens' default
         ["dw.downgrade"] = { 1.00, 0.36, 0.32 }, ["dw.offer"] = { 0.35, 0.82, 0.95 },
         ["dw.offSpec"] = { 0.30, 0.85, 0.85 }, ["dw.cantUse"] = { 0.72, 0.36, 0.34 },
         ["dw.notWanted"] = { 0.55, 0.55, 0.58 }, ["dw.urgent"] = { 1.00, 0.65, 0.15 },
+        ["dw.questItem"] = { 1.00, 0.82, 0.00 },   -- DW-26A: new, the gold the owner approved
         ["dw.statGain"] = { 0.42, 0.74, 0.46 }, ["dw.plain"] = { 0.92, 0.92, 0.92 },
         ["dw.idle"] = { 0.62, 0.62, 0.64 }, ["dw.tipHint"] = { 0.62, 0.62, 0.64 },
         ["dw.tipLabel"] = { 0.80, 0.68, 0.36 }, ["dw.chevron"] = { 1, 1, 1, 0.55 },

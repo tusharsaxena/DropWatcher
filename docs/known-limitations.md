@@ -46,12 +46,17 @@ the code reads every case the design leaves open, module by module, is in
   that opens is neither. The catch-all ("Everything else that is rolled on") knows an item is
   rolled on from its roll table (Pending's open roll, or the drop's own): a master-loot hold and a
   personal-loot line are not rolled on, so an item of no kind never shows there.
+- **Tradeable quest items** (DW-26A). The kind is the Quest class with no binding, exactly. A quest
+  item locked to classes is read as a tier token first, as before (35 of WoW Forever's 126 unbound
+  quest items: the Ahn'Qiraj idols, the Dire Maul class books, the Punctured Voodoo Dolls), and is
+  judged against what you wear. Retail files the Darkmoon cards as Trade Goods, so there they read
+  Reagent, under Crafting reagents. Entries History kept before the kind existed keep their old label.
 - **Item kinds and item lists apply to drops from then on.** Turning an item kind off, or putting an
   item on Always watch or Never watch, filters the drops that arrive after; a drop already in the
   feed stays, and a drop restored after a `/reload` is not filtered by a Never watch entry added
   since it dropped. History entries recorded before issue #13 have no item kind and read as
   Equipment, or as Tier token when their slot is `INVTYPE_NON_EQUIP_IGNORE` (see Insights below).
-  An item on Always watch that has no kind (a reagent, a quest item) is kept as Watched item, its
+  An item on Always watch that has no kind (a potion, a soulbound quest item) is kept as Watched item, its
   own entry in the Insights Category filter.
 - **Your gear** is a per-slot best, not a loadout planner: unique-equipped limits and a
   two-hander's claim on both hands are not weighed, and the reagent bag, the bank and the warband
@@ -136,7 +141,7 @@ the code reads every case the design leaves open, module by module, is in
     mount, pet, toy or recipe recorded before then reads as a tier token too; a cosmetic, which has
     a real slot, reads as equipment. This only touches players who ran with Gear only off and still
     keep such drops in the retention window; INSIGHT-8 checks the slot the client reports. An item
-    on Always watch that has no kind (a reagent, a quest item) is recorded as Watched item and
+    on Always watch that has no kind (a potion, a soulbound quest item) is recorded as Watched item and
     counted as itself, after every category, never as equipment.
   - **Character.** Insights names a drop's character from the drop, else from its group's recorder,
     so a drop only the group recorded counts under that character. History's Character filter reads

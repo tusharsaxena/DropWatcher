@@ -44,6 +44,10 @@ and the window, the Offer panel and every toast on screen repaint on `NS.Skin.On
   once, leaving Ka0s Default; the shadow varies by skin. Migration step 11
   (`NS.ResetProfileToSkin`, `Skin.FollowOnce`) moves stored profiles once, recorded per profile in
   `skin.fullSkinReset`. `tests/test_skin_flip.lua`.
+- **A tradeable quest item's kind word is gold (DW-26A, DropWatcher#26).** `dw.questItem` (the tone
+  `questItem`) is #FFD100 under Ka0s Default, as the owner approved it on 2026-12-28, and follows
+  `gtip.title` in every other skin. The other kind words (Lockbox, Container, Reagent, Item) keep
+  `dw.plain`. `tests/test_skin_setup.lua`.
 - **The row washes clear the library's floors (AD-82-DW, LibKa0s#82 and #84).** LibKa0s v1.105.0 raised
   Ka0s Default's rows (stripe white .08, hover gold .16, selection gold .26) and seven skins'
   `icon.hot`. This addon defines no `*.hot` owner token, and its fallback copy's `icon.hot` and

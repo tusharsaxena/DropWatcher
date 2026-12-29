@@ -1199,6 +1199,27 @@ test("filter: a crafting reagent passes by default, rolled on or not; its switch
     assertFalse(pass); assertEqual(reason, "quality", "a Common reagent stays out")
 end)
 
+-- DW-26A (DropWatcher#26): an item of the Quest class that does not bind is `questItem`, on by
+-- default, rolled on or not; a soulbound one is of no kind as before. Read through the views the feed
+-- uses, both clients.
+-- red under: NS.Collectibles.Read without its questItems option, or the kind off by default
+test("filter: a tradeable quest item passes by default, rolled on or not; a soulbound one has no kind", function()
+    local NS = T.newAddon()
+    local CO, F = NS.Collectibles, NS.FeedFilter.Filter
+    local coin = { itemID = 19698, link = link(19698), classID = 12, subClassID = 0, quality = 2, equipLoc = "", bindType = 0 }
+    CO.Read(coin)
+    assertEqual(coin.category, "questItem"); assertEqual(CO.Verdict(coin).verdict, "questItem")
+    local bound = { itemID = 19700, link = link(19700), classID = 12, subClassID = 0, quality = 2, equipLoc = "", bindType = 1 }
+    CO.Read(bound)
+    assertNil(bound.category); assertEqual(CO.Verdict(bound).verdict, "item")
+    assertEqual(NS.Setting("feed.categories.questItem"), true)
+    local defaults = { categories = NS.C.PROFILE.feed.categories }
+    local ok, why = F(coin, defaults, {}); assertTrue(ok); assertNil(why)
+    ok, why = F(bound, defaults, { rolled = true }); assertFalse(ok); assertEqual(why, "notWatched")
+    ok, why = F(coin, { categories = { questItem = false, other = true } }, { rolled = true })
+    assertFalse(ok); assertEqual(why, "category")
+end)
+
 test("judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)", function()
     local NS, m, LF = party()
     local made = 0

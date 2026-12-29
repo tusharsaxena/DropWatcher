@@ -100,9 +100,12 @@ NS.C = {
         autoOpen   = true,       -- master auto-open: false keeps every situation from opening the window
 
         -- General › Window (LibKa0s#98): every window and HUD display fades in on show and out on
-        -- hide; seconds, 0 to 1, 0 is no fade. The library's three rows (O.FadeRows) and its
+        -- hide; seconds, 0 to 1, 0 is no fade. The library's rows (O.FadeRows) and its
         -- defaults (W.FADE_DEFAULTS); core/WidgetsSetup.lua registers the table as the fade config.
-        general = { fade = true, fadeIn = 0.2, fadeOut = 0.2 },
+        general = {
+            fade = true, fadeIn = 0.2, fadeOut = 0.2,
+            toolScale = 1,       -- the scale of the library's own windows (Tool window scale)
+        },
 
         -- Where Drop Watcher is active (design spec §6.1), keyed like C.SITUATIONS (SITUATIONS above).
         situations = SITUATIONS[CLIENT],
@@ -129,6 +132,7 @@ NS.C = {
                 lockbox   = true,        -- Junk that opens (RX-04, RX-15; rolls UX design §3.5)
                 container = true,        -- bags; on WoW Forever quivers and ammo pouches too (RX-15)
                 reagent   = true,        -- crafting reagents, the Trade Goods class (DW-RG1)
+                questItem = true,        -- quest items that do not bind: Darkmoon cards, coins (DW-26A)
                 other     = false,       -- the catch-all: an item of no kind that is rolled on
             },
             -- The Always watch and Never watch item lists (issue #13, categories design spec §5.3):

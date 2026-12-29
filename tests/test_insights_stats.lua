@@ -223,6 +223,26 @@ test("insights stats: a period over 62 days buckets by week", function()
     assertEqual(n, 70)
 end)
 
+test("insights stats: the heatmap counts drops by weekday and local hour", function()
+    -- NOW is Thursday 5 November 2026, 15:00; the third drop falls on the Sunday, ten past midnight.
+    local sun = NOW + 2 * DAY + 9 * 3600 + 600
+    local s, S = compute({
+        group(nil, { drop({ at = NOW - 3600 }), drop({ at = NOW - 3600 }) }),
+        group({ at = sun }, { drop({ at = sun }) }),
+    })
+    local cells = s.heat.cells
+    assertEqual(cells[4][14], 2, "Thursday 14:00"); assertEqual(cells[7][0], 1, "Sunday 00:00")
+    assertEqual(cells[1][0], 0, "an empty hour reads 0"); assertEqual(s.heat.max, 2)
+    assertEqual(#cells, 7)
+    local sum = 0
+    for _, day in ipairs(cells) do
+        for h = 0, 23 do sum = sum + day[h] end
+    end
+    assertEqual(sum, 3, "each drop once")
+    local none = S.Compute({}, nil).heat
+    assertEqual(none.max, 0); assertEqual(none.cells[7][23], 0)
+end)
+
 test("insights stats: the mixes: class, quality, slot, category, verdicts and trade estimates", function()
     local s = compute({ group(nil, {
         drop({ equipLoc = "INVTYPE_ROBE", quality = 3 }), drop({ equipLoc = "INVTYPE_CHEST", class = "MAGE" }),
@@ -273,6 +293,31 @@ test("insights stats: a lockbox, a bag and a rolled reagent count as their own k
     local CC = (T.newAddon()).CollectCells
     assertEqual(CC.KindLabel("lockbox"), "Lockbox"); assertEqual(CC.KindLabel("container"), "Container")
     assertEqual(CC.KindLabel("other"), "Other loot")
+end)
+
+-- DW-26A (DropWatcher#26): a tradeable quest item is its own kind, between the reagents and the
+-- catch-all, and its verdict before `item`.
+-- red under: questItem missing from IS.VERDICT_ORDER or C.CATEGORIES (both then sort it last)
+test("insights stats: a tradeable quest item counts as its own kind, before an item of no kind", function()
+    local NS, _, S = load()
+    local s = compute({ group(nil, {
+        drop({ equipLoc = "", category = "other", me = { verdict = "item", collect = true } }),
+        drop({ equipLoc = "", category = "other", me = { verdict = "item", collect = true } }),
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true } }),
+        drop({ equipLoc = "", category = "reagent", me = { verdict = "reagent", collect = true } }),
+    }) })
+    assertEqual(pairsOf(s.byCategory), "reagent=1,questItem=1,other=2")
+    assertEqual(pairsOf(s.verdicts), "reagent=1,questItem=1,item=2")
+    assertEqual(pairsOf(s.bySlot), "Other loot=2,Quest item=1,Reagent=1")
+    local rows = NS.InsightsRows.MixRows(s, "verdicts")
+    assertEqual(rows[2].label, "Quest item")
+    assertTrue(S ~= nil)
+    -- DW-26B: a Darkmoon card counts with them, one row (red under: a card counted by its word)
+    s = compute({ group(nil, {
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true, word = "darkmoonCard" } }),
+        drop({ equipLoc = "", category = "questItem", me = { verdict = "questItem", collect = true } }),
+    }) })
+    assertEqual(pairsOf(s.byCategory), "questItem=2"); assertEqual(pairsOf(s.verdicts), "questItem=2")
 end)
 
 -- ── the pass ────────────────────────────────────────────────────────────────────────────────

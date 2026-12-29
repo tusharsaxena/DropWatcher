@@ -743,9 +743,10 @@ LootFeed.Receive   [Perf bucket `feed.add`]
      none, read per judgment)
     a collectible (mount, pet, toy, recipe, cosmetic): Collectibles.Verdict(facts) instead ─> drop.me
       { verdict = newCollect | collected | collectUnknown | cantUse, collect = true }: feed-only
-    a lockbox (`lockbox`), a bag, quiver or ammo pouch (`container`), a crafting reagent (`reagent`, DW-RG1)
-    or an item of no kind: its kind word (RX-04, RX-15)
-      { verdict = lockbox | container | reagent | item, collect = true, category }: feed-only, no gain
+    a lockbox (`lockbox`), a bag, quiver or ammo pouch (`container`), a crafting reagent (`reagent`, DW-RG1),
+    a quest item that does not bind (`questItem`, DW-26A) or an item of no kind: its kind word (RX-04, RX-15)
+      { verdict = lockbox | container | reagent | questItem | item, collect = true, category }: feed-only, no gain
+      (one of the 32 Darkmoon cards adds `word = darkmoonCard`, the word it reads as: DW-26B)
   QualityGate.Passes(quality, mode, { gear, baseline slot, your verdict })   [`quality.gate`, within `feed.add`]
     (the upgrade override lets `upgrade` and `newCollect` through below the threshold; an Always
     watch drop (`ctx.forced`) passes as `whitelisted`; the situation gate above still holds)
@@ -1175,9 +1176,11 @@ window repaint ─> Window.Refresh ─> WindowInsights refresh(pane): the cache 
                           (zero-count picks back to All, in ORDER; each dropdown's rows and counts)
                      ─> Filter(rows, f', now) ─> Period(rows, R.Days(), f'.date, now)
                      ─> InsightsStats.Compute(rows, period)   one pass: REDUCERS, then FINALIZERS
+                          (rHeat counts each drop by weekday and local hour: stats.heat, DW-169)
                      ─> InsightsRows builders (cards, sections, PeriodText, the empty lines)
                      ─> InsightsSections.Layout ─> the Charts context (NS.Charts:New(content,
-                          NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips
+                          NS.ChartsHost())): cards, bars, stacked bars, list panels, range, strips,
+                          and When items drop, a heatmap (IR.HeatGrid ─> ctx:renderHeatmap)
 HistoryChanged ─> WindowInsights' receiver ─> revision + 1, then
                     on screen: (re)arm one C_Timer of C.INSIGHTS_SETTLE (1.5s, DW-4); while armed a
                       pass whose key moved only by the revision keeps the last pass; its end

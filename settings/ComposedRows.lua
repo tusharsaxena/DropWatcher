@@ -134,7 +134,7 @@ local FONT = Helpers.FontGroup{
     -- This addon's words, keyed by the canonical leaf; the swatch keeps the class-color sentence.
     tooltips = {
         font = L["The face the drop tables' text is drawn in, on both tabs. Not read while Use the skin's font is on."],
-        fontSize = L["The size of the drop tables' text, on both tabs. All the way left (0) is Default: the game's own small table font, as in Ka0s Loot History."],
+        fontSize = L["The size of the drop tables' text, on both tabs. All the way left (0), shown as Default, is the game's own small table font, as in Ka0s Loot History."],
         fontColor = L["The color of the tables' plain text: item levels, slots, types and the like. A verdict, an item's quality and a looter's class keep their own colors. Not read while Use the skin's color is on."],
         fontColorFromSkin = L["Draw the tables' plain text in the skin's own text color. The Font color row is not read while this is on. Use class color comes first."],
         fontShadow = L["Draw a soft shadow behind the tables' text. Not read while Use the skin's shadow is on."],

@@ -79,6 +79,50 @@ test("collect cells: a lockbox, a bag and an item of no kind read their kind, pl
     end
 end)
 
+-- DW-26A (DropWatcher#26): a tradeable quest item names its kind, in gold; an entry History kept as an
+-- item of no kind, before the kind existed, still reads Item.
+-- red under: CollectCells with no questItem word (`?`), the plain tone, or old entries renamed
+test("collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item", function()
+    local NS = ns()
+    local CC, L = NS.CollectCells, NS.L
+    assertEqual(CC.Text({ verdict = "questItem", category = "questItem" }), "Quest item")
+    assertEqual(CC.Text({ verdict = "item", category = "other" }), "Item")
+    local e = collect("questItem", { category = "questItem", reasons = { { key = "notGear" } } })
+    local c = CC.Verdict(e, "me", L["For you"])
+    assertEqual(c.tone, "questItem"); assertEqual(c.tip[1], "For you: Quest item")
+    assertTrue(tipHas(c.tip, L["not gear: no gain for anyone"]))
+    assertEqual(NS.Constants.TONE_TOKEN.questItem, "dw.questItem", "gold, a skin token")
+    assertEqual(CC.Chip(c).text, "QUEST ITEM"); assertEqual(CC.KindLabel("questItem"), "Quest item")
+    local rows = CC.DetailRows(e, { category = "questItem" })
+    assertEqual(#rows, 1, "its Kind row alone, no Collection"); assertEqual(rows[1].text, "Quest item")
+end)
+
+-- DW-26B (DropWatcher#26): one of the 32 Darkmoon cards says so on every surface; its verdict, its
+-- tone and its category stay the quest item's.
+-- red under: no `word` on the verdict, a word on any other quest item or on Retail's reagent, or a
+-- surface reading the verdict alone
+test("collect cells: a Darkmoon card reads Darkmoon card, any other quest item Quest item", function()
+    local NS = ns()
+    local CC, CO, L = NS.CollectCells, NS.Collectibles, NS.L
+    local f = { category = "questItem", itemID = 19276, classID = 12 }
+    local v = CO.Verdict(f)
+    assertEqual(v.verdict, "questItem"); assertEqual(v.word, "darkmoonCard")
+    assertEqual(CC.Text(v), "Darkmoon card")
+    local coin = CO.Verdict({ category = "questItem", itemID = 19698, classID = 12 })
+    assertNil(coin.word); assertEqual(CC.Text(coin), "Quest item")
+    -- Retail files the cards as Trade Goods: still a Reagent.
+    local reagent = CO.Verdict({ category = "reagent", itemID = 19276, classID = 7 })
+    assertNil(reagent.word); assertEqual(CC.Text(reagent), "Reagent")
+    local c = CC.Verdict(v, "me", L["For you"])
+    assertEqual(c.text, "Darkmoon card"); assertEqual(c.tone, "questItem"); assertEqual(c.verdict, "questItem")
+    assertEqual(c.tip[1], "For you: Darkmoon card"); assertEqual(CC.Chip(c).text, "DARKMOON CARD")
+    assertEqual(CC.DetailRows(v, f)[1].text, "Darkmoon card"); assertEqual(#CC.DetailRows(v, f), 1)
+    local rows = CC.KindRows(f)
+    assertEqual(#rows, 1); assertTrue(T.tipPlain(rows[1]):find("Darkmoon card", 1, true) ~= nil, "the item tooltip's Kind row")
+    -- A word this version does not know (an entry a later one kept) reads as the verdict's.
+    assertEqual(CC.Text({ verdict = "questItem", category = "questItem", word = "laterWord" }), "Quest item")
+end)
+
 test("collect cells: the tooltip's title, Means and one Why row per reason", function()
     local NS = ns()
     local L = NS.L

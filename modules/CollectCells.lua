@@ -13,6 +13,11 @@ local _, NS = ...
 -- History's stored verdict (modules/History.lua's snapshot: `collect`, `category`, `count`,
 -- `limit`, `reasonKey`) renders through the same cell.
 --
+-- A DARKMOON CARD (DW-26B) is a tradeable quest item with a word of its own: its evaluation carries
+-- `word` = "darkmoonCard" (NS.Collectibles.Verdict; History keeps it), and the cell, its title, the
+-- chip and the Kind rows name it by that word, while its tone, what it means and what it counts as
+-- stay the verdict's.
+--
 -- THEM (CC.Them) on someone else's collectible is a dash: it is judged for you alone, so no inspect
 -- is asked for and no `?` waits on one. Your own collectible's Them is CC.Nobody (no candidates).
 --
@@ -51,24 +56,27 @@ local TM = NS.TipMarks
 local DASH = "–"
 
 CC.TONE = { newCollect = "good", collected = "bad", collectUnknown = "muted", cantUse = "redMuted", unknown = "muted",
-    lockbox = "plain", container = "plain", reagent = "plain", item = "plain" }
+    lockbox = "plain", container = "plain", reagent = "plain", questItem = "questItem",
+    item = "plain" }
 
 -- The cell's word per verdict, and the words a category says its own way. A lockbox, a bag, a
 -- reagent (DW-RG1) and an item of no kind (RX-04, rolls UX design §3.5) say their kind in the
--- neutral tone: no gain.
+-- neutral tone: no gain. A tradeable quest item (DW-26A) says its kind in gold, a tone of its own.
 local WORD = { newCollect = L["New"], collected = L["Collected"], collectUnknown = "?", cantUse = L["Can't use"], unknown = "?",
-    lockbox = L["Lockbox"], container = L["Container"], reagent = L["Reagent"], item = L["Item"] }
+    lockbox = L["Lockbox"], container = L["Container"], reagent = L["Reagent"],
+    questItem = L["Quest item"], darkmoonCard = L["Darkmoon card"], item = L["Item"] }
 local CATEGORY_WORD = {
     recipe = { collected = L["Known"] },
     cosmetic = { newCollect = L["New look"], collected = L["Look known"] },
 }
 -- The verdicts that are a kind word, not a collection state.
-local KIND_VERDICT = { lockbox = true, container = true, reagent = true, item = true }
+local KIND_VERDICT = { lockbox = true, container = true, reagent = true, questItem = true, item = true }
 -- The tooltip's title after `For you: `.
 local TITLE = {
     newCollect = L["New to your collection"], collected = L["Already collected"],
     collectUnknown = L["Collection unknown"], cantUse = L["Can't use"], unknown = L["Unknown"],
-    lockbox = L["Lockbox"], container = L["Container"], reagent = L["Reagent"], item = L["Item"],
+    lockbox = L["Lockbox"], container = L["Container"], reagent = L["Reagent"],
+    questItem = L["Quest item"], darkmoonCard = L["Darkmoon card"], item = L["Item"],
 }
 -- The Means row under the title.
 local MEANS = {
@@ -76,7 +84,8 @@ local MEANS = {
     collectUnknown = L["the game gave no collection answer yet"],
     cantUse = L["a recipe for a profession you don't have"], unknown = L["watched for you, never judged"],
     lockbox = L["not gear: no gain for anyone"], container = L["not gear: no gain for anyone"],
-    reagent = L["not gear: no gain for anyone"], item = L["not gear: no gain for anyone"],
+    reagent = L["not gear: no gain for anyone"], questItem = L["not gear: no gain for anyone"],
+    item = L["not gear: no gain for anyone"],
 }
 -- NS.Collectibles' reason keys, in words: each a Why row's value.
 local REASON = {
@@ -93,6 +102,13 @@ CC.NO_ASK = L["collectibles are watched, not asked for"]
 CC.NO_OFFER = L["collectibles are watched, not offered"]
 CC.NO_INSPECT = L["collectibles are judged for you alone, not inspected"]
 
+-- What an evaluation, or a cell made from one, is named by: its own word when WORD has it (a Darkmoon
+-- card), else its verdict.
+local function keyOf(eval)
+    if type(eval.word) == "string" and WORD[eval.word] then return eval.word end
+    return eval.verdict
+end
+
 local function num(v)
     if type(v) == "number" and v == v then return v end
     return nil
@@ -102,7 +118,7 @@ end
 --- @param eval table a collectible's evaluation (or History's stored one)
 --- @return string
 function CC.Text(eval)
-    local v = eval.verdict
+    local v = keyOf(eval)
     local own = CATEGORY_WORD[eval.category]
     local word = own and own[v] or WORD[v] or "?"
     local count, limit = num(eval.count), num(eval.limit)
@@ -129,13 +145,14 @@ end
 --- @param eval table the evaluation (`collect` set)
 --- @param side string `me` (a collectible has no Them verdict)
 --- @param title string the tooltip's subject (`For you`)
---- @return table cell { text, tone, tip, verdict, collect, side }
+--- @return table cell { text, tone, tip, verdict, word?, collect, side }
 function CC.Verdict(eval, side, title)
     local v = eval.verdict
-    local lines = { ("%s: %s"):format(title, TITLE[v] or tostring(v)) }
+    local lines = { ("%s: %s"):format(title, TITLE[keyOf(eval)] or tostring(v)) }
     lines[#lines + 1] = TM.Row(L["Means"], MEANS[v] or MEANS.unknown)
     reasonRows(eval, lines)
-    return { text = CC.Text(eval), tone = CC.TONE[v] or "muted", tip = lines, verdict = v, collect = true, side = side }
+    return { text = CC.Text(eval), tone = CC.TONE[v] or "muted", tip = lines, verdict = v, word = eval.word,
+        collect = true, side = side }
 end
 
 --- The Them cell on someone else's collectible: a dash, judged for you alone.
@@ -229,7 +246,7 @@ end
 local KIND = {
     equipment = L["Equipment"], tierToken = L["Tier token"], mount = L["Mount"], pet = L["Pet"], toy = L["Toy"],
     recipe = L["Recipe"], cosmetic = L["Cosmetic"], lockbox = L["Lockbox"], container = L["Container"],
-    reagent = L["Reagent"], other = L["Other loot"],
+    reagent = L["Reagent"], questItem = L["Quest item"], darkmoonCard = L["Darkmoon card"], other = L["Other loot"],
     watched = L["Watched item"],
 }
 
@@ -238,6 +255,11 @@ local KIND = {
 --- @param category string|nil
 --- @return string|nil
 function CC.KindLabel(category) return KIND[category] end
+
+-- An evaluation's kind in words: its own word (`Darkmoon card`), else its category's.
+local function kindWord(eval, category)
+    return KIND[eval.word] or KIND[eval.category or category]
+end
 
 local COLLECTIBLE = { mount = true, pet = true, toy = true, recipe = true, cosmetic = true }
 -- The profession a recipe is for, by its skill line (C.RECIPE_SKILL_LINE's values).
@@ -250,7 +272,7 @@ local PROFESSION = {
 local CHIP = {
     newCollect = L["NEW TO COLLECTION"], collected = L["COLLECTED"], collectUnknown = L["COLLECTION UNKNOWN"],
     cantUse = L["CAN'T USE"], unknown = L["UNKNOWN"], lockbox = L["LOCKBOX"], container = L["CONTAINER"],
-    reagent = L["REAGENT"], item = L["ITEM"],
+    reagent = L["REAGENT"], questItem = L["QUEST ITEM"], darkmoonCard = L["DARKMOON CARD"], item = L["ITEM"],
 }
 
 -- A collectible's facts: its category is one with a collection verdict.
@@ -300,7 +322,7 @@ end
 --- @param cell table CC.Verdict's, CC.Them's or CC.Nobody's
 --- @return table chip { text, tone, tip }
 function CC.Chip(cell)
-    local text = cell.side == "me" and (CHIP[cell.verdict] or CHIP.unknown) or DASH
+    local text = cell.side == "me" and (CHIP[keyOf(cell)] or CHIP.unknown) or DASH
     return { text = text, tone = cell.tone, tip = cell.tip }
 end
 
@@ -317,13 +339,13 @@ function CC.CountChip(f)
 end
 
 --- The detail card's rows of a collection verdict (a live drop's or History's stored one), in
---- NS.DetailCells' row shape: Kind, Collection and, for a recipe, its Profession; a lockbox, a bag
---- or an item of no kind (RX-04) has the Kind row alone, its kind word the verdict.
+--- NS.DetailCells' row shape: Kind, Collection and, for a recipe, its Profession; a lockbox, a bag,
+--- a quest item or an item of no kind (RX-04) has the Kind row alone, its kind word the verdict.
 --- @param eval table the collection verdict (`collect` set)
 --- @param f table the drop's facts (a History entry's carry no profession)
 --- @return table rows
 function CC.DetailRows(eval, f)
-    local kind = KIND[eval.category or f.category] or L["Watched item"]
+    local kind = kindWord(eval, f.category) or L["Watched item"]
     local v = eval.verdict
     local means = MEANS[v] or MEANS.unknown
     local rows = {
@@ -341,12 +363,17 @@ function CC.DetailRows(eval, f)
 end
 
 --- The item tooltip's rows (modules/RowTooltip.lua's AddKindRows): the Kind and, for a collectible,
---- its collection verdict now (NS.Collectibles.Verdict of the facts); a token's made slot. Gear
+--- its collection verdict now (NS.Collectibles.Verdict of the facts); a token's made slot; a
+--- tradeable quest item's Kind alone, by its word (`Darkmoon card`, `Quest item`; DW-26B). Gear
 --- has none (the game's tooltip names its kind).
 --- @param f table|nil the item's facts
 --- @return table lines
 function CC.KindRows(f)
-    if type(f) ~= "table" or not (f.isTierToken or collectible(f)) then return {} end
+    if type(f) ~= "table" then return {} end
+    if f.category == "questItem" then
+        return { TM.Row(L["Kind"], kindWord(NS.Collectibles.Verdict(f) or {}, f.category)) }
+    end
+    if not (f.isTierToken or collectible(f)) then return {} end
     local lines = { TM.Row(L["Kind"], KIND[f.category] or L["Tier token"]) }
     if f.isTierToken then
         lines[2] = TM.Row(L["Makes"], (CC.TokenMakes(f)) or L["a slot that could not be read"])
