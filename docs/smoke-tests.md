@@ -643,7 +643,7 @@ whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, 
 the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
 `Lockbox`, `Container`, `Reagent`, `Darkmoon card` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
 another item and named for its kind (on WoW Forever, whose pool is your own gear, all five are). Fail: a
-verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result:
+verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -2544,7 +2544,7 @@ gate, not the kind rule: `/dw diagnostics` counts it under `drops: hidden qualit
 popup's card and Rolling now read `Reagent` too, with Everything else that is rolled on unticked.
 History lists it, and Insights' item kind counts it as Reagent, apart from Other loot. Untick Crafting
 reagents → the next Jade is not in the window (`hidden category=`); tick it again → it shows.
-`/dw diagnostics` → `collect: on` ends with `container reagent questItem`. Result:
+`/dw diagnostics` → `collect: on` ends with `container reagent questItem`. Result: pass (owner-marked 2026-12-29)
 
 **COLL-11. Tradeable quest items and the Darkmoon cards (DW-26A, DW-26B, DropWatcher#26).** Client: WoW Forever.
 The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending`, `test_roll_popup` and
@@ -2554,14 +2554,14 @@ now, Drops and History all say `Darkmoon card`, in gold. Ace of Portals says the
 Zul'Gurub coin or bijou says `Quest item`, in gold. A soulbound quest item does not appear. Untick Tradeable
 quest items → the next card stays out of Drops, but the popup still names it; tick it again. Fail: `Item` or `?`
 on a card or a coin, a gain, an Ask or a toast on one, a tier token's slot on Ace of Portals, or a Lua error.
-Result:
+Result: pass (owner-marked 2026-12-29)
 
 **COLL-12. The Darkmoon card sample, old entries, and Retail's cards (DW-26B).** Client: both. `/dw test` → the
 last boss shows a drop reading `Darkmoon card`, in gold, someone else's, with the gray `No action`; its detail
 card's chip reads `DARKMOON CARD` and its Kind row `Darkmoon card`. End test mode → entries kept in History
 before this version keep their old word (`Item` for a card or a coin). On Retail a Darkmoon card still reads
 `Reagent`. Insights' Your verdicts counts the cards and the coins as one row, `Quest item`. Fail: an old entry
-renamed, two rows in Insights, or a Lua error. Result:
+renamed, two rows in Insights, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Gear
 
@@ -3201,7 +3201,7 @@ Mythic+ for Upgrades for me by boss) → the section keeps its heading with one 
 Date range with no drops at all → the cards and sections hide and one line reads `No drops match these
 filters.` The footer shows no Sort on Insights, and Sort is back on History. The shared filter bar is
 hidden on Insights and back on History. Fail: an overlapping section, a hover with no numbers, a
-blank section with no line, a Sort in the Insights footer, or a Lua error. Result:
+blank section with no line, a Sort in the Insights footer, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 **INSIGHT-4. An ask that ends in a trade, then equip the item.** Client: both. Needs a group member and a tradeable
 drop that is an upgrade for you, as HIST-1. Note Asks sent, Items received and Ask success. Press its
@@ -3265,7 +3265,7 @@ cover the counts. Open Insights with a week of data, or `/dw test` → under Dro
 items drop shows days down and hours across, quiet hours green, the busiest red, empty hours dark, with a
 Fewer to More legend at the right of its heading. Hover a cell, a day and an hour → each names itself and
 its count. Pick another period or instance → the map follows. Change the skin → the map recolors at once.
-Fail: a count under the wrong day or hour, a map that keeps the old skin's colors, or a Lua error. Result:
+Fail: a count under the wrong day or hour, a map that keeps the old skin's colors, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 ## Toast
 
@@ -4727,7 +4727,7 @@ a soulbound quest item rolled together with the defaults → the lockbox and the
 not. (A reagent is its own kind since DW-RG1: COLL-10; a quest item that does not bind since DW-26A: COLL-11.)
 Untick Lockboxes → the next lockbox roll is not in the window, though the popup's card still reads
 its kind, and a bag still shows; tick it again and untick Containers → the next bag roll is not in
-the window, and a lockbox still shows. Result:
+the window, and a lockbox still shows. Result: pass (owner-marked 2026-12-29)
 
 ROLLS-12 to ROLLS-18 are the Rolls panel (rolls panel design, RX-17 to RX-19). The headless
 `test_rolls_panel` covers the rules; these checks are what it cannot see. Each runs on both clients
@@ -5173,13 +5173,13 @@ it did before. The Drop Watcher window itself does not change size. Fold the con
 put. Set the row back to 1 → every open one returns to its size.
 At scale 2, on the smallest screen you use, the console's title bar and close mark can still be reached. Drag
 the console, `/reload`, open it → it is on screen. Fail: a window that jumps, one that opens somewhere else or
-off screen, a close mark out of reach, or a Lua error. Result:
+off screen, a close mark out of reach, or a Lua error. Result: pass (owner-marked 2026-12-29)
 
 **FADE-14. A composed row's tooltip says its default (RV-DW, LibKa0s#168).** Client: both. Hover three rows the library
 composes: Settings → General → Master controls → Master scale, Window → Layout → Tables → Font size, and
 General → Window → Fade-in duration. Each tooltip gives the default once ("Default: 1.", "Default: 0." and
 "Default: 0.2 seconds."), and before any "Needs ..." line. Fail: no default, the default twice, or a Lua
-error. Result:
+error. Result: pass (owner-marked 2026-12-29)
 
 ## Window titles
 
