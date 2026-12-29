@@ -41,7 +41,7 @@ test("verdict setup: one instance of the library's major, on this client", funct
     assertTrue(NS.ClassData.SPECS == NS.Verdict.ClassData.ForClient(NS.Compat.ClientKey()).SPECS)
 end)
 
-test("verdict setup: the vendored minors this host is built on: Verdict 5, Sim 9", function()
+test("verdict setup: the vendored minors this host is built on: Verdict 6, Sim 9", function()
     local _, m = T.newAddon()
     -- Verdict 3: v.R's forwarders and the lazy stand-up; Sim 6: Sim:Cover (LibKa0s v1.120.0). Verdict 4
     -- and Sim 7 (LibKa0s v1.129.0) keep both: Verdict 4 renames unread receivers only (LKA-7), and
@@ -49,9 +49,12 @@ test("verdict setup: the vendored minors this host is built on: Verdict 5, Sim 9
     -- adds `panel.close = "session"` beside the booleans and moves no member. Sim 9 (LibKa0s v1.132.0,
     -- LibKa0s#138) adds the lib-level sample "you" (SampleYou, SampleYouAs) and moves no member.
     -- Verdict 5 (LibKa0s v1.148.0, LK-26) adds the opt-in questItem kind; without `questItems` in the
-    -- host table every answer is Verdict 4's.
+    -- host table every answer is Verdict 4's. Verdict 6 (LibKa0s v1.149.0, LK-175) asks the host's
+    -- `debugEnabled` before it builds a debug line; VerdictFacts 3 (LK-27) no longer takes a tradeable
+    -- quest item for a tier token on its class line alone.
     -- red under: a re-vendor that moves either without this host's follow-through
-    assertEqual(m.LibStub("LibKa0s-Verdict-1.0").MODULES.Verdict, 5)
+    assertEqual(m.LibStub("LibKa0s-Verdict-1.0").MODULES.Verdict, 6)
+    assertEqual(m.LibStub("LibKa0s-Verdict-1.0").MODULES.VerdictFacts, 3)
     assertEqual(m.LibStub("LibKa0s-Sim-1.0").MODULES.Sim, 9)
 end)
 
@@ -72,6 +75,33 @@ test("verdict setup: the host names PlayerRole alone; every other read is the li
     local ok, got = pcall(R.InventoryItemLink, "player", 11)
     lib.InventoryItemLink = was
     assertTrue(ok and got == mark, "the library's read, looked up at each call")
+end)
+
+-- LK-175 (LibKa0s#175): the engine asks host.debugEnabled before it formats a line.
+test("verdict setup: no verdict debug line is built while logging is off", function()
+    local NS, _, m = T.enableAddon()
+    NS.ArmSkinPicker(false)
+    local v, built, said = NS.VerdictEngine, 0, 0
+    -- What Debug formats: `fmt:format(...)`, so a table with the method counts every line built.
+    local fmt = { format = function() built = built + 1; return "a line" end }
+    local sink = v.host.debug
+    v.host.debug = function(...) said = said + 1; return sink(...) end
+    local function changeRing(id, ilvl)
+        m.addItem(link(id), ring(ilvl)); m.inventory.player[11] = link(id)
+        m.__fire("PLAYER_EQUIPMENT_CHANGED", 11, false)
+        m.advance(NS.Gear.THROTTLE)
+    end
+    -- red under: a host without debugEnabled (the line is built, then dropped by NS.Debug's own gate)
+    NS.State.debug = false
+    v:Debug("GEAR", fmt, 1); v:DebugOnce("k", "GEAR", fmt, 1); changeRing(100, 600)
+    assertEqual(built, 0, "nothing formatted"); assertEqual(said, 0, "and nothing handed over, a gear change's line included")
+    NS.State.debug = true
+    v:Debug("GEAR", fmt, 1); assertEqual(built, 1, "logging on: built")
+    v:DebugOnce("k", "GEAR", fmt, 1); assertEqual(built, 2, "the once line was not counted as said while off")
+    local before = said
+    changeRing(101, 620)
+    assertTrue(said > before, "a gear change's own line is handed over")
+    NS.State.debug = false
 end)
 
 test("verdict setup: the instance's events are NS.FEATURE_EVENTS rows, the replay reaches them", function()
@@ -408,9 +438,9 @@ end)
 -- ── the library-absent stand-in ─────────────────────────────────────────────────────────────
 
 -- The instance's hooks for the library's own secondary files: this addon calls none of them
--- (`grep -rn "VerdictEngine:\(Changed\|Debug\|PerfStart\|PerfNote\|Config\|ClassData\)" core modules
+-- (`grep -rn "VerdictEngine:\(Changed\|Debug\|__debugSink\|PerfStart\|PerfNote\|Config\|ClassData\)" core modules
 -- settings` finds no call site).
-local HOOKS = { Changed = true, Debug = true, DebugOnce = true, PerfStart = true, PerfNote = true,
+local HOOKS = { Changed = true, Debug = true, DebugOnce = true, __debugSink = true, PerfStart = true, PerfNote = true,
     Config = true, ClassData = true }
 
 test("verdict setup: without the library the stand-in carries the instance's surface and judges unknown", function()

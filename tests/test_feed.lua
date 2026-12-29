@@ -1220,6 +1220,41 @@ test("filter: a tradeable quest item passes by default, rolled on or not; a soul
     assertFalse(ok); assertEqual(why, "category")
 end)
 
+-- LK-27 (DropWatcher#27): WoW Forever has Quest-class items that can be traded and are locked to a few
+-- classes (idols, class books). Their class line made them tier tokens, judged against what you wear;
+-- from LibKa0s v1.149.0 they are tradeable quest items. End to end: chat line, facts, filter, verdict.
+-- red under: VerdictFacts minor 2 (a tier token in any slot, with a gain)
+test("feed: a tradeable class-locked quest item is a tradeable quest item and no tier token, its kind on or off", function()
+    local NS, m, LF = party()
+    assertTrue(NS.SchemaRuntime.Set("feed.quality.fixed", 2))
+    local function idol(id, bind, classes)
+        m.addItem(link(id), { name = "Invented Idol", quality = 4, ilvl = 700, equipLoc = "", classID = 12,
+            subClassID = 0, bindType = bind, stats = {} })
+        m.tooltips.hyperlink[link(id)] = { lines = { { type = 21, leftText = "Classes: " .. (classes or "Mage, Priest, Warrior") } } }
+    end
+    idol(300, 0); idol(301, 0); idol(302, 1); idol(303, 0, "Hunter, Rogue")
+    brakkLoots(m, 300)
+    local rec = only(LF)
+    local facts = NS.ItemFacts.Get(link(300))
+    assertTrue(facts.classes ~= nil and facts.classes.MAGE, "its class line is read")
+    assertFalse(facts.isTierToken); assertNil(facts.tokenSlot)
+    assertEqual(rec.me.category, "questItem"); assertEqual(rec.me.verdict, "questItem")
+    assertNil(rec.me.ilvlDelta, "no gain")
+    -- One locked to other classes reads the same: a quest item is no gain for anyone.
+    brakkLoots(m, 303)
+    local theirs
+    for _, d in ipairs(LF.Drops()) do if d.link == link(303) then theirs = d end end
+    assertTrue(theirs ~= nil, "in the feed too"); assertEqual(theirs.me.verdict, "questItem")
+    -- The kind off: out of the feed, still no token.
+    assertTrue(NS.SchemaRuntime.Set("feed.categories.questItem", false))
+    brakkLoots(m, 301)
+    for _, d in ipairs(LF.Drops()) do assertTrue(d.link ~= link(301), "the kind off: the next one is not in the feed") end
+    facts = NS.ItemFacts.Get(link(301))
+    assertFalse(facts.isTierToken); assertEqual(facts.category, "questItem")
+    -- One that binds on pickup is judged as before.
+    assertTrue(NS.ItemFacts.Get(link(302)).isTierToken, "a soulbound one is still a tier token")
+end)
+
 test("judge: your verdict keeps one scorer and candidate per gear snapshot; a new snapshot or scorer starts afresh (LibKa0s#152)", function()
     local NS, m, LF = party()
     local made = 0

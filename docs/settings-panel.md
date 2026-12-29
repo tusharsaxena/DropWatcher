@@ -116,7 +116,7 @@ controls, the library's Skin tab, Keybindings), the placement options-ui-§13 an
 ## General → Window
 
 The library's three fade rows and its Tool window scale (LibKa0s#98 and #167;
-`O.FadeRows{ base = "general", toolScale = true }`, OptionsWindowTab minor 1),
+`O.FadeRows{ base = "general", toolScale = { windows = {...}, masterScale = true } }`, OptionsWindowTab minor 2),
 put in by `settings/Panel.lua` right after the last Simulator row, so the tab sits after Master controls
 and Simulator (the schema-drawn tabs) and before Skin and Keybindings (options-ui v2.133.0):
 **Fade windows and displays** (`general.fade`, on), **Fade-in duration (s)** (`general.fadeIn`) and
@@ -132,7 +132,8 @@ popups, and the library's own windows (the debug console, the copy window, the S
 |---|---|---|---|
 | Tool window scale | `general.toolScale` | 0.5 to 2, step 0.05, default 1 | Scales the debug console, copy, simulator, performance and skin picker windows; separate from Master scale. |
 
-The tooltip is the library's and also names its export and icon windows, which this addon has none of. A change
+The tooltip is the library's, composed from the windows `settings/Panel.lua`'s `TOOL_SCALE` names (LibKa0s#179): "Scales
+this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale." A change
 resizes the open windows at once, each around its own center (the row's `onChange` is the library's), and
 the fade switch does not dim the row.
 

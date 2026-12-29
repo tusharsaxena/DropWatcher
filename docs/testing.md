@@ -466,7 +466,7 @@ LibKa0s-Verdict-1.0's since the Item Search split, pinned by the library's own s
 suite below pins this addon's read of them), `test_offspec` (feedback-19 spec §0: the off-spec pass's gate in this addon,
 Retail's alone through `C.FEATURE.offSpec`, with its rows, template and words),
 `test_verdict_setup` (`core/VerdictSetup.lua` and `core/VerdictViews.lua`: the one instance and its
-client, the vendored Verdict 3 and Sim 6 minors, `PlayerRole` the one host read and every other the
+client, the vendored Verdict 6, VerdictFacts 3 and Sim 9 minors, no debug line built while logging is off, `PlayerRole` the one host read and every other the
 library's at the call, the events as `NS.FEATURE_EVENTS` rows read from `EventsFor` of both clients
 that the replay reaches (each event the instance registers has its row on the client, no row is dead,
 and the stand-in has none), the lazy stand-up at OnEnable, the quiet first gear read, a gear event
@@ -523,7 +523,8 @@ included, show nothing and write nothing, with the library's gray notice once an
 out of combat each acts as before; `/dw resetall`'s Yes is not refused), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
-template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),
+template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused;
+DW-28: a crafting reagent's one `Kind: Reagent` row in the item tooltip),
 `test_collect_surfaces` (DW-CAT7: a collectible's Slot (its kind) and Type (a recipe's profession)
 cells, a kept token's Type a dash, the detail card's chips, FOR YOU and looter boxes, the History
 row and card from the kept verdict, the item tooltip's Kind rows, the Drops strip's `n new`, the
@@ -922,7 +923,7 @@ The golden verdict suite, `test_verdict_golden` (Item Search split plan, task A1
 The cases that test the ramp set `W.FadeMode("live")` on the suite's own `LibKa0s-Widgets-1.0`, advance
 with `W.FadeStep(seconds)` or complete with `W.FadeFinish()`, and restore with `W.FadeMode(nil)`:
 `test_window_fade` (General › Window's three fade rows and their place in the strip, Tool window scale as the
-fourth and its reach to an open debug console, the registered config,
+fourth, the windows its tooltip names and its reach to an open debug console, the registered config,
 and the main window's fade in to the Master opacity, fade out before the real Hide, a second toggle
 reversing a fade-out, 0 s and the switch off at once, the ladder's hide keeping the player's choice
 across the deferred OnHide, an opacity change, and the window test mode opens: its fade-in and

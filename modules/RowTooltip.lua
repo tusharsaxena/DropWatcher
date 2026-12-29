@@ -40,8 +40,9 @@ local _, NS = ...
 --
 -- THE KIND ROWS (issue #13, categories design spec §6.1). Under the game's own lines, an item
 -- tooltip names a token's or a collectible's kind and, for a collectible, its collection verdict
--- now (RT.AddKindRows: NS.CollectCells.KindRows over the item's facts, NS.ItemFacts.Get). Gear
--- gets none: the game's tooltip names its kind.
+-- now (RT.AddKindRows: NS.CollectCells.KindRows over the item's facts, NS.ItemFacts.Get). A tradeable
+-- quest item and a crafting reagent get the Kind alone. Gear gets none: the game's tooltip names its
+-- kind.
 --
 -- THE ROLL ROW (Forever port design §5.3). Under them, a rolled drop's summary line
 -- (RT.AddRollRow: NS.RollCells.Summary over the drop's or the pending item's roll table).
