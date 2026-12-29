@@ -42,7 +42,8 @@ local _, NS = ...
 -- `COLLECTED`, `COLLECTION UNKNOWN`; a dash for the side judged for you alone), CC.CountChip (a
 -- pet's `Collected 2/3`) and CC.DetailRows (Kind, Collection, a recipe's Profession), which the
 -- History card takes from the stored verdict too. CC.KindRows are the item tooltip's Kind row and
--- its collection row (modules/RowTooltip.lua's AddKindRows); gear has none, its kind is the game's.
+-- its collection row (modules/RowTooltip.lua's AddKindRows), a tradeable quest item's and a crafting
+-- reagent's the Kind alone; gear has none, its kind is the game's.
 --
 -- PURE: plain tables in, plain tables out; the rows are NS.TipMarks', taken at load. A class's name
 -- is the client's (NS.Compat.ClassDisplayName), and NS.ClassData, NS.Collectibles (the verdict of
@@ -364,13 +365,13 @@ end
 
 --- The item tooltip's rows (modules/RowTooltip.lua's AddKindRows): the Kind and, for a collectible,
 --- its collection verdict now (NS.Collectibles.Verdict of the facts); a token's made slot; a
---- tradeable quest item's Kind alone, by its word (`Darkmoon card`, `Quest item`; DW-26B). Gear
---- has none (the game's tooltip names its kind).
+--- tradeable quest item's Kind alone, by its word (`Darkmoon card`, `Quest item`; DW-26B), and a
+--- crafting reagent's alone (`Reagent`; DW-28). Gear has none (the game's tooltip names its kind).
 --- @param f table|nil the item's facts
 --- @return table lines
 function CC.KindRows(f)
     if type(f) ~= "table" then return {} end
-    if f.category == "questItem" then
+    if f.category == "questItem" or f.category == "reagent" then
         return { TM.Row(L["Kind"], kindWord(NS.Collectibles.Verdict(f) or {}, f.category)) }
     end
     if not (f.isTierToken or collectible(f)) then return {} end

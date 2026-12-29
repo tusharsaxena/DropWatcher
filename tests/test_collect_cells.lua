@@ -123,6 +123,19 @@ test("collect cells: a Darkmoon card reads Darkmoon card, any other quest item Q
     assertEqual(CC.Text({ verdict = "questItem", category = "questItem", word = "laterWord" }), "Quest item")
 end)
 
+-- DW-28 (DropWatcher#28): the item tooltip names a crafting reagent's kind, as a tradeable quest item's.
+-- red under: CC.KindRows answering no row for a reagent, or adding a Collection row to it
+test("collect cells: the item tooltip says Kind: Reagent for a crafting reagent, and nothing more", function()
+    local NS = ns()
+    local CC = NS.CollectCells
+    -- Jade, and a Darkmoon card as Retail files it (Trade Goods).
+    for _, id in ipairs({ 1529, 19276 }) do
+        local rows = CC.KindRows({ category = "reagent", itemID = id, classID = 7 })
+        assertEqual(#rows, 1, "its Kind row alone, no Collection")
+        assertEqual(T.tipPlain(rows[1]), "• Kind: Reagent")
+    end
+end)
+
 test("collect cells: the tooltip's title, Means and one Why row per reason", function()
     local NS = ns()
     local L = NS.L

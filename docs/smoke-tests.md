@@ -2534,7 +2534,7 @@ blacklist=n`, and each drop line names its `kind=`. Result: Passed (owner, 2026-
 
 **COLL-10. Crafting reagents (DW-RG1, owner report 2026-11-19: Jade never reached the feed).** Client:
 both (the report was WoW Forever). The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending` and
-`test_feed_counts` cover the rule. Settings › Drops › Items › Kinds → Crafting reagents (ticked)
+`test_feed_counts` cover the rule, `test_collect_cells` the tooltip's `Kind: Reagent` (DW-28). Settings › Drops › Items › Kinds → Crafting reagents (ticked)
 beside Containers, and Tradeable quest items beside Everything else that is rolled on on the last line. With the minimum
 quality at Uncommon (WoW Forever's default), a group member (or you) loots Jade (item 1529, Trade
 Goods, Uncommon) → it shows under its boss reading `Reagent` in the neutral color where gear shows a
@@ -2544,7 +2544,7 @@ gate, not the kind rule: `/dw diagnostics` counts it under `drops: hidden qualit
 popup's card and Rolling now read `Reagent` too, with Everything else that is rolled on unticked.
 History lists it, and Insights' item kind counts it as Reagent, apart from Other loot. Untick Crafting
 reagents → the next Jade is not in the window (`hidden category=`); tick it again → it shows.
-`/dw diagnostics` → `collect: on` ends with `container reagent questItem`. Result: pass (owner-marked 2026-12-29)
+`/dw diagnostics` → `collect: on` ends with `container reagent questItem`. Result:
 
 **COLL-11. Tradeable quest items and the Darkmoon cards (DW-26A, DW-26B, DropWatcher#26).** Client: WoW Forever.
 The headless LibKa0s-Verdict-1.0's `test_verdict_collect`, `test_feed`, `test_pending`, `test_roll_popup` and
@@ -5465,6 +5465,10 @@ test mode and a simulation open fade in and out), new. Result blank. An agent ne
 Owed by the LibKa0s v1.148.0 re-vendor (2026-12-28; `docs/revendor/2026-12-28-v1.148.0/`, RV-DW of Ka0sAddonsCommonTasks
 `docs/2026-12-28-ISSUE_BATCH/`): FADE-13 (Tool window scale) and FADE-14 (the default a composed row's tooltip
 says), new. Results blank. An agent never marks one passed.
+
+Owed by DW-28 (2026-12-29, issue #28; Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): COLL-10, whose
+`Kind: Reagent` tooltip line the addon now shows and whose pass mark went with it. Result blank. An agent never
+marks one passed.
 
 Owed by DW-26A and DW-26B (2026-12-28, issue #26; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): COLL-11
 and COLL-12, new; COLL-10, ROLLS-11 and STATE-13, whose steps or expected results name the new kind and whose

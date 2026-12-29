@@ -1015,12 +1015,13 @@ Total.
 - table: a dual mark that does not fit its cell at a larger font is the one mark instead (R5)
 - table: a word starts after the level, and a cell with nothing worn starts at its left edge
 
-### test_collect_cells.lua (14)
+### test_collect_cells.lua (15)
 
 - collect cells: each collection verdict's word and tone
 - collect cells: a lockbox, a bag and an item of no kind read their kind, plain
 - collect cells: a tradeable quest item reads Quest item in its own tone, an old entry Item
 - collect cells: a Darkmoon card reads Darkmoon card, any other quest item Quest item
+- collect cells: the item tooltip says Kind: Reagent for a crafting reagent, and nothing more
 - collect cells: the tooltip's title, Means and one Why row per reason
 - collect cells: WindowCells.Verdict hands a collection verdict to CollectCells, never a glyph
 - collect cells: History's stored collection verdict renders through the same cell
@@ -3328,7 +3329,7 @@ Total.
 | test_table_font.lua | 11 |
 | test_drops_layout.lua | 10 |
 | test_side_cells.lua | 27 |
-| test_collect_cells.lua | 14 |
+| test_collect_cells.lua | 15 |
 | test_collect_surfaces.lua | 16 |
 | test_detail_card.lua | 38 |
 | test_own_drops.lua | 16 |
@@ -3429,4 +3430,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2826** |
+| **Total** | **2827** |

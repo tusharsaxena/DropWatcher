@@ -523,7 +523,8 @@ included, show nothing and write nothing, with the library's gray notice once an
 out of combat each acts as before; `/dw resetall`'s Yes is not refused), `test_collect_cells` (DW-CAT3, pure: `NS.CollectCells`' words, tones and
 tooltip, the `WindowCells.Verdict` and `Them` hooks, the merged cells with no gear part, your own
 collectible's Them and Offer, History's stored verdict, and the refusals: the Ask button, the ask
-template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused),
+template's transmog fallback, the toast, Post my tradeables and the glow; a tier token not refused;
+DW-28: a crafting reagent's one `Kind: Reagent` row in the item tooltip),
 `test_collect_surfaces` (DW-CAT7: a collectible's Slot (its kind) and Type (a recipe's profession)
 cells, a kept token's Type a dash, the detail card's chips, FOR YOU and looter boxes, the History
 row and card from the kept verdict, the item tooltip's Kind rows, the Drops strip's `n new`, the
