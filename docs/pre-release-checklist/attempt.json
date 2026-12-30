@@ -1,0 +1,72 @@
+{
+  "after": "2.2.0-release",
+  "questions": [
+    {
+      "id": "DRW-27",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall the documentation map in docs/ARCHITECTURE.md name the pre-release records folder, which it leaves out today (05_EXECUTION_PLAN.md row 1.2, documentation-§3, Low)?",
+      "evidence": "docs/ARCHITECTURE.md:307",
+      "before": "The map's list of record stores names ten folders, but not docs/pre-release-checklist/, and describes docs/settings-rework/ by a command that no longer exists.",
+      "after": "docs/pre-release-checklist/ is named once as a folder, and docs/settings-rework/ reads as older settings re-looks, kept as history.",
+      "recommendation": "Yes: a wording fix in one paragraph.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DRW-28",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall five stale lines in the docs be corrected: three that name LibKa0s v1.145.0 (it is v1.150.0), one test kit revision and one budget count (05_EXECUTION_PLAN.md row 1.3, documentation-§7 and documentation-§3, Low)?",
+      "evidence": "docs/ARCHITECTURE.md:14",
+      "before": "docs/ARCHITECTURE.md:14, docs/module-map.md:5 and DEPENDENCIES.md:41 say v1.145.0; docs/testing.md:39 says kit revision 82; docs/performance.md:144 says 61 checks.",
+      "after": "The first three point at CLAUDE.md for the version instead of repeating it, so the next re-vendor cannot leave them behind; the other two read 84 and 62.",
+      "recommendation": "Yes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DRW-29",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall the README stop saying that turning on auto-ask sends whispers without a click (05_EXECUTION_PLAN.md row 1.1, documentation-§1, Low)?",
+      "evidence": "README.md:15",
+      "before": "Sounds are opt-in, and nobody gets a whisper unless you click Ask or turn on auto-ask.",
+      "after": "Sounds are opt-in, and nobody gets a whisper unless you click Ask.",
+      "recommendation": "Yes: since 2026-12-08 auto-ask only shows a prompt, and the README's own FAQ already says every whisper is a click.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DRW-30",
+      "asked_by": "audit",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Twelve files between 1000 and 1500 lines have been waved through three or more releases, which the standard does not allow: shall the two that passed their own 1250-line mark be split, and the other ten recorded as a tracked deviation (05_EXECUTION_PLAN.md rows 2.1 and 2.2, automated-tests-§4, Low)?",
+      "evidence": "docs/automated-tests/RESULTS.md:241",
+      "before": "docs/automated-tests/RESULTS.md lists twelve files as accepted or to be split next, each marked as owed; modules/WindowGroup.lua is at 1252 lines and modules/TestData.lua at 1251.",
+      "after": "Those two are split by moving code without changing it, and one row in the Documented deviations table covers the other ten, with a trigger at 1400 lines.",
+      "recommendation": "Yes. If you want no code moved before this release, track all twelve instead; that meets the rule too.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    }
+  ],
+  "version": null,
+  "waivers": [],
+  "interface": null
+}
