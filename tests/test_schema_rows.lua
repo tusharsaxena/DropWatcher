@@ -373,16 +373,16 @@ end)
 test("rows: Keep history for is account-wide, and a profile reset leaves it", function()
     local NS = T.enableAddon()
     local S, path = NS.SchemaRuntime, "global.history.retentionDays"
-    assertEqual(S.Get(path), 30)
-    assertTrue(S.Set(path, 90))
-    assertEqual(NS.addon.db.global.history.retentionDays, 90)
+    assertEqual(S.Get(path), 90)
+    assertTrue(S.Set(path, 60))
+    assertEqual(NS.addon.db.global.history.retentionDays, 60)
     assertTrue(NS.addon.db.profile.global == nil, "nothing lands in the profile")
     assertTrue(S.Set(path, 0), "Never delete")
     assertFalse(S.Set(path, 45), "only the listed windows")
     NS.addon.Settings.Helpers.RestoreAllDefaults()
     assertEqual(S.Get(path), 0, "Reset all is a profile reset")
     S.ApplyDefault(S.FindRow(path))
-    assertEqual(NS.addon.db.global.history.retentionDays, 30)
+    assertEqual(NS.addon.db.global.history.retentionDays, 90)
 end)
 
 test("rows: `/dw set` reaches a hand-written row", function()
@@ -834,7 +834,7 @@ local PINNED_ROWS = {
     { "feed.view.newCollect", "bool", "false" },
     { "feed.view.upgrade", "bool", "false" },
     { "feed.view.usable", "bool", "false" },
-    { "global.history.retentionDays", "number", "30" },
+    { "global.history.retentionDays", "number", "90" },
     { "global.minimap.shown", "bool", "true" },
     { "glow.main.autocastFrequency", "number", "0.125" },
     { "glow.main.autocastParticles", "number", "4" },

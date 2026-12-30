@@ -438,6 +438,19 @@ function NS.MigrateGatheredSection(profile)
     table.insert(order, (at or #order) + 1, "gathered")
 end
 
+-- ── step 20: the History is kept for 90 days, no longer 30 (the owner's ruling of 2026-12-30) ──
+
+--- Step 20's work: a stored Keep history for of 30 days, the default until now, becomes 90. Any other
+--- value is the player's own. An account that stored none follows the new default with no write. The
+--- 90 is written, not the key cleared: AceDB has copied the defaults into this table before the step
+--- runs, so a cleared key would read as no window until the next load. Idempotent; the stamp is what
+--- keeps a 30 picked afterwards.
+--- @param sv table the raw SavedVariables table
+function NS.LengthenHistory(sv)
+    local h = type(sv) == "table" and type(sv.global) == "table" and sv.global.history
+    if type(h) == "table" and h.retentionDays == 30 then h.retentionDays = 90 end
+end
+
 -- ── the steps ───────────────────────────────────────────────────────────────────────────────
 
 NS.MIGRATIONS = {
@@ -475,6 +488,7 @@ NS.MIGRATIONS = {
     { to = 18, perProfile = true,        -- 17 -> 18: a stored tooltip section order gains Gathered from
       run = function(_, profile) NS.MigrateGatheredSection(profile) end },
     { to = 19, run = function(sv) NS.RetireItemSearchRows(sv) end },   -- 18 -> 19: Item Search moved out; its data goes
+    { to = 20, run = function(sv) NS.LengthenHistory(sv) end },   -- 19 -> 20: a stored 30-day History becomes 90
 }
 
 -- The runner's target: the highest step's `to`.

@@ -162,7 +162,7 @@ test("confirm combat: a shorter window's Yes in combat deletes nothing and keeps
         return { key = key, label = key, at = now - age * DAY,
             drops = { { itemLink = "x", outcome = "seen", at = now - age * DAY, seenBy = "Testchar-Testrealm" } } }
     end
-    NS.History.Store().groups = { group("old", 40), group("new", 0) }
+    NS.History.Store().groups = { group("old", 100), group("new", 0) }
     local R = NS.HistoryRetention
     assertTrue(NS.SchemaRuntime.Set(R.PATH, 14))
     local shown = m.popupsShown[#m.popupsShown]
@@ -170,7 +170,7 @@ test("confirm combat: a shorter window's Yes in combat deletes nothing and keeps
     m.inCombat = true
     m.StaticPopupDialogs[R.POPUP].OnAccept(nil, shown[4])
     assertEqual(#NS.History.Store().groups, 2, "nothing deleted")
-    assertEqual(NS.addon.db.global.history.retentionDays, 30, "the agreed window kept")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "the agreed window kept")
     assertEqual(notices(m), 1)
     assertTrue(has(cfg, "prune history refused (in combat)"), "its Cfg line")
     m.inCombat = false

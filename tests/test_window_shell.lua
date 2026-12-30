@@ -300,7 +300,7 @@ test("shell: the Insights tooltip names what it holds and the period the kept hi
     local tip = NS.Window.TooltipOf(f.tabs.insights)
     assertEqual(tip[1], "Insights"); assertEqual(#tip, 3)
     assertEqual(T.tipPlain(tip[2]), "• Holds: charts over the kept history")
-    assertEqual(T.tipPlain(tip[3]), "• Covers: the last 30 days kept")
+    assertEqual(T.tipPlain(tip[3]), "• Covers: the last 90 days kept")
     NS.SchemaRuntime.Set("global.history.retentionDays", 0)
     assertEqual(T.tipPlain(NS.Window.TooltipOf(f.tabs.insights)[3]), "• Covers: every kept day")
 end)

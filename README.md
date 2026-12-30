@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2830%2F2830_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2833%2F2833_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
@@ -90,7 +90,7 @@ When someone loots a big upgrade you could ask for, a toast pops up. Settings �
 
 ### History and Insights
 
-**History** (`/dw history`) keeps 30 days of drops across logouts and alts, with what became of each; right-click a row to mark it declined. Settings › Drops › Retention sets how long (a week up to six months, or for good) and has **Purge history…**. **Insights** (`/dw insights`) turns that history into cards and charts: your upgrades, your asks and how often they worked, where upgrades came from, who hands loot over most, and when items drop, by weekday and hour, filtered by character, instance, date, quality and more. Trades recorded before 2.0.0 didn't note the ask, so the old success rate reads a bit high.
+**History** (`/dw history`) keeps 90 days of drops across logouts and alts, with what became of each; right-click a row to mark it declined. Settings › Drops › Retention sets how long (a week up to six months, or for good) and has **Purge history…**. **Insights** (`/dw insights`) turns that history into cards and charts: your upgrades, your asks and how often they worked, where upgrades came from, who hands loot over most, and when items drop, by weekday and hour, filtered by character, instance, date, quality and more. Trades recorded before 2.0.0 didn't note the ask, so the old success rate reads a bit high.
 
 ### Test mode, the simulator and skins
 

@@ -160,7 +160,7 @@ test("database: the profile defaults carry every Master controls value, and no d
     -- The debug flag is session-only (debug-logging-§5), and so is test mode.
     assertTrue(p.debug == nil and p.state == nil)
     assertEqual(NS.addon.db.global.minimap.hide, false)
-    assertEqual(NS.addon.db.global.history.retentionDays, 30)
+    assertEqual(NS.addon.db.global.history.retentionDays, 90)
     assertNil(NS.addon.db.global.history.maxGroups, "the group cap is retired")
 end)
 
@@ -178,7 +178,7 @@ test("database: step 4 retires the History's group cap and prunes nothing", func
     assertEqual(#h.groups, 1, "a group older than any window is still there")
     assertEqual(h.v, 1)
     assertEqual(NS.addon.db.global.schemaVersion, NS.SCHEMA_VERSION)
-    assertEqual(NS.addon.db.global.history.retentionDays, 30, "the default window")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "the default window")
     NS.RetireHistoryCap(nil); NS.RetireHistoryCap({}); NS.RetireHistoryCap({ global = { history = 3 } })
 end)
 
@@ -452,4 +452,36 @@ test("database: step 14 keeps a picked table text color drawing, in every profil
     assertEqual(NS.Setting("window.tableFontColorFromSkin"), true, "the stamp keeps a later on from being turned off")
     NS.KeepTableFontColorPick(nil); NS.KeepTableFontColorPick({}); NS.KeepTableFontColorPick({ window = 3 })
     NS.KeepTableFontColorPick({ window = { tableFontColor = "red" } })
+end)
+
+-- ── step 20: the History is kept for 90 days, no longer 30 (2026-12-30) ─────────────────────
+
+-- The window an account at stamp `at` holding `days` (nil: none stored) reads after a login, and the instance.
+local function windowAfter(days, at)
+    local NS = T.newAddon()
+    _G.DropWatcherDB = { global = { schemaVersion = at, history = { retentionDays = days, v = 1, groups = {} } } }
+    NS.addon:OnInitialize()
+    assertEqual(NS.addon.db.global.schemaVersion, NS.SCHEMA_VERSION)
+    return NS.addon.db.global.history.retentionDays, NS
+end
+
+test("database: step 20 turns a stored 30 into a written 90; nothing stored reads 90", function()
+    -- red under: a default still at 30
+    assertEqual(windowAfter(nil, 19), 90)
+    -- red under: no step 20, or one that clears the key (AceDB copied the defaults in before it runs)
+    local days, NS = windowAfter(30, 19)
+    assertEqual(days, 90)
+    assertEqual(_G.DropWatcherDB.global.history.retentionDays, 90, "the value is written")
+    NS:RunMigrations()
+    NS.LengthenHistory(_G.DropWatcherDB)
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "a second run changes nothing")
+    NS.LengthenHistory(nil); NS.LengthenHistory({}); NS.LengthenHistory({ global = { history = 3 } })
+end)
+
+test("database: step 20 leaves every other window, and a 30 chosen after it", function()
+    for _, days in ipairs({ 7, 14, 60, 90, 180, 0 }) do
+        assertEqual((windowAfter(days, 19)), days, days .. " was moved")
+    end
+    -- red under: a step run without the stamp
+    assertEqual((windowAfter(30, 20)), 30)
 end)

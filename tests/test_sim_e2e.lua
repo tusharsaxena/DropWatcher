@@ -317,12 +317,12 @@ local function assertRetention(NS, m, label)
     NS.Window.SelectTab("history")
     NS.Window.Refresh()
     local text = NS.WindowHistory.Drawn().foot.info
-    assertTrue(text:find("^%d+ groups, %d+ drops · kept for 30 days$") ~= nil, label .. ": " .. text)
+    assertTrue(text:find("^%d+ groups, %d+ drops · kept for 90 days$") ~= nil, label .. ": " .. text)
     local groups, asked = #NS.History.Log().groups, #m.popupsShown
     assertTrue(NS.SchemaRuntime.Set("global.history.retentionDays", 7), label)
     assertEqual(#m.popupsShown, asked, label .. ": nothing to delete, nothing asked")
     assertEqual(#NS.History.Log().groups, groups, label .. ": the run is kept")
-    assertTrue(NS.SchemaRuntime.Set("global.history.retentionDays", 30), label)
+    assertTrue(NS.SchemaRuntime.Set("global.history.retentionDays", 90), label)
 end
 
 -- The layout a run is drawn in: compact as stored, or full with the run override off (else the

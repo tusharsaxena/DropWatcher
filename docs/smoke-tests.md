@@ -45,7 +45,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SIT-1..10 | Situations | Where the addon is active (DW-13); the Situations table's Loot rule column fits in every skin (SIT-6, DW-02); a fresh profile's Situations defaults (SIT-7, DW-06); the loot-spec reminder (SIT-8..9, DW-7, issue #7), and in a simulation (SIT-10, docs/test-sim/2026-12-14) |
 | QUAL-1..4 | Quality | The minimum-quality gate (DW-12) |
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
-| HIST-1..8 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
+| HIST-1..9 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
 | INSIGHT-1..10 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4); the heatmap When items drop (INSIGHT-10, DW-169) |
 | TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
@@ -296,7 +296,7 @@ footer's situation segment (since RX-09 the status after the strip's words, one 
 segment's rows: FEED-105) → its Turned on in row reads `Settings > Drops > Situations`. Items: a `Kinds`
 heading (not `Item kinds`) over the item kinds two to a line, `Equipment` | `Tier tokens` first, then an
 `Item level` heading. Retention: the tab is still Retention; hover Keep history for → its tooltip opens
-`Account-wide: shared by every profile.`; under it a line reads `N groups, M drops · kept for 30 days`, and
+`Account-wide: shared by every profile.`; under it a line reads `N groups, M drops · kept for 90 days`, and
 under that, on a line of its own, the button reads `Purge history…` (not `Clear history`), and clicking it asks `Purge the drop history on every character? This cannot be undone.`
 (press No); under Session the checkbox reads `Clear this session's drops on boss kill`, ticked or not as
 before. Window › Layout: hover Compact view when it auto-opens in a run → its tooltip ends `Needs
@@ -2059,7 +2059,7 @@ strip's buttons on the right. There is no second status bar under it, and the ta
 that line. The resize grip sits in the line's bottom-right corner, clear of Sort. Hover the status →
 one tooltip with every segment's words and reasons, hints last. Narrow the window → the status cuts
 with `…` before the buttons, never under them. Click History → the status follows, after `n groups,
-m drops · kept for 30 days`; Insights → after its period line. `/dw compact` → the same one line
+m drops · kept for 90 days`; Insights → after its period line. `/dw compact` → the same one line
 with the short status and the same tooltip. Lock the window (STATE-8) → the grip goes; unlock → it
 is back. (Since RX-24 the words are the library footer's own left line and the buttons its icon
 marks: FEED-107.) Result:
@@ -2100,7 +2100,7 @@ hints last. Click the people mark → `Inspecting n group members` (or `Nothing 
 bubble → the tradeable drops posted (printed in test mode); the chevron → every group opens and it
 turns into the up chevron, `Collapse all`; again → they close. With nothing of yours tradeable →
 the speech bubble is gone and the other two keep their places. Click History → the line reads `n
-groups, m drops · kept for 30 days · ` and the status, one icon (the chevron); Insights → the period
+groups, m drops · kept for 90 days · ` and the status, one icon (the chevron); Insights → the period
 then the status, one icon (the reset arrow, `Reset filters`: it puts every Insights filter back to
 All). Sort: on Drops and History it is the filter bar's last control, at the bar's right edge, the
 search box between Character and it; at the least width (1080, `/dw full` and narrow the window as
@@ -3091,18 +3091,18 @@ reads `History cleared.` Result: passed in the client, 2026-10-23 (the owner).
 
 **HIST-3. Keep history for (DW-A5, feedback-2 spec §5).** Client: both. On the first login on this build, `/dw
 debug on` → one held `[Migrate] v3 -> v4` line, and every kept group is still there; the History
-footer reads `n groups, m drops · kept for 30 days` (no `of 20 groups kept`). Settings › Drops ›
-Retention › Keep history for lists 7, 14, 30, 60, 90 and 180 days and Never delete. Pick 90 → taken at
+footer reads `n groups, m drops · kept for 90 days` (no `of 20 groups kept`). Settings › Drops ›
+Retention › Keep history for lists 7, 14, 30, 60, 90 and 180 days and Never delete. Pick 180 → taken at
 once, no question. With a group older than 7 days kept (or `/dw test`, whose `Placeholder boss
 (alt)` is ten days old; since feedback-17 nine of its groups are older than 7 days), pick 7 days → a confirmation, `This deletes n groups (m drops) older than 7
-days.`; No → the dropdown reads 90 again, chat says nothing was deleted, and every group stays; pick
+days.`; No → the dropdown reads 180 again, chat says nothing was deleted, and every group stays; pick
 7 again and Yes → the older groups leave the tab at once. Pick 7 days with an older group kept and
 `/reload` while the confirmation is still open → after the login the dropdown reads the window
 agreed before, and no group leaves the tab (an unanswered confirmation deletes nothing). Never delete → the footer reads `kept
 forever`. `/reload` with a group older than the window kept → about five seconds after the login it
 leaves the tab (`/dw debug on` shows `history: login prune`). Log on to an alt → the same window and
 the same groups (account-wide); switch profile → the window does not change. `/dw diagnostics` →
-`feed: history groups=n drops=m/5000 keep=30d`. Result: passed in the client, 2026-10-23 (the owner).
+`feed: history groups=n drops=m/5000 keep=90d`. Result: passed in the client, 2026-10-23 (the owner).
 
 **HIST-4. The prune after a disabled start, and a stale confirmation (DW-A9, feedback-2 spec §8,
 FB2-10).** Client: both. The headless `test_history_retention` (`enabled later in a session that started
@@ -3130,7 +3130,7 @@ start); leave and enter another instance, or log out and in → This instance st
 History tab's strip reads, right to left, Sort and `Expand all` in the full layout and `Expand all`
 alone in compact: no `Purge history…` on either. `/dw config` → Drops › Retention → under the History
 heading: Keep history for, then a line reading the History tab footer's own `N groups, M drops · kept for
-30 days`, then `Purge history…` on a line of its own (options-ui-§21's order since the 2026-12-09 polish run;
+90 days`, then `Purge history…` on a line of its own (options-ui-§21's order since the 2026-12-09 polish run;
 beside Keep history for until then); hover it → its tooltip. Click it → the confirmation
 `Purge the drop history on every character? This cannot be undone.`; No keeps everything; Yes
 empties the History tab on this and your other characters, chat reads `History cleared.` and the line
@@ -3164,6 +3164,13 @@ it is open → it moves to the pointer with that row's entry. A press elsewhere,
 the row instead of at the pointer, or a pick that changes nothing.
 Result: owner reported pass (2026-12-25)
 
+**HIST-9. The History is kept for 90 days by default (DW-01).** Client: both. On an account that never changed Keep
+history for, or left it at 30 days, log in and open Settings › Drops › Retention → Keep history for reads
+90 days, and the History tab's footer says `kept for 90 days`. Pick 14 days (Yes if asked), `/reload` →
+still 14 days. Pick 30 days, `/reload` → still 30 days. Put it back. Fail: 30 days on the first look, or
+a window you chose replaced by 90.
+Result:
+
 ## Insights
 
 Issue #12 (DW-N1..DW-N4; [`superpowers/specs/2026-11-05-drop-watcher-insights-design.md`](superpowers/specs/2026-11-05-drop-watcher-insights-design.md)).
@@ -3172,7 +3179,7 @@ filters, and the strip at the bottom names the period the kept history covers.
 
 **INSIGHT-1. The tab, its tooltip and the period.** Client: both. `/dw insights` → the window opens expanded on a
 third tab, Insights, after History, in both layouts. Hover the tab → the tooltip says what it holds
-and the period the kept history covers. The strip at the bottom reads `Kept for 30 days: <first day> –
+and the period the kept history covers. The strip at the bottom reads `Kept for 90 days: <first day> –
 <today> · n drops in m groups` with the default retention. Set Settings › Drops › Retention › Keep
 history for to 14 days (confirm if asked) → the caption reads `Kept for 14 days: …` at once, with no
 `/reload`, and the tab's tooltip agrees. Never delete → `Every kept day: since <first day> · …`. Put the
@@ -3189,7 +3196,7 @@ With the instance still picked, pick a Date range that has drops but none from t
 days for an instance last run before then, or Today after a run elsewhere) → the Instance dropdown,
 which no longer has a match, falls back to All, and the tab shows that range's drops, not an empty
 tab. The Date dropdown lists All kept days, Today and the shorter windows under the
-retention (Last 7 days and Last 14 days at 30). Reset filters on the strip → every dropdown back to
+retention (Last 7, 14, 30 and 60 days at 90). Reset filters on the strip → every dropdown back to
 All. Switch to History and back → the picks are kept for the session. Fail: a value with no drops
 listed, a count that does not match the cards, a pick that leaves the tab empty with no way back, or a
 Lua error. Result: Passed (owner, 2026-11-05)

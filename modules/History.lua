@@ -64,7 +64,7 @@ local _, NS = ...
 -- that attaches it. Additive: `v` stays 1.
 --
 -- HOW LONG IT IS KEPT (feedback-2 spec §5). By age, not by count: modules/HistoryRetention.lua
--- deletes the groups older than `global.history.retentionDays` (Keep history for, default 30 days).
+-- deletes the groups older than `global.history.retentionDays` (Keep history for, default 90 days).
 -- Here, MAX_DROPS (50) drops per group and CEILING (5,000) drops in all, a safety ceiling that keeps
 -- SavedVariables bounded even when nothing is deleted by age, the oldest dropped first.
 --
