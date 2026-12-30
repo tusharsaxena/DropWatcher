@@ -77,34 +77,9 @@ test("textparse: TradeTimeRemaining reads only the whole trade line", function()
     assertNil(TP().TradeTimeRemaining("Binds when picked up", fmt, EN_UNITS, " "))
 end)
 
-test("textparse: ItemLevel and UpgradeLine read their lines and nothing else", function()
+test("textparse: ItemLevel reads its line and nothing else", function()
     assertEqual(TP().ItemLevel("Item Level 639", "Item Level %d"), 639)
     assertNil(TP().ItemLevel("Binds when picked up", "Item Level %d"))
-    local up = TP().UpgradeLine("Upgrade Level: Hero 2/6", "Upgrade Level: %s %d/%d")
-    assertEqual(up.trackString, "Hero"); assertEqual(up.currentLevel, 2); assertEqual(up.maxLevel, 6)
-    assertEqual(up.source, "tooltip")
-    assertNil(TP().UpgradeLine("Upgrade Level: Hero", "Upgrade Level: %s %d/%d"))
-end)
-
-test("textparse: StatLine reads a primary stat line's value, grouping marks dropped", function()
-    assertEqual(TP().StatLine("+86 Agility", "%c%s Agility"), 86)
-    assertEqual(TP().StatLine("+1,689 Strength", "%c%s Strength"), 1689)
-    assertEqual(TP().StatLine("+1.689 Stärke", "%c%s Stärke"), 1689, "another locale's grouping mark")
-    assertEqual(TP().StatLine("-12 Intellect", "%c%s Intellect"), 12, "the value, whatever the sign")
-    assertNil(TP().StatLine("+86 Agility", "%c%s Intellect"), "another stat's line")
-    assertNil(TP().StatLine("+1,689 Stamina", "%c%s Agility"))
-    assertNil(TP().StatLine("Agility", "%c%s Agility"), "no value")
-end)
-
-test("textparse: ClassSet maps the listed names and asks for the map only on a match", function()
-    local asked = 0
-    local function byName() asked = asked + 1; return { Warrior = "WARRIOR", Paladin = "PALADIN" } end
-    local set = TP().ClassSet("Classes: Warrior, Paladin, Nobody", "Classes: %s", ", ", byName)
-    assertTrue(set.WARRIOR and set.PALADIN); assertEqual(asked, 1)
-    -- red under: a parser that builds the class map for every tooltip line it is offered
-    assertNil(TP().ClassSet("Item Level 639", "Classes: %s", nil, byName))
-    assertEqual(asked, 1, "a foreign line never builds the map")
-    assertNil(TP().ClassSet("Classes: Nobody", "Classes: %s", nil, byName), "no known class")
 end)
 
 test("textparse: ScanLines answers the first parse over the wanted type, through the guards it is handed", function()

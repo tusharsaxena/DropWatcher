@@ -458,7 +458,7 @@ secret answer, the recipe's known line by its whole text, a curated sample's lin
 `test_compat_loot` (`core/CompatLoot.lua`'s loot history and roll reads, DW-FP13, on both kit
 profiles: a drop's roll table field by field, a secret field, row or list degrading that field or
 row and never the table (Review Focus 2), the drop key under either client's name, `LootHistoryDrop`
-unchanged as a view, an encounter's drops and name, the history clock, your open rolls and a roll's
+unchanged as a view, an encounter's drops, the history clock, your open rolls and a roll's
 bind on pickup flag, the seam wrapping every member, and no other file naming the APIs),
 `test_text_parse` (the pure text parsers of `core/TextParse.lua`, the localized strings passed in,
 and that the module reads no global), `test_constants` (the game-data tables; the class lists, the

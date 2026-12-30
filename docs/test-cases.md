@@ -1471,7 +1471,7 @@ Total.
 - compat collect: the simulator's seam wraps every collection member (the TOC order)
 - compat collect: no other shipped file names a collection API in code
 
-### test_compat_loot.lua (21)
+### test_compat_loot.lua (20)
 
 - compat loot: rolls answer every row with its state and number
 - compat loot: a secret playerName drops the name, keeps the row
@@ -1479,7 +1479,6 @@ Total.
 - compat loot: a nil roll stays nil
 - compat loot: lootListKey is read on Forever-shaped drops
 - compat loot: LootHistoryDrop is unchanged
-- compat loot: LootHistoryEncounter answers the encounter's name, else nil
 - compat loot: LootHistoryEncounters lists the encounter ids
 - compat loot: LootHistoryNow answers the history clock, else nil
 - compat loot: ActiveLootRolls answers the open roll ids, plain ones only
@@ -1495,7 +1494,7 @@ Total.
 - rx30: RollPopupRight is nil for a secret, absent or unplaced right edge
 - rx30: RollPopupRight scales the edge into UIParent's units, and a secret scale counts as 1
 
-### test_text_parse.lua (10)
+### test_text_parse.lua (8)
 
 - textparse: the module is pure — it names no client global and reads no _G
 - textparse: EscapePattern makes every magic character literal
@@ -1503,9 +1502,7 @@ Total.
 - textparse: ExpandPlural spells out two- and three-form grammars, and leaves plain text alone
 - textparse: DecodeDuration sums the terms it is given and refuses leftovers
 - textparse: TradeTimeRemaining reads only the whole trade line
-- textparse: ItemLevel and UpgradeLine read their lines and nothing else
-- textparse: StatLine reads a primary stat line's value, grouping marks dropped
-- textparse: ClassSet maps the listed names and asks for the map only on a match
+- textparse: ItemLevel reads its line and nothing else
 - textparse: ScanLines answers the first parse over the wanted type, through the guards it is handed
 
 ### test_constants.lua (15)
@@ -3368,8 +3365,8 @@ Total.
 | test_compat_client.lua | 8 |
 | test_role_override.lua | 7 |
 | test_compat_collect.lua | 6 |
-| test_compat_loot.lua | 21 |
-| test_text_parse.lua | 10 |
+| test_compat_loot.lua | 20 |
+| test_text_parse.lua | 8 |
 | test_constants.lua | 15 |
 | test_offspec.lua | 2 |
 | test_verdict_setup.lua | 23 |
@@ -3449,4 +3446,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2842** |
+| **Total** | **2839** |

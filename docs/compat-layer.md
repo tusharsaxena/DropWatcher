@@ -10,7 +10,7 @@ load, and is read inside functions only.
 
 The text parsing behind the pattern, duration and tooltip-line shims (`FormatToPattern`, the
 duration decoder, the tooltip line scan (`ScanLines`, handed this file's secret guards), and the
-item level, upgrade track, class list and primary stat lines) lives in
+item level line) lives in
 `core/TextParse.lua` (`NS.TextParse`, DW-61). That module is pure: it calls no client API and
 reads no global, so it is not a compat file. A tier token's words (TT-1) are LibKa0s-Verdict-1.0's
 TierTokens' since the Item Search split. `core/Compat.lua` reads the localized GlobalStrings
@@ -18,9 +18,9 @@ at call time, guards them, and passes them in; its members of the same names are
 delegators and stay counted below. `test_text_parse` drives the parsers with the strings passed
 in; `test_compat` drives them through the shims.
 
-**A hundred and two shims** across the family, counted the way documentation-§3 counts them
-(`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answers `102`): the
-root `core/Compat.lua` publishes 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18,
+**A hundred and one shims** across the family, counted the way documentation-§3 counts them
+(`cat core/Compat*.lua | grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answers `101`): the
+root `core/Compat.lua` publishes 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 16, `core/CompatWorld.lua` 18,
 `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5 and `core/CompatCollect.lua` 3. The three
 secret guards, `IsSecret`, `CanAccess` and `IsSafeKey`, and the four client helpers, `IsForever`,
 `IsRetail`, `ClientKey` and `ForClient` (clients-§3, DW-FP02), are `LibKa0s-Compat-1.0`'s members, wired
@@ -104,7 +104,6 @@ there is no second copy to keep in step. Their contracts are LibKa0s's
 | | `LootHistoryDrop(encounterID, key)` (`core/CompatLoot.lua`) | a view over `LootHistoryRolls`: a drop with a winner as `{ link, name, guid, classFile, isSelf }`, every field plain (a secret GUID or flag dropped); nil while nobody has won it, and for a secret or malformed answer | `nil` |
 | | `LootHistoryDropsFor(encounterID)` (`core/CompatLoot.lua`) | `C_LootHistory.GetSortedDropsForEncounter`: `{ { key, link, open } }`, open while no winner and not all passed; a drop with no plain key left out | `{}` |
 | | `LootHistoryEncounters()` (`core/CompatLoot.lua`) | `C_LootHistory.GetAllEncounterInfos`' plain encounter ids, in its order | `{}` |
-| | `LootHistoryEncounter(encounterID)` (`core/CompatLoot.lua`) | `C_LootHistory.GetInfoForEncounter`'s `encounterName`; an empty or secret name is nil | `nil` |
 | | `LootHistoryNow()` (`core/CompatLoot.lua`) | `C_LootHistory.GetLootHistoryTime`, the clock a drop's `startTime` is on | `nil` |
 | | `ActiveLootRolls()` (`core/CompatLoot.lua`) | `GetActiveLootRollIDs`' plain ids: your open group-loot rolls | `{}` |
 | | `LootRollInfo(rollID)` (`core/CompatLoot.lua`) | `GetLootRollItemLink` and `GetLootRollItemInfo`: `{ link, quality, bop, canNeed, canGreed, canTransmog }`, `bop` from `bindOnPickUp`; a secret field dropped; nil with no plain link | `nil` |
