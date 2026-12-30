@@ -272,6 +272,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SEED:retail:shipped:enum:ITEM_CLASS:TRADEGOODS",
+      "asked_by": "seeds",
+      "apply_in": "seeds",
+      "kind": "seed",
+      "question": "Retail's data calls item class 7 \"Tradeskill\" where Drop Watcher's fallback calls it \"Tradegoods\": may the row stay as it is?",
+      "evidence": "core/Constants.lua:255",
+      "before": "The row is { \"Tradegoods\", 7 }, and this one flag has no ruling, so the Retail seed check for build 12.1.7.71586 cannot be closed.",
+      "after": "The row stays, a \"keep\" ruling with its reason is recorded in tools/seeds/retail_rulings.json, and the Retail check is closed. No addon code changes.",
+      "recommendation": "Keep: the number, 7, is the same on both clients, and only the display name differs (Forever's 1.60.1.70938 data says Trade Goods). None of Drop Watcher's own code reads this row today. The name was already Tradeskill on 12.1.5, so nothing moved. It resembles the kept Forever ruling for Companion Pets, which the build names Pet.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
