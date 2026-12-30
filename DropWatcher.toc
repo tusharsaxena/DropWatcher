@@ -465,6 +465,10 @@ modules\IconStyle.lua
 # (modules\DetailCard.lua, below) and the host handlers (core\DropWatcher.lua) are read at call time,
 # when the tab is built and repainted.
 modules\WindowGroup.lua
+# LOAD-BEARING: adds the action buttons (their tone, words and cell) to NS.WindowGroup, whose rows call
+# them when they are built and painted; takes NS.WindowCells, NS.Constants and NS.L (above) at load.
+# The asks, NS.WindowOwn, NS.Window and NS.WindowTitleBar are read at call time.
+modules\WindowActions.lua
 # Conventional: publishes NS.WindowPending, the Drops tab's Rolling now section (the pending items
 # above the boss groups, in both layouts) and the Rolls box a roll table is drawn in (Forever port
 # design §5.3); takes NS.Constants and NS.L at load. NS.Pending, NS.RollCells, NS.WindowCells,
