@@ -5,7 +5,7 @@ local _, NS = ...
 --
 -- THE SETTING. `global.history.retentionDays` (settings/Schema.lua's account-wide closure row, the
 -- `Keep history for` dropdown): 7, 14, 30, 60, 90 or 180 days, or 0, "Never delete". The default is
--- 30 (defaults/Profile.lua, GLOBAL_DEFAULTS). It is account-wide, beside the data in
+-- 90 (defaults/Profile.lua, GLOBAL_DEFAULTS). It is account-wide, beside the data in
 -- `global.history`, so a profile switch, copy or reset never changes it. It replaced the group cap,
 -- `maxGroups`, which the schema's step 4 (core/Database.lua) removes; that step prunes nothing.
 --

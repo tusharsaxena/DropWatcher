@@ -301,7 +301,7 @@ which its tooltip says: *Reset the Drops page's settings (situations, quality, i
 level, how long drops are kept, and rolls) to their defaults. The item lists are kept.*
 
 **Retention:** two subsections. **History:** Keep history for (7 to 180 days or Never delete,
-default 30; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
+default 90; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
 since item 020; a shorter time that would delete groups asks first, and No puts the
 previous time back; the Insights tab names this window as the period it covers and its Date
 ranges are the shorter ones, issue #12), then the storage readout, the History tab footer's own line

@@ -467,7 +467,8 @@ end
 
 test("database: step 20 turns a stored 30 into a written 90; nothing stored reads 90", function()
     -- red under: a default still at 30
-    assertEqual(windowAfter(nil, 19), 90)
+    assertEqual((windowAfter(nil, 20)), 90, "the default itself: no step runs")
+    assertEqual((windowAfter(nil, 19)), 90)
     -- red under: no step 20, or one that clears the key (AceDB copied the defaults in before it runs)
     local days, NS = windowAfter(30, 19)
     assertEqual(days, 90)
