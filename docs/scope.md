@@ -52,9 +52,9 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
 - **Insights** (issue #12, [`superpowers/specs/2026-11-05-drop-watcher-insights-design.md`](superpowers/specs/2026-11-05-drop-watcher-insights-design.md)).
   A third tab of charts over the kept history, drawn through LibKa0s-Charts-1.0: eight cards (drops
   seen, upgrades for you, asks sent, items received, ask success, active days, offers sent, traded
-  away) and fourteen sections (drops by outcome, your verdicts, trade estimates, upgrades by instance
+  away) and fifteen sections (drops by outcome, your verdicts, trade estimates, upgrades by instance
   and by boss, top instances per visit, the most generous members, the item level items received
-  gained you, asks and drops per day, and drops by looter class, quality, slot and item kind). Its
+  gained you, asks and drops per day, when items drop by weekday and hour, and drops by looter class, quality, slot and item kind). Its
   own bar of seven filters (Character, Instance, Difficulty, Situation, Date, Quality, Category),
   each listing only the values present with their counts; the footer names the period the kept history
   covers. `/dw insights` opens it.
@@ -161,8 +161,8 @@ A collectible (mount, pet, toy, recipe, cosmetic), a lockbox, a container, a rea
 lets in are feed-only: no Ask, toast, AutoAsk, Offer, Announce, Post my tradeables or glow, and no
 Me/Them gain (the kind word stands where gear shows a verdict, never Unknown; your roll popup reads
 the same word for any roll). Not watched unless rolled on with the catch-all on: soulbound quest items and quest starters,
-reagents (high quality included), Junk that does not open, keystones, currencies (never `|Hitem:`
-loot lines), profession tools and accessories, gems, trade goods, item enhancements, consumables and
+items of the client's Reagent class [5] (Trade Goods are watched as Crafting reagents, above), Junk that does not open, keystones, currencies (never `|Hitem:`
+loot lines), profession tools and accessories, items of the Gem class [3], item enhancements, consumables and
 housing decor. A caged battle pet arrives as a `|Hbattlepet:` link and is never watched; only
 companion items are.
 

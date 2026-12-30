@@ -2,7 +2,7 @@
 
 ## The green commit gate
 
-All three MUST pass before every commit (testing-§4). Drop Watcher is `Retail · Forever` (the
+All of these MUST pass before every commit (testing-§4). Drop Watcher is `Retail · Forever` (the
 roster's Clients column, clients-§2), so the headless suite runs under both kit profiles, and a
 suite green on one and red on the other is a failing suite (clients-§6):
 
@@ -897,7 +897,16 @@ every enUS key's text appears in an addon file, a loose reverse since some keys 
 dynamically; review F07, decision D8. Both read the union of the enUS files, listed from the TOC and
 loaded in its order (localization-§6), and it fails on a key written in two of them, on a folder
 topic file's key read outside its folder, and on a topic file misnamed, out of the block after
-`enUS.lua`, or keeping its own table). Kit suites, declared by directory: `test_eol`, `test_prose`,
+`enUS.lua`, or keeping its own table), `test_window_autoclose` (auto-close, RX-10: the count after the
+last roll and drop, what resets, restarts and cancels it, and the auto-open a roll popup for a watched
+item makes, RX-16), `test_header_marks` (every window's title-bar marks on the library's
+`HeaderButtons`: their order, size and pitch, and a settings mark on every window but a companion,
+AD-86-DW), `test_title_bar_controls` (each title-bar control's hover tooltip and its rest and hover
+colors, SR-DW), `test_section_header_bands` (the section headers' band and text colors, repainted on a
+skin switch, SR-DW), `test_launcher_skin_entry` (the launcher menu's *Open skin selector* entry runs
+the skin verb), `test_slash_report` (the report verbs write to the debug console with one chat pointer,
+debug-logging-§15) and `test_load_notices` (the load-time indexing line, its setting and when it stays
+quiet, LN-AD-DropWatcher). Kit suites, declared by directory: `test_eol`, `test_prose`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, the two skin gates
 (`test_skin_values`, `test_skin_switch`, below), `test_client_globals` (clients-§6) and
 `test_toc_paths` (kit revision 68, LibKa0s#112, toc-file-§5: every `core/`, `modules/` and
@@ -980,7 +989,7 @@ only read, so a suite's outcome does not depend on which suites ran before it. K
 suite sets up what it needs and restores what it moves; there is no before-suite hook.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
-number of entries in the suite list in `tests/run.lua` (143 today) and I the suite's place in it.
+number of entries in the suite list in `tests/run.lua` (146 today) and I the suite's place in it.
 Sweeping every I on both profiles, and `--jobs 2, 3, 4, 5, 7, auto`, was green when this note was
 written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new order dependency.
 
@@ -988,7 +997,8 @@ written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new 
 
 A member with no shipped caller is removed, with one exception: a read or drive seam the suites use
 to pin shipped behavior they could not otherwise reach. These stay, each named here so a dead-export
-pass does not have to rule on it again (verified 2026-10-31: no string-keyed dispatch reaches them).
+pass does not have to rule on it again (verified 2026-10-31, the last seven rows 2026-12-30: no
+string-keyed dispatch reaches them).
 
 | Member | What a suite does with it |
 |---|---|
@@ -1003,6 +1013,13 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 | `TG.Painted` (`modules/TipGrid.lua`) | reads what the last grid paint drew |
 | `TT.TickerPeriod` (`modules/TradeTimer.lua`) | reads the private ticker's period |
 | `Window.TooltipOf` (`modules/Window.lua`) | reads exactly what a hover would show |
+| `FR.Progress` (`modules/FeedRestore.lua`) | reads how far the private stepped restore has come |
+| `WH.EntriesCacheState` (`modules/WindowHistory.lua`) | reads the private entries cache and its build count |
+| `WI.RowsBuilt` (`modules/WindowInsights.lua`) | reads how many times the kept rows were built |
+| `AC.Armed` (`modules/WindowAutoClose.lua`) | reads whether auto-close is armed |
+| `Toast.IsPrompt` (`modules/Toast.lua`) | reads whether a drop's toast is an auto-ask prompt |
+| `RP.StandIn` (`modules/RollPopup.lua`) | reaches the n-th private stand-in popup |
+| `P.StorageText` (`settings/PageEditors.lua`) | reads the storage readout's line |
 
 ## The four suites, and which checkpoint each gates
 

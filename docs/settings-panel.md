@@ -14,7 +14,7 @@ A switch with dependent knobs sits alone on its line (`solo`) and its knobs pair
 | Page | Covers |
 |---|---|
 | Ka0s Drop Watcher (landing) | The logo, the TOC notes line and the slash command list, drawn by the library's `BuildLandingPage` |
-| General | `Master controls`, `Simulator`, `Window`, `Skin`, `Keybindings` |
+| General | `Master controls`, `Simulator`, `Window`, `Chat`, `Skin`, `Keybindings` |
 | Drops (key `feed`) | `Situations`, `Quality`, `Items`, `Item lists`, `Retention`, `Rolls` |
 | Comparison | `Scoring` (with `Role` last on WoW Forever), `Weights`, `Unwanted types` |
 | Messages | `Sending`, `Auto-ask`, `Templates` |
@@ -110,8 +110,7 @@ the unit joined the label, and the tooltip opens `Paces /dw sim:`, in item 020):
 seconds the simulator waits between steps as it plays, 0.5
 to 10 in steps of 0.5, 1 by default (2 until the owner's 2026-10-23 simulator feedback). `/dw set sim.stepDelay <n>` reaches it too (the slash parser
 clamps a number outside the range to it). A change takes effect from the next step of a running
-timeline. It is a one-row tab of its own because the General page holds nothing else schema-drawn (Master
-controls, the library's Skin tab, Keybindings), the placement options-ui-§13 and §21 allow since v2.129.0.
+timeline. It is a one-row tab of its own, the placement options-ui-§13 and §21 allow since v2.129.0.
 
 ## General → Window
 
