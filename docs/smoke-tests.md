@@ -3169,7 +3169,7 @@ history for, or left it at 30 days, log in and open Settings › Drops › Reten
 90 days, and the History tab's footer says `kept for 90 days`. Pick 14 days (Yes if asked), `/reload` →
 still 14 days. Pick 30 days, `/reload` → still 30 days. Put it back. Fail: 30 days on the first look, or
 a window you chose replaced by 90.
-Result:
+Result: pass (owner, 2026-12-30)
 
 ## Insights
 
