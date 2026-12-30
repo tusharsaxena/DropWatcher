@@ -313,6 +313,8 @@ directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-
 like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from LibKa0s v1.130.0),
 `docs/settings/<date>/` (the settings panel reviews of `/dev-copilot:wow-settings`, frozen from approval but for
 their plan's ledger),
+`docs/debug-coverage/<date>/` (the debug coverage checks of `/dev-copilot:wow-debug-coverage`, frozen from approval but for
+their plan's ledger),
 `docs/superpowers/` (the research bundle, the design spec and the checkpointed plan) and
 `docs/investigations/`.
 
