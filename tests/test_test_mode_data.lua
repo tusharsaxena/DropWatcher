@@ -294,7 +294,7 @@ test("test mode data: the session drops what such groups see; History holds far 
     assertTrue(#TD.HISTORY >= 20 and total >= 60, #TD.HISTORY .. " groups, " .. total .. " drops")
     hasAll(per, T.forever and { "dungeon", "raid20", "raid", "worldBoss" }
         or { "key", "heroicDungeon", "raidHeroic", "raidMythic", "raidLFR", "worldBoss" }, "content")
-    for _, g in ipairs(TD.HISTORY) do assertTrue(g.ago <= 28 * 86400, "inside the default 30 days") end
+    for _, g in ipairs(TD.HISTORY) do assertTrue(g.ago <= 28 * 86400, "inside the default 90 days, and a chosen 30") end
 end)
 
 -- A journal-shaped pool: two dungeons (Mythic Keystone 300, Heroic 280), a raid (Raid Finder 270,

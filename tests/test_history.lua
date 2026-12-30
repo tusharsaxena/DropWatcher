@@ -350,7 +350,7 @@ test("history: the diagnostics' feed section reports the history and the trade",
     NS.DebugLog:Clear()
     NS.addon:OnSlashCommand("diagnostics")
     local text = table.concat(NS.DebugLog.buffer, "\n")
-    assertTrue(text:find("feed: history groups=1 drops=1/5000 keep=30d session=1 trade=none", 1, true) ~= nil, text)
+    assertTrue(text:find("feed: history groups=1 drops=1/5000 keep=90d session=1 trade=none", 1, true) ~= nil, text)
 end)
 
 -- ── the History tab ─────────────────────────────────────────────────────────────────────────
@@ -403,7 +403,7 @@ test("history tab: kept groups newest first, the first open, each row's outcome 
     end
     assertEqual(NS.WindowFilterBar.State("history").content, "all", "the tab opens on Content: All")
     assertEqual(next(NS.WindowFilterBar.State("history").view), nil, "and View: All")
-    assertEqual(drawn.foot.info, "2 groups, 3 drops · kept for 30 days")
+    assertEqual(drawn.foot.info, "2 groups, 3 drops · kept for 90 days")
     for _, r in ipairs(drawn.rows) do
         for key, c in pairs(r.cells) do
             local itemTip = c.showItem and c.itemButton.link ~= nil   -- the real item tooltip (DW-80)

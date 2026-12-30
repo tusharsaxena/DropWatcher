@@ -90,7 +90,7 @@ end
 -- ── Drops › Retention › History: the storage readout, then Purge history… ──────────────────
 
 -- The readout is the History tab footer's own line (NS.HistoryRetention.FooterText over
--- NS.History.Stats: "12 groups, 240 drops · kept for 30 days"), so the two never disagree; it reads
+-- NS.History.Stats: "12 groups, 240 drops · kept for 90 days"), so the two never disagree; it reads
 -- the log Purge history… empties (NS.History.Log: test mode's or a simulation's session-only log
 -- while one is on).
 local function storageText()

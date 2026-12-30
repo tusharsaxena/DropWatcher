@@ -5,7 +5,7 @@ local _, NS = ...
 --
 -- THE SETTING. `global.history.retentionDays` (settings/Schema.lua's account-wide closure row, the
 -- `Keep history for` dropdown): 7, 14, 30, 60, 90 or 180 days, or 0, "Never delete". The default is
--- 30 (defaults/Profile.lua, GLOBAL_DEFAULTS). It is account-wide, beside the data in
+-- 90 (defaults/Profile.lua, GLOBAL_DEFAULTS). It is account-wide, beside the data in
 -- `global.history`, so a profile switch, copy or reset never changes it. It replaced the group cap,
 -- `maxGroups`, which the schema's step 4 (core/Database.lua) removes; that step prunes nothing.
 --
@@ -44,7 +44,7 @@ local L = NS.L
 local TAG = "FEED"
 
 R.DAY = 86400
-R.DEFAULT_DAYS = 30
+R.DEFAULT_DAYS = NS.C.GLOBAL_DEFAULTS.history.retentionDays
 R.CLEANUP_DELAY = 5
 R.COMBAT_RETRY = 5    -- seconds between looks while the login prune waits out combat
 R.POPUP = "DROPWATCHER_HISTORY_RETENTION"
@@ -77,7 +77,7 @@ function R.Choices()
     return out
 end
 
---- The History footer: "n groups, m drops · kept for 30 days", or "· kept forever".
+--- The History footer: "n groups, m drops · kept for 90 days", or "· kept forever".
 --- @param groups number
 --- @param drops number
 --- @param days number

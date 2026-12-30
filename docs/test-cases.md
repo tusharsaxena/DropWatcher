@@ -82,7 +82,7 @@ Total.
 - options: the degraded load completes, and the panel says once that it is unavailable
 - slash: without LibKa0s-Slash-1.0 a help row prints `cmd  desc` plainly (slash-commands-§1)
 
-### test_database.lua (19)
+### test_database.lua (21)
 
 - database: the defaults stamp schemaVersion 0, and the runner moves it to the code's target
 - database: the runner is idempotent, and a stored stamp at the target runs no step
@@ -103,6 +103,8 @@ Total.
 - database: step 12 moves a stored Ka0s Friz Quadrata TT to Ka0s Ubuntu in every profile, Blizzard's Friz kept
 - database: step 13 turns a stored gearOnly = false into every item kind, carries includeTokens, in every profile
 - database: step 14 keeps a picked table text color drawing, in every profile, and nothing else
+- database: step 20 turns a stored 30 into a written 90; nothing stored reads 90
+- database: step 20 leaves every other window, and a 30 chosen after it
 
 ### test_schema.lua (11)
 
@@ -2442,7 +2444,7 @@ Total.
 - history: the roll arriving after the entry fires HistoryChanged
 - history: rolls.keep off keeps no rolls
 
-### test_history_retention.lua (17)
+### test_history_retention.lua (18)
 
 - retention: the labels, the choices and the footer
 - retention: a group's age is its newest entry's, else its own
@@ -2455,6 +2457,7 @@ Total.
 - retention: a later change that deletes nothing retires the open popup; its Yes does nothing
 - retention: of two deleting changes, only the latest popup's answer counts
 - retention: headless (no popup), a shorter window prunes at once
+- retention: a shorter window is measured against the 90 that step 20 wrote
 - retention: the login prune runs once, deferred off the login, over the account's log
 - retention: the stand-down takes the pending prune back; the stand-up arms it again
 - retention: enabled later in a session that started disabled, the prune still runs once
@@ -3289,7 +3292,7 @@ Total.
 | test_harness.lua | 15 |
 | test_surface_parity.lua | 25 |
 | test_setup.lua | 25 |
-| test_database.lua | 19 |
+| test_database.lua | 21 |
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
 | test_settings_pages.lua | 55 |
@@ -3392,7 +3395,7 @@ Total.
 | test_asks.lua | 33 |
 | test_transmog.lua | 14 |
 | test_history.lua | 52 |
-| test_history_retention.lua | 17 |
+| test_history_retention.lua | 18 |
 | test_insights_filters.lua | 12 |
 | test_insights_stats.lua | 20 |
 | test_feed_restore.lua | 18 |
@@ -3433,4 +3436,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2830** |
+| **Total** | **2833** |

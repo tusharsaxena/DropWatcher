@@ -348,8 +348,8 @@ NS.C = {
         minimap = { hide = false },
         -- How long the History tab keeps a group, in days (feedback-2 spec §5; 0 = never delete).
         -- The history itself (`history.v`, `history.groups`) is modules/History.lua's (DW-51), which
-        -- never replaces the table whole.
-        history = { retentionDays = 30 },
+        -- never replaces the table whole. 30 until schema step 20 (2026-12-30).
+        history = { retentionDays = 90 },
     },
 
     -- Comparison › Scoring › Role's default (WoW Forever alone, Forever port design §11.4): `auto`, no override,

@@ -62,11 +62,11 @@ end)
 
 -- ── the row and the confirmation ────────────────────────────────────────────────────────────
 
--- An enabled instance whose account log holds an old group (40 days), a mid one (20) and a new one.
+-- An enabled instance whose account log holds an old group (100 days), a mid one (20) and a new one.
 local function withLog()
     local NS, _, m = T.enableAddon()
     local now = m.time()
-    NS.History.Store().groups = { group("old", now, { 40 }), group("mid", now, { 20, 19 }), group("new", now, { 0 }) }
+    NS.History.Store().groups = { group("old", now, { 100 }), group("mid", now, { 20, 19 }), group("new", now, { 0 }) }
     local seen = { changed = 0 }
     NS.Bus:NewTarget():RegisterMessage(NS.MSG.HISTORY_CHANGED, function() seen.changed = seen.changed + 1 end)
     return NS, m, seen
@@ -85,18 +85,20 @@ test("retention row: account-wide, on Drops › Retention, the listed windows on
     -- red under: the pre-020 tooltip, which never said it is shared by every profile (DRO-L-new3)
     assertEqual(row.tooltip:sub(1, #"Account-wide: shared by every profile. How long the History tab keeps"),
         "Account-wide: shared by every profile. How long the History tab keeps")
-    assertEqual(row.default, 30)
-    assertEqual(NS.HistoryRetention.Days(), 30)
+    assertEqual(row.default, 90)
+    assertEqual(NS.HistoryRetention.Days(), 90)
     assertFalse(NS.SchemaRuntime.Set(PATH, 45))
     assertTrue(NS.addon.db.profile.history == nil, "nothing lands in the profile")
 end)
 
 test("retention: a longer window, or one that deletes nothing, is taken at once", function()
     local NS, m = withLog()
-    assertTrue(NS.SchemaRuntime.Set(PATH, 90))
+    assertTrue(NS.SchemaRuntime.Set(PATH, 180))
+    assertEqual(keys(NS), "old,mid,new")
+    table.remove(NS.History.Store().groups, 1)
     assertTrue(NS.SchemaRuntime.Set(PATH, 60))
     assertEqual(#m.popupsShown, 0, "nothing to delete, nothing to ask")
-    assertEqual(keys(NS), "old,mid,new")
+    assertEqual(keys(NS), "mid,new")
 end)
 
 test("retention: a shorter window that deletes asks first; Yes prunes", function()
@@ -123,11 +125,11 @@ test("retention: No writes the last agreed window back and deletes nothing", fun
     assertTrue(NS.SchemaRuntime.Set(PATH, 7))
     local shown = m.popupsShown[#m.popupsShown]
     local popup = m.StaticPopupDialogs[NS.HistoryRetention.POPUP]
-    assertEqual(NS.addon.db.global.history.retentionDays, 30, "the store keeps the agreed window while asking")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "the store keeps the agreed window while asking")
     popup.OnCancel(nil, shown[4], "override")
     assertEqual(#m.popupsShown, 1, "an override is not the player's No")
     popup.OnCancel(nil, shown[4], "clicked")
-    assertEqual(NS.addon.db.global.history.retentionDays, 30, "the confirmed window is back")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "the confirmed window is back")
     assertEqual(keys(NS), "old,mid,new")
     assertEqual(#m.popupsShown, 1, "the write-back asks nothing")
 end)
@@ -137,12 +139,12 @@ test("retention: an unanswered popup (a /reload with it open) leaves nothing to 
     assertTrue(NS.SchemaRuntime.Set(PATH, 7))
     assertEqual(m.popupsShown[#m.popupsShown][1], NS.HistoryRetention.POPUP)
     -- red under: the shorter window stays stored until the popup is answered
-    assertEqual(NS.addon.db.global.history.retentionDays, 30, "nothing unconfirmed is stored")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90, "nothing unconfirmed is stored")
     -- the next session: Sync at OnInitialize, then the deferred login prune
     NS.HistoryRetention.Sync()
     m.__fire("PLAYER_ENTERING_WORLD", true, false)
     m.advance(NS.HistoryRetention.CLEANUP_DELAY)
-    assertEqual(keys(NS), "mid,new", "only what the agreed 30 days put out of reach")
+    assertEqual(keys(NS), "mid,new", "only what the agreed 90 days put out of reach")
 end)
 
 -- M10 review (FB2-10): a popup left open while the player changes the window again answers for
@@ -152,14 +154,14 @@ test("retention: a later change that deletes nothing retires the open popup; its
     assertTrue(NS.SchemaRuntime.Set(PATH, 7))
     local stale = m.popupsShown[#m.popupsShown]
     local popup = m.StaticPopupDialogs[NS.HistoryRetention.POPUP]
-    assertTrue(NS.SchemaRuntime.Set(PATH, 60))
+    assertTrue(NS.SchemaRuntime.Set(PATH, 180))
     assertEqual(m.popupsHidden[#m.popupsHidden], NS.HistoryRetention.POPUP, "the stale popup is taken down")
-    -- red under: the old popup's Yes re-applies 7 days after the player chose 60
+    -- red under: the old popup's Yes re-applies 7 days after the player chose 180
     popup.OnAccept(nil, stale[4])
-    assertEqual(NS.addon.db.global.history.retentionDays, 60, "the latest choice stands")
+    assertEqual(NS.addon.db.global.history.retentionDays, 180, "the latest choice stands")
     assertEqual(keys(NS), "old,mid,new", "nothing deleted")
     popup.OnCancel(nil, stale[4], "clicked")
-    assertEqual(NS.addon.db.global.history.retentionDays, 60, "a stale No writes nothing back")
+    assertEqual(NS.addon.db.global.history.retentionDays, 180, "a stale No writes nothing back")
 end)
 
 test("retention: of two deleting changes, only the latest popup's answer counts", function()
@@ -184,6 +186,22 @@ test("retention: headless (no popup), a shorter window prunes at once", function
     assertEqual(keys(NS), "new")
 end)
 
+-- 2026-12-30: 30 days became 90 by schema step 20, which runs before Sync reads the confirmed window.
+test("retention: a shorter window is measured against the 90 that step 20 wrote", function()
+    local NS, _, m = T.newAddon()
+    _G.DropWatcherDB = { global = { schemaVersion = 19, history = { retentionDays = 30 } } }
+    NS.addon:OnInitialize()
+    NS.addon:OnEnable()
+    NS.History.Store().groups = { group("old", m.time(), { 75 }), group("new", m.time(), { 0 }) }
+    -- red under: Sync before the migrations (60 over a confirmed 30; its No would write 30 back and delete)
+    assertTrue(NS.SchemaRuntime.Set(PATH, 60))
+    local shown = m.popupsShown[#m.popupsShown]
+    assertEqual(shown and shown[1], NS.HistoryRetention.POPUP)
+    m.StaticPopupDialogs[NS.HistoryRetention.POPUP].OnCancel(nil, shown[4], "clicked")
+    assertEqual(NS.addon.db.global.history.retentionDays, 90)
+    assertEqual(keys(NS), "old,new")
+end)
+
 -- ── the login prune ─────────────────────────────────────────────────────────────────────────
 
 test("retention: the login prune runs once, deferred off the login, over the account's log", function()
@@ -191,7 +209,7 @@ test("retention: the login prune runs once, deferred off the login, over the acc
     m.__fire("PLAYER_ENTERING_WORLD", true, false)
     assertEqual(keys(NS), "old,mid,new", "not on the event itself")
     m.advance(NS.HistoryRetention.CLEANUP_DELAY)
-    -- red under: no login prune (the old group outlives the 30-day window)
+    -- red under: no login prune (the old group outlives the 90-day window)
     assertEqual(keys(NS), "mid,new")
     assertEqual(seen.changed, 1)
     NS.History.Store().groups[1] = group("older", m.time(), { 99 })
@@ -218,7 +236,7 @@ test("retention: enabled later in a session that started disabled, the prune sti
     NS.addon.db.profile.enabled = false
     NS.addon:OnEnable()
     local now = m.time()
-    NS.History.Store().groups = { group("old", now, { 40 }), group("new", now, { 0 }) }
+    NS.History.Store().groups = { group("old", now, { 100 }), group("new", now, { 0 }) }
     m.__fire("PLAYER_ENTERING_WORLD", true, false)
     m.advance(NS.HistoryRetention.CLEANUP_DELAY + 1)
     assertEqual(keys(NS), "old,new", "nothing written while disabled")

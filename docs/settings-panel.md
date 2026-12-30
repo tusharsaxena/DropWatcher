@@ -301,11 +301,11 @@ which its tooltip says: *Reset the Drops page's settings (situations, quality, i
 level, how long drops are kept, and rolls) to their defaults. The item lists are kept.*
 
 **Retention:** two subsections. **History:** Keep history for (7 to 180 days or Never delete,
-default 30; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
+default 90; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
 since item 020; a shorter time that would delete groups asks first, and No puts the
 previous time back; the Insights tab names this window as the period it covers and its Date
 ranges are the shorter ones, issue #12), then the storage readout, the History tab footer's own line
-(`12 groups, 240 drops · kept for 30 days`, `NS.HistoryRetention.FooterText` over `NS.History.Stats`, so it
+(`12 groups, 240 drops · kept for 90 days`, `NS.HistoryRetention.FooterText` over `NS.History.Stats`, so it
 counts test mode's or a simulation's session-only log while one is on and refreshes on `HistoryChanged`),
 then **Purge history…** last on a line of its own (options-ui-§21's data-lifetime order, the 2026-12-09 polish
 run's GAPS G-24; beside Keep history for through `pairWith` until then; *Clear history* until the settings rework of

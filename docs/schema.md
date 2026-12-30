@@ -302,7 +302,7 @@ Each one's owner and every writer are named under
 | `schemaVersion` | `0` | the migration stamp; the runner owns it |
 | `minimap.hide` | `false` | LibDBIcon's own key; the Minimap button row inverts onto it, and no `shown` twin exists (launcher-§3) |
 | `minimap.minimapPos` | absent | LibDBIcon's own write |
-| `history.retentionDays` | `30` | Keep history for (feedback-2 spec §5): 7, 14, 30, 60, 90 or 180 days, or `0`, Never delete; the `global.history.retentionDays` row (Drops › Retention; Window › Layout until feedback-24) stores here through its own closures. A change to a window that would delete anything asks first (`NS.HistoryRetention.OnChanged`); the groups older than it go once per session, five seconds after the first `PLAYER_ENTERING_WORLD`. Account-wide: a profile switch, copy or reset never changes it. It replaced `history.maxGroups` (the 20-group cap), which step 4 removes |
+| `history.retentionDays` | `90` | Keep history for (feedback-2 spec §5): 7, 14, 30, 60, 90 or 180 days, or `0`, Never delete; the `global.history.retentionDays` row (Drops › Retention; Window › Layout until feedback-24) stores here through its own closures. A change to a window that would delete anything asks first (`NS.HistoryRetention.OnChanged`); the groups older than it go once per session, five seconds after the first `PLAYER_ENTERING_WORLD`. Account-wide: a profile switch, copy or reset never changes it. It replaced `history.maxGroups` (the 20-group cap), which step 4 removes |
 | `history.v` | absent until the first drop is recorded | the history's own shape stamp, `1` (`NS.History.VERSION`); `NS.History.Normalize` sets it and makes `groups` a list, in place |
 | `history.groups` | absent until the first drop is recorded | the kept drops, below; written by `modules/History.lua` alone, never through the seam |
 | `notices.autoAsk` | absent until auto-ask is first turned on | `true` once auto-ask's one-time chat notice was said (design spec §9.4); written by `modules/AutoAsk.lua` alone, never through the seam |
@@ -315,7 +315,7 @@ groups older than it. It is account-wide: every character adds to one
 log and sees it.
 
 ```lua
-history = { retentionDays = 30, v = 1, groups = {
+history = { retentionDays = 90, v = 1, groups = {
     { key, label, kind, situation, at, instance, difficulty, seenBy, seenByClass,
       roster = { { name, realm, class, me }, ... }, drops = {
         { itemLink, itemID, looter, class, isMine, ilvl, equipLoc, quality, seenBy, seenByClass,
@@ -514,7 +514,7 @@ on any tab (feedback-4 spec §2, DW-D2).
 ## Migrations
 
 `core/Database.lua`: the load pass is `NS:RunMigrations`, `NS.MIGRATIONS` is a list of steps
-`{ to, run, perProfile }`, and `NS.SCHEMA_VERSION` is the highest step's `to` (today 19). The runner
+`{ to, run, perProfile }`, and `NS.SCHEMA_VERSION` is the highest step's `to` (today 20). The runner
 runs in `OnInitialize` straight after `AceDB:New`, before anything reads the profile, and again on
 every profile event. It owns the stamp: a step's `to` is stored only after the step returned, so a
 step that raises is retried on the next load. A `perProfile` step runs for every stored profile in
@@ -525,7 +525,7 @@ the raw SavedVariables, not only the active one. The default stays `0`.
 | 1 | 0 → 1: the stamp itself; nothing to reshape |
 | 2 | 1 → 2, per profile: every setting has a row (DW-40). A stored value its row now refuses (the wrong type, or outside its list or range) is dropped, so the default shows: before the rows, `feed.quality.mode` and `window.compact` were written straight onto the profile, and `trade.rules.*`, `messages.*` and `situations.*` were read with forgiving fallbacks. A valid value and every default pass through unchanged (`NS.RepairStoredSettings`) |
 | 3 | 2 → 3, per profile: the View becomes a set (DW-A1, feedback-2 spec §1). A stored `feed.view` string becomes `feed.view = { [value] = true }` (`interesting` keeps Interesting, `all` is the empty set), and the retired `trade.likelyOnly`, `feed.usableOnly` and `feed.upgradeOnly` fold into it as `likely`, `usable` and `upgrade` when they were on, their leaves removed, so each player keeps the choices they had. A profile that only inherited the old default (`interesting`) stored nothing, since AceDB strips a value equal to its default at logout, and opens on the new default, All. A profile already in the new shape passes through (`NS.MigrateViewSet`) |
-| 4 | 3 → 4, global: the History is kept by days (DW-A5, feedback-2 spec §5). The retired group cap, `global.history.maxGroups`, is removed; nothing is pruned by the step, and Keep history for starts on its default, 30 days, which the session's prune applies (`NS.RetireHistoryCap`) |
+| 4 | 3 → 4, global: the History is kept by days (DW-A5, feedback-2 spec §5). The retired group cap, `global.history.maxGroups`, is removed; nothing is pruned by the step, and Keep history for starts on its default (30 days then, 90 since step 20), which the session's prune applies (`NS.RetireHistoryCap`) |
 | 5 | 4 → 5, per profile: compact mode (DW-C0, compact spec §1). The retired compact preset, `window.compact = true`, becomes `window.mode = "compact"` (the preset wins over a `mode` the defaults answer), and the key goes; the single-layout geometry `window.point`, `.width` and `.height` moves into `window.geometry.full`, keeping any value already there. A profile already in the new shape passes through (`NS.MigrateWindowMode`) |
 | 6 | 5 → 6, per profile: own drops are always listed on Drops (DW-E2, feedback-5 spec §2). The retired switch `feed.showOwn` (Show my own loot in Group drops) is removed; nothing else changes (`NS.RetireShowOwn`) |
 | 7 | 6 → 7, per profile: My eq merged into Me and Their eq into Them (DW-F1, feedback-6 spec §1). The retired `window.columns.myEq` and `window.columns.theirEq` toggles are removed, since `me` and `them` now toggle the cells that show the worn gear; only the two keys go (`NS.RetireEqColumns`) |
@@ -541,5 +541,6 @@ the raw SavedVariables, not only the active one. The default stays `0`.
 | 17 | 16 → 17, global: the Item Search window's retired rows (ISF-DW-05, Item Search feedback spec §5): every stored profile's `itemSearch.window.recent`, `.density`, `.fontSize` and `.columns`, and the account-wide `global.itemSearch.recent`, were deleted. Since the Item Search split it deletes every stored `itemSearch` table, as step 19 does (`NS.RetireItemSearchRows`) |
 | 18 | 17 → 18, per profile: the tooltip's Gathered from section (ISR3-DW-03, Item Search round 3 spec §5). A stored `itemSearch.tooltip.order` (written whole by the page's drag list) that lacks `gathered` gets it right after `drops`, or at the end when `drops` is not in it. A profile with no stored order reads the new default, which has it, and is not written; nothing else changes. `global.itemSearch.prices` has no default and takes no step (`NS.MigrateGatheredSection`) |
 | 19 | 18 → 19, global: Item Search moved to its own addon, Ka0s Item Search (DropWatcher#19), which reads none of this data (no migration, the split design's R5), so every stored `itemSearch` table goes: `global.itemSearch` (the recorded prices, the learned recipes), each character's `char.<key>.itemSearch` (the key's one-time default mark) and each profile's `itemSearch` (every Item Search setting and the window's point, size and tab). Nothing else is written, and an account that never stored any of it passes through. Step 17 runs the same function since the split, so steps 16 and 18 meet nothing on an older account (`NS.RetireItemSearchRows`) |
+| 20 | 19 → 20, global: the History is kept for 90 days, no longer 30 (the owner's ruling of 2026-12-30). A stored `global.history.retentionDays` of 30, the default until then, becomes 90; any other value, `0` (Never delete) included, is the player's and stays, and an account that stored none follows the new default. The 90 is written, not the key cleared, since AceDB has copied the defaults in before the step runs. A 30 picked after the step stays (`NS.LengthenHistory`) |
 
 A stored-value type change adds a step and raises `NS.SCHEMA_VERSION`.

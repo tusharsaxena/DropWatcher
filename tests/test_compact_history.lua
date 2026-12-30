@@ -183,8 +183,8 @@ test("compact history: the footer is the kept-history line and the toggle, no Pu
     local NS, drawn = shownCompact()
     -- red under: Purge history… (Clear history then) on the compact strip beside the toggle
     assertEqual(table.concat(NS.FooterRow.Shown(), ","), "fold", "the toggle alone, a mark (RX-24)")
-    assertEqual(drawn.foot.info, "2 groups, 3 drops · kept for 30 days")
-    assertTrue(NS.Window.Frame().footerHost.left:GetText():find("^2 groups, 3 drops · kept for 30 days · ") ~= nil)
+    assertEqual(drawn.foot.info, "2 groups, 3 drops · kept for 90 days")
+    assertTrue(NS.Window.Frame().footerHost.left:GetText():find("^2 groups, 3 drops · kept for 90 days · ") ~= nil)
     NS.SetWindowMode("full")
     drawn = NS.WindowHistory.Drawn()
     assertTrue(drawn.compact == nil and #drawn.rows == 2, "the table again")

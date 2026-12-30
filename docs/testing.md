@@ -851,7 +851,7 @@ global the simulator answers, the seam wrapping every world read, the combat fla
 GlobalStrings; every scenario run in the real solo, out-of-instance world, at the content's level
 and outgearing it, with drops in the feed, your verdict and the looter's, a chat line per step, the
 footer's `Simulating` and `Inspect n/n`, and rows on Drops, yours among them, under the default
-filters, and the History footer's `kept for 30 days` with a shorter window that deletes nothing of
+filters, and the History footer's `kept for 90 days` with a shorter window that deletes nothing of
 the fresh run and so asks nothing; the combat flags during and after the simulated fight, the loot
 lines written from the GlobalStrings Compat reads, `raid1` as you and online in a raid, and Raid
 Finder's instance chat; every scenario runs once in each layout, DW-C5: the full table with Compact
