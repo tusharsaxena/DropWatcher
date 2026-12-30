@@ -111,3 +111,46 @@ test("save boxes: text not saved goes when the profile changes, is copied or is 
         assertTrue(X.state(X.box("ask")) ~= "unsaved", act[1])
     end
 end)
+
+test("save boxes: a token chip's text is unsaved until Save, and the counter and the preview follow it", function()
+    local NS, _, X = typing()
+    local stored = NS.Setting(ASK)
+    local w = X.box("ask")
+    -- The client's Insert: the text moves, then the script fires.
+    w.editbox.Insert = function(self, s)
+        w.text = w.text .. s
+        self:__fire("OnTextChanged", true)
+    end
+    X.type(w, "Mine? ")
+    X.find("Button", "{mygain}"):__fire("OnClick")
+    assertEqual(w:GetText(), "Mine? {mygain}")
+    assertEqual(X.state(w), "unsaved")
+    assertEqual(NS.Setting(ASK), stored)
+    assertTrue(w.labelText:find("14 / 255", 1, true) ~= nil, w.labelText)
+    X.save(w)
+    assertEqual(NS.Setting(ASK), "Mine? {mygain}")
+end)
+
+test("save boxes: Escape puts the counter and the preview back with the text, once the box is redrawn too", function()
+    local NS, H, X = typing()
+    local count = ("%d / 255"):format(#NS.Setting(ASK))
+    for _ = 1, 2 do
+        local w = X.box("ask")
+        X.type(w, "Hi {who}")
+        assertTrue(w.labelText:find("8 / 255", 1, true) ~= nil, w.labelText)
+        w.editbox:__fire("OnEscapePressed")
+        -- red under: no repaint after the library's revert, which AceGUI reports to nobody
+        assertTrue(w.labelText:find(count, 1, true) ~= nil, w.labelText)
+        H.RefreshPanel(X.ctx, true)
+    end
+end)
+
+test("save boxes: Reset templates drops the text not saved with the stored one", function()
+    local NS, _, X = typing()
+    local shipped = NS.C.PROFILE.messages.templates.ask
+    X.type(X.box("ask"), "half a message")
+    X.find("Button", "Reset templates"):__fire("OnClick")
+    -- red under: a refresh alone, which keeps unsaved text
+    assertEqual(X.box("ask"):GetText(), shipped)
+    assertEqual(X.state(X.box("ask")), "saved")
+end)

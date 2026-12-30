@@ -795,18 +795,22 @@ test("messages: an empty template is refused by the seam and the box shows the s
     assertEqual(boxes.ask.text, ask)
 end)
 
-test("messages: a token chip goes into the template last edited and is stored at once", function()
+test("messages: a token chip goes into the template last edited and is stored on Enter", function()
     local NS, _, m = T.enableAddon()
     local _, drawn, boxes = templates(NS, m)
     local chip = find(drawn, "Button", "{mygain}")
     assertTrue(chip ~= nil, "the chips are drawn")
     local ask = NS.Setting("messages.templates.ask")
     chip:__fire("OnClick")
-    assertEqual(NS.Setting("messages.templates.ask"), ask .. "{mygain}", "Ask until another is edited")
+    assertEqual(boxes.ask.text, ask .. "{mygain}", "Ask until another is edited")
+    -- red under: a chip that writes the setting, unsaved text and all (options-ui-§36)
+    assertEqual(NS.Setting("messages.templates.ask"), ask, "a chip stores nothing")
     boxes.announce:__fire("OnTextChanged", boxes.announce.text)
     find(drawn, "Button", "{item}"):__fire("OnClick")
-    assertEqual(NS.Setting("messages.templates.announce"),
-        NS.C.PROFILE.messages.templates.announce .. "{item}")
+    local announce = NS.C.PROFILE.messages.templates.announce .. "{item}"
+    assertEqual(boxes.announce.text, announce)
+    boxes.announce:__fire("OnEnterPressed", announce)
+    assertEqual(NS.Setting("messages.templates.announce"), announce)
 end)
 
 test("messages: Reset templates puts the three back and repaints the boxes", function()

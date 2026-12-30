@@ -10,7 +10,8 @@ table, and `/dw profile [name]` lists or switches profiles.
   notice's seen version (`global.skinNotice`, LibKa0s OptionsSkinPicker minor 9, SG-L3).
 - A profile switch, copy or reset takes a shown first-run skin picker down (unmarked), runs the
   migrations, applies the incoming profile's skin, scope, font and texture overrides and Font outline
-  (`NS.ApplySkinChoice`, a live repaint), refreshes the panels, re-reads the latch from
+  (`NS.ApplySkinChoice`, a live repaint), drops text typed in a settings box and not saved
+  (`O.DropSaveDrafts`, options-ui-§36), refreshes the panels, re-reads the latch from
   the incoming profile's `enabled`, re-reads auto-ask's `enabled` (`NS.AutoAsk.OnProfileReloaded`:
   an incoming profile that turns it on counts drops from that moment, one that turns it off cancels
   the waiting asks), lets the toast re-read its settings (`NS.Toast.OnProfileReloaded`, the combat hold included), restarts the

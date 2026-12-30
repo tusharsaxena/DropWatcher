@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..13 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0) |
+| PANEL-1..14 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the message boxes that show whether their text is saved (PANEL-14, LibKa0s v1.151.0) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..16 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138); a locked window's grip hidden through the library on every lock route, a fold and expand and a show (STATE-16, R8B-GRIP) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -379,9 +379,8 @@ sliders cannot be used in combat (the page is covered). Result: passed in the cl
 **PANEL-6. Messages.** Client: both. Messages opens on Sending (feedback-24). Messages › Templates (board 08): the seven token chips, each with its tooltip;
 the three editors with `n / 255` in their labels, counting as you type; the preview below names who
 it goes to (a real drop's looter when the feed has one, else a placeholder) and follows the editor
-you type in. Type `{bogus}` into Ask → the preview's status line shows it in red; press Enter → it is
-stored and shown again on `/reload`. Clear a box and press Enter → refused, and the stored text comes
-back. Click into Offer, then click `{item}` → it lands at the cursor and is stored. Reset templates →
+you type in. Type `{bogus}` into Ask → the preview's status line shows it in red. (Storing, refusing
+and the token chips changed with LibKa0s v1.151.0 and moved to PANEL-14.) Reset templates →
 all three back to the shipped wording. With test mode on, Ask in the window sends the text you
 stored (printed). Sending and Auto-ask: Auto-ask's delay and least gain are dimmed until Ask
 automatically is ticked. Alerts › Toast: its rows dim until Show a toast is ticked. Result: passed in the client, 2026-10-23 (the owner).
@@ -453,6 +452,26 @@ combat still resets on Yes (the slash surface's own rule). `/dw debug` → `rese
 combat from a settings press, anything reset, purged or deleted by a Yes in combat, our own combat sentence, or a
 Lua error.
 Result: pass (owner-marked 2026-12-10)
+
+**PANEL-14. The message boxes show whether their text is saved (LibKa0s v1.151.0, options-ui-§36).** Client: both.
+`/dw config` → Messages › Templates.
+1. Each box has a button inside its right end that reads a check mark and `Saved`. Type in Ask → the edge turns
+   orange and the button lights and reads `Save`. Click elsewhere, open another tab and come back, then close and
+   open the settings → the text is there, still orange.
+2. Press Enter → the edge is green for about two seconds, then plain, and the button reads `Saved`. Type again and
+   press the Save button → the same. `/reload` → the saved text is there.
+3. Type once more and press Escape → the saved text is back, and the `n / 255` in the label and the preview follow it.
+4. Clear Ask and press Enter → it stays empty and orange, and `/dw get messages.templates.ask` still reads the saved
+   text. Escape brings it back.
+5. Click into Offer, then the `{item}` chip → it lands at the cursor and the box is orange; Save stores it.
+6. Leave text unsaved in Ask and press Reset templates → every box reads the shipped wording, none orange.
+7. Leave text unsaved in Ask, then on Profiles change to another profile and back. Again with a copy, and with a
+   reset. Each time the box reads the current profile's own text.
+8. With text unsaved in Ask, change the skin on General › Skin → the box, its button and its edge follow the skin and
+   the text stays. On Drops › Item lists the add box has no Save button left over from Messages.
+Fail: text stored without Enter or Save, unsaved text lost or shown under another profile, a state told by color
+alone, a stale count after Escape, or a Lua error.
+Result:
 
 ## Profiles
 
@@ -5520,6 +5539,9 @@ pass marks went with them. Results blank. An agent never marks one passed.
 
 Owed by DW-169 (2026-12-28, LibKa0s#169; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): INSIGHT-10, new;
 INSIGHT-3, whose order of sections gains the heatmap and whose pass mark went with it. Results blank. An agent never marks one passed.
+
+Owed by the LibKa0s v1.151.0 re-vendor (2026-12-31; `docs/revendor/2026-12-31-v1.151.0/`): PANEL-14, new. PANEL-6
+keeps its pass for the steps left in it. An agent never marks one passed.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step
