@@ -12,7 +12,7 @@ The seeds checked here are Drop Watcher's own files: the item enum fallback lite
 `PROFESSION`). These are name and existence checks only, with no candidates: they mirror the
 client's enums and are not a curated list. Nothing else in `core/` or `modules/` is a seed: the
 inventory slots (`C.SLOT`) are FrameXML constants that no DB2 table holds, and
-`core/CompatJournal.lua`, `modules/TestData.lua` and the simulator's files hold reads or invented
+`core/CompatJournal.lua`, `modules/TestData.lua`, `modules/TestDataForever.lua` and the simulator's files hold reads or invented
 test data, not game ids.
 
 **The class lists are LibKa0s's.** The hand-curated class lists (clients-§5: the class ids, armor

@@ -151,7 +151,7 @@ L["Loot your group receives appears here, grouped by boss."] = "Loot your group 
 L["No drops yet"] = "No drops yet"
 L["Placeholder boss"] = "Placeholder boss"
 L["Placeholder key run"] = "Placeholder key run"
--- WoW Forever's sample places (modules/TestData.lua): its pool is your own gear, which no journal
+-- WoW Forever's sample places (modules/TestDataForever.lua): its pool is your own gear, which no journal
 -- places, so each content names an instance, its bosses and its difficulty
 L["Shadowfang Keep"] = "Shadowfang Keep"
 L["Razorclaw the Butcher"] = "Razorclaw the Butcher"

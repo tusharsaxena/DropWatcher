@@ -544,8 +544,12 @@ modules\CompactHistory.lua
 # strip and the one-line footer); takes NS.Constants and NS.L at load. Everything else is read at
 # call time.
 modules\CompactChrome.lua
-# Conventional: publishes NS.TestData, test mode's pure sample data (the drops and the History
-# groups over pool items); takes NS.Constants and NS.L at load. NS.Item is read at call time.
+# LOAD-BEARING: publishes NS.TestDataForever, WoW Forever's own sample places and groups, which
+# modules\TestData.lua (below) takes at load; takes NS.L at load.
+modules\TestDataForever.lua
+# LOAD-BEARING: publishes NS.TestData, test mode's pure sample data (the drops and the History
+# groups over pool items); takes NS.TestDataForever (above), NS.Constants and NS.L at load. NS.Item
+# is read at call time.
 modules\TestData.lua
 # LOAD-BEARING: takes NS.TestData (modules\TestData.lua, above) at load; its NS.STAND_DOWN step runs
 # in TOC order, after those of the modules above. Publishes NS.TestMode, test mode's edge (the item
