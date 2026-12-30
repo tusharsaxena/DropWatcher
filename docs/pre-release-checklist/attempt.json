@@ -672,6 +672,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "CCN:modules/TestData.lua:TD.History",
+      "asked_by": "tests",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall the function that builds test mode's sample History be split, so that it passes the release's complexity limit?",
+      "evidence": "modules/TestData.lua:1252",
+      "before": "TD.History scores 18 where a release allows 15, since today's test mode work (6e097df) added the Keep history for cut-off to it. It is the only function over the limit, and the release tests cannot pass while it is.",
+      "after": "The part that picks each sample drop and its looter, and the cut-off, become small helper functions in the same file. Test mode shows exactly the same History.",
+      "recommendation": "Yes: it moves code without changing it, and the existing History tests cover it. If you also accept DRW-30, do it with that split of the same file.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
