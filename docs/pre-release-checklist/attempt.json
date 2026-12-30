@@ -687,6 +687,22 @@
       "blocks_release": true,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
+      "applied": true
+    },
+    {
+      "id": "CCN:core/DropWatcher.lua:reloadProfile",
+      "asked_by": "fixes",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall the function that applies a changed, copied or reset profile be split, so that it passes the release's complexity limit?",
+      "evidence": "core/DropWatcher.lua:707",
+      "before": "reloadProfile scores 17 where a release allows 15, since today's save box work (b2aeb6d) added the step that drops unsaved text. It is the only function over the limit, and the release tests cannot pass while it is.",
+      "after": "The three settings steps (drop unsaved text, refresh the open page, refresh the Profiles page) become a small helper function in the same file, called at the same place. Nothing changes in game.",
+      "recommendation": "Yes: it moves three lines without changing their order, and the profile tests cover it.",
+      "changes_files": true,
+      "blocks_release": true,
+      "answer": null,
+      "date": null,
       "applied": false
     }
   ],

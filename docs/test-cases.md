@@ -1330,7 +1330,7 @@ Total.
 - test mode: the composed row's default false is the library's; the host passes none
 - test mode: the row's set(false) while off is no change and says nothing
 
-### test_test_mode_data.lua (30)
+### test_test_mode_data.lua (31)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1360,6 +1360,7 @@ Total.
 - test mode data: worn items are other pool items of the slot, nearest the level the change implies
 - test mode data: the trade reason's two levels are the drop's and the looter's worn item's
 - test mode data: an empty pool gives no sample, and a pool short of a slot borrows a real item
+- test mode data: each History drop takes its sample row and its looter in turn
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
@@ -3358,7 +3359,7 @@ Total.
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 32 |
-| test_test_mode_data.lua | 30 |
+| test_test_mode_data.lua | 31 |
 | test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
 | test_compat.lua | 58 |
@@ -3446,4 +3447,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2839** |
+| **Total** | **2840** |

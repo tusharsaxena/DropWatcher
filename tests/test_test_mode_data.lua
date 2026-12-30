@@ -816,6 +816,62 @@ test("test mode data: an empty pool gives no sample, and a pool short of a slot 
     for _, s in ipairs(specs) do assertTrue(ids[idOf(s.link)] == true) end
 end)
 
+-- Which sample each drop of the History takes and who looted it, pinned group by group as they were
+-- before TD.History was split into helpers (CCN 18): the others' rows and yours each in their own
+-- turn across the groups, a group's own list by its place, and the looters the group's members in turn.
+test("test mode data: each History drop takes its sample row and its looter in turn", function()
+    local NS = T.newAddon()
+    local TD = NS.TestData
+    local keyOf, byKey = {}, {}
+    for key, m in pairs(TD.MEMBERS) do keyOf[m.name] = key end
+    for _, g in ipairs(TD.History(5000000, YOU, (source(NS))).groups) do byKey[g.key] = g end
+    local function told(i)
+        local out = {}
+        for _, e in ipairs(byKey["test:history:" .. i].drops) do
+            out[#out + 1] = ("%s %s %s%s"):format(e.isMine and "you" or keyOf[e.looter] or "?", e.outcome,
+                e.me.verdict, e.me.ilvlDelta or "")
+        end
+        return table.concat(out, ", ")
+    end
+    local want = {
+        [1] = "m02 seen downgrade-6, you offered downgrade-8, m04 asked upgrade7, m05 seen sidegrade1, m06 seen cantUse",
+        [2] = "m03 received upgrade12, m04 seen downgrade-15, m05 declined upgrade3, m06 seen downgrade-3",
+        [3] = "m04 asked cantUse, m05 received cantUse, m06 seen upgrade5, you seen upgrade9, m08 asked upgrade8",
+        [4] = "m05 seen sidegrade2, m06 expired upgrade4, m07 seen downgrade-5, m08 seen upgrade6",
+        [5] = "you tradedAway downgrade-12, m02 seen downgrade-6",
+        [6] = "m15 asked upgrade7, m13 seen sidegrade1",
+        [7] = T.forever and "m03 seen cantUse, m04 received upgrade12, you expired downgrade-20, m06 seen downgrade-15"
+            or "m08 seen cantUse, m09 received upgrade12, you expired downgrade-20, m11 seen downgrade-15",
+        [8] = T.forever and "m04 declined upgrade3, m05 seen downgrade-3, m06 asked cantUse, m07 received cantUse"
+            or "m09 declined upgrade3, m10 seen downgrade-3, m11 asked cantUse, m12 received cantUse",
+        [9] = T.forever and "m05 seen upgrade5, m06 asked upgrade8, m07 seen sidegrade2, m08 expired upgrade4, m09 seen downgrade-5"
+            or "m10 seen upgrade5, m11 asked upgrade8, m12 seen sidegrade2, m13 expired upgrade4, m14 seen downgrade-5",
+        [10] = "m15 seen upgrade6",
+        [11] = "m23 seen downgrade-6, you seen upgrade23",
+        [12] = "m14 asked upgrade7",
+        [13] = "you offered downgrade-8, m02 seen sidegrade1, m01 seen cantUse",
+        [14] = "m15 received upgrade12, m13 seen downgrade-15",
+        [15] = "you seen upgrade9, m12 declined upgrade3, m13 seen downgrade-3, m14 asked cantUse",
+        [16] = "m12 received cantUse, m13 seen upgrade5, m14 asked upgrade8",
+        [17] = "m13 seen sidegrade2, m14 expired upgrade4, m15 seen downgrade-5, m16 seen upgrade6, m17 seen downgrade-6",
+        [18] = "m19 asked upgrade7, you tradedAway downgrade-12",
+        [19] = "m23 seen sidegrade1, you expired downgrade-20",
+        [20] = "m14 seen cantUse, m18 received upgrade12",
+        [21] = "m05 seen downgrade-15, m02 declined upgrade3",
+        [22] = "you seen upgrade23, m13 seen downgrade-3",
+        [23] = "m23 seen newCollect, you seen collected, m06 seen collectUnknown",
+        [24] = "m06 seen newCollect, you seen cantUse, m08 asked upgrade7",
+        [25] = "m12 received upgrade6, m08 seen downgrade-4",
+        [26] = "m12 received upgrade10",
+        [27] = "m09 seen lockbox, m10 seen container, m11 seen reagent, m12 seen questItem, m13 seen item",
+        [28] = "m14 asked cantUse, m18 received cantUse",
+        [29] = "you offered downgrade-8, m02 seen upgrade5",
+        [30] = "m12 asked upgrade8, you seen upgrade9, m14 seen sidegrade2, m15 expired upgrade4",
+    }
+    assertEqual(#want, #TD.HISTORY)
+    for i = 1, #want do assertEqual(told(i), want[i], "group " .. i) end
+end)
+
 test("test mode data: the History sample has your groups, every outcome, and an alt's, oldest first", function()
     local NS = T.newAddon()
     local src, ids = source(NS)

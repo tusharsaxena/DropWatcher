@@ -1239,6 +1239,29 @@ local function altSeer(you)
         seenBy = NS.CharFilter.Key(ALT.name, realm) }
 end
 
+-- How far back the sample log goes, in seconds, under a Keep history for of `keep` days: never less
+-- than thirty days, and no limit without one.
+local function oldestKept(keep)
+    return keep and keep > 0 and math.max(keep, 30) * DAY or math.huge
+end
+
+-- The `i`th drop of HISTORY's `gi`th group `g`: its sample row and the member who looted it, nil for
+-- whoever saw the group. A group with its own `rows` takes them by their place; any other takes the
+-- next of YOURS where the drop is yours, else the next of THEIRS (`turn` counts both across groups).
+local function sampleOf(g, gi, i, members, turn)
+    local who = members[(gi + i - 1) % #members + 1]
+    if g.rows then
+        local row = g.rows[i]
+        return row, not row.mine and (row.giver or who) or nil
+    end
+    if i == g.mine then
+        turn.yours = turn.yours + 1
+        return YOURS[(turn.yours - 1) % #YOURS + 1], nil
+    end
+    turn.theirs = turn.theirs + 1
+    return THEIRS[(turn.theirs - 1) % #THEIRS + 1], who
+end
+
 --- The History tab's session-only sample log (FB-10): { v = 1, groups }, HISTORY's groups over
 --- real items, oldest first, each at its place with the group its content brings, its drops
 --- looted in turn by its members (and the one `mine` names by whoever saw it), every outcome
@@ -1250,8 +1273,8 @@ end
 --- @param keep number|nil Keep history for, in days (nil or 0: every group)
 --- @return table log
 function TD.History(nowEpoch, you, src, keep)
-    local oldest = keep and keep > 0 and math.max(keep, 30) * DAY or math.huge
-    local log, nth, theirs, yours = { v = 1, groups = {} }, {}, 0, 0
+    local oldest, turn = oldestKept(keep), { theirs = 0, yours = 0 }
+    local log, nth = { v = 1, groups = {} }, {}
     for gi, g in ipairs(HISTORY) do
         nth[g.content] = (nth[g.content] or 0) + 1
         local at, seer = nowEpoch - g.ago, g.alt and altSeer(you) or you
@@ -1261,17 +1284,7 @@ function TD.History(nowEpoch, you, src, keep)
         group.at, group.roster, group.drops = at, roster(seer, members), {}
         group.seenBy, group.seenByClass = seer.seenBy, seer.classFile
         for i = 1, g.drops do
-            local row, who
-            if g.rows then
-                row = g.rows[i]
-                who = not row.mine and (row.giver or members[(gi + i - 1) % #members + 1]) or nil
-            elseif i == g.mine then
-                yours = yours + 1
-                row = YOURS[(yours - 1) % #YOURS + 1]
-            else
-                theirs = theirs + 1
-                row, who = THEIRS[(theirs - 1) % #THEIRS + 1], members[(gi + i - 1) % #members + 1]
-            end
+            local row, who = sampleOf(g, gi, i, members, turn)
             local e = historyEntry(src, seer, row, who, at + i * 20, where)
             if e and g.rolled == i then e.rolls = rolledOf(e, seer, members, at + i * 20) end
             group.drops[#group.drops + 1] = e
