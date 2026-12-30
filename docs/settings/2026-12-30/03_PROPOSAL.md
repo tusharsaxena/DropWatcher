@@ -54,7 +54,7 @@ Should you be able to pick the toast's sound and its volume channel?
 
 - **Today:** Play a sound is only on or off. It always plays the game's epic loot sound on the Master channel.
 - **After:** Two new dropdowns on Alerts > Toast: Toast sound (starts on the same epic loot sound) and Sound channel (starts on Master). Both need Play a sound.
-- **Recommendation:** Yes: a fixed sound on the Master channel is a common reason to turn sounds off.
+- **Recommendation:** Yes: today the only way to change or quiet the sound is to turn it off.
 - **Evidence:** `modules/Toast.lua:105`
 
 ### D-4 (`SETTINGS:gap:settings/Pages.lua:comparison-defaults`)
@@ -135,7 +135,7 @@ Reword the Upgrade glow settings, and make the sparkle speed slider finer?
 
 - **Today:** The speed sliders say Frequency and one label is too long. Nothing says the settings need their glow on, or that only drops with a Yes or Likely trade estimate glow. The sparkle speed starts at 0.125, which the slider cannot return to.
 - **After:** They say Speed, the tooltips say both things, and the sparkle slider moves in steps of 0.025. No glow changes. The exact words are in docs/settings/2026-12-30/03_PROPOSAL.md.
-- **Recommendation:** Yes: the glow rule is something players ask about.
+- **Recommendation:** Yes: nothing on the page explains today why some upgrades do not glow.
 - **Evidence:** `settings/SchemaRows.lua:644`
 
 ### D-13 (`SETTINGS:words:all/page-defaults`)
