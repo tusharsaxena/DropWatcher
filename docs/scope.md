@@ -100,7 +100,7 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   default: DW-T2), on for a new profile since 2026-10-25, and
   auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
 - **Test mode and the simulator.** `/dw test` fills every surface with sample drops of real items in
-  every state, a sample roll and four weeks of sample History (session-only, ended by its own switch,
+  every state, a sample roll and ten weeks of sample History (session-only, ended by its own switch,
   combat or Reset all settings). `/dw sim` plays a made-up group through the real engine, nothing sent
   and nothing saved: the scenarios `key`, `dungeon`, `raid`, `lfr`, `delve` and `world` on Retail,
   `dungeon`, `raid` and `world` on WoW Forever, and the host verbs `trade`, `roll`, `raid`, `ml` and
@@ -134,10 +134,12 @@ Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|bl
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the
 situation gate; Never watch hides it, gear included, and wins over Always watch. An ID sits on one
 list at a time. Test mode's sixth boss draws every kind: a mount, a pet, a toy, a recipe, a cosmetic
-and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent, a Darkmoon card and a catch-all item,
+and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent, a tradeable quest item (a Darkmoon card on
+WoW Forever, a plain quest item on Retail) and a catch-all item, and its History holds every kind too,
 each a kind the pool lacks drawn on another item and named for its kind. The simulator
-(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens and the collectibles; the
-lockbox, container, reagent, quest item and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
+(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens, the collectibles and
+(`questitem`, WoW Forever's curated Darkmoon card) a tradeable quest item; the lockbox, container, reagent
+and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
 12.x numbers).
 
 | Category | Default | Detection | Collected or known | Shown as |

@@ -281,6 +281,12 @@ test("test mode: the start leaves the sample History for its first read, which b
         assertEqual(calls, 1, "a second read built it again")
         NS.SetTestMode(false)
         assertNil(NS.State.testHistory, "the samples outlived test mode")
+        -- TS-1 of docs/test-sim/2026-12-30/: the samples reach no further back than Keep history for
+        -- (red under: HistoryLog not passing the window).
+        NS.HistoryRetention.Days = function() return 30 end
+        NS.SetTestMode(true)
+        assertEqual(#NS.History.Log().groups, #TD.HISTORY - 3, "a chosen 30 days")
+        NS.SetTestMode(false)
     end)
     TD.History = real
     if not ok then error(err, 0) end

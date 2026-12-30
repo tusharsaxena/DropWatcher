@@ -116,6 +116,7 @@ test("sim verbs: DropWatcher's nine host verbs on the descriptor, each parsing i
     c = P("drop Mount Brakk-Stormhold")
     assertEqual(c.kind, "mount"); assertEqual(c.who, "Brakk-Stormhold")
     assertNil(P("drop pet").who)
+    assertEqual(P("drop questitem me").kind, "questItem", "TS-4 of docs/test-sim/2026-12-30/")
     for word in pairs(V.DROP_KIND) do assertTrue(P("drop " .. word) ~= nil, word) end
     assertNil(P("drop")); assertNil(P("drop reagent"), "not a kind the feed watches")
     for _, spec in pairs(V.VERBS) do assertNil(spec.free, "every host verb needs the session") end
@@ -175,7 +176,7 @@ test("sim verbs: `/dw sim` through RunVerb prints the status and the usage and o
     assertEqual(printed(m, "Simulation: idle. Scenarios: " .. table.concat(NS.SimScenario.NAMES, ", ") .. "."), 1)
     assertEqual(printed(m, "/dw sim start <scenario> [size]: start a simulation."), 1)
     for _, line in ipairs({ "/dw sim pull: ", "/dw sim kill: ", "/dw sim loot [n] [player|me]: ",
-        "/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]: ", "/dw sim lockdown on|off: ", "/dw sim trade <drop id>: ",
+        "/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]: ", "/dw sim lockdown on|off: ", "/dw sim trade <drop id>: ",
         "/dw sim roll: ", "/dw sim raid: " }) do
         assertEqual(printed(m, line), 1, line)
     end
@@ -231,7 +232,7 @@ test("sim verbs: each host verb runs through RunVerb with its line, and says why
     assertEqual(printed(m, "Simulated drop: 1 drop"), 1)
     slash(NS, "sim drop toy")
     assertEqual(printed(m, "The simulation has no item of that kind to drop."), 1)
-    local usage = "/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]: "
+    local usage = "/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]: "
     local shown = printed(m, usage)
     slash(NS, "sim drop reagent")
     assertEqual(printed(m, usage), shown + 1, "an unknown kind prints the usage")

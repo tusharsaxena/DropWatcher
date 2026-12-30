@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2833%2F2833_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2836%2F2836_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
@@ -94,7 +94,7 @@ When someone loots a big upgrade you could ask for, a toast pops up. Settings �
 
 ### Test mode, the simulator and skins
 
-With no group around, `/dw test` (or Test mode under Settings › General › Master controls) fills the window with sample drops of every kind, a sample roll and four weeks of made-up history. An amber TEST strip marks it and nothing is whispered; `/dw test` again, combat or Reset all settings ends it. The simulator plays a made-up group through a whole run, judged like real loot but sending nothing and saving nothing: `/dw sim start key` (`dungeon`, `raid` and `world` work on both clients, `key`, `lfr` and `delve` on Retail only). A cyan SIM strip marks it, and `/dw sim stop` ends it. While it runs, `/dw sim roll`, `raid` and `ml` add a group roll, a 40-player raid roll and a master-loot item, and `/dw sim drop mount` (or `token`, `pet` and the rest) one item of that kind.
+With no group around, `/dw test` (or Test mode under Settings › General › Master controls) fills the window with sample drops of every kind, a sample roll and ten weeks of made-up history. An amber TEST strip marks it and nothing is whispered; `/dw test` again, combat or Reset all settings ends it. The simulator plays a made-up group through a whole run, judged like real loot but sending nothing and saving nothing: `/dw sim start key` (`dungeon`, `raid` and `world` work on both clients, `key`, `lfr` and `delve` on Retail only). A cyan SIM strip marks it, and `/dw sim stop` ends it. While it runs, `/dw sim roll`, `raid` and `ml` add a group roll, a 40-player raid roll and a master-loot item, and `/dw sim drop mount` (or `token`, `pet` and the rest) one item of that kind.
 
 Settings › General › Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` opens the picker again. A skin previews as you hover it, **Apply** keeps it, and closing the picker any other way puts your old one back. The eye toggles test mode so there are sample drops to look at. The same tab sets the font, bar texture and outlines.
 

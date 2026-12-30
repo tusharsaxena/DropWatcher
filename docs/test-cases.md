@@ -1321,7 +1321,7 @@ Total.
 - test mode: the composed row's default false is the library's; the host passes none
 - test mode: the row's set(false) while off is no change and says nothing
 
-### test_test_mode_data.lua (28)
+### test_test_mode_data.lua (30)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1331,6 +1331,7 @@ Total.
 - test mode: Forever samples name Forever places, whatever pool they draw on
 - test mode data: each sample group names who was in it, you first, as many as its content brings (fb17)
 - test mode data: the session drops what such groups see; History holds far more, every content (fb17)
+- test mode data: History reaches past the weekly strips' limit, and no further back than a shorter Keep history for
 - test mode data: each group is one real place, its loot that place's at the group's difficulty (fb17)
 - test mode data: the other members' drops cover every Me and Them verdict (board 03)
 - test mode data: every trade estimate, inspect state and ask state is there
@@ -1339,12 +1340,13 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
-- test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word
+- test mode data: the sixth boss drops a lockbox, a container, a reagent, a tradeable quest item and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
 - test mode data: one received sample is legacy, and one member traded you twice
 - test mode data: History holds every item kind, and a boss kill with an upgrade for you
+- test mode data: History holds the five kind words, as NS.History keeps them
 - test mode data: a key run and four bosses, every item a pool item that keeps its slot
 - test mode data: worn items are other pool items of the slot, nearest the level the change implies
 - test mode data: the trade reason's two levels are the drop's and the looter's worn item's
@@ -2826,7 +2828,7 @@ Total.
 - sim roster: the content's level is the median of the pool's drops
 - sim roster: Create draws the group from the session's pool and the stop forgets it
 
-### test_sim_events.lua (38)
+### test_sim_events.lua (39)
 
 - sim lines: every LOOT_ITEM* shape is written from its GlobalString and read back by the parser
 - sim lines: a locale that reorders its arguments is written in its own order
@@ -2838,6 +2840,7 @@ Total.
 - sim loot: a member's line goes through the parser into the feed, under their GUID
 - sim loot: n random lines, and nothing without a running simulation or a pool
 - sim lines: about one line in eight is one of the pool's extras, and without them nothing moves (issue #13)
+- sim drop: a tradeable quest item is WoW Forever's curated Darkmoon card, asked for when the pool is built
 - sim drop: one drop of a named kind goes through the parser into the feed, judged for your collection
 - sim inspect: a looter is read through the broker's queue after the reply, never the fast path
 - sim inspect: a failing member times out; a member out of range waits and gives up
@@ -3348,7 +3351,7 @@ Total.
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 32 |
-| test_test_mode_data.lua | 28 |
+| test_test_mode_data.lua | 30 |
 | test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
 | test_compat.lua | 58 |
@@ -3412,7 +3415,7 @@ Total.
 | test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
-| test_sim_events.lua | 38 |
+| test_sim_events.lua | 39 |
 | test_sim_scenario.lua | 35 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
@@ -3436,4 +3439,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2833** |
+| **Total** | **2836** |

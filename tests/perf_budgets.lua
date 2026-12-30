@@ -54,6 +54,11 @@
 -- frames before for the first start). page_comparison_Unwantedtypes took a string table's growth of
 -- 327680 bytes that landed elsewhere before the new words (on Forever it moved to page_messages_Templates,
 -- off page_window).
+--
+-- TS-1 and TS-3 of docs/test-sim/2026-12-30/: test mode's History went from 26 groups to 30, so the
+-- History rows (four more headers), insightsPick (six more bar frames) and insightsReset moved. The
+-- interned-string table's growth of 327680 bytes now lands in page_feed_Itemlists on Retail and
+-- page_feed_Rolls on Forever (157700 and 367000 before), and 41000 bytes more in page_feed; no page changed.
 
 local CEIL = {
     windowFirstOpen               = { bytes = 4156000, api = 927, rows = 0, frames = 118, widgets = 0 },
@@ -93,21 +98,21 @@ local CEIL = {
     -- IR-R-DropWatcher #162: the tables draw through the library's W.VirtualBand, which keeps each
     -- entry's top, height and kind and a measured-height table a layout ({} a SetItems); and its
     -- bands built with the pane, 4131800 before.
-    tabHistoryFirst               = { bytes = 4306700, api = 1953, rows = 6, frames = 99, widgets = 0 },
+    tabHistoryFirst               = { bytes = 4669000, api = 2208, rows = 6, frames = 103, widgets = 0 },
     -- DW-169: the heatmap When items drop, 168 cells, 13 labels and 9 legend steps made once (9536200
     -- bytes, 1984 API calls and 238 frames before); a pick and a Reset place and shade the cells again
     -- and make each its hover (556200 and 656800 bytes, 735 and 965 calls before), and no frame.
     tabInsightsFirst              = { bytes = 13850300, api = 2964, frames = 423, widgets = 0 },
     tabDrops                      = { bytes = 344100, api = 586, rows = 11, frames = 0, widgets = 0 },
-    tabHistory                    = { bytes = 374800, api = 691, rows = 6, frames = 0, widgets = 0 },
+    tabHistory                    = { bytes = 374800, api = 787, rows = 6, frames = 0, widgets = 0 },
     tabInsights                   = { bytes = 20800, api = 27, frames = 0, widgets = 0 },
-    historyRepaint                = { bytes = 359900, api = 679, rows = 6, frames = 0, widgets = 0 },
+    historyRepaint                = { bytes = 359900, api = 775, rows = 6, frames = 0, widgets = 0 },
     -- PL-R-DropWatcher review: the card's first open builds it (it moved here from the tab's first
     -- switch; 430000 bytes, 709 API calls and no frame before).
-    historyCardOpen               = { bytes = 3264600, api = 1365, rows = 6, frames = 73, widgets = 0 },
-    historyCollapseAll            = { bytes = 289700, api = 631, rows = 0, frames = 0, widgets = 0 },
-    insightsPick                  = { bytes = 762000, api = 1383, frames = 0, widgets = 0 },
-    insightsReset                 = { bytes = 864700, api = 1612, frames = 0, widgets = 0 },
+    historyCardOpen               = { bytes = 3264600, api = 1477, rows = 6, frames = 73, widgets = 0 },
+    historyCollapseAll            = { bytes = 289700, api = 730, rows = 0, frames = 0, widgets = 0 },
+    insightsPick                  = { bytes = 952500, api = 1383, frames = 6, widgets = 0 },
+    insightsReset                 = { bytes = 945800, api = 1612, frames = 0, widgets = 0 },
     simStart                      = { bytes = 2382600, api = 1333, frames = 48, widgets = 0, lines = 4 },
     -- LN-AD-DropWatcher: General gains its Chat tab (the load-time notice switch), one more tab button
     -- drawn on every General transition and the AceGUI pool left one deeper for Window › Columns
@@ -120,15 +125,15 @@ local CEIL = {
     page_general_Chat             = { bytes = 66300, api = 3, frames = 0, widgets = 4 },
     page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
     page_general_Keybindings      = { bytes = 111700, api = 6, frames = 0, widgets = 9 },
-    page_feed                     = { bytes = 947900, api = 37, frames = 29, widgets = 65 },
+    page_feed                     = { bytes = 1002700, api = 37, frames = 29, widgets = 65 },
     page_feed_Quality             = { bytes = 123200, api = 3, frames = 0, widgets = 10 },
     -- DW-26A: the tab draws its twelfth Kinds switch, Tradeable quest items (330859 -> 340803 bytes, 32 ->
     -- 33 widgets), and on Retail the row moves a table growth of 114688 bytes onto Rolls (245106 ->
     -- 359794; without the row it is 245106 again).
     page_feed_Items               = { bytes = 347700, api = 3, frames = 0, widgets = 33 },
-    page_feed_Itemlists           = { bytes = 157700, api = 5, frames = 3, widgets = 11 },
+    page_feed_Itemlists           = { bytes = 491500, api = 5, frames = 3, widgets = 11 },
     page_feed_Retention           = { bytes = 211900, api = 3, frames = 0, widgets = 18 },
-    page_feed_Rolls               = { bytes = 367000, api = 3, frames = 0, widgets = 24 },
+    page_feed_Rolls               = { bytes = 582700, api = 3, frames = 0, widgets = 24 },
     page_comparison               = { bytes = 202200, api = 14, frames = 5, widgets = 14 },
     page_comparison_Weights       = { bytes = 363800, api = 12, frames = 4, widgets = 20 },
     page_comparison_Unwantedtypes = { bytes = 514900, api = 12, frames = 4, widgets = 13 },

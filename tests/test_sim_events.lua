@@ -284,6 +284,34 @@ local function withMount(NS, m)
     loot[#loot + 1] = { itemID = 7001, link = l, encounterID = 2009 }
 end
 
+-- TS-4 of docs/test-sim/2026-12-30/. red under: no curated quest item on WoW Forever, one on Retail (where
+-- a Darkmoon card is a reagent), or a load asked for only when the verb is typed (its first press misses)
+test("sim drop: a tradeable quest item is WoW Forever's curated Darkmoon card, asked for when the pool is built", function()
+    local l = "|cnIQ4:|Hitem:19276::::::::60:::::|h[Ace of Portals]|h|r"
+    local NS, m = sim({ before = function(NS0, m0)
+        local byLink = m0.C_Item.GetItemInfo
+        m0.C_Item.GetItemInfo = function(x)
+            if x == 19276 then return byLink(l) end
+            return byLink(x)
+        end
+        NS0.SchemaRuntime.Set("feed.quality.fixed", 2)
+    end })
+    local asked = 0
+    for _, id in ipairs(m.loadRequests) do if id == 19276 then asked = asked + 1 end end
+    assertEqual(asked > 0, T.forever, "asked for by the build, on WoW Forever alone")
+    m.addItem(l, { name = "Ace of Portals", quality = 4, ilvl = 60, equipLoc = "", classID = 12, subClassID = 0,
+        bindType = 0, stats = {} })
+    if not T.forever then
+        assertEqual(select(2, NS.SimEvents.Drop("questItem", "me")), "noSample")
+        return
+    end
+    assertEqual(NS.SimEvents.Drop("questItem", "me"), 1)
+    m.advance(0)
+    local rec = lastDrop(NS)
+    assertEqual(rec.itemID, 19276); assertTrue(rec.isMine and rec.sim)
+    assertEqual(rec.me.verdict, "questItem"); assertEqual(NS.CollectCells.Text(rec.me), "Darkmoon card")
+end)
+
 test("sim drop: one drop of a named kind goes through the parser into the feed, judged for your collection", function()
     -- red under: no `drop` entry point, so a mount could only come by chance in a burst
     local NS, m, members = sim({ before = withMount })

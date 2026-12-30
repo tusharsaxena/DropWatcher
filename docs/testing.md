@@ -416,11 +416,12 @@ keep their slot and level, the worn items the nearest of their slot, an empty po
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
 session's eight groups and forty drops, the sixth boss's six the item kinds of issue #13 with
 their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its five
-more a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only
-with its kind word (TS-3, DW-26B),
+more a lockbox, a container, a reagent, a tradeable quest item (Quest item on Retail, Darkmoon card on
+WoW Forever) and a catch-all item, each feed-only with its kind word (TS-3, DW-26B), the same five in
+History, and History past the weekly strips' limit but never past Keep history for (docs/test-sim/2026-12-30),
 and
-History's world boss with a mount and a pet, History's twenty-plus groups across every content
-within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
+History's world boss with a mount and a pet, History's thirty groups across every content
+within the default 90 days, each group one real place whose loot is that boss's or dungeon's at the group's
 difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample
 characters, LibKa0s-Sim-1.0's per client, the others and the alt its seeded crowd, numbered
 placeholders without the library, Forever's nine classes and places; feedback-19's off-spec

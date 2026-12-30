@@ -510,7 +510,7 @@ head row a helm, the ring rows rings), and the Ilvl column shows each item's rea
 game's own tooltip agrees with it. Them shows a real worn item and its level for the inspected looters.
 The looter names stay invented (Seta, Butterz, …; Samplemender, Mockaxe, … since AD-87-DW, STATE-11). Every state of STATE-3 is still there. Open History → two
 groups, `Placeholder key run` (a day ago) and `Placeholder boss` (two hours ago) (superseded by feedback-17,
-2026-10-16: twenty-two groups over four weeks; STATE-6), whose rows read Seen,
+2026-10-16: twenty-two groups over four weeks; STATE-6; thirty over ten since docs/test-sim/2026-12-30, INSIGHT-5), whose rows read Seen,
 Asked, Offered, Received, Traded away, Expired and Declined, over real items. `/dw test` off → the History
 tab shows your own kept groups again, untouched (none of the samples among them, after a `/reload` too). On
 Drops your own sample's button reads `Offer`, with no ellipsis; an expired row's Trade window reads `Window
@@ -544,7 +544,8 @@ LFR raid bosses (four or five drops, twenty or twenty-five people) and world bos
 no difficulty, the situation word `Open world group` instead. On Drops, expand any row whose Me has a
 level → the detail card's `Replaces … · N` is the row's first `You` level (a ring or trinket row reads
 `N/M`, M at least N), never your own equipped item's level, in both layouts (feedback-18). `/dw test` off →
-your own History is back. Result: passed in the client, 2026-10-16 (the owner).
+your own History is back. (Since docs/test-sim/2026-12-30 the sample History has thirty groups and reaches
+ten weeks back: INSIGHT-5.) Result: passed in the client, 2026-10-16 (the owner).
 
 **STATE-7. Test mode's sample roll, and Rolling now following the feed (DW-FP17).** Client: both.
 The headless `test_test_mode` and `test_window_pending` cover the shape. Solo, out of combat, `/dw
@@ -635,15 +636,16 @@ names past the five (`Mockaxe`, `Mockstorm`, `Samplealt` as the alt) are retired
 a name outside the `Sample…`/`Mock…` shape, two people with one name, a class color that changed for
 a slot, or a Lua error. Result:
 
-**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item (TS-3,
-docs/test-sim/2026-12-09/; DW-26B).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
-a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
+**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent, a tradeable quest item and a catch-all item (TS-3,
+docs/test-sim/2026-12-09/; DW-26B; TS-2, docs/test-sim/2026-12-30/).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
+a container, a reagent, a tradeable quest item and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
 Drops holds 40 drops; the sixth boss (the one with the mount, the pet and the tier token) also shows five rows
-whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, and `Darkmoon card`, in gold, each someone else's, each with
+whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, and in gold `Darkmoon card` on WoW Forever or `Quest item` on Retail, each someone else's, each with
 the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
-`Lockbox`, `Container`, `Reagent`, `Darkmoon card` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
-another item and named for its kind (on WoW Forever, whose pool is your own gear, all five are). Fail: a
-verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (owner-marked 2026-12-29)
+`Lockbox`, `Container`, `Reagent`, `Darkmoon card` (Retail: `Quest item`) or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
+another item and named for its kind (on WoW Forever, whose pool is your own gear, all but the Darkmoon card,
+which is Ace of Portals once the client has loaded it). Fail: `Darkmoon card` on Retail, a
+verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result:
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -2557,11 +2559,12 @@ on a card or a coin, a gain, an Ask or a toast on one, a tier token's slot on Ac
 Result: pass (owner-marked 2026-12-29)
 
 **COLL-12. The Darkmoon card sample, old entries, and Retail's cards (DW-26B).** Client: both. `/dw test` → the
-last boss shows a drop reading `Darkmoon card`, in gold, someone else's, with the gray `No action`; its detail
-card's chip reads `DARKMOON CARD` and its Kind row `Darkmoon card`. End test mode → entries kept in History
+last boss shows a drop in gold, someone else's, with the gray `No action`: on WoW Forever it reads
+`Darkmoon card`, its detail card's chip `DARKMOON CARD` and its Kind row `Darkmoon card`; on Retail
+`Quest item`, `QUEST ITEM` and `Quest item` (TS-2, docs/test-sim/2026-12-30/). End test mode → entries kept in History
 before this version keep their old word (`Item` for a card or a coin). On Retail a Darkmoon card still reads
 `Reagent`. Insights' Your verdicts counts the cards and the coins as one row, `Quest item`. Fail: an old entry
-renamed, two rows in Insights, or a Lua error. Result: pass (owner-marked 2026-12-29)
+renamed, two rows in Insights, or a Lua error. Result:
 
 **COLL-13. A tradeable quest item locked to classes (R2-DW, LK-27, DropWatcher#27).** Client: WoW Forever. The headless
 `test_feed` and LibKa0s-Verdict-1.0's `test_verdict_facts` cover the rule. Tradeable quest items ticked, a quest item that
@@ -3232,11 +3235,16 @@ under the tabs (not one bar's height lower), and every card has a number: Offers
 included. Every section draws rows and none shows its empty line: Drops by outcome has Expired among
 others' drops, Upgrades for me by boss lists raid bosses, Most generous group members has Kragmar
 with more than one item, Item level gained from items received has one row marked `as last judged`
-(the legacy sample), and Drops by category lists Equipment, Tier token, Mount, Pet, Toy, Recipe
-and Cosmetic. Hover Asks sent → one ask is counted from an item received before asks were
+(the legacy sample), and Drops by category lists Equipment, Tier token, Mount, Pet, Toy, Recipe,
+Cosmetic, Lockbox, Container, Reagent, Quest item and Other loot. With Keep history for at 90 days the two
+strips are headed Asks per week and Drops per week, and hovering a bar names `Week of …`; pick Last 30 days
+→ they read Asks per day and Drops per day; back to All → by week again. With Keep history for at 30 days,
+turn test mode off and on → they are by day from the start. When items drop has quiet and busy hours. The
+History tab has a raid boss about three weeks back whose five drops read `Lockbox`, `Container`, `Reagent`,
+`Item`, and `Darkmoon card` (Retail: `Quest item`) in gold. Hover Asks sent → one ask is counted from an item received before asks were
 stamped. The Character dropdown lists you and Emberwick. Turn test mode off → the tab shows your own
 account's history again at once, with the filters corrected against it. Fail: an empty section, the
-strip a bar's height below the tabs, or the samples left behind. Result: Passed (owner, 2026-11-05)
+strip a bar's height below the tabs, a week view after Last 30 days is picked, or the samples left behind. Result:
 
 **INSIGHT-6. The simulator.** Client: both. With some real history kept, `/dw sim start dungeon`, `/dw sim pause`,
 `/dw sim loot 2 me`, then a member's drop, and `/dw sim trade <its id>` for one of each (as SIM-5)
@@ -3275,7 +3283,7 @@ seconds, a pick that waits, or a Lua error. Result: owner reported pass (2026-12
 
 **INSIGHT-10. When items drop, by weekday and hour (DW-169, LibKa0s#169).** Client: both. The headless
 `test_insights_stats`, `test_insights_rows` and `test_insights_sections` (`the heatmap`, `When items drop`)
-cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day, the heatmap When
+cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day (per week in test mode: INSIGHT-5), the heatmap When
 items drop shows days down and hours across, quiet hours green, the busiest red, empty hours dark, with a
 Fewer to More legend at the right of its heading. Hover a cell, a day and an hour → each names itself and
 its count. Pick another period or instance → the map follows. Change the skin → the map recolors at once.
@@ -3886,12 +3894,15 @@ the panel closed and nothing running, an untick that leaves the panel open, or a
 Result: pass (owner-marked 2026-12-10)
 
 **SIM-21. `/dw sim drop` and the item kinds in a burst (DW-CAT6, issue #13).** Client: both. `/dw sim` → the usage
-lists `/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]` among the host verbs.
+lists `/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]` among the host verbs.
+On WoW Forever, with a simulation running, `/dw sim drop questitem` → one drop, Ace of Portals, reading
+`Darkmoon card` in gold, with no Ask and no toast (TS-4, docs/test-sim/2026-12-30/); on Retail → *The simulation has no
+item of that kind to drop.*
 `/dw sim start raid`, `/dw sim drop equipment` → one drop, a random looter; `/dw sim drop equipment
 <a member's name>` → that member's; `/dw sim drop mount Nobody` → *No one by that name is in the
 simulated group.* Play a whole run (`/dw sim start raid`, let it finish): when the journal lists any
 mount, pet, toy, recipe or token, about one line in eight of the loot bursts is one of them. Nothing
-is whispered and saved history is untouched (SIM-1). Result: Passed (owner, 2026-11-05)
+is whispered and saved history is untouched (SIM-1). Result:
 
 **SIM-22. `/dw sim roll` (DW-FP17).** Client: both. `/dw sim` → the usage lists `/dw sim roll: a
 simulated group-loot roll, chosen and won over the next seconds.` among the host verbs. `/dw sim roll`
@@ -5489,6 +5500,10 @@ says), new. Results blank. An agent never marks one passed.
 Owed by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1.149.0/`, R2-DW of Ka0sAddonsCommonTasks
 `docs/2026-12-29-ISSUE_BATCH_2/`): FADE-15 (the windows Tool window scale's tooltip names) and COLL-13 (a tradeable
 quest item locked to classes), new. Results blank. An agent never marks one passed.
+
+Owed by the test and sim mode re-look (2026-12-30; `docs/test-sim/2026-12-30/`): STATE-13 and COLL-12 (TS-2),
+INSIGHT-5 (TS-1, TS-3) and SIM-21 (TS-4), whose steps or expected results changed and whose pass marks went
+with them. Results blank. An agent never marks one passed.
 
 Owed by DW-28 (2026-12-29, issue #28; Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): COLL-10, whose
 `Kind: Reagent` tooltip line the addon now shows and whose pass mark went with it. Result blank. An agent never

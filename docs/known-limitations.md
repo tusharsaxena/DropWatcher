@@ -249,8 +249,9 @@ the code reads every case the design leaves open, module by module, is in
   another armor type draw fewer slots from it.
 - **The simulator's item kinds** (issue #13) come from the journal's own mounts, pets, toys,
   recipes and tier tokens; a kind the journal lists none of falls back to
-  `NS.SimPool.COLLECTIBLE_SAMPLES`, curated ids that ship empty until each is checked in the client
-  (COLL-8). Until then `/dw sim drop <kind>` answers that the simulation has no item of that kind,
+  `NS.SimPool.COLLECTIBLE_SAMPLES`, curated ids, each checked in the client first
+  (COLL-8). One is in: Ace of Portals, WoW Forever's tradeable quest item (`/dw sim drop questitem`;
+  COLL-11). For the others `/dw sim drop <kind>` answers that the simulation has no item of that kind,
   and test mode's sample of that kind is another pool item standing in for it.
 
 ## Internal readings and the build

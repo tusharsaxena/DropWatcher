@@ -544,6 +544,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SIM:2026-12-09:C-1",
+      "asked_by": "sim",
+      "apply_in": "sim",
+      "kind": "sim",
+      "question": "Can you give an item id, seen in game, for each item kind the simulator and test mode have no real sample of?",
+      "evidence": "docs/test-sim/2026-12-30/03_FIX_LIST.md:42",
+      "before": "Where the Encounter Journal lists no item of a kind, /dw sim drop says it has none, and test mode draws that kind on another item. On WoW Forever that is every kind but the quest item.",
+      "after": "Each kind with an id you confirm, by /dw add item:<id> showing it as that kind, is drawn on that real item.",
+      "recommendation": "Leave it for this release: it needs you in the game, and nothing is wrong without it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
