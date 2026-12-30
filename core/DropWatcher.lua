@@ -717,6 +717,9 @@ local function reloadProfile(self)
     if NS.ApplySkinChoice then NS.ApplySkinChoice() end
     local S = self.Settings
     local H = S and S.Helpers
+    -- Text typed for the old profile and not saved goes, never into the new one (options-ui-§36);
+    -- before the refresh, which keeps unsaved text.
+    if H and H.DropSaveDrafts then H.DropSaveDrafts() end
     if H and H.RefreshAll then H.RefreshAll() end
     if S and S.RefreshProfilesPage then S.RefreshProfilesPage() end
     if NS.Lifecycle then

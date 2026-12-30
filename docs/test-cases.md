@@ -215,6 +215,12 @@ Total.
 - flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)
 - flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported
 
+### test_save_boxes.lua (3)
+
+- save boxes: a template is stored on Enter or Save alone; leaving, a refresh and a redraw keep it unsaved
+- save boxes: an empty template is refused and stays, not saved, until Escape brings the stored one back
+- save boxes: text not saved goes when the profile changes, is copied or is reset
+
 ### test_item_lists_panel.lua (5)
 
 - item lists panel: the tab follows Items, with an Always watch | Never watch strip, Always watch first
@@ -3299,6 +3305,7 @@ Total.
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
 | test_settings_pages.lua | 55 |
+| test_save_boxes.lua | 3 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_confirm_combat.lua | 5 |
@@ -3439,4 +3446,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2836** |
+| **Total** | **2839** |

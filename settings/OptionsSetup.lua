@@ -112,6 +112,11 @@ if not lib then
     -- The combat refusal a settings-page confirmation asks (LibKa0s v1.130.0, Options minor 41,
     -- options-ui-§2): without the library there is no page and no lock, so nothing is refused.
     H.RefuseInCombat       = function() return false end
+    -- The save box (LibKa0s v1.151.0, OptionsSaveBox minor 1, options-ui-§36): without the library no
+    -- page draws a text box, so none is made, none has a state and no unsaved text is kept.
+    H.SaveBox              = function() return nil end
+    H.SaveBoxState         = function() return nil end
+    H.DropSaveDrafts       = function() end
     H.__pages              = function() return {} end
     H.__panels             = function() return {} end
     H.__panelFor           = function() return nil end
