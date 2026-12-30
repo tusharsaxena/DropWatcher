@@ -173,7 +173,6 @@ P.SIT_WIDTHS = { quality = SIT_QUALITY_W, rule = SIT_RULE_W }
 -- The Loot rule column is Retail's alone (C.FEATURE_CLIENTS.tradeRuleRows): WoW Forever has one
 -- rule, `soulbound`, and no `trade.rules.<situation>` row (Forever port design §4.4).
 local RULE_COLUMN = K.FEATURE.tradeRuleRows == true
-P.SIT_RULE_COLUMN = RULE_COLUMN
 local SIT_ROW_H, SIT_HEAD_H, SIT_HEAD_Y = 28, 30, -6
 -- The colors are the skin's (the table is a raw frame the page owns, built once a session, so each
 -- paint is recorded with NS.SkinPaint and follows a skin switch without a re-render): the headers in
