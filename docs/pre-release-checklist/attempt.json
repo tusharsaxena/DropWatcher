@@ -800,6 +800,22 @@
       "answer": "yes, as recommended",
       "date": "2026-12-31",
       "applied": true
+    },
+    {
+      "id": "BAND:third-release-run",
+      "asked_by": "tests",
+      "apply_in": "tests",
+      "kind": "docs",
+      "question": "modules/CompactGroup.lua (1052 lines) and modules/Window.lua (1099 lines) have now been accepted over 1000 lines for three releases, the most the standard allows without a tracked record: shall they join the twelve files already tracked as DRW-30?",
+      "evidence": "docs/ARCHITECTURE.md:385",
+      "before": "docs/automated-tests/RESULTS.md marks both as owed. No function in either is over the complexity limit, and neither grew since 2.2.0.",
+      "after": "The DRW-30 row in the Documented deviations table names fourteen files, with the same trigger at 1400 lines, and both entries in RESULTS.md point to it.",
+      "recommendation": "Yes: it changes only documents, so this release run stays good. Splitting the two files instead would change code and need a new release run.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
