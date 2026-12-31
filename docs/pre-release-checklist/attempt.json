@@ -704,6 +704,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "SETTINGS:words:feed/Situations",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should the grayed boxes of the Situations table say what they need?",
+      "evidence": "settings/SchemaRows.lua:334",
+      "before": "With Track off in a situation, its Auto-open, Quality and Loot rule are grayed and their tooltips do not say why. Auto-open is also grayed while Auto-open the window is off.",
+      "after": "Quality and Loot rule end with \"Needs Track.\" and Auto-open ends with \"Needs Track. Needs Auto-open the window.\"",
+      "recommendation": "Yes: tooltip text only, as every other grayed setting has it.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "SETTINGS:words:window/Icons",
+      "asked_by": "settings",
+      "apply_in": "settings",
+      "kind": "settings",
+      "question": "Should Color by item quality say that it needs Show border?",
+      "evidence": "settings/ComposedRows.lua:117",
+      "before": "It is grayed while Show border is off, and its tooltip does not say why.",
+      "after": "Its tooltip ends with \"Needs Show border.\"",
+      "recommendation": "Yes: tooltip text only. The three rows beside it are the shared library's and wait for LibKa0s issue #188.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
