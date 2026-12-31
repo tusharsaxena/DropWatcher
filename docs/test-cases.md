@@ -2687,7 +2687,7 @@ Total.
 - toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
 
-### test_settings_review.lua (9)
+### test_settings_review.lua (10)
 
 - toast opacity: solid by default, live on a toast on screen, read again on a profile switch
 - toast sound: Epic loot on Master by default, the sound a toast always played
@@ -2697,6 +2697,7 @@ Total.
 - words: every drawn row's tooltip says its default once, before any Needs
 - words: a default reads as the panel draws it: a choice, a unit, a word at 0, three decimals, a message
 - words: the Situations table's cells say their row's default too
+- words: a grayed cell of the Situations table and Color by item quality say what they need
 - words: labels are 40 characters at the most, and both glow switches say which drops glow
 
 ### test_glow.lua (18)
@@ -3441,7 +3442,7 @@ Total.
 | test_insights_sections.lua | 10 |
 | test_toast.lua | 53 |
 | test_toast_stack.lua | 17 |
-| test_settings_review.lua | 9 |
+| test_settings_review.lua | 10 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 17 |
 | test_layers.lua | 10 |
@@ -3473,4 +3474,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2862** |
+| **Total** | **2863** |

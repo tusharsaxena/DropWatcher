@@ -241,7 +241,8 @@ the panel's own CheckBox and Dropdown widgets. The columns sit at fixed offsets,
 and 424, with both dropdowns 150 wide, so the table ends at 574, clear of the panel's scroll gutter
 in every skin (DW-02, owner ruling D-18; it ended at 610 before, cutting Loot rule off). An
 untracked situation's `Auto-open`, `Quality` and `Loot rule` are dimmed and its name grays; every
-situation's `Auto-open` is dimmed while the master row is off. On WoW Forever the Open world group
+situation's `Auto-open` is dimmed while the master row is off. The three tooltips end `Needs Track.`,
+Auto-open's with `Needs Auto-open the window.` after it (options-ui-§21). On WoW Forever the Open world group
 line starts with Track and Auto-open both checked (RX-01, rolls UX ruling 7); on Retail both start
 unchecked. Each cell dims exactly when its schema row's `disabledIf` says so
 (`Editors.SituationRows`), so the rule has one home. Hovering a cell shows its row's label and
@@ -485,7 +486,8 @@ feedback-21 H6; it starts at Core's `ICON_CROP`, and a value stored under it dra
 Border thickness (px) (1 to 16; 2), then Border color (black, opaque) | **Use class color** (off;
 the player's class color, the swatch's alpha kept, options-ui-§17), then the block's two extras, Use the skin's color and
 **Color by item quality** (off: on, each border takes its item's quality color in place of the
-swatch, its alpha kept; an item with no quality known keeps the swatch). The block's skin companion,
+swatch, its alpha kept; an item with no quality known keeps the swatch; its tooltip ends `Needs Show
+border.`). The block's skin companion,
 **Use the skin's border** (on; `icons.borderStyleFromSkin`, the composer's `fromSkin = "icon"`,
 DW-03), draws the border in the skin's icon border style and thickness and dims Border style and
 Border thickness while it is on. Style, thickness, Color by

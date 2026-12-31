@@ -322,22 +322,24 @@ local function situations()
         local key, d = s.key, P.situations[s.key]
         local base = "situations." .. key .. "."
         -- Drawn by the Situations table (settings/PageEditors.lua SituationTable), one table row per
-        -- situation: still schema rows, so the CLI, the resets and profiles reach them as before.
+        -- situation: still schema rows, so the CLI, the resets and profiles reach them as before. Each
+        -- grayed cell names what it needs (the settings review of 2026-12-31, D-1).
         local sit = { page = "feed", group = L["Situations"], subgroup = L["Tracking"], skipRender = true }
         local untracked = unless(base .. "track", true)
         bool(base .. "track", d.track, L["Track"],
             L["Watch the loot in this situation. Off, drops here are ignored and nobody is inspected for them."], sit)
         bool(base .. "autoOpen", d.autoOpen, L["Auto-open"],
             L["Open the window whenever a drop here is added to the feed."],
-            with(sit, { disabledIf = function() return untracked() or NS.Setting("autoOpen") ~= true end }))
+            with(sit, { needs = L["Needs Track."] .. " " .. L["Needs Auto-open the window."],
+                disabledIf = function() return untracked() or NS.Setting("autoOpen") ~= true end }))
         pick(base .. "quality", d.quality, SITUATION_QUALITY, L["Quality"],
             L["The minimum quality here: the feed's own mode, or one of its own."],
-            with(sit, { disabledIf = untracked }))
+            with(sit, { needs = L["Needs Track."], disabledIf = untracked }))
         -- Its label stays the situation's name: `/dw list` reads it under the Drops page's `feed` section.
         -- Retail's alone: WoW Forever has one rule, `soulbound` (Forever port design §4.4, §4.6).
         pick("trade.rules." .. key, T.rules[key], RULES, NS.WindowFooter.SituationLabel(key),
             L["The loot rule that decides whether a drop here can be traded."],
-            with(sit, { disabledIf = untracked, clients = K.FEATURE_CLIENTS.tradeRuleRows }))
+            with(sit, { needs = L["Needs Track."], disabledIf = untracked, clients = K.FEATURE_CLIENTS.tradeRuleRows }))
     end
 end
 

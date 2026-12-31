@@ -1,6 +1,7 @@
 -- tests/test_settings_review.lua — what the settings review of 2026-12-30 (docs/settings/2026-12-30/) added
 -- and changed: the toast's opacity, sound and sound channel, each starting on what a toast did
--- before it had them, and the words, every drawn row saying its default at the hover.
+-- before it had them, and the words, every drawn row saying its default at the hover. The review of
+-- 2026-12-31 (docs/settings/2026-12-31/) added what the last grayed boxes need.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
@@ -189,7 +190,30 @@ test("words: the Situations table's cells say their row's default too", function
     -- red under: tipOf handing the table the row's bare words
     assertTrue(all:find("nobody is inspected for them. Default: on.", 1, true) ~= nil, all)
     assertTrue(all:find("or one of its own. Default: Use global.", 1, true) ~= nil, all)
+    assertTrue(all:find("Default: Use global. Needs Track.", 1, true) ~= nil, all)
     assertTrue(m.GameTooltip ~= nil)
+end)
+
+-- What the settings review of 2026-12-31 ruled (docs/settings/2026-12-31/, D-1 and D-2).
+test("words: a grayed cell of the Situations table and Color by item quality say what they need", function()
+    local NS, _, m = T.enableAddon()
+    local hover = hovering(NS, m)
+    local function ends(path, tail)
+        local row = NS.SchemaRuntime.FindRow(path)
+        local body = hover(row)
+        assertEqual(body:sub(-#tail), tail, path .. ": " .. body)
+        return row
+    end
+    for _, s in ipairs(NS.Constants.SITUATIONS) do
+        local base = "situations." .. s.key .. "."
+        -- red under: a row with no `needs`
+        ends(base .. "autoOpen", ". Needs Track. Needs Auto-open the window.")
+        ends(base .. "quality", ". Needs Track.")
+        if not T.forever then ends("trade.rules." .. s.key, ". Needs Track.") end
+        assertNil(NS.SchemaRuntime.FindRow(base .. "track").tooltip:find("Needs ", 1, true), "Track grays the others")
+    end
+    local row = ends("icons.borderQuality", "Default: off. Needs Show border.")
+    assertTrue(NS.SchemaRuntime.Set("icons.borderShow", false)); assertTrue(row.disabledIf(), "grayed under the row it names")
 end)
 
 test("words: labels are 40 characters at the most, and both glow switches say which drops glow", function()

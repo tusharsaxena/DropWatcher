@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..20 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the indexing notice on Master controls (PANEL-15, the settings review of 2026-12-30), and from the same review the toast's opacity (PANEL-16) its sound (PANEL-17) and Comparison's Defaults asking first (PANEL-18), the default in every tooltip (PANEL-19) and the renamed rows (PANEL-20) |
+| PANEL-1..21 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the indexing notice on Master controls (PANEL-15, the settings review of 2026-12-30), and from the same review the toast's opacity (PANEL-16) its sound (PANEL-17) and Comparison's Defaults asking first (PANEL-18), the default in every tooltip (PANEL-19) and the renamed rows (PANEL-20); what the grayed boxes need (PANEL-21, the settings review of 2026-12-31) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..16 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138); a locked window's grip hidden through the library on every lock route, a fold and expand and a show (STATE-16, R8B-GRIP) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -506,6 +506,14 @@ every <page> setting on this profile to its default: ...`. Reset all settings as
 or added in it is discarded`; press No. With Solo's Track off, the footer's situation tooltip points at `Drops >
 Situations`.
 Fail: an old name, a label cut off, a value lost, or a Lua error.
+Result:
+
+**PANEL-21. The grayed boxes say what they need (settings review 2026-12-31, D-1 and D-2).** Client: both, Loot rule on
+Retail only. Drops › Situations, untick Track for Solo → its Auto-open, Quality and Loot rule gray. Hover each: Quality
+and Loot rule end `Needs Track.`, and Auto-open ends `Needs Track. Needs Auto-open the window.`, each after its default.
+Tick Track again. Window › Icons, untick Show border → Color by item quality grays, and its tooltip ends `Default: off.
+Needs Show border.` Tick it again. No box or icon looks different from before.
+Fail: a `Needs` line missing, one before the default or said twice, or a Lua error.
 Result:
 
 ## Profiles
@@ -5594,6 +5602,9 @@ pass marks went with them. Results blank. An agent never marks one passed.
 
 Owed by DW-169 (2026-12-28, LibKa0s#169; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): INSIGHT-10, new;
 INSIGHT-3, whose order of sections gains the heatmap and whose pass mark went with it. Results blank. An agent never marks one passed.
+
+Owed by the settings review (2026-12-31; `docs/settings/2026-12-31/`): PANEL-21, new. Result blank. An agent never
+marks one passed.
 
 Owed by the debug coverage fixes (2026-12-31; `docs/debug-coverage/2026-12-30/`): DIAG-6, new.
 

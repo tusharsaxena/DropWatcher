@@ -49,6 +49,7 @@ L["Watch the loot in this situation. Off, drops here are ignored and nobody is i
 L["Auto-open"] = "Auto-open"
 L["Open the window whenever a drop here is added to the feed."] =
     "Open the window whenever a drop here is added to the feed."
+L["Needs Track."] = "Needs Track."
 L["The minimum quality here: the feed's own mode, or one of its own."] =
     "The minimum quality here: the feed's own mode, or one of its own."
 L["Minimum quality"] = "Minimum quality"
@@ -309,6 +310,7 @@ L["Border"] = "Border"
 L["Color by item quality"] = "Color by item quality"
 L["Draw each icon's border in its item's quality color (green, blue, purple ...) instead of the swatch. The swatch's alpha still applies; an item whose quality is not known keeps the swatch."] =
     "Draw each icon's border in its item's quality color (green, blue, purple ...) instead of the swatch. The swatch's alpha still applies; an item whose quality is not known keeps the swatch."
+L["Needs Show border."] = "Needs Show border."
 L["Draw a border around every item icon: the drop tables, the cards, the toast, the Offer panel and History."] =
     "Draw a border around every item icon: the drop tables, the cards, the toast, the Offer panel and History."
 L["The border's texture, from LibSharedMedia. Any border another addon registers shows up here too."] =
