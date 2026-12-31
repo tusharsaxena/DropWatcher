@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 Plan: Ka0s Drop Watcher settings (2026-12-31)
@@ -27,5 +27,7 @@ Confirmed. No row moves and no tab changes: four tooltips gain a closing line, a
 
 | Item | From | What | State |
 |---|---|---|---|
-| SET-01 | D-1 | The table's Needs lines (PANEL-21) | building |
-| SET-02 | D-2 | The Needs line on Color by item quality (PANEL-21) | building |
+| SET-01 | D-1 | The table's Needs lines (PANEL-21) | done, `4ac0e21` |
+| SET-02 | D-2 | The Needs line on Color by item quality (PANEL-21) | done, `4ac0e21` |
+
+Reviewed again in `docs/settings/2026-12-31-2/`.
