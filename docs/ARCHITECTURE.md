@@ -391,6 +391,7 @@ The layout-§1 census of authored `.lua` files over the 1500-line cap. Vendored 
 Item Search (DropWatcher#19).
 
 Nothing is over the cap today. `locales/enUS.lua` came back under it when the settings panel's
-strings moved to the topic file `locales/enUS_Settings.lua` (feedback-21), and it left the
-1000-line band when the tooltips' rows moved to `locales/enUS_Tooltips.lua` (2026-10-31), both split
-on localization-§6's shape, which owes no row here.
+strings moved to the topic file `locales/enUS_Settings.lua` (feedback-21); the
+tooltips' rows moved to `locales/enUS_Tooltips.lua` after them (2026-10-31). Both are split on
+localization-§6's shape, which owes no row here. The file has since grown back into the 1000-1500
+band, which the DRW-30 row above covers.

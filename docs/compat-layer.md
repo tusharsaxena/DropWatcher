@@ -240,7 +240,7 @@ not have. `test_item_read` and `test_sim_events` hold these.
 `core/CompatCollect.lua` loads after `core/CompatJournal.lua` and before `core/SimSetup.lua`
 (issue #13, categories design spec §2), so the seam wraps its members, on the same rules: globals
 read bare at call time, `IsSecret` first on every answer, enums by name, GlobalStrings through
-`GlobalString`, never a raise. It is a split of the root, which sits at the 1000-line band. The
+`GlobalString`, never a raise. It was split from the root for its size. The
 mount, pet, toy, lockbox, recipe, profession, tier-token slot and use-text reads it once held are the
 verdict engine's own since LibKa0s#111 (see above).
 

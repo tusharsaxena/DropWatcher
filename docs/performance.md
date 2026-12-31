@@ -175,7 +175,7 @@ Watch: `testModeOnFirst` (21-26 ms; 319 frames on Retail, 288 on Forever since t
 toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
 `tabInsightsFirst` (12-17 ms and 233 frames before the heatmap, 418 frames with it, DW-169) are over the raw 16 ms though within the factor; each is a
 first build. A later test mode start is 9-12 ms.
-`reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
+`reportList` writes 162 lines (Forever) to 210 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
 the library's schema CLI.
 
 Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero figures left out):

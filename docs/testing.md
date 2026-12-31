@@ -48,8 +48,8 @@ and a mocked clock: `advance(seconds)` runs the kit's timer queue in due order, 
 `C_Timer.NewTicker` is a repeating ticker on the same queue (its handle carries `ticker`).
 `tests/wow_mock_collect.lua`, which `tests/wow_mock.lua`'s builder calls, holds the collection reads
 `core/CompatCollect.lua` wraps (the mount and pet journals, the toy box, the cosmetic flag, the
-professions, the recipe's known line and a tier token's slot names), split out to keep
-`tests/wow_mock.lua` out of the 1000-line band. `tests/wow_mock_loot.lua`, its own mock family, holds
+professions, the recipe's known line and a tier token's slot names), split out of
+`tests/wow_mock.lua` for its size. `tests/wow_mock_loot.lua`, its own mock family, holds
 the loot surface `core/CompatLoot.lua` wraps (`C_LootHistory`, which serves a drop's key as
 `lootListID` on the retail profile and `lootListKey` on the forever one, the roll globals,
 `C_PartyInfo.GetLootMethod`, the loot-window slots and plain `GroupLootFrame1`..`4` stand-ins).
