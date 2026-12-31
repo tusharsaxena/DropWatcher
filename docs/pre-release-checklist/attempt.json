@@ -736,6 +736,38 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DEBUG:missing:modules/TradeRules.lua:Estimate",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "Should the debug log give the error message when working out a trade estimate fails?",
+      "evidence": "modules/TradeRules.lua:156",
+      "before": "If the estimate hits an error, the drop shows as unknown and the log says only \"trade=unknown/error\". The message itself is lost.",
+      "after": "One more line with the message, once per different error, such as \"trade estimate raised: attempt to compare nil with number\".",
+      "recommendation": "Yes: without the message such a bug cannot be found from a player's log.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEBUG:missing:docs/debug.md:not-traced",
+      "asked_by": "debug",
+      "apply_in": "debug",
+      "kind": "debug",
+      "question": "May six small things stay out of the debug log on purpose, listed in docs/debug.md?",
+      "evidence": "docs/debug.md:71",
+      "before": "These write nothing, and no document says that is intended: chat lines that are not loot; repaints and unchanged bag scans; a drop not good enough for a toast or Auto-ask; a roll you get no popup for; a click that stops the window closing by itself; a message held in the middle of a queue.",
+      "after": "Still no lines. docs/debug.md lists the six, each with its reason and the date of your answer.",
+      "recommendation": "Yes: a line for each would flood the log, and other lines already answer the question.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,

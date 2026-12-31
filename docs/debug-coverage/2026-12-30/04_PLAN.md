@@ -10,22 +10,22 @@ The owner approved all sixteen rows on 2026-12-31, as recommended. They are in o
 
 | Row | Id | Ruling | Test | Smoke row | Commit |
 |---|---|---|---|---|---|
-| DC-1 | `DEBUG:unsafe:modules/LootFeed.lua:add` | yes, 2026-12-31 | no call writes its values out before the gate; with logging off a drop added | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-2 | `DEBUG:missing:modules/Window.lua:UpdateVisibility` | yes, 2026-12-31 | the window says when it is shown; the Rolls panel says when it is shown | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-3 | `DEBUG:missing:modules/Window.lua:maybeAutoOpen` | yes, 2026-12-31 | a drop that does not open the window says why | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-4 | `DEBUG:missing:modules/Pending.lua:linger` | yes, 2026-12-31 | a roll names its item; a roll nobody took | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-5 | `DEBUG:missing:modules/History.lua:Clear` | yes, 2026-12-31 | purging the history and deleting a profile | - | the DC-1 to DC-16 commit |
-| DC-6 | `DEBUG:missing:core/DropWatcher.lua:OnInitialize` | yes, 2026-12-31 | purging the history and deleting a profile | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-7 | `DEBUG:missing:diagnostics:pending` | yes, 2026-12-31 | diagnostics: the pending section | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-8 | `DEBUG:missing:core/DropWatcher.lua:PressAsk` | yes, 2026-12-31 | a press refused before the messaging edge; the Rolls panel says when it is shown | - | the DC-1 to DC-16 commit |
-| DC-9 | `DEBUG:missing:modules/Pending.lua:OnStartRoll` | yes, 2026-12-31 | a roll popup not taken in | - | the DC-1 to DC-16 commit |
-| DC-10 | `DEBUG:missing:modules/AutoAsk.lua:Consider` | yes, 2026-12-31 | a drop good enough for Auto-ask and left out | - | the DC-1 to DC-16 commit |
-| DC-11 | `DEBUG:missing:modules/TradeTimer.lua:sweep` | yes, 2026-12-31 | the trade time running out (Retail) | - | the DC-1 to DC-16 commit |
-| DC-12 | `DEBUG:missing:modules/LootFeed.lua:add:trim` | yes, 2026-12-31 | a full list says once | - | the DC-1 to DC-16 commit |
-| DC-13 | `DEBUG:missing:modules/HistoryRetention.lua:LoginPrune` | yes, 2026-12-31 | the login prune and the first-run skin picker | - | the DC-1 to DC-16 commit |
-| DC-14 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | yes, 2026-12-31 | the login prune and the first-run skin picker | - | the DC-1 to DC-16 commit |
-| DC-15 | `DEBUG:noise:modules/Pending.lua:update` | yes, 2026-12-31 | a roll names its item | DIAG-6 | the DC-1 to DC-16 commit |
-| DC-16 | `DEBUG:noise:core/DropWatcher.lua:OnSharedFeatureEvent` | yes, 2026-12-31 | the same caught error is one line | - | the DC-1 to DC-16 commit |
+| DC-1 | `DEBUG:unsafe:modules/LootFeed.lua:add` | yes, 2026-12-31 | no call writes its values out before the gate; with logging off a drop added | DIAG-6 | 18ecf7d |
+| DC-2 | `DEBUG:missing:modules/Window.lua:UpdateVisibility` | yes, 2026-12-31 | the window says when it is shown; the Rolls panel says when it is shown | DIAG-6 | 18ecf7d |
+| DC-3 | `DEBUG:missing:modules/Window.lua:maybeAutoOpen` | yes, 2026-12-31 | a drop that does not open the window says why | DIAG-6 | 18ecf7d |
+| DC-4 | `DEBUG:missing:modules/Pending.lua:linger` | yes, 2026-12-31 | a roll names its item; a roll nobody took | DIAG-6 | 18ecf7d |
+| DC-5 | `DEBUG:missing:modules/History.lua:Clear` | yes, 2026-12-31 | purging the history and deleting a profile | - | 18ecf7d |
+| DC-6 | `DEBUG:missing:core/DropWatcher.lua:OnInitialize` | yes, 2026-12-31 | purging the history and deleting a profile | DIAG-6 | 18ecf7d |
+| DC-7 | `DEBUG:missing:diagnostics:pending` | yes, 2026-12-31 | diagnostics: the pending section | DIAG-6 | 18ecf7d |
+| DC-8 | `DEBUG:missing:core/DropWatcher.lua:PressAsk` | yes, 2026-12-31 | a press refused before the messaging edge; the Rolls panel says when it is shown | - | 18ecf7d |
+| DC-9 | `DEBUG:missing:modules/Pending.lua:OnStartRoll` | yes, 2026-12-31 | a roll popup not taken in | - | 18ecf7d |
+| DC-10 | `DEBUG:missing:modules/AutoAsk.lua:Consider` | yes, 2026-12-31 | a drop good enough for Auto-ask and left out | - | 18ecf7d |
+| DC-11 | `DEBUG:missing:modules/TradeTimer.lua:sweep` | yes, 2026-12-31 | the trade time running out (Retail) | - | 18ecf7d |
+| DC-12 | `DEBUG:missing:modules/LootFeed.lua:add:trim` | yes, 2026-12-31 | a full list says once | - | 18ecf7d |
+| DC-13 | `DEBUG:missing:modules/HistoryRetention.lua:LoginPrune` | yes, 2026-12-31 | the login prune and the first-run skin picker | - | 18ecf7d |
+| DC-14 | `DEBUG:missing:core/SkinSetup.lua:MaybeShowSkinPicker` | yes, 2026-12-31 | the login prune and the first-run skin picker | - | 18ecf7d |
+| DC-15 | `DEBUG:noise:modules/Pending.lua:update` | yes, 2026-12-31 | a roll names its item | DIAG-6 | 18ecf7d |
+| DC-16 | `DEBUG:noise:core/DropWatcher.lua:OnSharedFeatureEvent` | yes, 2026-12-31 | the same caught error is one line | - | 18ecf7d |
 
 A test is named by the start of its case in `tests/test_debug_rows.lua` (without `debug: `). Before the change all sixteen
 of its cases fail. A dash under smoke row means the headless test is enough. DIAG-6 is in `docs/smoke-tests.md`, for the
