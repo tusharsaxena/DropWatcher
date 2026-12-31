@@ -691,7 +691,6 @@ local GLOW_KNOBS = {
       heading = L["Proc (flipbook)"], labels = { L["Main spec start animation"], L["Off-spec start animation"] },
       tip = L["Play the burst that opens the proc glow when it starts. Proc style only."] },
 }
-Settings.GLOW_KNOBS = GLOW_KNOBS
 
 local function glow()
     local G = P.glow

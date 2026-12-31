@@ -74,7 +74,6 @@ local DASH = "–"
 
 -- The gear part's words that already say why a verdict is unknown.
 local EXPLAINS = { ["…"] = true, [DASH] = true, ["!"] = true, [L["range"]] = true, [L["combat"]] = true }
-SC.EXPLAINS = EXPLAINS
 
 -- The gear part: the worn levels (plain; also a level known without its item), else the muted
 -- word; `empty slot` reads `empty`.

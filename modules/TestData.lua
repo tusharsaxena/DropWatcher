@@ -547,7 +547,6 @@ local function round(n) return math.floor(n + 0.5) end
 
 -- The spec your samples' off-spec is judged against: Protection, whose off-spec is Holy (65).
 local OFF_MAIN = 66
-TD.OFF_MAIN = OFF_MAIN
 
 -- The item a change implies (a pool item near that level), or nil for no change.
 local function baselineOf(src, item, delta)

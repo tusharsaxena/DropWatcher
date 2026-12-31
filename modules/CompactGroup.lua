@@ -71,7 +71,7 @@ local _, NS = ...
 --
 -- THE SHARED KIT. History draws its cards the same way (modules/CompactHistory.lua, DW-C3), so the
 -- frame pieces live here once and are exported: the
--- pieces and their hit frames (Piece, FontString, Background), line 1's item level
+-- pieces and their hit frames (Piece, Background), line 1's item level
 -- and name (PlaceLineOne), line 2 and the halves (BuildLineTwo/PaintLineTwo, BuildHalves/PaintHalf,
 -- PlaceThem), the pane's own scroll view (BuildView),
 -- the layout switch (Swap, Settle) and the draw loop over a tab's entries (Draw, driven by a
@@ -208,7 +208,6 @@ local function fontString(card, template)
     NS.Skin.Font(fs)   -- the skin's face; the color is the piece's tone, set at paint time
     return fs
 end
-CG.FontString = fontString
 
 local function monoString(card)
     local fs = card:CreateFontString(nil, "OVERLAY")

@@ -103,7 +103,6 @@ local ROLE_PATH = "char.role"
 Settings.ROLE_PATH = ROLE_PATH
 local ROLE_OF_CHOICE = { tank = "TANK", healer = "HEALER", damage = "DAMAGER" }
 local CHOICE_OF_ROLE = { TANK = "tank", HEALER = "healer", DAMAGER = "damage" }
-Settings.ROLE_OF_CHOICE = ROLE_OF_CHOICE
 
 local CHAR = {
     [ROLE_PATH] = {
