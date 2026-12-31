@@ -14,8 +14,8 @@ each client's own rules, a feature the other lacks absent there (`module-map.md`
 features), and everyone's loot rolls on both.
 
 It respects Midnight's addon restrictions: asks queue while chat sending is restricted, and every
-value the client may hand over as a secret is guarded. It is quiet by default; auto-ask, toasts and
-sound are opt-in.
+value the client may hand over as a secret is guarded. It is quiet by default: the upgrade toast is on,
+and auto-ask and sound are opt-in.
 
 ## What exists at v2.2.0
 

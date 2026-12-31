@@ -254,10 +254,6 @@ end
 --- @return number
 function WI.RowsBuilt() return kept.built end
 
---- One step of the warm: the log's rows a group at a time, and each row's reads
---- (NS.InsightsStats.Facts), until `budget` ms have passed; true once the rows are kept.
---- @param budget number ms
---- @return boolean done
 -- Whether the History tab's warm is running (one warm a frame: it goes first).
 local function historyWarming()
     local first = NS.WindowHistory.Warmer and NS.WindowHistory.Warmer()
@@ -279,6 +275,10 @@ local function warmFor(log, groups)
     return w
 end
 
+--- One step of the warm: the log's rows a group at a time, and each row's reads
+--- (NS.InsightsStats.Facts), until `budget` ms have passed; true once the rows are kept.
+--- @param budget number ms
+--- @return boolean done
 function WI.WarmStep(budget)
     if historyWarming() then return false end
     local log = NS.History.Log()

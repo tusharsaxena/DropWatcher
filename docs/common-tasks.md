@@ -6,7 +6,9 @@
 2. Declare the row in `settings/SchemaRows.lua` with `path`, `type`, `default` (from `NS.C`, never a
    literal), `page`, `group` (its tab), `label`, `tooltip` and a `validate` check; the file splices
    every row in with `NS.SchemaRuntime.AddRows`. A row that only matters when another is on takes a
-   `disabledIf` predicate.
+   `disabledIf` predicate and names that row in `needs` (`L["Needs <row>."]`). Type neither that tail nor the
+   default into the tooltip: `add()` appends the first, and the library says the second from the row's `default`
+   (options-ui-§32).
 3. Add every new `label` and `tooltip` string to `locales/enUS_Settings.lua`, the settings panel's
    topic file split out of `locales/enUS.lua` at the 1500-line cap (localization-§6). A string a
    module also reads goes in `locales/enUS.lua` instead, under its first reader, and each key lives

@@ -132,7 +132,7 @@ their Use class color companions on the next (off, player-scoped; the pinned opt
 deviation), the refused values and colors, a style's knobs dimmed for another style and the style
 while its glow is off, the color pair never, the `NS.Glow.Refresh` reaction, `/dw set` on a color
 and `0 (Automatic)`, its subsections in the Style dropdown's order with Offset first (feedback-24);
-Alerts › Toast's Scale, feedback-21 G10: its 0.5-2 by 0.05 range, `isPercent`, default 1, dimmed
+Alerts › Toast's Toast scale, feedback-21 G10: its 0.5-2 by 0.05 range, `isPercent`, default 1, dimmed
 with the toast off, the refused values and its place after Play a sound; Window › Icons, feedback-21
 G11: the Zoom row then the composed Border block in order (the composer's labels, the quality extra
 after the mandated four), the H6 defaults (zoom 0.1, a Solid black border 2 pixels thick), the color

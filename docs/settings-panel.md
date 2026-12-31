@@ -556,7 +556,7 @@ are not repeated here.
 | Detail card, message editor and Offer panel sizes | `core/Constants.lua:95` | 248 high, 380 and 440 wide | Laid out for their content; Master scale covers their size | Their content changes | 2026-12-31, settings/2026-12-30 |
 | Rolls panel width | `modules/RollsPanel.lua:93` | 290 | It follows the window's scale and the table font | A player asks for a wider panel | 2026-12-31, settings/2026-12-30 |
 | Roll popup card size | `modules/RollPopup.lua:86` | 150 wide at the least | It has to line up with the game's own popup | A player cannot read it | 2026-12-31, settings/2026-12-30 |
-| Toast size and waiting line | `modules/Toast.lua:125` | laid for its rows, 5 waiting | Toast scale covers the size; more waiting toasts would be stale | The toast gains a row | 2026-12-31, settings/2026-12-30 |
+| Toast size and waiting line | `modules/Toast.lua:126` | laid for its rows, 5 waiting | Toast scale covers the size; more waiting toasts would be stale | The toast gains a row | 2026-12-31, settings/2026-12-30 |
 | Which drops glow | `modules/Glow.lua:57` | trade estimate Yes or Likely | A glow means you can act on the drop | A player asks for a glow on every upgrade | 2026-12-31, settings/2026-12-30 |
 | Lines in the row tooltip and detail card | `modules/RowTooltip.lua:41` | all that apply | They are the full account the table shortens | A player asks to hide some | 2026-12-31, settings/2026-12-30 |
 | Insights cards, sections and top 10 | `modules/InsightsRows.lua:229` | fixed order, 10 rows | A report read as a whole; the period filter is its control | A player asks for a longer list | 2026-12-31, settings/2026-12-30 |
