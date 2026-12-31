@@ -519,40 +519,15 @@ local function paintPreview(st)
     w.status:SetText(lines.status)
 end
 
--- The label's count and the preview, after `kind`'s text moved.
-local function textMoved(st, kind)
-    local box = st.boxes[kind]
-    box:SetLabel(E.CounterLabel(kind, box:GetText()))
-    paintPreview(st)
-end
-
--- The chip's insert: at the cursor of the template last edited (Ask until one is). It is typed text
--- like any other, stored on Enter or the box's Save button (options-ui-§36).
+-- The chip's insert: at the cursor of the template last edited (Ask until one is), written through
+-- the seam at once.
 local function insertToken(st, token)
     local kind = st.ctx.dwTemplateKind
     local box = st.boxes[kind]
     if not box then return end
     local edit = box.editbox
     if edit and edit.Insert then edit:Insert(token) else box:SetText((box:GetText() or "") .. token) end
-    textMoved(st, kind)
-end
-
--- Escape puts the stored text back (the library's save box), and AceGUI tells no callback of it. So one
--- hook an edit frame, set after the library's own and so run after it, calls what is filed here: a
--- live box's repaint, or nothing once the widget is back in AceGUI's pool (options-ui-§19).
-local afterEscape = setmetatable({}, { __mode = "k" })
-
-local function onEscape(box, repaint)
-    local edit = box.editbox
-    if not (edit and edit.HookScript) then return end
-    if afterEscape[edit] == nil then
-        edit:HookScript("OnEscapePressed", function(self)
-            local fn = afterEscape[self]
-            if fn then fn() end
-        end)
-    end
-    afterEscape[edit] = repaint
-    NS.SkinOnRelease(box, function() afterEscape[edit] = false end)
+    set("messages.templates." .. kind, box:GetText())
 end
 
 local function chip(h, st, name)
@@ -589,7 +564,6 @@ local function editorLine(st, row)
                 box:SetLabel(E.CounterLabel(kind, text))
                 paintPreview(st)
             end)
-            onEscape(box, function() textMoved(st, kind) end)
             addRefresher(ctx, function() box:SetLabel(E.CounterLabel(kind, box:GetText())) end)
         end,
     }
@@ -612,17 +586,15 @@ local function previewBlock(ctx, st)
     addRefresher(ctx, function() paintPreview(st) end)
 end
 
--- Unsaved text goes too: the refresh would keep it over the shipped wording.
 local function resetTemplates(rows)
     for _, row in ipairs(rows) do NS.SchemaRuntime.ApplyDefault(row) end
     local h = H()
-    if h.DropSaveDrafts then h.DropSaveDrafts(rows) end
     if h.RefreshScalars then h.RefreshScalars() end
 end
 
---- Messages › Templates: the token chips, the five editors (the library's save boxes: Enter or
---- Save stores; the label counts as you type), the preview of the template last edited over a real
---- drop or a placeholder one, and Reset templates.
+--- Messages › Templates: the token chips, the five editors (Enter commits; the label counts as
+--- you type), the preview of the template last edited over a real drop or a placeholder one, and
+--- Reset templates.
 --- @param ctx table
 --- @param rows table the tab's schema rows (the five templates)
 function P.TemplatesTab(ctx, rows)

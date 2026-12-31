@@ -193,7 +193,7 @@ Total.
 - messages: typing repaints the counter and the preview live, and stores nothing until Enter
 - messages: the preview flags an unknown token and a text past the chat limit
 - messages: an empty template is refused by the seam and the box shows the stored one again
-- messages: a token chip goes into the template last edited and is stored on Enter
+- messages: a token chip goes into the template last edited and is stored at once
 - messages: Reset templates puts the three back and repaints the boxes
 - rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; the panel switch alone, its knobs paired
 - feed: Retention's History reads Keep history for, the storage readout, then Purge history…; it asks first and clears only on Yes
@@ -214,15 +214,6 @@ Total.
 - glow sections: a glow turned off still opens its style's section, dimmed (DW-04)
 - flow: no page or tab draws an unheaded row after a subsection (OptionsFlow minor 4)
 - flow: the walk is falsifiable, a planted row after Window > Layout's Tables is reported
-
-### test_save_boxes.lua (6)
-
-- save boxes: a template is stored on Enter or Save alone; leaving, a refresh and a redraw keep it unsaved
-- save boxes: an empty template is refused and stays, not saved, until Escape brings the stored one back
-- save boxes: text not saved goes when the profile changes, is copied or is reset
-- save boxes: a token chip's text is unsaved until Save, and the counter and the preview follow it
-- save boxes: Escape puts the counter and the preview back with the text, once the box is redrawn too
-- save boxes: Reset templates drops the text not saved with the stored one
 
 ### test_item_lists_panel.lua (5)
 
@@ -3340,7 +3331,6 @@ Total.
 | test_schema.lua | 11 |
 | test_schema_rows.lua | 34 |
 | test_settings_pages.lua | 55 |
-| test_save_boxes.lua | 6 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
 | test_confirm_combat.lua | 7 |
@@ -3483,4 +3473,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2868** |
+| **Total** | **2862** |

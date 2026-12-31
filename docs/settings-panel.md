@@ -413,19 +413,14 @@ toast as a sticky prompt, `Auto-ask: click Ask to whisper`, even with Alerts ›
 whisper goes only when the player clicks its Ask; the row's tooltip and the two knobs' say so.
 
 **Templates** (board 08): the token chips (`{player}` … `{mygain}`, each with what it fills in);
-clicking one puts it at the cursor of the message you last edited, as typed text (it stored the whole
-message at once until LibKa0s v1.151.0). Then the five
-editors, Ask, Ask for transmog, Ask for off-spec (feedback-19 spec §2), Offer and Announce. Each is the library's save box (options-ui-§36, LibKa0s v1.151.0): Enter or the
-Save button inside its right end stores the text through the seam, and nothing else does. Its edge is
-orange until then, and the button reads `Saved` after. Text not saved stays through a click elsewhere, a
-tab switch and the panel closing, until Escape takes it back or the profile is changed, copied or reset.
-The seam refuses an empty message, which then stays in the box, not saved. Each label counts the
-template's bytes against 255 as you type. Then the
+clicking one puts it at the cursor of the message you last edited and stores it. Then the five
+editors, Ask, Ask for transmog, Ask for off-spec (feedback-19 spec §2), Offer and Announce: Enter (or the box's Okay) stores the text through the seam, which
+refuses an empty one, and each label counts the template's bytes against 255 as you type. Then the
 preview of the message being edited, written for a real drop when the feed has one that fits (an
 upgrade for you for an ask, one whose look you have not collected for the transmog ask, an off-spec gain for the off-spec ask, your own
 drop and its best candidate for an offer) and for a sample over your own
 gear otherwise (since DW-84): who it goes to, the text as sent, its length, and a red note for a text past
-the limit or an unknown token. Reset templates puts the five back, text not saved included.
+the limit or an unknown token. Reset templates puts the five back.
 
 ## Window
 

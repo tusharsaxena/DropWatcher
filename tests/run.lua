@@ -335,7 +335,6 @@ Kit.run{
         "test_schema",
         "test_schema_rows",
         "test_settings_pages",
-        "test_save_boxes",
         "test_item_lists_panel",
         "test_flush_notes",
         "test_confirm_combat",
