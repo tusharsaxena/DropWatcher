@@ -117,15 +117,19 @@ local CEIL = {
     -- LN-AD-DropWatcher: General gains its Chat tab (the load-time notice switch), one more tab button
     -- drawn on every General transition and the AceGUI pool left one deeper for Window › Columns
     -- (364300, 62000, 99000, 107800 and 303100 bytes before; measured on both kit profiles, +2%).
-    page_general                  = { bytes = 380400, api = 16, frames = 8, widgets = 26 },
+    -- DRW-31 (2026-12-31): the settings review's growth, measured on both kit profiles, +2%. General: the
+    -- load-time notice moved in from the Chat tab, which is gone (380400 bytes, 26 widgets before).
+    -- Appearance, page_feed: the defaults written into the tooltips (498400 and 1002700 bytes before).
+    -- page_alerts: the three toast settings (253500 bytes, 21 widgets before). reportList: `/dw list`
+    -- prints those settings (132500 bytes, 210 calls, 209 lines before).
+    page_general                  = { bytes = 396900, api = 16, frames = 8, widgets = 29 },
     page_general_Simulator        = { bytes = 65900, api = 3, frames = 0, widgets = 4 },   -- IR-RV: LibKa0s v1.138.0 (Options 43)
     -- RV-DW (LibKa0s#167): the tab draws its fourth row, Tool window scale (102034 -> 126890 bytes on both
     -- kit profiles, 7 -> 8 widgets).
     page_general_Window           = { bytes = 129500, api = 3, frames = 0, widgets = 9 },
-    page_general_Chat             = { bytes = 66300, api = 3, frames = 0, widgets = 4 },
-    page_general_Appearance       = { bytes = 498400, api = 3, frames = 0, widgets = 49 },
+    page_general_Appearance       = { bytes = 527500, api = 3, frames = 0, widgets = 49 },
     page_general_Keybindings      = { bytes = 111700, api = 6, frames = 0, widgets = 9 },
-    page_feed                     = { bytes = 1002700, api = 37, frames = 29, widgets = 65 },
+    page_feed                     = { bytes = 1065900, api = 37, frames = 29, widgets = 65 },
     page_feed_Quality             = { bytes = 123200, api = 3, frames = 0, widgets = 10 },
     -- DW-26A: the tab draws its twelfth Kinds switch, Tradeable quest items (330859 -> 340803 bytes, 32 ->
     -- 33 widgets), and on Retail the row moves a table growth of 114688 bytes onto Rolls (245106 ->
@@ -149,13 +153,13 @@ local CEIL = {
     page_window_Columns           = { bytes = 347400, api = 3, frames = 0, widgets = 31 },
     page_window_Startingview      = { bytes = 261500, api = 3, frames = 0, widgets = 22 },
     page_window_Icons             = { bytes = 277100, api = 7, frames = 0, widgets = 28 },
-    page_alerts                   = { bytes = 253500, api = 12, frames = 4, widgets = 21 },
+    page_alerts                   = { bytes = 308300, api = 12, frames = 4, widgets = 26 },
     page_alerts_Upgradeglow       = { bytes = 683100, api = 3, frames = 0, widgets = 46 },
     -- PL-R-DropWatcher MEASURE: the timing section (the timed labels, the four stepped builds, the
     -- large loads), 390600 bytes, 214 API calls and 104 lines before. DC-7: the pending section, 111 lines before.
     reportDiagnostics             = { bytes = 404400, api = 224, frames = 18, widgets = 0, lines = 113 },
     reportSituation               = { bytes = 6000, api = 12, frames = 0, widgets = 0, lines = 5 },
-    reportList                    = { bytes = 132500, api = 210, frames = 0, widgets = 0, lines = 209 },
+    reportList                    = { bytes = 135700, api = 213, frames = 0, widgets = 0, lines = 212 },
     reportProfile                 = { bytes = 2200, api = 5, frames = 0, widgets = 0, lines = 4 },
     reportWhitelist               = { bytes = 4000, api = 6, frames = 0, widgets = 0, lines = 4 },   -- IR-RV: LibKa0s v1.138.0 (DebugLog 27)
     reportBlacklist               = { bytes = 4000, api = 6, frames = 0, widgets = 0, lines = 4 },   -- IR-RV: LibKa0s v1.138.0 (DebugLog 27)

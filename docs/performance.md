@@ -141,7 +141,7 @@ WoW Forever kit profile). The 5200000 ceiling is unmoved.
 
 The owner's frame budgets (performance-§13; Ka0sAddonsCommonTasks docs/2026-12-19-PERF_LOADS_WINDOWS):
 a window's first open 50 ms, a tab switch, fold, filter or sort repaint and every other frame 16 ms,
-one step of stepped work 5 ms. `tests/perf.lua` ends with 62 checks from `tests/perf_budgets.lua`
+one step of stepped work 5 ms. `tests/perf.lua` ends with 61 checks from `tests/perf_budgets.lua`
 and 21 at the ceilings from `tests/perf_ceilings.lua` (below)
 (not a suite), run through the kit's `tests/_kit/perf_budget.lua` on a fresh addon of their own, the
 gear journal seeded so test mode fills from real-looking items. Each prints one `budget:` line.
