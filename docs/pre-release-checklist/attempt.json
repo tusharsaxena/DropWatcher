@@ -767,7 +767,7 @@
       "blocks_release": false,
       "answer": "yes, as recommended",
       "date": "2026-12-31",
-      "applied": false
+      "applied": true
     },
     {
       "id": "DRW-31",
@@ -779,6 +779,22 @@
       "before": "tests/perf.lua fails on page_general, page_general_Appearance, page_feed, page_alerts and reportList. The three new toast settings, the moved load-time notice and the defaults written into tooltips pushed them over by up to 19 percent in memory, with a few more widgets, calls and lines.",
       "after": "The five limits sit about 2 percent above today's sizes with a dated reason, docs/performance.md says 61 checks instead of 62, and the limit for the removed Chat tab is gone. No addon code and no time limit changes.",
       "recommendation": "Yes: the growth is what you approved, and the pages still draw in 3 ms or less. The performance test has to pass before a release can be tagged.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
+    },
+    {
+      "id": "DEAD:modules/CompactGroup.lua:FontString",
+      "asked_by": "docs",
+      "apply_in": "fixes",
+      "kind": "code",
+      "question": "Shall five names that nothing reads, not even a test, stop being published: CompactGroup.FontString, SideCells.EXPLAINS, TestData.OFF_MAIN, Settings.ROLE_OF_CHOICE and Settings.GLOW_KNOBS?",
+      "evidence": "modules/CompactGroup.lua:211",
+      "before": "Each file publishes a local value under a name nobody uses (the others are at modules/SideCells.lua:77, modules/TestData.lua:550, settings/Schema.lua:106 and settings/SchemaRows.lua:694). They are the same kind as the three you had removed this morning, which that check missed.",
+      "after": "The five lines are gone, with the comment and the docs/module-map.md words that name them. The local values stay, since their own files use them.",
+      "recommendation": "Yes: five lines, no change in game.",
       "changes_files": true,
       "blocks_release": false,
       "answer": null,

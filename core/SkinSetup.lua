@@ -143,7 +143,7 @@ NS.SKIN_TOKENS = {
     -- tests/test_skin_setup.lua), which .26 clears further.
     ["dw.rowOpen"]    = { default = { 1.00, 0.82, 0.00, 0.26 }, follow = "list.sel" },
     -- DW-G7: a drop row's chevron.
-    ["dw.chevron"]    = { default = { 1.00, 1.00, 1.00, 0.55 }, follow = "icon.tint" },   -- C.CHEVRON_ROW
+    ["dw.chevron"]    = { default = { 1.00, 1.00, 1.00, 0.55 }, follow = "icon.tint" },   -- was C.CHEVRON_ROW, before the skins
     -- DW-G9: the restriction badge (lock icon and text).
     ["dw.restricted"] = { default = { 1.00, 0.60, 0.20, 1 }, follow = "sem.warn" },
     -- DW-G10: the flat text button's fill and edge (TB.TextButton).
