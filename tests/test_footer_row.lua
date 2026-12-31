@@ -209,7 +209,7 @@ test("footer row: the line keeps its tooltip: the info's rows, then every segmen
     local joined = table.concat(plain, "\n")
     for _, want in ipairs({ "• Inspect: no group", "• Group: none, so no one to inspect", "• No loot seen yet",
         "• Loot lines read: none this session", "• Not tracking in Solo · change in settings",
-        "• Turned on in: Settings > Drops > Situations", "• Pawn: off", "• Verdicts: do not use it" }) do
+        "• Turned on in: Drops > Situations", "• Pawn: off", "• Verdicts: do not use it" }) do
         assertTrue(joined:find(want, 1, true) ~= nil, want)
     end
     assertEqual(plain[#plain], "If loot dropped and this stays, see /dw diagnostics.", "the hints close it")

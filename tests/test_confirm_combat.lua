@@ -164,8 +164,9 @@ test("confirm combat: Comparison's Defaults opens no popup in combat, and its Ye
     ctx.panel.defaultsOnClick()
     assertEqual(popupsNamed(m, ASK), 1)
     m.inCombat = true
-    -- red under: an OnAccept that resets without asking again
+    -- red under: an OnAccept that leaves the refusal to the page reset
     m.StaticPopupDialogs[ASK].OnAccept()
+    assertFalse(has(cfg, "defaults comparison refused (in combat)"), "the popup refuses before the reset is asked")
     assertTrue(next(NS.Setting("comparison.weights")) ~= nil, "a Yes in combat resets nothing")
     assertEqual(notices(m), 1, "one notice for the whole combat")
 end)

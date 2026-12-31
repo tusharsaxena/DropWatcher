@@ -149,7 +149,7 @@ Total.
 - tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end with Needs <row>.
 - labels: Row height and the glow's pixel knobs carry (px)
 - toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on
-- toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down
+- toast stack: Maximum toasts is a 1-5 slider by 1, default 3, and Growth direction picks Down or Up, default Down
 - icons: Window › Icons is the Zoom row then the composed Border block, with the owner's defaults
 - composed rows: the border and font swatches keep the class-color sentence after this addon's words
 - icons: the border rows refuse what they cannot draw, and dim with Show border off
@@ -574,7 +574,7 @@ Total.
 - shell: Usable by me hides what you can't use or don't want; Upgrade for me keeps your upgrades
 - shell: Comparator orders newest, oldest, by item level and by your gain
 - shell: the footer composer says inspect freshness, last loot, the situation and Pawn
-- shell: the not-tracking situation tooltip points at Settings > Drops > Situations
+- shell: the not-tracking situation tooltip points at Drops > Situations
 - shell: the live footer reads the client; the filter bar's Sort follows the active tab
 - shell: the footer's ticker runs only while the whole window is on screen
 - shell: minimize collapses to the title bar, keeps the size, and counts every drop added
@@ -2695,13 +2695,17 @@ Total.
 - toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
 
-### test_settings_review.lua (5)
+### test_settings_review.lua (9)
 
 - toast opacity: solid by default, live on a toast on screen, read again on a profile switch
 - toast sound: Epic loot on Master by default, the sound a toast always played
 - toast sound: a picked sound plays its file on the picked channel; one nothing registers plays Epic loot
 - toast sound: the picker leads with Epic loot, then the shared sounds by name; three channels, the library's
 - toast sound: without LibSharedMedia the picker holds Epic loot alone and nothing raises
+- words: every drawn row's tooltip says its default once, before any Needs
+- words: a default reads as the panel draws it: a choice, a unit, a word at 0, three decimals, a message
+- words: the Situations table's cells say their row's default too
+- words: labels are 40 characters at the most, and both glow switches say which drops glow
 
 ### test_glow.lua (18)
 
@@ -3427,7 +3431,7 @@ Total.
 | test_insights_sections.lua | 10 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
-| test_settings_review.lua | 5 |
+| test_settings_review.lua | 9 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 17 |
 | test_layers.lua | 10 |
@@ -3458,4 +3462,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2847** |
+| **Total** | **2851** |

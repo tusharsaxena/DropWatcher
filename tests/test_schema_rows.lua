@@ -596,7 +596,7 @@ test("labels: Row height and the glow's pixel knobs carry (px)", function()
     -- red under: the unitless labels (Row height, Main spec X offset, ...)
     assertEqual(S.FindRow("window.rowHeight").label, "Row height (px)")
     local want = { xOffset = "Main spec X offset (px)", yOffset = "Main spec Y offset (px)",
-        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec line length (px, 0 = automatic)" }
+        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec length (px, 0 = automatic)" }
     for knob, label in pairs(want) do assertEqual(S.FindRow("glow.main." .. knob).label, label, knob) end
 end)
 
@@ -607,7 +607,7 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     local S = NS.SchemaRuntime
     local row = S.FindRow("toast.scale")
     assertTrue(row ~= nil, "toast.scale has a row")
-    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale (%)", "options-ui-§21: the unit in the label")
+    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Toast scale", "the readout says %")
     assertEqual(row.type, "number")
     assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
     assertEqual(row.default, 1, "today's size"); assertEqual(NS.C.PROFILE.toast.scale, 1)
@@ -631,15 +631,15 @@ end)
 
 -- ── Alerts › Toast: the stack (issue #14, DW-T2) ────────────────────────────────────────────
 
-test("toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down", function()
+test("toast stack: Maximum toasts is a 1-5 slider by 1, default 3, and Growth direction picks Down or Up, default Down", function()
     local NS = T.enableAddon()
     local S = NS.SchemaRuntime
     local n, g = S.FindRow("toast.stack"), S.FindRow("toast.stackGrow")
     assertTrue(n ~= nil and g ~= nil, "both have a row")
-    assertEqual(n.page, "alerts"); assertEqual(n.group, "Toast"); assertEqual(n.label, "Toasts at once")
+    assertEqual(n.page, "alerts"); assertEqual(n.group, "Toast"); assertEqual(n.label, "Maximum toasts")
     assertEqual(n.type, "number"); assertEqual(n.min, 1); assertEqual(n.max, 5); assertEqual(n.step, 1)
     assertEqual(n.default, 3); assertEqual(NS.C.PROFILE.toast.stack, 3)
-    assertEqual(g.page, "alerts"); assertEqual(g.group, "Toast"); assertEqual(g.label, "Stack direction")
+    assertEqual(g.page, "alerts"); assertEqual(g.group, "Toast"); assertEqual(g.label, "Growth direction")
     assertEqual(g.type, "string"); assertEqual(g.default, "down"); assertEqual(NS.C.PROFILE.toast.stackGrow, "down")
     assertEqual(#g.values, 2)
     assertEqual(g.values[1].value, "down"); assertEqual(g.values[1].text, "Down")

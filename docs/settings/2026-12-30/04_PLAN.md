@@ -58,11 +58,11 @@ Items are cut when the rulings are in. One item is one commit, and each commit k
 | SET-03 | D-3 | Toast sound and channel (PANEL-17) | done |
 | SET-04 | D-4 | A question before Comparison Defaults (PANEL-18) | done |
 | SET-05 | D-5 | Fixed by design table | done |
-| SET-06 | D-6 | Default sentences | waiting |
-| SET-07 | D-7 | Reset question | waiting |
-| SET-08 | D-8 | Labels on Drops | waiting |
-| SET-09 | D-9 | Label and tooltip on Columns | waiting |
-| SET-10 | D-10 | Labels on Messages | waiting |
-| SET-11 | D-11 | Labels on Toast | waiting |
-| SET-12 | D-12 | Words and one step on Upgrade glow | waiting |
-| SET-13 | D-13 | Page Defaults tooltips and pointers | waiting |
+| SET-06 | D-6 | Default sentences (PANEL-19) | done |
+| SET-07 | D-7 | Reset question (PANEL-20) | done |
+| SET-08 | D-8 | Labels on Drops (PANEL-20) | done |
+| SET-09 | D-9 | Label and tooltip on Columns (PANEL-20) | done |
+| SET-10 | D-10 | Labels on Messages (PANEL-20) | done |
+| SET-11 | D-11 | Labels on Toast (PANEL-20) | done |
+| SET-12 | D-12 | Words and one step on Upgrade glow (PANEL-20) | done |
+| SET-13 | D-13 | Page Defaults tooltips and pointers (PANEL-20) | done |

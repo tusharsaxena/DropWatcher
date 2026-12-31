@@ -198,7 +198,7 @@ test("situations: Auto-close the window and its seconds sit on the line beneath 
     local _, drawn = whenToShow(NS, m)
     local open_ = find(drawn, "CheckBox", "Auto-open the window")
     local close = find(drawn, "CheckBox", "Auto-close the window")
-    local secs = find(drawn, "Slider", "Close after (seconds)")
+    local secs = find(drawn, "Slider", "Auto-close delay (seconds)")
     assertTrue(open_ ~= nil and close ~= nil and secs ~= nil, "all three drawn")
     -- red under: the auto-close checkbox paired with Auto-open on its line
     assertTrue(lineOf(drawn, open_) ~= lineOf(drawn, close), "Auto-close starts its own line")
@@ -207,7 +207,7 @@ test("situations: Auto-close the window and its seconds sit on the line beneath 
     NS.SchemaRuntime.Set("autoOpen", false)
     local again = rerender(NS, m, NS.addon.Settings.Helpers.__panelFor("feed"))
     assertTrue(find(again, "CheckBox", "Auto-close the window").disabled == true, "auto-open off dims it")
-    assertTrue(find(again, "Slider", "Close after (seconds)").disabled == true, "and its seconds")
+    assertTrue(find(again, "Slider", "Auto-close delay (seconds)").disabled == true, "and its seconds")
 end)
 
 test("situations: five gold, left-aligned column headers, and a stripe on every second line", function()
@@ -841,12 +841,12 @@ test("rx30: Drops › Rolls lays Show rolls | Keep rolls, Mark the roll popup; t
     end
     local show, keep = w("CheckBox", "Show rolls"), w("CheckBox", "Keep rolls in history")
     local mark, panel = w("CheckBox", "Mark the roll popup"), w("CheckBox", "Show the Rolls panel beside the window")
-    local side, linger = w("Dropdown", "Side"), w("Slider", "Keep the panel open")
+    local side, linger = w("Dropdown", "Side"), w("Slider", "Panel close delay")
     local fold = w("CheckBox", "Fold Pass and Waiting in a raid")
     assertEqual(lineOf(drawn, show), lineOf(drawn, keep), "Show rolls | Keep rolls in history")
     assertTrue(lineOf(drawn, mark) ~= lineOf(drawn, keep), "Mark the roll popup on the next line")
     assertTrue(lineOf(drawn, panel) ~= lineOf(drawn, side), "the panel switch alone on its line")
-    assertEqual(lineOf(drawn, side), lineOf(drawn, linger), "Side | Keep the panel open")
+    assertEqual(lineOf(drawn, side), lineOf(drawn, linger), "Side | Panel close delay")
     assertTrue(lineOf(drawn, fold) ~= lineOf(drawn, linger), "Fold on the line under them")
 end)
 
@@ -931,14 +931,14 @@ test("pages: a switch is alone on its line and its knobs pair under it (Toast, A
     assertEqual(actx.activeTab, "Toast")
     local show = find(drawn, "CheckBox", "Show a toast")
     assertEqual(#lineOf(drawn, show).children, 1, "Show a toast alone")
-    local gain, dur = find(drawn, "Slider", "Least gain (item levels)"), find(drawn, "Slider", "Duration (seconds)")
-    assertTrue(lineOf(drawn, gain) == lineOf(drawn, dur), "Least gain beside Duration")
+    local gain, dur = find(drawn, "Slider", "Gain threshold (item levels)"), find(drawn, "Slider", "Toast duration (seconds)")
+    assertTrue(lineOf(drawn, gain) == lineOf(drawn, dur), "Gain threshold beside Toast duration")
     assertTrue(lineOf(drawn, find(drawn, "CheckBox", "Show in combat")) == lineOf(drawn, find(drawn, "CheckBox", "Play a sound")),
         "Show in combat beside Play a sound")
     local mctx = open(NS, m, "messages")
     drawn = tab(m, mctx, "Auto-ask")
     assertEqual(#lineOf(drawn, find(drawn, "CheckBox", "Ask automatically")).children, 1, "Ask automatically alone")
-    assertTrue(lineOf(drawn, find(drawn, "Slider", "Delay (seconds)")) == lineOf(drawn, find(drawn, "Slider", "Least gain (item levels)")))
+    assertTrue(lineOf(drawn, find(drawn, "Slider", "Prompt delay (seconds)")) == lineOf(drawn, find(drawn, "Slider", "Gain threshold (item levels)")))
 end)
 
 test("pages: Messages opens on Sending, its per-send switches on one line, the transmog switch named apart from its template", function()
@@ -1008,7 +1008,7 @@ test("pages: Window's Columns note shows on Columns only; its Trade window mark 
     -- red under: Shown columns, a subsection restating its tab (options-ui-§7, settings rework 2026-12-09 D3)
     assertEqual(headingsOf(drawn), T.forever and "Drops table" or "Drops table|Trade window", "Columns' headings")
     -- The ending-soon mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
-    assertEqual(find(drawn, "Slider", "Mark a trade window ending within (seconds)") ~= nil, not T.forever,
+    assertEqual(find(drawn, "Slider", "Ending soon threshold (seconds, 0 = off)") ~= nil, not T.forever,
         "Trade › Timers' slider")
     drawn = tab(m, ctx, "Starting view")
     -- red under: View, a subsection restating its tab's stem (settings rework 2026-12-09 D3)
@@ -1090,7 +1090,7 @@ test("pages: the Drops page's Defaults tooltip names the situations it now reset
     local NS = T.enableAddon()
     local tip = NS.addon.Settings.Helpers.__panelFor("feed").panel.defaultsTooltip
     -- red under: the pre-020 tooltip, which left the situations out
-    assertEqual(tip, "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept.")
+    assertEqual(tip, "Restore every Drops setting on this profile to its default: situations, quality, item kinds and item level, how long drops are kept, and rolls. The item lists are kept.")
     assertTrue(NS.addon.Settings.Helpers.__panelFor("situations") == nil, "no Situations page")
 end)
 

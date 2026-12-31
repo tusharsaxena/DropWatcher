@@ -204,8 +204,8 @@ L["Diagnostic report written to the debug console: %d lines. Use Copy to share i
 L["General"] = "General"
 L["No drops yet. Loot your group receives appears here."] = "No drops yet. Loot your group receives appears here."
 L["Profiles"] = "Profiles"
-L["Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."] =
-    "Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."
+L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."] =
+    "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Settings panel is not available."] = "Settings panel is not available."
 L["Slash Commands"] = "Slash Commands"
 L["Announced in %s: %s"] = "Announced in %s: %s"
@@ -227,8 +227,8 @@ L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To 
 -- Auto-ask's one-time notice (modules/AutoAsk.lua, design spec §9.4)
 L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."] =
     "Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."
-L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."] =
-    "It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."
+L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."] =
+    "It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."
 
 -- The simulator (core/SimSetup.lua, modules/Sim.lua, simulator spec §5): the printed sends and
 -- hand-overs, the refusals, start and stop

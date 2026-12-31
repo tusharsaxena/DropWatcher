@@ -37,11 +37,13 @@ L["Auto-open the window"] = "Auto-open the window"
 L["Open the window whenever a drop is added to the feed, your own included, or a loot-roll popup comes up for an item it would show, in a situation set to auto-open. A minimized window stays minimized and counts each new drop. Off, no situation opens it."] =
     "Open the window whenever a drop is added to the feed, your own included, or a loot-roll popup comes up for an item it would show, in a situation set to auto-open. A minimized window stays minimized and counts each new drop. Off, no situation opens it."
 L["Auto-close the window"] = "Auto-close the window"
-L["Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open. Needs Auto-open the window."] =
-    "Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open. Needs Auto-open the window."
-L["Close after (seconds)"] = "Close after (seconds)"
-L["How long a window that opened by itself stays once nothing is rolling and no new drop has come. Needs Auto-close the window."] =
-    "How long a window that opened by itself stays once nothing is rolling and no new drop has come. Needs Auto-close the window."
+L["Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open."] =
+    "Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open."
+L["Needs Auto-open the window."] = "Needs Auto-open the window."
+L["Auto-close delay (seconds)"] = "Auto-close delay (seconds)"
+L["How long a window that opened by itself stays once nothing is rolling and no new drop has come."] =
+    "How long a window that opened by itself stays once nothing is rolling and no new drop has come."
+L["Needs Auto-close the window."] = "Needs Auto-close the window."
 L["Watch the loot in this situation. Off, drops here are ignored and nobody is inspected for them."] =
     "Watch the loot in this situation. Off, drops here are ignored and nobody is inspected for them."
 L["Auto-open"] = "Auto-open"
@@ -84,8 +86,8 @@ L["Crafting reagents"] = "Crafting reagents"
 L["Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."] =
     "Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."
 L["Tradeable quest items"] = "Tradeable quest items"
-L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."] =
-    "Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."
+L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone."] =
+    "Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone."
 L["Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."] =
     "Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."
 L["Minimum item level"] = "Minimum item level"
@@ -121,6 +123,7 @@ L["Templates"] = "Templates"
 L["What you whisper a looter to ask for their drop."] = "What you whisper a looter to ask for their drop."
 L["What you whisper a looter to ask for a drop that is no gain for you but whose look you have not collected."] =
     "What you whisper a looter to ask for a drop that is no gain for you but whose look you have not collected."
+L["Needs Offer transmog asks (Messages > Sending)."] = "Needs Offer transmog asks (Messages > Sending)."
 L["What you whisper a looter to ask for a drop your current spec can't use but another of your specs gains from."] =
     "What you whisper a looter to ask for a drop your current spec can't use but another of your specs gains from."
 L["What you whisper someone your own drop would help."] = "What you whisper someone your own drop would help."
@@ -137,22 +140,24 @@ L["Auto-ask"] = "Auto-ask"
 L["Ask automatically"] = "Ask automatically"
 L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."] =
     "After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."
-L["Delay (seconds)"] = "Delay (seconds)"
-L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."] =
-    "How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."
-L["Least gain (item levels)"] = "Least gain (item levels)"
-L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."] =
-    "The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."
+L["Prompt delay (seconds)"] = "Prompt delay (seconds)"
+L["How long after the boss kill, or the drop, the prompt waits."] =
+    "How long after the boss kill, or the drop, the prompt waits."
+L["Needs Ask automatically."] = "Needs Ask automatically."
+L["Gain threshold (item levels)"] = "Gain threshold (item levels)"
+L["The least item-level gain for you an auto-ask prompt needs."] =
+    "The least item-level gain for you an auto-ask prompt needs."
 L["Columns"] = "Columns"
 L["Layout"] = "Layout"
 L["Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."] =
     "Full shows the drop tables with every column. Compact shows the same drops in a narrow window, so it stays out of the way during a run. The title bar's toggle, /dw compact and /dw full switch it too."
 L["Compact view when it auto-opens in a run"] = "Compact view when it auto-opens in a run"
 L["Tables"] = "Tables"
-L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
-    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
-L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."] =
-    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."
+L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
+    "When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
+L["Needs Auto-open the window (Drops > Situations)."] = "Needs Auto-open the window (Drops > Situations)."
+L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."] =
+    "When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."
 L["Row height (px)"] = "Row height (px)"
 L["The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."] =
     "The height of one row in the drop tables: Drops and History. While the Trade window column shows, a Drops row adds room for its countdown bar."
@@ -160,24 +165,24 @@ L["The height of one row in the drop tables: Drops and History."] = "The height 
 L["Toast"] = "Toast"
 L["Show a toast"] = "Show a toast"
 L["Pop up a toast for a likely tradeable upgrade for you."] = "Pop up a toast for a likely tradeable upgrade for you."
-L["The least item-level gain for you a toast needs. Needs Show a toast."] = "The least item-level gain for you a toast needs. Needs Show a toast."
-L["Duration (seconds)"] = "Duration (seconds)"
-L["How long a toast stays on screen. Needs Show a toast."] = "How long a toast stays on screen. Needs Show a toast."
+L["The least item-level gain for you a toast needs."] = "The least item-level gain for you a toast needs."
+L["Toast duration (seconds)"] = "Toast duration (seconds)"
+L["How long a toast stays on screen."] = "How long a toast stays on screen."
 L["Show in combat"] = "Show in combat"
-L["Show toasts in combat too. Needs Show a toast."] = "Show toasts in combat too. Needs Show a toast."
+L["Show toasts in combat too."] = "Show toasts in combat too."
 L["Play a sound"] = "Play a sound"
-L["Play a sound with each toast. Needs Show a toast."] = "Play a sound with each toast. Needs Show a toast."
+L["Play a sound with each toast."] = "Play a sound with each toast."
 L["Down"] = "Down"
 L["Up"] = "Up"
-L["Toasts at once"] = "Toasts at once"
-L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."] =
-    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."
-L["Stack direction"] = "Stack direction"
-L["Scale (%)"] = "Scale (%)"
-L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."] =
-    "Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."
-L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."] =
-    "The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."
+L["Maximum toasts"] = "Maximum toasts"
+L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."] =
+    "How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."
+L["Growth direction"] = "Growth direction"
+L["Toast scale"] = "Toast scale"
+L["Where each toast after the first goes: below the one before it, or above it."] =
+    "Where each toast after the first goes: below the one before it, or above it."
+L["The toast's size, from half to double. It grows or shrinks about the place you put it."] =
+    "The toast's size, from half to double. It grows or shrinks about the place you put it."
 L["Reset the Comparison page to its defaults? Every spec's stat weights and unwanted types are discarded, with the scoring settings."] =
     "Reset the Comparison page to its defaults? Every spec's stat weights and unwanted types are discarded, with the scoring settings."
 L["Toast sound"] = "Toast sound"
@@ -197,12 +202,12 @@ L["Main spec lines"] = "Main spec lines"
 L["Off-spec lines"] = "Off-spec lines"
 L["How many lines run around the icon. Pixel style only."] =
     "How many lines run around the icon. Pixel style only."
-L["Main spec frequency"] = "Main spec frequency"
-L["Off-spec frequency"] = "Off-spec frequency"
+L["Main spec speed"] = "Main spec speed"
+L["Off-spec speed"] = "Off-spec speed"
 L["How fast the lines run around the icon. Higher is faster. Pixel style only."] =
     "How fast the lines run around the icon. Higher is faster. Pixel style only."
-L["Main spec line length (px, 0 = automatic)"] = "Main spec line length (px, 0 = automatic)"
-L["Off-spec line length (px, 0 = automatic)"] = "Off-spec line length (px, 0 = automatic)"
+L["Main spec length (px, 0 = automatic)"] = "Main spec length (px, 0 = automatic)"
+L["Off-spec length (px, 0 = automatic)"] = "Off-spec length (px, 0 = automatic)"
 L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] =
     "How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."
 L["Main spec thickness (px)"] = "Main spec thickness (px)"
@@ -247,15 +252,17 @@ L["How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Pr
     "How far the glow reaches past the icon's top and bottom, in pixels. Pixel, Proc and Auto cast styles."
 L["Effect"] = "Effect"
 L["Main spec glow"] = "Main spec glow"
-L["Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card."] =
-    "Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card."
+L["Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."] =
+    "Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."
 L["Off-spec glow"] = "Off-spec glow"
-L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."] =
-    "Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."
+L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."] =
+    "Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."
 L["Main spec style"] = "Main spec style"
-L["How the main spec glow looks. Needs Main spec glow."] = "How the main spec glow looks. Needs Main spec glow."
+L["How the main spec glow looks."] = "How the main spec glow looks."
+L["Needs Main spec glow."] = "Needs Main spec glow."
 L["Off-spec style"] = "Off-spec style"
-L["How the off-spec glow looks. Needs Off-spec glow."] = "How the off-spec glow looks. Needs Off-spec glow."
+L["How the off-spec glow looks."] = "How the off-spec glow looks."
+L["Needs Off-spec glow."] = "Needs Off-spec glow."
 L["Main spec color"] = "Main spec color"
 L["Off-spec color"] = "Off-spec color"
 L["The glow's color. Its alpha makes the glow fainter. Not read while Use the skin's color is on, or while Use class color is on, except for its opacity, which then applies."] =
@@ -399,10 +406,10 @@ L["Put every message back to the shipped wording."] = "Put every message back to
 
 -- settings/Pages.lua
 L["Comparison"] = "Comparison"
-L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."] =
-    "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults."
-L["Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."] =
-    "Reset the Comparison page's settings (scoring, every spec's weights and unwanted types) to their defaults. Your role is kept."
+L["Restore every Comparison setting on this profile to its default: every spec's stat weights and unwanted types, and the scoring."] =
+    "Restore every Comparison setting on this profile to its default: every spec's stat weights and unwanted types, and the scoring."
+L["Restore every Comparison setting on this profile to its default: every spec's stat weights and unwanted types, and the scoring. Your role is kept."] =
+    "Restore every Comparison setting on this profile to its default: every spec's stat weights and unwanted types, and the scoring. Your role is kept."
 L["Messages"] = "Messages"
 L["Window"] = "Window"
 
@@ -416,8 +423,8 @@ L["Loot specialization reminder"] = "Loot specialization reminder"
 L["When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends. /dw sim start dungeon shows it."] =
     "When you enter a dungeon, raid, Mythic+ key or delve, say so in chat if your loot specialization is set to a specialization other than the one you are playing. It never changes your loot specialization, and it waits until combat ends. /dw sim start dungeon shows it."
 L["Loot rule"] = "Loot rule"
-L["Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."] =
-    "Reset the Drops page's settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their defaults. The item lists are kept."
+L["Restore every Drops setting on this profile to its default: situations, quality, item kinds and item level, how long drops are kept, and rolls. The item lists are kept."] =
+    "Restore every Drops setting on this profile to its default: situations, quality, item kinds and item level, how long drops are kept, and rolls. The item lists are kept."
 L["Quality floor"] = "Quality floor"
 L["A situation can set a quality of its own: the Quality column on the Situations tab."] =
     "A situation can set a quality of its own: the Quality column on the Situations tab."
@@ -440,26 +447,26 @@ L["Type an item ID or an item's name, or shift-click an item link into the box."
 L["Retention"] = "Retention"
 L["Session"] = "Session"
 L["Unwanted types"] = "Unwanted types"
-L["Reset the Messages page's settings (sending, auto-ask and templates) to their defaults."] =
-    "Reset the Messages page's settings (sending, auto-ask and templates) to their defaults."
+L["Restore every Messages setting on this profile to its default: your templates, sending and auto-ask."] =
+    "Restore every Messages setting on this profile to its default: your templates, sending and auto-ask."
 L["Offer transmog asks"] = "Offer transmog asks"
 L["Also offer an ask on a drop that is no gain for you but whose look you have not collected, with the Ask for transmog template."] =
     "Also offer an ask on a drop that is no gain for you but whose look you have not collected, with the Ask for transmog template."
-L["Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."] =
-    "Reset the Window page's settings (layout, columns, starting view and icons) to their defaults."
+L["Restore every Window setting on this profile to its default: layout, columns, starting view and icons."] =
+    "Restore every Window setting on this profile to its default: layout, columns, starting view and icons."
 L["Window layout"] = "Window layout"
 L["Drops table"] = "Drops table"
 L["The full layout's Drops table. History shows every column; the compact cards show every fact."] =
     "The full layout's Drops table. History shows every column; the compact cards show every fact."
-L["Mark a trade window ending within (seconds)"] = "Mark a trade window ending within (seconds)"
-L["Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."] =
-    "Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."
+L["Ending soon threshold (seconds, 0 = off)"] = "Ending soon threshold (seconds, 0 = off)"
+L["When your own drop has this many seconds left to trade, its Trade window countdown turns to the warning color and one line is printed in chat. 0 turns both off."] =
+    "When your own drop has this many seconds left to trade, its Trade window countdown turns to the warning color and one line is printed in chat. 0 turns both off."
 L["Starting view"] = "Starting view"
 L["Show only"] = "Show only"
 L["Content and sort"] = "Content and sort"
 L["Alerts"] = "Alerts"
-L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] =
-    "Reset the Alerts page's settings (toast and upgrade glow) to their defaults."
+L["Restore every Alerts setting on this profile to its default: the toast and the upgrade glow."] =
+    "Restore every Alerts setting on this profile to its default: the toast and the upgrade glow."
 L["Simulator"] = "Simulator"
 L["Announce load-time indexing in chat"] = "Announce load-time indexing in chat"
 L["Prints one line in chat when the indexing Drop Watcher runs at load (after a /reload, rebuilding the Drops tab from History) is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."] =
@@ -499,13 +506,19 @@ L["Window, history and popup"] = "Window, history and popup"
 L["Panel"] = "Panel"
 L["Right"] = "Right"
 L["Show the Rolls panel beside the window"] = "Show the Rolls panel beside the window"
-L["While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand. Needs Show rolls."] = "While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand. Needs Show rolls."
+L["While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand."] =
+    "While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand."
+L["Needs Show rolls."] = "Needs Show rolls."
 L["Side"] = "Side"
-L["Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room. Needs Show the Rolls panel beside the window."] = "Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room. Needs Show the Rolls panel beside the window."
-L["Keep the panel open after the last roll (seconds, 0 = at once)"] = "Keep the panel open after the last roll (seconds, 0 = at once)"
-L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."] = "Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."
+L["Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room."] =
+    "Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room."
+L["Needs Show the Rolls panel beside the window."] = "Needs Show the Rolls panel beside the window."
+L["Panel close delay (seconds, 0 = at once)"] = "Panel close delay (seconds, 0 = at once)"
+L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel."] =
+    "Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel."
 L["Fold Pass and Waiting in a raid"] = "Fold Pass and Waiting in a raid"
-L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."] = "In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."
+L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name."] =
+    "In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name."
 
 -- settings/SchemaRows.lua: Window › Layout › Mode's fit to the drops (DW-23, issue #23)
 L["Fit the compact view to its drops"] = "Fit the compact view to its drops"

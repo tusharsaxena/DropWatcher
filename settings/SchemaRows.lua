@@ -158,7 +158,7 @@ local CATEGORY_ROWS = {
       tip = L["Trade goods such as gems, cloth, herbs and ore, shown as Reagent: no gain for anyone."] },
     -- DW-26A (DropWatcher#26): quest items that do not bind are their own kind, on by default
     { key = "questItem", label = L["Tradeable quest items"],
-      tip = L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone. Default: on."] },
+      tip = L["Quest items that are not soulbound, such as Darkmoon cards and Zul'Gurub coins, shown as Quest item or Darkmoon card: no gain for anyone."] },
     { key = "other", label = L["Everything else that is rolled on"],
       tip = L["Any other item a group rolls on, such as a soulbound quest item, shown as Item: no gain for anyone."] },
 }
@@ -210,10 +210,13 @@ end
 -- and the defaults reset never see it (Forever port design §4.4's Retail-only rows).
 --
 -- `needs` is the row's dependent tail ("Needs <row>.", options-ui-§21), written after its words. The
--- library puts the default sentence between the two at the hover (`defaultAfter`, options-ui-§32).
+-- library puts the default sentence between the two at the hover: every row is stamped with
+-- `defaultAfter`, its words, and the sentence is read from the row's `default` (options-ui-§32), so no
+-- tooltip here types its default. A checkbox says on or off, a dropdown its choice, a slider its number.
 local function add(row)
     if not NS.Compat.ForClient(row.clients) then return row end
-    if row.needs then row.defaultAfter, row.tooltip = row.tooltip, row.tooltip .. " " .. row.needs end
+    row.defaultAfter = row.defaultAfter or row.tooltip
+    if row.needs then row.tooltip = row.tooltip .. " " .. row.needs end
     Rows[#Rows + 1] = row
     return row
 end
@@ -232,16 +235,26 @@ local function pick(path, default, list, label, tip, extra)
     return add(row)
 end
 
+-- The default sentence prints two decimals at most, so a default finer than that carries its own words,
+-- and one drawn as a word at 0 (`zeroText`) says the word.
+local function sliderDefaultText(default, zeroText)
+    if default == 0 then return zeroText end
+    if default and default ~= tonumber(("%.2f"):format(default)) then return tostring(default) end
+    return nil
+end
+
 local function slider(path, default, lo, hi, step, label, tip, extra)
     local row = { path = path, type = "number", default = default, min = lo, max = hi, step = step,
                   label = label, tooltip = tip, validate = inRange(lo, hi) }
     for k, v in pairs(extra or {}) do row[k] = v end
+    row.defaultText = row.defaultText or sliderDefaultText(default, row.zeroText)
     return add(row)
 end
 
 local function text(path, default, label, tip, extra)
     local row = { path = path, type = "string", default = default, label = label, tooltip = tip,
-                  validate = nonEmptyString, wide = true, dialogControl = "EditBox" }
+                  validate = nonEmptyString, wide = true, dialogControl = "EditBox",
+                  defaultText = default and '"' .. default .. '"' }
     for k, v in pairs(extra or {}) do row[k] = v end
     return add(row)
 end
@@ -263,17 +276,18 @@ local function rollsPanel(D)
         onChange = function() if NS.RollsPanel then NS.RollsPanel.Refresh() end end }
     local rollsOff = unless("rolls.show", true)
     bool("rolls.panel.enabled", D.enabled, L["Show the Rolls panel beside the window"],
-        L["While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand. Needs Show rolls."],
-        with(at, { disabledIf = rollsOff, solo = true }))   -- alone on its line, its knobs under it (RX-30)
-    local sub = with(at, { disabledIf = function() return rollsOff() or NS.Setting("rolls.panel.enabled") ~= true end })
+        L["While loot is rolled, show every watched roll and every player's roll on it in a panel docked beside the window, and keep it open for the time set below after the last roll. Read-only: you roll on the game's own popup. /dw rolls shows or hides it by hand."],
+        with(at, { disabledIf = rollsOff, solo = true, needs = L["Needs Show rolls."] }))   -- alone on its line, its knobs under it (RX-30)
+    local sub = with(at, { needs = L["Needs Show the Rolls panel beside the window."],
+        disabledIf = function() return rollsOff() or NS.Setting("rolls.panel.enabled") ~= true end })
     pick("rolls.panel.side", D.side, PANEL_SIDES, L["Side"],
-        L["Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room. Needs Show the Rolls panel beside the window."],
+        L["Which side of the window the Rolls panel docks on. It flips to the other side when the screen has no room."],
         sub)
-    slider("rolls.panel.linger", D.linger, 0, 60, 1, L["Keep the panel open after the last roll (seconds, 0 = at once)"],
-        L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel. Needs Show the Rolls panel beside the window."],
+    slider("rolls.panel.linger", D.linger, 0, 60, 1, L["Panel close delay (seconds, 0 = at once)"],
+        L["Finished rolls stay in the Rolls panel until every roll is over; then the panel stays open this many seconds (0 to 60) and closes. A new roll cancels the count, and nothing closes while the pointer is over the panel."],
         with(sub, { validate = wholeIn(0, 60) }))
     bool("rolls.panel.foldInRaid", D.foldInRaid, L["Fold Pass and Waiting in a raid"],
-        L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name. Needs Show the Rolls panel beside the window."],
+        L["In a group of more than 5, show the players who passed, and those still to roll, as one line each; hover the line for every name."],
         sub)
 end
 
@@ -293,11 +307,11 @@ local function situations()
     -- needs: a window it opened closes by itself (modules/WindowAutoClose.lua).
     local autoOpenOff = unless("autoOpen", true)
     bool("window.autoClose.enabled", P.window.autoClose.enabled, L["Auto-close the window"],
-        L["Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open. Needs Auto-open the window."],
-        with(at, { startsLine = true, disabledIf = autoOpenOff }))
-    slider("window.autoClose.seconds", P.window.autoClose.seconds, 5, 120, 1, L["Close after (seconds)"],
-        L["How long a window that opened by itself stays once nothing is rolling and no new drop has come. Needs Auto-close the window."],
-        with(at, { disabledIf = function() return autoOpenOff() or NS.Setting("window.autoClose.enabled") ~= true end }))
+        L["Close a window that opened by itself once nothing is rolling and no new drop has come for the time set beside it. Hovering the window starts the count again; opening it yourself, dragging it or clicking in it keeps it open."],
+        with(at, { startsLine = true, disabledIf = autoOpenOff, needs = L["Needs Auto-open the window."] }))
+    slider("window.autoClose.seconds", P.window.autoClose.seconds, 5, 120, 1, L["Auto-close delay (seconds)"],
+        L["How long a window that opened by itself stays once nothing is rolling and no new drop has come."],
+        with(at, { needs = L["Needs Auto-close the window."], disabledIf = function() return autoOpenOff() or NS.Setting("window.autoClose.enabled") ~= true end }))
     -- The loot-spec reminder (issue #7, DW-7; modules/LootSpec.lua): Retail's alone, WoW Forever has
     -- no loot specialization (clients-§4). Off by default; it never changes the loot spec.
     bool(NS.LootSpec.SETTING, P.lootSpecReminder, L["Loot specialization reminder"],
@@ -469,23 +483,23 @@ local function messages()
 
     local A = M.autoAsk
     local auto = { page = "messages", group = L["Auto-ask"] }
-    local autoOff = with(auto, { disabledIf = unless("messages.autoAsk.enabled", true) })
+    local autoOff = with(auto, { needs = L["Needs Ask automatically."], disabledIf = unless("messages.autoAsk.enabled", true) })
     -- Turned on, the one-time notice and a fresh start; turned off, the waiting asks go (DW-54).
     -- Alone on its line, its two knobs paired under it (feedback-24).
     bool("messages.autoAsk.enabled", A.enabled, L["Ask automatically"],
         L["After a delay, show a prompt for a likely tradeable upgrade for you; its Ask whispers your ask template when you click it."],
         with(auto, { solo = true, onChange = function(v) NS.AutoAsk.OnEnabledChanged(v) end }))
-    slider("messages.autoAsk.delay", A.delay, 3, 30, 1, L["Delay (seconds)"],
-        L["How long after the boss kill, or the drop, the prompt waits. Needs Ask automatically."], autoOff)
-    slider("messages.autoAsk.minGain", A.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you an auto-ask prompt needs. Needs Ask automatically."], autoOff)
+    slider("messages.autoAsk.delay", A.delay, 3, 30, 1, L["Prompt delay (seconds)"],
+        L["How long after the boss kill, or the drop, the prompt waits."], autoOff)
+    slider("messages.autoAsk.minGain", A.minGain, 1, 50, 1, L["Gain threshold (item levels)"],
+        L["The least item-level gain for you an auto-ask prompt needs."], autoOff)
 
     local templates = { page = "messages", group = L["Templates"], maxLetters = K.MESSAGE_MAX_LEN }
     text("messages.templates.ask", M.templates.ask, L["Ask"],
         L["What you whisper a looter to ask for their drop."], templates)
     text("messages.templates.transmog", M.templates.transmog, L["Ask for transmog"],
         L["What you whisper a looter to ask for a drop that is no gain for you but whose look you have not collected."],
-        with(templates, transmog))
+        with(templates, with(transmog, { needs = L["Needs Offer transmog asks (Messages > Sending)."] })))
     text("messages.templates.askOffSpec", M.templates.askOffSpec, L["Ask for off-spec"],
         L["What you whisper a looter to ask for a drop your current spec can't use but another of your specs gains from."],
         with(templates, { clients = K.FEATURE_CLIENTS.offSpec }))
@@ -516,9 +530,9 @@ local function window()
     -- settings rework 2026-12-09 D5); wording only, no disabledIf.
     bool("window.compactInRuns", W.compactInRuns, L["Compact view when it auto-opens in a run"],
         NS.Compat.ClientKey() == "forever"
-            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."]
-            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again. Needs Auto-open the window (Drops > Situations)."],
-        layout)
+            and L["When the window opens by itself inside a dungeon or raid, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."]
+            or L["When the window opens by itself inside a dungeon, raid, Mythic+ key or delve, it opens in compact view, whatever the Layout. After the run ends it opens in the Layout again."],
+        with(layout, { needs = L["Needs Auto-open the window (Drops > Situations)."] }))
     -- Fit to the drops (DW-23, issue #23; the owner's ruling 2026-12-13): the compact Drops tab's
     -- height follows its cards (modules/WindowCompact.lua); a drag sets the tallest.
     bool("window.compactFit", W.compactFit, L["Fit the compact view to its drops"],
@@ -540,8 +554,8 @@ local function window()
     -- Options instance). `window.fontSize` keeps its path, its 0 (Default) and its range there.
 
     -- The full layout's Drops table columns, then the Trade window column's ending-soon mark (Trade ›
-    -- Timers until feedback-24: it tints that column's countdown on your own drops, nothing else). The
-    -- mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
+    -- Timers until feedback-24: it tints that column's countdown on your own drops, and
+    -- modules/TradeTimer.lua prints one chat line at it). The mark is Retail's alone: WoW Forever has no countdown (Forever port design §4.4).
     local columns = { page = "window", group = L["Columns"], subgroup = L["Drops table"], onChange = repaintWindow }
     for _, col in ipairs(NS.WindowGroup.COLUMNS) do
         if col.key ~= "item" then
@@ -550,8 +564,8 @@ local function window()
                 col.clients and with(columns, { clients = col.clients }) or columns)
         end
     end
-    slider("trade.warnAt", P.trade.warnAt, 0, 1800, 60, L["Mark a trade window ending within (seconds)"],
-        L["Your own drop's Trade window countdown turns to its warning color this many seconds before the item stops being tradeable. 0 turns the mark off."],
+    slider("trade.warnAt", P.trade.warnAt, 0, 1800, 60, L["Ending soon threshold (seconds, 0 = off)"],
+        L["When your own drop has this many seconds left to trade, its Trade window countdown turns to the warning color and one line is printed in chat. 0 turns both off."],
         { page = "window", group = L["Columns"], subgroup = L["Trade window"], clients = K.FEATURE_CLIENTS.tradeTimer })
 
     -- What a fresh Drops tab opens on (Feed › Filters until feedback-24): the View, a set
@@ -579,15 +593,15 @@ local function toast()
         with(at, { solo = true, onChange = function(v) NS.Toast.OnEnabledChanged(v) end }))
     -- Its knobs dim while it is off, each tooltip ending "Needs Show a toast." (options-ui-§21,
     -- settings rework 2026-12-09 S3), as Auto-ask's two and the glow's Style rows do.
-    at = with(at, { disabledIf = unless("toast.enabled", true) })
-    slider("toast.minGain", T.minGain, 1, 50, 1, L["Least gain (item levels)"],
-        L["The least item-level gain for you a toast needs. Needs Show a toast."], at)
-    slider("toast.duration", T.duration, 2, 30, 1, L["Duration (seconds)"],
-        L["How long a toast stays on screen. Needs Show a toast."], at)
+    at = with(at, { disabledIf = unless("toast.enabled", true), needs = L["Needs Show a toast."] })
+    slider("toast.minGain", T.minGain, 1, 50, 1, L["Gain threshold (item levels)"],
+        L["The least item-level gain for you a toast needs."], at)
+    slider("toast.duration", T.duration, 2, 30, 1, L["Toast duration (seconds)"],
+        L["How long a toast stays on screen."], at)
     -- Live in combat: on shows what waits, off holds what follows the toast on screen (AT-A3).
-    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too. Needs Show a toast."],
+    bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too."],
         with(at, { onChange = function() NS.Toast.OnInCombatChanged() end }))
-    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast. Needs Show a toast."], at)
+    bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast."], at)
     -- Which sound, and the game's volume slider it follows (settings review 2026-12-30, D-3): both read
     -- as a toast plays, so neither needs a reaction. Any string is taken, as skin.font's row does: a
     -- media pack may register its key after this file loads.
@@ -601,20 +615,19 @@ local function toast()
     -- The stack (issue #14): how many show at once (1 is one at a time) and which way they grow,
     -- both live on the toasts on screen (NS.Toast.ApplyStack, the shell's SetStack).
     local restack = with(at, { onChange = function() NS.Toast.ApplyStack() end })
-    slider("toast.stack", T.stack, 1, 5, 1, L["Toasts at once"],
-        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn. Needs Show a toast."],
+    slider("toast.stack", T.stack, 1, 5, 1, L["Maximum toasts"],
+        L["How many toasts show on screen at once, stacked. 1 shows one at a time; the rest wait their turn."],
         with(restack, { validate = wholeIn(1, 5) }))
-    pick("toast.stackGrow", T.stackGrow, STACK_GROW, L["Stack direction"],
-        L["Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."], restack)
+    pick("toast.stackGrow", T.stackGrow, STACK_GROW, L["Growth direction"],
+        L["Where each toast after the first goes: below the one before it, or above it."], restack)
     -- 50 to 200 %, about the toast's saved anchor; live on a toast on screen (feedback-21 G10). The
--- label carries its unit (options-ui-§21, settings rework 2026-12-09 S2), as Row height and the
--- glow's pixel knobs do.
-    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale (%)"],
-        L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."],
+    -- readout is a percentage, so the label names no unit (options-ui-§33).
+    slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Toast scale"],
+        L["The toast's size, from half to double. It grows or shrinks about the place you put it."],
         with(at, { isPercent = true, onChange = function() NS.Toast.ApplyScale() end }))
     -- The shell's own range, so the slider cannot ask for less than a toast is drawn at (D-2).
     slider("toast.opacity", T.opacity, 0.1, 1, 0.05, L["Toast opacity"], L["How solid the toast is."],
-        with(at, { isPercent = true, needs = L["Needs Show a toast."], onChange = function() NS.Toast.ApplyOpacity() end }))
+        with(at, { isPercent = true, onChange = function() NS.Toast.ApplyOpacity() end }))
 end
 
 -- ── Alerts › Upgrade glow (feedback-21; Window's until feedback-24): the glow on an upgrade's icon
@@ -645,11 +658,11 @@ local GLOW_KNOBS = {
       heading = L["Pixel border"], labels = { L["Main spec lines"], L["Off-spec lines"] },
       tip = L["How many lines run around the icon. Pixel style only."] },
     { key = "pixelFrequency", kind = "slider", min = 0.05, max = 2, step = 0.05, styles = { pixel = true },
-      heading = L["Pixel border"], labels = { L["Main spec frequency"], L["Off-spec frequency"] },
+      heading = L["Pixel border"], labels = { L["Main spec speed"], L["Off-spec speed"] },
       tip = L["How fast the lines run around the icon. Higher is faster. Pixel style only."] },
     { key = "pixelLength", kind = "slider", min = 0, max = 20, step = 1, styles = { pixel = true },
       zeroText = L["Automatic"], heading = L["Pixel border"],
-      labels = { L["Main spec line length (px, 0 = automatic)"], L["Off-spec line length (px, 0 = automatic)"] },
+      labels = { L["Main spec length (px, 0 = automatic)"], L["Off-spec length (px, 0 = automatic)"] },
       tip = L["How long each line is, in pixels. 0 sizes the lines from the icon. Pixel style only."] },
     { key = "pixelThickness", kind = "slider", min = 1, max = 6, step = 1, styles = { pixel = true },
       heading = L["Pixel border"], labels = { L["Main spec thickness (px)"], L["Off-spec thickness (px)"] },
@@ -660,14 +673,14 @@ local GLOW_KNOBS = {
     { key = "autocastParticles", kind = "slider", min = 1, max = 12, step = 1, styles = { autocast = true },
       heading = L["Auto cast sparkles"], labels = { L["Main spec particles"], L["Off-spec particles"] },
       tip = L["How many sparkles circle the icon in each ring. Auto cast style only."] },
-    { key = "autocastFrequency", kind = "slider", min = 0.05, max = 2, step = 0.05, styles = { autocast = true },
-      heading = L["Auto cast sparkles"], labels = { L["Main spec frequency"], L["Off-spec frequency"] },
+    { key = "autocastFrequency", kind = "slider", min = 0.05, max = 2, step = 0.025, styles = { autocast = true },
+      heading = L["Auto cast sparkles"], labels = { L["Main spec speed"], L["Off-spec speed"] },
       tip = L["How fast the sparkles circle the icon. Higher is faster. Auto cast style only."] },
     { key = "autocastScale", kind = "slider", min = 0.5, max = 3, step = 0.1, styles = { autocast = true },
       heading = L["Auto cast sparkles"], labels = { L["Main spec scale"], L["Off-spec scale"] },
       tip = L["How big the sparkles are. Auto cast style only."] },
     { key = "buttonFrequency", kind = "slider", min = 0.05, max = 2, step = 0.05, styles = { button = true },
-      heading = L["Button (rotating rays)"], labels = { L["Main spec frequency"], L["Off-spec frequency"] },
+      heading = L["Button (rotating rays)"], labels = { L["Main spec speed"], L["Off-spec speed"] },
       tip = L["How fast the rays turn. Higher is faster. Button style only."] },
     { key = "procDuration", kind = "slider", min = 0.25, max = 3, step = 0.25, styles = { proc = true },
       heading = L["Proc (flipbook)"], labels = { L["Main spec duration (seconds)"], L["Off-spec duration (seconds)"] },
@@ -688,16 +701,17 @@ local function glow()
         local isOff = off(key)
         return function() return isOff() or not styles[NS.Setting("glow." .. key .. ".type")] end
     end
+    local NEEDS = { main = L["Needs Main spec glow."], offSpec = L["Needs Off-spec glow."] }
     bool("glow.main.enabled", G.main.enabled, L["Main spec glow"],
-        L["Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card."], at)
+        L["Glow a drop's icon when it is an upgrade for your current spec: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."], at)
     local GO = G.offSpec or {}   -- nil on WoW Forever, whose off-spec rows are not registered
     bool("glow.offSpec.enabled", GO.enabled, L["Off-spec glow"],
-        L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card."],
+        L["Glow a drop's icon when your current spec can't use it but another of your specs gains from it: in the drop table, the compact card and the drop's card. Only a drop whose trade estimate is Yes or Likely glows."],
         with(at, { clients = GLOW_CLIENTS.offSpec }))
     pick("glow.main.type", G.main.type, GLOW_STYLES, L["Main spec style"],
-        L["How the main spec glow looks. Needs Main spec glow."], with(at, { disabledIf = off("main") }))
+        L["How the main spec glow looks."], with(at, { disabledIf = off("main"), needs = NEEDS.main }))
     pick("glow.offSpec.type", GO.type, GLOW_STYLES, L["Off-spec style"],
-        L["How the off-spec glow looks. Needs Off-spec glow."], with(at, { disabledIf = off("offSpec"), clients = GLOW_CLIENTS.offSpec }))
+        L["How the off-spec glow looks."], with(at, { disabledIf = off("offSpec"), needs = NEEDS.offSpec, clients = GLOW_CLIENTS.offSpec }))
     -- Main spec left, off-spec right on every line, the colors too (feedback-21 H6, the owner's
     -- choice): the two swatches share a line and their Use class color companions the next,
     --     [Main spec color]             | [Off-spec color]
@@ -760,7 +774,7 @@ local function glow()
         for i, key in ipairs(GLOWS) do
             local path = "glow." .. key .. "." .. knob.key
             local extra = with(at, { subgroup = knob.heading, disabledIf = knobOff(key, knob.styles),
-                                     zeroText = knob.zeroText, shownWhen = switch, clients = GLOW_CLIENTS[key] })
+                                     zeroText = knob.zeroText, needs = NEEDS[key], shownWhen = switch, clients = GLOW_CLIENTS[key] })
             if knob.kind == "bool" then
                 bool(path, G[key][knob.key], knob.labels[i], knob.tip, extra)
             else

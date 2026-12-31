@@ -1,6 +1,6 @@
 -- tests/test_settings_review.lua — what the settings review of 2026-12-30 (docs/settings/2026-12-30/) added
 -- and changed: the toast's opacity, sound and sound channel, each starting on what a toast did
--- before it had them.
+-- before it had them, and the words, every drawn row saying its default at the hover.
 
 local T = _G.DW_TEST
 local test, assertEqual, assertTrue, assertFalse, assertNil = T.test, T.assertEqual, T.assertTrue, T.assertFalse, T.assertNil
@@ -109,4 +109,101 @@ test("toast sound: without LibSharedMedia the picker holds Epic loot alone and n
     assertEqual(#NS.Toast.SoundValues(), 1)
     NS.addon.db.profile.toast.soundFile = "Bell"
     assertNil(NS.Toast.SoundFile())
+end)
+
+-- ── every drawn row says its default (SC-3, D-6; options-ui-§32) ────────────────────────────
+
+-- The tooltip body a hover over `path`'s own widget shows.
+local function hovering(NS, m)
+    local H = NS.addon.Settings.Helpers
+    local ctx = H.__panelFor("general")
+    return function(row)
+        local w = H.RenderField(ctx, row, H.EnsureScroll(ctx))
+        local tip, body = m.GameTooltip, nil
+        local saved = rawget(tip, "AddLine")
+        tip.AddLine = function(_, text) body = body or text end
+        w:__fire("OnEnter")
+        tip.AddLine = saved
+        return body
+    end
+end
+
+-- A map's rows are drawn by an editor, a color says none unless it starts on the skin's, and the
+-- session rows and the library's own Skin tab are not this addon's words.
+local function sayable(row)
+    if row.skipRender or row.type == "map" or row.type == "color" or row.type == "table" then return false end
+    return not row.path:find("^state%.")
+end
+
+test("words: every drawn row's tooltip says its default once, before any Needs", function()
+    local NS, _, m = T.enableAddon(withSounds({ Bell = "bell.ogg" }))
+    local hover, missing, checked = hovering(NS, m), {}, 0
+    for _, row in ipairs(NS.addon.Settings.Schema) do
+        if sayable(row) then
+            local body = hover(row) or ""
+            local _, n = body:gsub("Default: ", "")
+            local at, needs = body:find("Default: ", 1, true), body:find(" Needs ", 1, true)
+            if n ~= 1 or (needs and needs < at) then missing[#missing + 1] = row.path .. ": " .. body end
+            checked = checked + 1
+        end
+    end
+    -- red under: a row no `defaultAfter` stamps, or a Needs written into its words
+    assertEqual(table.concat(missing, "\n"), "")
+    assertTrue(checked > (T.forever and 80 or 110), "the panel's rows: " .. checked)
+end)
+
+test("words: a default reads as the panel draws it: a choice, a unit, a word at 0, three decimals, a message", function()
+    local NS, _, m = T.enableAddon()
+    local hover = hovering(NS, m)
+    local want = {
+        ["rolls.panel.side"] = "Default: Right. Needs Show the Rolls panel beside the window.",
+        ["window.autoClose.seconds"] = " seconds. Needs Auto-close the window.",
+        ["glow.main.pixelLength"] = "Pixel style only. Default: Automatic. Needs Main spec glow.",
+        ["glow.main.autocastFrequency"] = "Auto cast style only. Default: 0.125. Needs Main spec glow.",
+        ["toast.scale"] = "Default: 100%. Needs Show a toast.",
+        ["toast.soundFile"] = "The sound a toast plays. Default: Epic loot. Needs Play a sound.",
+        ["feed.categories.questItem"] = "no gain for anyone. Default: on.",
+        ["messages.templates.ask"] = 'Default: "' .. NS.C.PROFILE.messages.templates.ask .. '".',
+    }
+    if not T.forever then
+        want["trade.warnAt"] = "When your own drop has this many seconds left to trade, its Trade window countdown turns to the warning color "
+            .. "and one line is printed in chat. 0 turns both off. Default: 600 seconds."
+        want["messages.templates.transmog"] = '". Needs Offer transmog asks (Messages > Sending).'
+    end
+    for path, tail in pairs(want) do
+        local body = hover(NS.SchemaRuntime.FindRow(path))
+        assertEqual(body:sub(-#tail), tail, path .. ": " .. body)
+    end
+end)
+
+test("words: the Situations table's cells say their row's default too", function()
+    local NS, _, m = T.enableAddon()
+    local H = NS.addon.Settings.Helpers
+    local seen, attach = {}, H.AttachTooltip
+    H.AttachTooltip = function(w, label, body, ...) seen[#seen + 1] = tostring(label) .. ": " .. tostring(body); return attach(w, label, body, ...) end
+    local ctx = H.__panelFor("feed")
+    ctx.panel:Show(); ctx.panel:__fire("OnShow")
+    H.AttachTooltip = attach
+    local all = table.concat(seen, "\n")
+    -- red under: tipOf handing the table the row's bare words
+    assertTrue(all:find("nobody is inspected for them. Default: on.", 1, true) ~= nil, all)
+    assertTrue(all:find("or one of its own. Default: Use global.", 1, true) ~= nil, all)
+    assertTrue(m.GameTooltip ~= nil)
+end)
+
+test("words: labels are 40 characters at the most, and both glow switches say which drops glow", function()
+    local NS = T.newAddon()
+    local long = {}
+    for _, row in ipairs(NS.addon.Settings.Schema) do
+        if type(row.label) == "string" and #row.label > 40 and not row.skipRender then long[#long + 1] = row.label end
+    end
+    assertEqual(table.concat(long, "|"), "", "options-ui-§33")
+    for _, key in ipairs(NS.Glow.KINDS) do
+        local tip = NS.SchemaRuntime.FindRow("glow." .. key .. ".enabled").tooltip
+        assertTrue(tip:find("Only a drop whose trade estimate is Yes or Likely glows.", 1, true) ~= nil, key)
+    end
+    -- The sparkle speed's default, 0.125, sits on its slider's grid.
+    local row = NS.SchemaRuntime.FindRow("glow.main.autocastFrequency")
+    local steps = (row.default - row.min) / row.step
+    assertTrue(math.abs(steps - math.floor(steps + 0.5)) < 1e-6, "0.125 is a step")
 end)

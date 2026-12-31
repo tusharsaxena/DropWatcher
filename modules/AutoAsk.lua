@@ -272,7 +272,7 @@ function AA.Notice()
     local cfg = AA.Config()
     NS.Print(L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."]
         :format(cfg.minGain, cfg.delay))
-    NS.Print(L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."])
+    NS.Print(L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."])
     return true
 end
 

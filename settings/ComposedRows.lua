@@ -64,6 +64,12 @@ local function styleOff()
     return borderOff() or NS.Setting("icons.borderStyleFromSkin") == true
 end
 
+-- The composer stamps its own rows for the default sentence and leaves an `extra` row to its host
+-- (options-ui-§32), so each extra is stamped with its words, as settings/SchemaRows.lua's rows are.
+local function sayDefaults(rows)
+    for _, row in ipairs(rows) do row.defaultAfter = row.defaultAfter or row.tooltip end
+end
+
 local BORDER = Helpers.BorderGroup{
     page = "window", group = L["Icons"], subgroup = L["Border"],
     show = true, prefix = "icons.",
@@ -115,6 +121,7 @@ for _, row in ipairs(BORDER) do
     for k, v in pairs(CHECKS[row.path] or {}) do row[k] = v end
     row.onChange = Settings.RefreshIcons
 end
+sayDefaults(BORDER)
 NS.SchemaRuntime.AddRows(BORDER)
 
 -- ── Window › Layout › Tables' font ──────────────────────────────────────────────────────────
@@ -176,4 +183,5 @@ for _, row in ipairs(FONT) do
     row.onChange = Settings.RepaintWindow
     if row.path == "window.fontSize" then row.onChange = repaintWithPanel end
 end
+sayDefaults(FONT)
 NS.SchemaRuntime.AddRows(FONT)

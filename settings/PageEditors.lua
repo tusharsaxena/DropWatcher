@@ -220,9 +220,14 @@ local function writeCell(t, path, value)
     paintSituations(t)
 end
 
+-- A cell's tooltip is its row's, with the default sentence the library's own widgets add at the hover
+-- (options-ui-§32), which a hand-drawn table has to ask for.
 local function tipOf(path)
     local row = NS.SchemaRuntime.FindRow(path)
-    return row and row.label, row and row.tooltip
+    if not row then return nil end
+    local lib = LibStub and LibStub("LibKa0s-Options-1.0", true)
+    local say = lib and lib.__withDefault
+    return row.label, say and say(row, row.tooltip) or row.tooltip
 end
 
 local function situationCheck(t, rf, x, path)
