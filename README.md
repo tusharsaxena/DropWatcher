@@ -60,7 +60,7 @@ Type `/dw show`, or pick Show window from the minimap button's right-click menu.
 
 During a run it's a narrow column of cards (the compact view), and afterwards the full table. The button next to minimize switches between them, as do `/dw compact` and `/dw full`. On the Drops tab the compact view grows and shrinks with its cards, up to the height you drag its corner to. Settings › Window › Layout turns that off, and its **Card style** gives lighter cards; the tooltips keep every number.
 
-The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off.
+The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off. Tool window scale on the same tab resizes the skin picker, the simulation panel and the debug windows.
 
 ### The Drops tab
 
@@ -70,7 +70,7 @@ The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pi
 - Trade is Yes, No or ? with a short reason, like `No Bonus roll` or `Yes Not their upgrade`. On Retail, Trade window shows the time they have left. On WoW Forever bind-on-pickup is soulbound on loot, so Trade reads `No Soulbound`, only bind-on-equip drops can change hands, and there's no Trade window column.
 - **Ask** whispers the looter, once. In a boss fight it waits until the fight ends.
 
-Upgrades you could actually get glow, green for your spec and blue for an off-spec (Retail only). Click a row for the full reasoning, or hover a cell for its basis.
+Upgrades you could actually get glow: green for your spec in the Ka0s Default skin (other skins use their own color), and blue for an off-spec (Retail only). Click a row for the full reasoning, or hover a cell for its basis. The bar above the list searches by item or looter, filters (Usable by me or Upgrade for me, say) and sorts; History has the same bar.
 
 ### Item kinds and lists
 
@@ -86,7 +86,7 @@ While a roll is on, the **Rolls panel** sits against the window and lists each w
 
 Your own drops get **Offer** instead of Ask. It ranks the group by how much each person would gain, and you can whisper one of them or **Announce to group**. With no other player in the group (followers and delve companions don't count) the row reads No action. The bottom strip counts what you can trade, and **Post my tradeables** lists it in group chat. **Scan group** (or `/dw scan`) inspects everyone before the loot starts, and `/dw offer` with an item link opens Offer for something in your bags.
 
-When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, opacity and sound, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why.
+When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, opacity and sound, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why. The wording of every message is yours to change under Settings › Messages › Templates. Turn on Edit before sending under Sending to look each one over before it goes.
 
 ### History and Insights
 
