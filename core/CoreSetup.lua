@@ -34,8 +34,21 @@ function NS.Rethrowable(fn, ...)
     return xpcall(function() return fn(unpack(args, 1, n)) end, withStack)
 end
 
+--- The line of an error the addon caught: `<what> <verb>: <error>` under `tag`, once per part and
+--- distinct error (debug-logging-§8), so one raised on a frequent event is one line and not one per
+--- event. The key is built behind the gate. The error itself is the caller's to raise, every time.
+--- @param tag string
+--- @param what string the part that raised
+--- @param verb string `failed` or `raised`
+--- @param err any
+function NS.DebugError(tag, what, verb, err)
+    if not NS.DebugLog:IsEnabled() then return end
+    what, err = NS.SafeToString(what), NS.SafeToString(err)
+    NS.DebugOnce(table.concat({ "error", tag, what, err }, "|"), tag, "%s %s: %s", what, verb, err)
+end
+
 --- Run every function of `list` with `...`, each under NS.Rethrowable, so one that raises costs only
---- itself (DW-2, DW-3): every later one still runs, each raise is a `tag` debug line naming
+--- itself (DW-2, DW-3): every later one still runs, each distinct error is one `tag` debug line naming
 --- `label`, and the first error is raised once the loop is done (DW:OnSharedFeatureEvent's shape,
 --- and the client's own registrant dispatch), never swallowed into a debug line that is off by
 --- default. The loot parser's, the roster's and the feed's sink fan-outs and the stand-down and
@@ -48,7 +61,7 @@ function NS.RunIsolated(list, tag, label, ...)
     for _, fn in ipairs(list) do
         local ok, err = NS.Rethrowable(fn, ...)
         if not ok then
-            NS.Debug(tag, "%s failed: %s", label, NS.SafeToString(err))
+            NS.DebugError(tag, label, "failed", err)
             if first == nil then first = err end
         end
     end

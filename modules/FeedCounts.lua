@@ -30,12 +30,13 @@ end
 function FC.Hide(s, rec, why)
     rec.state, rec.hidden = "hidden", why
     bump(s.hidden, why)
-    local said = why == "category" and ("category=" .. tostring(rec.facts and rec.facts.category)) or why
-    NS.Debug(TAG, "hidden %s by %s: %s", rec.link, tostring(rec.looter and rec.looter.name), said)
+    local category = why == "category"
+    NS.Debug(TAG, "hidden %s by %s: %s%s", rec.link, rec.looter and rec.looter.name,
+        category and "category=" or why, category and rec.facts and rec.facts.category or "")
     if why == "quality" and type(rec.quality) == "table" then
         local q = rec.quality
         NS.Debug("QUAL", "hidden %s: quality %s below %s (%s, %s)", rec.link,
-            tostring(rec.facts and rec.facts.quality), tostring(q.threshold), q.mode, q.reason)
+            rec.facts and rec.facts.quality, q.threshold, q.mode, q.reason)
     end
 end
 
@@ -58,7 +59,7 @@ end
 --- @return nil, string
 function FC.Refuse(s, why, what)
     bump(s.refused, why)
-    NS.Debug(TAG, "refused %s: %s", NS.SafeToString(what), why)
+    NS.Debug(TAG, "refused %s: %s", what, why)
     return nil, why
 end
 

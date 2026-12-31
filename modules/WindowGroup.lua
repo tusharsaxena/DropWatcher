@@ -201,7 +201,7 @@ end
 --- @param collapsedNow boolean
 function WG.ToggleGroup(key, collapsedNow)
     view().collapsed[key] = not collapsedNow
-    NS.Debug("UI", "group %s %s", tostring(key), collapsedNow and "expanded" or "collapsed")
+    NS.Debug("UI", "group %s %s", key, collapsedNow and "expanded" or "collapsed")
     repaint()
 end
 
@@ -220,7 +220,7 @@ function WG.ToggleExpand(id)
     if id == nil then return end
     local v = view()
     if v.expanded == id then v.expanded = nil else v.expanded = id end
-    NS.Debug("UI", "drop %s %s", tostring(id), v.expanded and "expanded" or "collapsed")
+    NS.Debug("UI", "drop %s %s", id, v.expanded and "expanded" or "collapsed")
     repaint()
 end
 

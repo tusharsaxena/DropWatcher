@@ -822,7 +822,7 @@ end
 --- @param on boolean
 function H.SetEntryDeclined(e, on)
     if type(e) == "table" and H.SetDeclined(e, on) then
-        NS.Debug(TAG, "history: %s %s", tostring(e.itemLink), on and "declined" or "declined cleared")
+        NS.Debug(TAG, "history: %s %s", e.itemLink, on and "declined" or "declined cleared")
         changed(e)
     end
 end
@@ -833,6 +833,9 @@ function H.Clear()
     local hist = H.Log()
     if not hist then return end
     for _, g in ipairs(hist.groups) do markGone(g) end
+    if NS.DebugLog:IsEnabled() then
+        NS.Debug(TAG, "history: purged %d groups (%d drops)", #hist.groups, totalDrops(hist))
+    end
     hist.groups = {}
     NS.Print(L["History cleared."])
     changed()
@@ -927,7 +930,7 @@ local function settle(t)
     for _, m in ipairs(H.MatchTrade(hist, t)) do
         H.Settle(m.entry, m.outcome, now)
         n = n + 1
-        NS.Debug("TRADE", "history: %s %s (with %s)", tostring(m.entry.itemLink), m.outcome, tostring(t.partner))
+        NS.Debug("TRADE", "history: %s %s (with %s)", m.entry.itemLink, m.outcome, t.partner)
     end
     return n
 end
@@ -953,7 +956,7 @@ function H.OnInfoMessage(messageType, message)
     if not t then return end
     local offer = t.offer or t
     local done = { partner = t.partner, given = offer.given, received = offer.received, sim = t.sim }
-    NS.Debug("TRADE", "trade with %s completed: gave %d, got %d", tostring(t.partner), #done.given,
+    NS.Debug("TRADE", "trade with %s completed: gave %d, got %d", t.partner, #done.given,
         #done.received)
     if settle(done) > 0 then changed() end
 end

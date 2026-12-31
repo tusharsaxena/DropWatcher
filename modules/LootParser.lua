@@ -135,7 +135,7 @@ function LP.Rebuild()
     end
     compiled, sources = out, src
     NS.Debug(TAG, "loot patterns built: %d of %d globals", #out, #LP.SHAPES)
-    if #shadowed > 0 then
+    if #shadowed > 0 and NS.DebugLog:IsEnabled() then
         NS.Debug(TAG, "spelled as loot, read as loot: %s", table.concat(shadowed, ", "))
     end
     return out

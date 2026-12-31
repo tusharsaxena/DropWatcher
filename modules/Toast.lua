@@ -529,7 +529,7 @@ local function build(f, id)
     if not f.ask then makeRows(f) end
     f.dropId = id
     paint(f, rec)
-    NS.Debug(TAG, "toast shown: drop %s %s", tostring(rec.id), tostring(rec.link))
+    NS.Debug(TAG, "toast shown: drop %s %s", rec.id, rec.link)
     return f:GetWidth(), Toast.HEIGHT
 end
 
@@ -624,6 +624,13 @@ end
 
 -- ── the queue ───────────────────────────────────────────────────────────────────────────────
 
+-- The shell's Stats builds a table, so it is read only while logging is on.
+local function logQueued(id)
+    if not NS.DebugLog:IsEnabled() then return end
+    NS.Debug(TAG, "toast queued: drop %s (%d waiting)%s", id,
+        math.min(toast:Stats().waiting + 1, Toast.MAX_QUEUE), held() and ", held in combat" or "")
+end
+
 --- Consider a drop for a toast (DropAdded, DropUpdated): queued once when it qualifies. A test
 --- drop's toast is sticky: it stays until it is closed or test mode ends.
 --- @param id number
@@ -635,8 +642,7 @@ function Toast.Consider(id)
     if not rec or rec.source == "restore" or not Toast.Qualifies(rec, setting("minGain")) then return false end
     toasted[id] = true
     syncHold()
-    NS.Debug(TAG, "toast queued: drop %s (%d waiting)%s", tostring(id),
-        math.min(toast:Stats().waiting + 1, Toast.MAX_QUEUE), held() and ", held in combat" or "")
+    logQueued(id)
     toast:Show(id, { key = id, sticky = rec.test == true })
     return true
 end
@@ -653,7 +659,7 @@ function Toast.Prompt(id)
     prompts[id], toasted[id] = true, true
     toast:Remove(id)
     syncHold()
-    NS.Debug(TAG, "toast queued: auto-ask prompt for drop %s", tostring(id))
+    NS.Debug(TAG, "toast queued: auto-ask prompt for drop %s", id)
     toast:Show(id, { key = id, sticky = true })
     return true
 end
@@ -730,16 +736,18 @@ end)
 --- nothing shows until combat ends, unless toasts may show in combat.
 function Toast.OnCombatStart()
     if setting("inCombat") == true then return end
-    local ids = visibleIds()
+    local ids = NS.DebugLog:IsEnabled() and visibleIds() or nil   -- read for the log alone, before they go
     toast:Hold()
-    for _, id in ipairs(ids) do NS.Debug(TAG, "toast held for combat: drop %s", tostring(id)) end
+    for _, id in ipairs(ids or {}) do NS.Debug(TAG, "toast held for combat: drop %s", id) end
 end
 
 --- PLAYER_REGEN_ENABLED: what combat held shows now.
 function Toast.OnCombatEnd()
     if held() then return end
-    local s = toast:Stats()
-    if s.waiting > 0 and not s.shown then NS.Debug(TAG, "toast: combat over, %d waiting", s.waiting) end
+    if NS.DebugLog:IsEnabled() then
+        local s = toast:Stats()
+        if s.waiting > 0 and not s.shown then NS.Debug(TAG, "toast: combat over, %d waiting", s.waiting) end
+    end
     toast:Release()
 end
 
@@ -817,7 +825,7 @@ end
 --- from it, and the stack re-anchors).
 function Toast.ApplyStack()
     local n, grow = toast:SetStack(setting("stack"), Toast.Grow())
-    NS.Debug(TAG, "toast stack: %s %s", tostring(n), tostring(grow))
+    NS.Debug(TAG, "toast stack: %s %s", n, grow)
 end
 
 --- The `toast.scale` row's reaction: a built toast, on screen or not, takes the new scale about its

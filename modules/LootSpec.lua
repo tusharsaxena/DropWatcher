@@ -72,7 +72,7 @@ function LS.Check()
     if not enabled() then return false end
     local loot, current = NS.Compat.LootSpecID(), NS.Compat.PlayerSpecID()
     local remind = LS.Decide(loot, current)
-    NS.Debug(TAG, "loot spec %s, spec %s: %s", tostring(loot), tostring(current),
+    NS.Debug(TAG, "loot spec %s, spec %s: %s", loot, current,
         remind and "reminded" or "no reminder")
     if remind then
         local line = LS.Message(loot, current)

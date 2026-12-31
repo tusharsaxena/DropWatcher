@@ -184,8 +184,10 @@ local function rejudge(rec, facts, cause)
     FJ.JudgeMe(rec, cfg.verdict)
     FJ.JudgeLooter(rec, cfg, false)
     LF.NotePending(rec)
-    NS.Debug("EVAL", "drop %s re-judged (%s): ilvl %s, me=%s them=%s trade=%s", rec.id, tostring(cause),
-        FJ.IlvlOf(rec), FJ.VerdictOf(rec.me), FJ.VerdictOf(rec.them), FJ.TradeOf(rec))
+    if NS.DebugLog:IsEnabled() then   -- the level and the estimate are written out: never while logging is off
+        NS.Debug("EVAL", "drop %s re-judged (%s): ilvl %s, me=%s them=%s trade=%s", rec.id, cause,
+            FJ.IlvlOf(rec), FJ.VerdictOf(rec.me), FJ.VerdictOf(rec.them), FJ.TradeOf(rec))
+    end
     send(NS.MSG.DROP_UPDATED, rec.id, cause)
 end
 
@@ -222,7 +224,7 @@ function LF.ApplyBagItem(rec, e)
         return false
     end
     NS.Debug(TAG, "drop %s: read from its bag item %s:%s, ilvl %s, quality %s", rec.id, e.bag, e.slot,
-        tostring(ilvl), tostring(quality))
+        ilvl, quality)
     rec.link = link
     rejudge(rec, new, "bag")
     return true

@@ -597,6 +597,7 @@ function NS.MaybeShowSkinPicker()
         return nil
     end
     if NS.Compat and NS.Compat.InCombatLockdown() then
+        if not pickerHeld then NS.Debug("Skin", "picker held: in combat") end   -- once per hold
         pickerHeld = true
         return nil
     end
@@ -634,7 +635,9 @@ function NS.MaybeShowSkinNotice()
     end
     local spec = NS.SkinPickerSpec()
     local frame, why = O.SkinNotice(spec, noticeStore)
-    noticeHeld = (why == "combat")
+    local hold = why == "combat"
+    if hold and not noticeHeld then NS.Debug("Skin", "notice held: in combat") end   -- once per hold
+    noticeHeld = hold
     return frame, why
 end
 

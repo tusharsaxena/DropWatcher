@@ -62,7 +62,7 @@ end
 -- (GROUP_ROSTER_UPDATE: the situation edge and the roster) is registered once, on this dispatcher,
 -- which calls every declared handler in row order. Built at each registration. Each handler is
 -- isolated under NS.Rethrowable (pcall that keeps the raise's stack), so one that raises costs only itself: the rest still run, its error is a
--- debug line, and the first error is raised once the loop is done (the shape of the client's own
+-- debug line (once per handler and error, NS.DebugError), and the first error is raised once the loop is done (the shape of the client's own
 -- registrant dispatch and of AceAddon's errorCollector).
 local sharedHandlers = {}
 
@@ -71,7 +71,7 @@ function DW:OnSharedFeatureEvent(event, ...)
     for _, method in ipairs(sharedHandlers[event] or {}) do
         local ok, err = NS.Rethrowable(self[method], self, event, ...)
         if not ok then
-            NS.Debug("Init", "%s: %s raised: %s", tostring(event), tostring(method), NS.SafeToString(err))
+            NS.DebugError("Init", method, "raised", err)
             if first == nil then first = err end
         end
     end
@@ -101,7 +101,7 @@ function NS.DeliverEvent(event, ...)
         if row[1] == event and serves(row) then
             local ok, err = pcall(DW[row[2]], DW, event, ...)
             if not ok then
-                NS.Debug("SIM", "handler %s for %s failed: %s", tostring(row[2]), tostring(event), NS.SafeToString(err))
+                NS.Debug("SIM", "handler %s for %s failed: %s", row[2], event, err)
             end
             n = n + 1
         end
@@ -181,13 +181,13 @@ local function refreshPanels()
     if H and H.RefreshAll then H.RefreshAll() end
 end
 
--- Why test mode may not turn on now, as the line to print, or nil when it may.
+-- Why test mode may not turn on now, as the line to print and the log's word, or nil when it may.
 local function testModeRefusal()
     local stoodDown = NS.StoodDownRefusal()
-    if stoodDown then return stoodDown end
-    if NS.Compat.InCombatLockdown() then return NS.L["Test mode is not available in combat."] end
+    if stoodDown then return stoodDown, NS.StoodDownReason() end
+    if NS.Compat.InCombatLockdown() then return NS.L["Test mode is not available in combat."], "combat" end
     -- The simulator and test mode are exclusive (simulator spec §1): placeholders are not the engine.
-    if NS.Sim:IsActive() then return NS.L["Test mode is not available while a simulation runs."] end
+    if NS.Sim:IsActive() then return NS.L["Test mode is not available while a simulation runs."], "simulation" end
     return nil
 end
 
@@ -199,8 +199,10 @@ end
 function NS.SetTestMode(on)
     on = on and true or false
     if on == NS.State.testMode then return false end
-    local refusal = on and testModeRefusal()
+    local refusal, why
+    if on then refusal, why = testModeRefusal() end
     if refusal then
+        NS.Debug("State", "test mode refused: %s", why)
         NS.Print(refusal)
         return false
     end
@@ -327,8 +329,15 @@ local ASK_REFUSAL = {
 -- A refusal with no words in the tables (F-004): one localized line in chat, the raw key in the
 -- debug log only, so chat never prints an internal token.
 local function unworded(reason)
-    NS.Debug("MSG", "refusal without words: %s", tostring(reason))
+    NS.Debug("MSG", "refusal without words: %s", reason)
     return NS.L["It could not be sent."]
+end
+
+-- A press refused here, before it reaches the messaging edge (which logs its own refusals): one line
+-- with the press, its drop or pending item and the reason, then the state and reason to answer.
+local function refusedHere(what, id, reason)
+    NS.Debug("MSG", "refused %s, drop %s: %s", what, id, reason)
+    return "refused", reason
 end
 
 -- A press whose send failed (NS.Asks.Request's `failed`): one chat line in words (DW-1), through
@@ -373,9 +382,9 @@ function NS.PressAsk(dropID, opts)
     local state, reason
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
-        state, reason = "refused", NS.StoodDownReason()
+        state, reason = refusedHere("ask", dropID, NS.StoodDownReason())
     elseif not target then
-        state, reason = "refused", rec and "self" or "noDrop"
+        state, reason = refusedHere("ask", dropID, rec and "self" or "noDrop")
     elseif editFirst("ask", target, dropID, opts) then
         state = "editing"
     else
@@ -433,11 +442,11 @@ function NS.PressAskML(pendingID, opts)
     local state, reason
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
-        state, reason = "refused", NS.StoodDownReason()
+        state, reason = refusedHere("master-loot ask", pendingID, NS.StoodDownReason())
     elseif not (item and item.kind == "ml") then
-        state, reason = "refused", "noDrop"
+        state, reason = refusedHere("master-loot ask", pendingID, "noDrop")
     elseif not target then
-        state, reason = "refused", "noTarget"
+        state, reason = refusedHere("master-loot ask", pendingID, "noTarget")
     elseif editFirst("askML", target, pendingID, opts) then
         state = "editing"
     else
@@ -471,20 +480,23 @@ function NS.RetryInspect(dropID)
     local L = NS.L
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
+        refusedHere("retry inspect", dropID, NS.StoodDownReason())
         NS.Print(stoodDown)
         return nil
     end
     if NS.Collectibles.IsFeedOnly(NS.LootFeed.Get(dropID)) then   -- judged for you alone: no inspect
+        refusedHere("retry inspect", dropID, "collectible")
         NS.Print(L["Collectibles are judged for you alone."])
         return nil
     end
     local who = looterOf(dropID)
     local status = who and who.guid and NS.Inspect.Request(who.guid, NS.Inspect.PRIORITY.looter)
     if not status then
+        refusedHere("retry inspect", dropID, "noTarget")
         NS.Print(L["Nobody to inspect for that drop."])
         return nil
     end
-    NS.Debug("UI", "retry inspect: drop %s -> %s", tostring(dropID), status)
+    NS.Debug("UI", "retry inspect: drop %s -> %s", dropID, status)
     return status
 end
 
@@ -495,6 +507,7 @@ end
 function NS.TradeWithLooter(dropID)
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
+        refusedHere("trade", dropID, NS.StoodDownReason())
         NS.Print(stoodDown)
         return false, "stoodDown"
     end
@@ -503,6 +516,7 @@ function NS.TradeWithLooter(dropID)
     local ok, reason
     if not target then
         ok, reason = false, "noTarget"
+        refusedHere("trade", dropID, reason)
     else
         ok, reason = NS.TradeHelper.Open(target)
     end
@@ -546,11 +560,11 @@ function NS.PressOffer(dropID, target, opts)
     local state, reason
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
-        state, reason = "refused", NS.StoodDownReason()
+        state, reason = refusedHere("offer", dropID, NS.StoodDownReason())
     elseif not mineOf(dropID) then
-        state, reason = "refused", "noDrop"
+        state, reason = refusedHere("offer", dropID, "noDrop")
     elseif NS.WindowOwn.Alone(mineOf(dropID)) then
-        state, reason = "refused", "alone"
+        state, reason = refusedHere("offer", dropID, "alone")
     elseif editFirst("offer", target, dropID, opts) then
         state = "editing"
     else
@@ -579,11 +593,11 @@ function NS.PressAnnounce(dropID, opts)
     local state, reason
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
-        state, reason = "refused", NS.StoodDownReason()
+        state, reason = refusedHere("announce", dropID, NS.StoodDownReason())
     elseif not mineOf(dropID) then
-        state, reason = "refused", "noDrop"
+        state, reason = refusedHere("announce", dropID, "noDrop")
     elseif NS.WindowOwn.Alone(mineOf(dropID)) then
-        state, reason = "refused", "alone"
+        state, reason = refusedHere("announce", dropID, "alone")
     elseif editFirst("announce", nil, dropID, opts) then
         state = "editing"
     else
@@ -637,11 +651,13 @@ function NS.PostTradeables()
     local L = NS.L
     local stoodDown = NS.StoodDownRefusal()
     if stoodDown then
+        NS.Debug("MSG", "refused post my tradeables: %s", NS.StoodDownReason())
         NS.Print(stoodDown)
         return 0
     end
     local testMode = NS.State.testMode == true
     if not testMode and NS.WindowOwn.Alone() then
+        NS.Debug("MSG", "refused post my tradeables: alone")
         NS.Print(L["Not announced: %s"]:format(ALONE))
         return 0
     end
@@ -652,6 +668,7 @@ function NS.PostTradeables()
     end
     local lines = NS.MineCells.PostLines(links)
     if #lines == 0 then
+        NS.Debug("MSG", "refused post my tradeables: nothing to post")
         NS.Print(L["Nothing to post: none of your drops can be traded now."])
         return 0
     end
@@ -739,7 +756,7 @@ end
 
 -- Logged here, once (debug-logging-§10): a profile switch rewrites no row through the write seam.
 function DW:OnProfileChanged(_, _, key)
-    NS.Debug("Profile", "switched to '%s'", tostring(key or self.db:GetCurrentProfile()))
+    NS.Debug("Profile", "switched to '%s'", key or self.db:GetCurrentProfile())
     reloadProfile(self)
 end
 
@@ -757,6 +774,11 @@ function DW:OnProfileReset()
         NS.Debug("Set", "reset profile '%s' to defaults", self.db:GetCurrentProfile())
     end
     reloadProfile(self)
+end
+
+-- Deleting a profile touches the active one's settings in no way: the line is all there is to do.
+function DW.OnProfileDeleted(_, _, _, key)
+    NS.Debug("Profile", "deleted '%s'", key)
 end
 
 -- ── AceAddon lifecycle ──────────────────────────────────────────────────────────────────────
@@ -782,6 +804,7 @@ function DW:OnInitialize()
         self.db.RegisterCallback(self, "OnProfileChanged", function(...) self:OnProfileChanged(...) end)
         self.db.RegisterCallback(self, "OnProfileCopied",  function(...) self:OnProfileCopied(...) end)
         self.db.RegisterCallback(self, "OnProfileReset",   function(...) self:OnProfileReset(...) end)
+        self.db.RegisterCallback(self, "OnProfileDeleted", function(...) self:OnProfileDeleted(...) end)
     end
 
     self:RegisterChatCommand(NS.SLASH:sub(2), "OnSlashCommand")

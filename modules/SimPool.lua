@@ -329,7 +329,7 @@ function P.ReadJournal(source, filter, keystoneLevel)
     local ok, entries, pending = pcall(readAll, sel.tiers, source, filter, keystoneLevel)
     Compat.JournalSelect(sel)
     if not ok then
-        NS.Debug(TAG, "journal read failed: %s", NS.SafeToString(entries))
+        NS.Debug(TAG, "journal read failed: %s", entries)
         return nil, 0, "error"
     end
     return entries, pending

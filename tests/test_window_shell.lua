@@ -601,6 +601,7 @@ test("shell: the search box is LibKa0s-Widgets' SearchBox with DW's hint, and a 
     assertEqual(calls[1].opts.hint, "Filter looter or item…")
     assertEqual(calls[1].opts.icon, nil, "no icon: DW declares no search mark")
     local lines = {}
+    NS.State.debug = true   -- the line and its key are built only while logging is on
     NS.DebugChanged = function(key, tag, fmt, ...) lines[#lines + 1] = { key = key, tag = tag, text = fmt:format(...) } end
     eb:SetText("crown")
     eb:__fire("OnTextChanged", true)

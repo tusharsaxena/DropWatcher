@@ -545,7 +545,7 @@ end
 
 local function showStandIn(rollID)
     local n = freeStandIn()
-    if not n then return NS.Debug(TAG, "every stand-in is up: roll %s not drawn", tostring(rollID)) end
+    if not n then return NS.Debug(TAG, "every stand-in is up: roll %s not drawn", rollID) end
     standIns[n] = standIns[n] or buildStandIn(n)
     standInRolls[n] = rollID
     local e = cache[rollID]

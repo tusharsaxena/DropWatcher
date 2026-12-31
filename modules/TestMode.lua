@@ -240,7 +240,7 @@ local function fill(pool)
     TM.HistoryLog().build = { now = time(), you = you(), pool = pool }
     changed()
     if n == 0 then NS.Print(L["Test mode found no items to show."]) end
-    NS.Debug(TAG, "test mode: %d sample drops from %d pool items (%s)", n, #pool.entries, tostring(pool.source))
+    NS.Debug(TAG, "test mode: %d sample drops from %d pool items (%s)", n, #pool.entries, pool.source)
     return n
 end
 

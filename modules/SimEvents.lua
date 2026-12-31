@@ -650,8 +650,8 @@ local function openRoll(d, enc, entry, plan)
     if roll.rollID then Sim:Fire("START_LOOT_ROLL", roll.rollID, roll.duration * 1000) end
     for i, row in ipairs(plan.rows) do Sim:After(row.at, function() choose(roll, i, row) end) end
     Sim:After(plan.close, function() close(d, roll, plan) end)
-    NS.Debug(TAG, "roll %s: %d rollers, %s", tostring(entry.link), #plan.rows,
-        plan.winner and ("winner " .. plan.winner) or "everyone passes")
+    NS.Debug(TAG, "roll %s: %d rollers, %s%s", entry.link, #plan.rows,
+        plan.winner and "winner " or "everyone passes", plan.winner or "")
     return roll
 end
 
@@ -772,7 +772,7 @@ function E.MasterLoot()
     Sim:Fire("LOOT_READY", false)
     Sim:Fire("LOOT_OPENED", false, false)
     Sim:After(E.ML_ASSIGN, function() assign(d, loot, rnd) end)
-    NS.Debug(TAG, "master loot %s: held by %s", tostring(entry.link), tostring(loot.member.fullName))
+    NS.Debug(TAG, "master loot %s: held by %s", entry.link, loot.member.fullName)
     return loot
 end
 

@@ -680,6 +680,7 @@ test("inspect: one debug line per job", function()
     local NS, m, I = party()
     local lines = {}
     local real = NS.Debug
+    NS.State.debug = true   -- the line is built only while logging is on
     NS.Debug = function(tag, fmt, ...)
         if tag == "INSPECT" then lines[#lines + 1] = fmt:format(...) end
         return real(tag, fmt, ...)

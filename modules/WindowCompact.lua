@@ -411,7 +411,7 @@ function WC.OnAutoOpen(key)
     if not WC.IsRun(key) or NS.Setting("window.compactInRuns") == false then return false end
     if NS.State.compactRunSpent == key then return false end
     NS.State.compactRun = { key = key }
-    NS.Debug(TAG, "auto-open in %s: compact for the run", tostring(key))
+    NS.Debug(TAG, "auto-open in %s: compact for the run", key)
     WC.Apply()
     return true
 end
@@ -461,7 +461,7 @@ function WC.OnRunGraceEnded(key)
     graceTimer = nil
     if NS.Situations.Current() ~= key then return end
     NS.State.compactRunSpent = key
-    NS.Debug(TAG, "key over in %s: no compact until the situation moves", tostring(key))
+    NS.Debug(TAG, "key over in %s: no compact until the situation moves", key)
     endRun()
 end
 

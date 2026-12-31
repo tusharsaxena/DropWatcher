@@ -297,6 +297,18 @@ local function notifyRemoved(name)
     NS.RunIsolated(removalSinks, TAG, "removal sink", name)
 end
 
+-- A full list's line, once per list a session: from then on each new drop pushes the oldest out.
+local FULL_KEY = { live = "feed.full.live", test = "feed.full.test" }
+
+-- The level and the estimate are written out for the line, so never while logging is off.
+local function logAdded(rec, g, trimmed)
+    if not NS.DebugLog:IsEnabled() then return end
+    if trimmed then
+        NS.DebugOnce(FULL_KEY[rec.feed], TAG, "list full (%d): the oldest drop leaves with each new one", LF.MAX_DROPS)
+    end
+    NS.Debug(TAG, "drop %s: %s ilvl %s by %s (%s) in %s: me=%s them=%s trade=%s", rec.id, rec.link, FJ.IlvlOf(rec),
+        rec.looter.name, rec.source, g.label, FJ.VerdictOf(rec.me), FJ.VerdictOf(rec.them), FJ.TradeOf(rec))
+end
 
 local function add(rec)
     local feed = feedOf(rec)
@@ -310,8 +322,7 @@ local function add(rec)
     while #feed.drops > LF.MAX_DROPS do NS.FeedRecords.RemoveAt(feed, 1) end
     LF.NotePending(rec)
     if not rec.test then LF.ArmTradeSweep() end
-    NS.Debug(TAG, "drop %s: %s ilvl %s by %s (%s) in %s: me=%s them=%s trade=%s", rec.id, rec.link, FJ.IlvlOf(rec),
-        tostring(rec.looter.name), rec.source, g.label, FJ.VerdictOf(rec.me), FJ.VerdictOf(rec.them), FJ.TradeOf(rec))
+    logAdded(rec, g, trimmed)
     send(NS.MSG.DROP_ADDED, rec.id)
     -- Last, so a raising removal sink (re-raised by NS.RunIsolated, DW-2) never leaves the drop half added.
     if trimmed then notifyRemoved(rec.feed) end
@@ -605,7 +616,7 @@ function LF.OnEncounterStart(encounterID, encounterName)
     if id and name then s.names[id] = name end
     s.ctx.encounter = { id = id, key = "enc:" .. tostring(id) .. ":" .. t, label = encounterLabel(s, id),
         startedAt = t }
-    NS.Debug(TAG, "encounter %s started: %s", tostring(id), tostring(s.ctx.encounter.label))
+    NS.Debug(TAG, "encounter %s started: %s", id, s.ctx.encounter.label)
 end
 
 local function isKill(success)
@@ -624,7 +635,7 @@ end
 --- `feed.clearOnBossKill` on, first empties the live feed); a wipe closes it.
 function LF.OnEncounterEnd(encounterID, _, _, _, success)
     local kill = isKill(success)
-    NS.Debug(TAG, "encounter %s ended: %s", tostring(plainNumber(encounterID)), kill and "kill" or "wipe")
+    NS.Debug(TAG, "encounter %s ended: %s", plainNumber(encounterID), kill and "kill" or "wipe")
     if kill then clearOnKill() end
     local enc, id = store().ctx.encounter, plainNumber(encounterID)
     if not enc or (id and enc.id and id ~= enc.id) then return end
@@ -638,7 +649,7 @@ function LF.OnRunStart(mapID)
     local label = NS.Compat.ChallengeMapName(id) or areaName()
     store().ctx.run = { mapID = id, key = "run:" .. tostring(id) .. ":" .. t, label = label, startedAt = t,
         instance = instanceKey() }
-    NS.Debug(TAG, "keystone run started: %s (map %s)", tostring(label), tostring(id))
+    NS.Debug(TAG, "keystone run started: %s (map %s)", label, id)
 end
 
 --- CHALLENGE_MODE_COMPLETED: the run's group stays open while you are in its instance, else
@@ -647,7 +658,7 @@ function LF.OnRunEnd()
     local run = store().ctx.run
     if run and not run.endedAt then
         run.endedAt = now()
-        NS.Debug(TAG, "keystone run completed: %s", tostring(run.label))
+        NS.Debug(TAG, "keystone run completed: %s", run.label)
     end
 end
 

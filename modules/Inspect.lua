@@ -173,10 +173,11 @@ local function push(job)
 end
 
 local function logJob(guid, e, extra)
+    if not NS.DebugLog:IsEnabled() then return end   -- the reason's words are built here
     local m = NS.Roster.Get(guid)
-    NS.Debug(TAG, "inspect %s: %s%s spec=%s slots=%s%s", tostring(m and m.fullName or guid),
-        tostring(e.status), e.reason and (" (" .. tostring(e.reason) .. ")") or "",
-        tostring(e.specID), tostring(e.worn or 0), extra or "")
+    NS.Debug(TAG, "inspect %s: %s%s spec=%s slots=%s%s", m and m.fullName or guid,
+        e.status, e.reason and (" (" .. tostring(e.reason) .. ")") or "",
+        e.specID, e.worn or 0, extra or "")
 end
 
 local schedulePump
@@ -304,7 +305,7 @@ end
 local function noData(guid)
     local f = store().inFlight
     if f and f.guid == guid then return retryOrFail(f, "empty") end
-    NS.Debug(TAG, "inspect %s: no data in the read, dropped", tostring(guid))
+    NS.Debug(TAG, "inspect %s: no data in the read, dropped", guid)
 end
 
 local function readAfterReady(guid, unit, tries)
@@ -479,7 +480,7 @@ function I.Scan(cause)
             if status == "pending" or status == "combatParked" then n = n + 1 end
         end
     end
-    NS.Debug(TAG, "scan: %s queued (%s)", tostring(n), tostring(cause))
+    NS.Debug(TAG, "scan: %s queued (%s)", n, cause)
     return n
 end
 

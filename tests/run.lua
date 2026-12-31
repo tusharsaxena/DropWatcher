@@ -464,6 +464,7 @@ Kit.run{
         "test_run_isolated",
         "test_diagnostics",
         "test_debug_coverage",
+        "test_debug_rows",
         "test_vendor_sync",
         "test_locale",
         { name = "test_eol",                  dir = "tests/_kit/" },   -- line-endings-§7

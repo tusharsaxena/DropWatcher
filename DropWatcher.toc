@@ -358,6 +358,9 @@ modules\FeedRestore.lua
 # NS.L at load, and NS.Window, NS.Skin, NS.TipMarks, NS.CompactChrome and NS.HistoryRetention at
 # call time.
 modules\WindowTabs.lua
+# Conventional: publishes NS.WindowLog, the debug lines that say why the window is shown, hidden or
+# not opened. NS.DebugLog and its gates, NS.State and NS.Setting are read at call time.
+modules\WindowLog.lua
 # LOAD-BEARING: its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of the modules
 # above. Publishes NS.Window; reads NS.Perf, NS.L, NS.Constants, NS.Bus and NS.MSG (core\ and
 # locales\, above) and NS.WindowTabs (modules\WindowTabs.lua, above) at load, and registers its bus

@@ -84,9 +84,38 @@ local function store()
     return s
 end
 
-local function send(id, cause)
-    NS.Debug(TAG, "item %s: %s", tostring(id), cause)
-    NS.addon:SendMessage(NS.MSG.PENDING_CHANGED, id, cause)
+local function tell(item, cause)
+    NS.addon:SendMessage(NS.MSG.PENDING_CHANGED, item.id, cause)
+end
+
+-- One line and the message. `open` names the item; every later line goes by its id. A changed roll
+-- (`rolls`) tells without a line: the line that ends the roll counts the changes (DC-15).
+local function send(item, cause)
+    if cause == "open" then
+        NS.Debug(TAG, "item %s %s: open", item.id, item.link)
+    else
+        NS.Debug(TAG, "item %s: %s", item.id, cause)
+    end
+    tell(item, cause)
+end
+
+-- The line that ends a roll: `item 1: closed (won by Brakk, 25 changes)`, `item 2: everyone passed`.
+local function logEnd(item, words, winner)
+    if not NS.DebugLog:IsEnabled() then return end
+    local notes, n = {}, item.changes or 0
+    if winner then notes[1] = "won by " .. NS.SafeToString(winner) end
+    if n > 0 then notes[#notes + 1] = n .. (n == 1 and " change" or " changes") end
+    NS.Debug(TAG, "item %s: %s%s", item.id, words, #notes > 0 and (" (" .. table.concat(notes, ", ") .. ")") or "")
+end
+
+-- An item closed: who won it, when it was won. A roll that lingered said how it ended when it did.
+local function logClosed(item)
+    if item.state == "won" then
+        local w = item.roll and item.roll.winner
+        return logEnd(item, "closed", w and w.name or "someone unnamed")
+    end
+    if item.state == "open" then return logEnd(item, "closed") end
+    NS.Debug(TAG, "item %s: closed", item.id)
 end
 
 -- ── reading ─────────────────────────────────────────────────────────────────────────────────
@@ -121,6 +150,20 @@ end
 function P.Count(name)
     local s = named(name)
     return s and #s.items or 0
+end
+
+--- Diagnostics: { open, popups, ticking } of the live store, or nil before anything was seen: the
+--- items still open or awaiting, your roll popups the game has up, and whether the ticker runs.
+--- @return table|nil
+function P.Stats()
+    local s = State.pending
+    if not s then return nil end
+    local out = { open = 0, popups = 0, ticking = ticker ~= nil }
+    for _, item in ipairs(s.items) do
+        if item.state == "open" or item.state == "awaiting" then out.open = out.open + 1 end
+    end
+    for _ in pairs(s.mine) do out.popups = out.popups + 1 end
+    return out
 end
 
 --- One pending item by its id, from either store, or nil.
@@ -203,12 +246,14 @@ local function remove(item)
     end
     if lingers[item.id] then lingers[item.id]:Cancel() end
     lingers[item.id] = nil
-    send(item.id, "closed")
+    logClosed(item)
+    tell(item, "closed")
     retune()
 end
 
--- Everyone passed, or the time ran out: shown LINGER seconds in that state, then closed.
-local function linger(item, state)
+-- Everyone passed, or the time ran out: shown LINGER seconds in that state, then closed. `words` is
+-- how the roll ended, for the log.
+local function linger(item, state, words)
     item.state = state
     release(item)
     local gen = generation
@@ -216,7 +261,8 @@ local function linger(item, state)
         lingers[item.id] = nil
         if gen == generation and P.Get(item.id) == item then remove(item) end
     end)
-    send(item.id, "rolls")
+    logEnd(item, words)
+    tell(item, "rolls")
     retune()
 end
 
@@ -235,9 +281,12 @@ local function update(item, roll)
     local sig = signature(roll)
     local changed = sig ~= item.sig
     item.roll, item.sig = roll, sig
-    if roll.allPassed then return linger(item, "allPassed") end
-    if timedOut(roll) then return linger(item, "expired") end
-    if changed then send(item.id, "rolls") end
+    if roll.allPassed then return linger(item, "allPassed", "everyone passed") end
+    if timedOut(roll) then return linger(item, "expired", "time ran out") end
+    if changed then
+        item.changes = (item.changes or 0) + 1
+        tell(item, "rolls")
+    end
 end
 
 -- Your open roll popups claim their items: by item ID, the oldest unclaimed item first. Answers
@@ -270,7 +319,7 @@ local function admit(encounterID, dropKey, roll, facts, restored)
     local ok, why, out = NS.LootFeed.GateFor(facts, NS.Situations.Current(), true)
     if not ok then
         s.done[key] = true
-        return NS.Debug(TAG, "drop %s: %s not pending (%s)", key, tostring(roll.link), tostring(why))
+        return NS.Debug(TAG, "drop %s: %s not pending (%s)", key, roll.link, why)
     end
     s.seq = s.seq + 1
     local item = { id = s.seq, kind = "roll", key = key, encounterID = encounterID, dropKey = dropKey,
@@ -279,7 +328,7 @@ local function admit(encounterID, dropKey, roll, facts, restored)
     s.items[#s.items + 1], s.byId[item.id], s.byKey[key] = item, item, item
     -- Claimed before the message, so a roll popup already up repaints with this item (DW-FP20 review).
     claimRolls()
-    send(item.id, "open")
+    send(item, "open")
     P.NoteScore(item)
     retune()
 end
@@ -288,7 +337,9 @@ end
 -- resolved, or after a stand-down, is dropped).
 local function open(encounterID, dropKey, roll)
     local s, key = store(), encounterID .. ":" .. dropKey
-    if s.byKey[key] or s.done[key] or s.loading[key] or not roll.link or timedOut(roll) then return end
+    if s.byKey[key] or s.done[key] or s.loading[key] then return end
+    if not roll.link then return NS.DebugOnce(key, TAG, "roll %s: no item link", key) end
+    if timedOut(roll) then return end
     local gen, restored = generation, rebuilding or nil
     local facts, status = NS.ItemFacts.Request(roll.link, function(f)
         s.loading[key] = nil
@@ -348,9 +399,10 @@ end
 function P.OnStartRoll(rollID)
     if stoodDown() then return end
     local info = NS.Compat.LootRollInfo(rollID)
-    if not info then return end
+    if not info then return NS.Debug(TAG, "popup %s: no details from the game", rollID) end
     store().mine[rollID] = { itemID = NS.Item.ItemIDFromLink(info.link), link = info.link, bop = info.bop }
-    for _, item in ipairs(claimRolls()) do send(item.id, "popup") end
+    for _, item in ipairs(claimRolls()) do send(item, "popup") end
+    if not P.ForRoll(rollID) then NS.Debug(TAG, "popup %s %s: no open roll for it yet", rollID, info.link) end
 end
 
 --- CANCEL_LOOT_ROLL(rollID): that popup is gone.
@@ -371,7 +423,7 @@ function P.Hold(item)
     s.seq = s.seq + 1
     item.id = s.seq
     s.items[#s.items + 1], s.byId[item.id], s.byKey[item.key] = item, item, item
-    send(item.id, "open")
+    send(item, "open")
     P.NoteScore(item)
     return item
 end
@@ -425,7 +477,7 @@ function P.AddTest(spec)
         itemID = NS.Item.ItemIDFromLink(spec.link), at = now() - (tonumber(spec.ago) or 0), state = spec.state or "open",
         facts = spec.facts, me = spec.me, roll = spec.roll, test = true }
     s.items[#s.items + 1], s.byId[id] = item, item
-    send(id, "open")
+    send(item, "open")
     return item
 end
 
@@ -433,7 +485,7 @@ end
 function P.ClearTest()
     local s = State.pendingTest
     State.pendingTest = nil
-    for _, item in ipairs(s and s.items or {}) do send(item.id, "closed") end
+    for _, item in ipairs(s and s.items or {}) do send(item, "closed") end
 end
 
 local function walkEncounters()
@@ -469,7 +521,7 @@ tick = function()
     for _, item in ipairs(open_) do
         local roll = not item.detached and NS.Compat.LootHistoryRolls(item.encounterID, item.dropKey)
         if not roll then
-            linger(item, "expired")
+            linger(item, "expired", "gone from the loot history")
         elseif roll.winner or roll.won then
             resolve(item, item.encounterID, item.dropKey, roll)
         else
@@ -496,7 +548,7 @@ local function scorePending(item) return NS.FeedRecords.HasReason(item.me, "scor
 -- drop on a score retry and a gear change, and a pending item is judged the same way).
 local function rejudge(item)
     item.me = NS.LootFeed.JudgeMe(item.facts, item.forced)
-    send(item.id, "verdict")
+    send(item, "verdict")
 end
 
 local retryScores

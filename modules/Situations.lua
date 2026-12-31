@@ -159,7 +159,7 @@ function Sit.Refresh(reason)
     local prev = State.situation
     if key == prev then return false end
     State.situation = key
-    NS.Debug(TAG, "situation %s -> %s (%s)", tostring(prev), key, tostring(reason))
+    NS.Debug(TAG, "situation %s -> %s (%s)", prev, key, reason)
     NS.addon:SendMessage(NS.MSG.SITUATION_CHANGED, key, prev)
     return true
 end

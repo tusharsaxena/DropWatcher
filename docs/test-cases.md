@@ -3093,6 +3093,25 @@ Total.
 - debug: the trade timer's bag scan logs on change only, not on every scan
 - debug: the search box logs its text once, when it loses focus, never per keystroke
 
+### test_debug_rows.lua (16)
+
+- debug: no call writes its values out before the gate
+- debug: with logging off a drop added writes out neither verdict nor estimate
+- debug: the window says when it is shown and why it is hidden, once per change
+- debug: a drop that does not open the window says why, once per kind of content and reason
+- debug: the Rolls panel says when it is shown, why it is hidden and why a press is refused
+- debug: a roll names its item, and its last line says who won it after how many changes
+- debug: a roll nobody took says whether everyone passed or its time ran out
+- debug: a roll popup not taken in, a roll with no link and an empty corpse each say so
+- diagnostics: the pending section lists each open roll, its leader and whether your popup is up
+- debug: a press refused before the messaging edge names the press, the drop and the reason
+- debug: purging the history and deleting a profile each write one line
+- debug: a drop good enough for Auto-ask and left out says why, once
+- debug: the trade time running out writes one line per drop
+- debug: a full list says once that its oldest drop leaves with each new one
+- debug: the login prune and the first-run skin picker say when combat holds them
+- debug: the same caught error is one line however often it is raised, and is raised every time
+
 ### test_vendor_sync.lua (3)
 
 - libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
@@ -3449,6 +3468,7 @@ Total.
 | test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 17 |
 | test_debug_coverage.lua | 11 |
+| test_debug_rows.lua | 16 |
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
 | test_eol.lua | 2 |
@@ -3462,4 +3482,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2851** |
+| **Total** | **2867** |

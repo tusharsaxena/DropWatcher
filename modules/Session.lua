@@ -106,7 +106,7 @@ function S.MarkSituation(key)
     marked = true
     local m = type(r.instance) == "table" and r.instance or nil
     if first and reloaded and m and num(m.at) and m.situation == key and m.instance == inst then
-        NS.Debug(TAG, "session: This instance kept across the reload (%s)", tostring(key))
+        NS.Debug(TAG, "session: This instance kept across the reload (%s)", key)
         return GetTime() - (time() - m.at)
     end
     r.instance = { at = time(), situation = key, instance = inst }

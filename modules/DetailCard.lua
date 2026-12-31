@@ -826,7 +826,7 @@ function DCard.OpenEditor(dropID, kind, target)
         local words = (kind == "offer" and OFFER_REFUSAL[why]) or (kind == "askML" and ML_REFUSAL[why])
             or EDIT_REFUSAL[why]
         if not words then   -- an unworded refusal: a localized line, the raw key in the debug log only
-            NS.Debug("MSG", "editor refusal without words: %s", tostring(why))
+            NS.Debug("MSG", "editor refusal without words: %s", why)
             words = L["it could not be sent"]
         end
         editor.counter:SetText(REFUSAL_LINE[kind]:format(words))

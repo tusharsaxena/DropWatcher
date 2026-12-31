@@ -152,8 +152,8 @@ local CEIL = {
     page_alerts                   = { bytes = 253500, api = 12, frames = 4, widgets = 21 },
     page_alerts_Upgradeglow       = { bytes = 683100, api = 3, frames = 0, widgets = 46 },
     -- PL-R-DropWatcher MEASURE: the timing section (the timed labels, the four stepped builds, the
-    -- large loads), 390600 bytes, 214 API calls and 104 lines before.
-    reportDiagnostics             = { bytes = 404400, api = 224, frames = 18, widgets = 0, lines = 111 },
+    -- large loads), 390600 bytes, 214 API calls and 104 lines before. DC-7: the pending section, 111 lines before.
+    reportDiagnostics             = { bytes = 404400, api = 224, frames = 18, widgets = 0, lines = 113 },
     reportSituation               = { bytes = 6000, api = 12, frames = 0, widgets = 0, lines = 5 },
     reportList                    = { bytes = 132500, api = 210, frames = 0, widgets = 0, lines = 209 },
     reportProfile                 = { bytes = 2200, api = 5, frames = 0, widgets = 0, lines = 4 },

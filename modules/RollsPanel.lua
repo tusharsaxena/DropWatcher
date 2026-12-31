@@ -769,9 +769,26 @@ local function wanted()
     return #blocks > 0 or manual
 end
 
+-- Why the panel is not wanted, for the log: `wanted`'s answers in order.
+local function unwantedWhy()
+    if stoodDown() then return "stood down" end
+    if not enabled() then return "off in settings" end
+    if dismissed then return "dismissed" end
+    if not NS.Window.IsShown() then return "the window is hidden" end
+    if NS.Window.IsMinimized() then return "the window is minimized" end
+    return "nothing to list"
+end
+
+-- Hide the panel, with one line when it was on screen: `why`, else what `wanted` answers.
+local function hide(why)
+    if not panel then return end
+    if NS.FadeShown(panel) then NS.Debug(TAG, "rolls panel hidden: %s", why or unwantedWhy()) end
+    NS.FadeHide(panel)
+end
+
 paint = function()
     if not wanted() then
-        if panel then NS.FadeHide(panel) end
+        hide()
         return syncTicker()
     end
     local win = NS.Window.Frame()
@@ -792,8 +809,15 @@ paint = function()
     if #blocks == 0 then y = y + RP.LINE_H + 4 end
     panel:SetSize(view.w, fit(panel, y, view.w, geom(win, "GetHeight"), top))
     if not dock(panel, win, view.w) then
-        NS.FadeHide(panel)   -- the Offer panel holds the one side with room: back when it closes or moves
+        if not NS.FadeShown(panel) then   -- on change only: a panel that never got room says it once
+            NS.DebugChanged("rollsPanel.kept", TAG, "rolls panel kept hidden: no room beside the window")
+        end
+        hide("no room beside the window")   -- the Offer panel holds the one side with room: back when it closes or moves
         return syncTicker()
+    end
+    if not NS.FadeShown(panel) then
+        NS.DebugLog.DebugForget("rollsPanel.kept")
+        NS.Debug(TAG, "rolls panel shown")
     end
     NS.FadeShow(panel)   -- through the fader (LibKa0s#98): a fade-in goes on, a fade-out reverses
     syncTicker()
@@ -868,7 +892,7 @@ function RP.IsShown() return panel ~= nil and NS.FadeShown(panel) end   -- logic
 function RP.Close()
     manual, dismissed = false, true
     stopTicker()
-    if panel then NS.FadeHide(panel) end
+    hide("dismissed")
 end
 
 --- `/dw rolls`: hide a shown panel, or show it by hand beside the shown window (empty, it reads
@@ -881,14 +905,17 @@ function RP.Toggle()
         return false
     end
     if not enabled() then
+        NS.Debug(TAG, "rolls panel refused: off in settings")
         NS.Print(L["The Rolls panel is off: turn on Show the Rolls panel beside the window on Drops > Rolls > Panel."])
         return false
     end
     if not NS.WindowPending.Shown() then   -- `rolls.show` off: Rolling now, its list, is empty
+        NS.Debug(TAG, "rolls panel refused: Show rolls is off")
         NS.Print(L["The Rolls panel lists Rolling now's rolls: turn on Show rolls on Drops > Rolls > Window, history and popup."])
         return false
     end
     if not NS.Window.IsShown() or NS.Window.IsMinimized() then
+        NS.Debug(TAG, "rolls panel refused: the window is closed or minimized")
         NS.Print(L["The Rolls panel shows beside the window: open the window first."])
         return false
     end
@@ -946,7 +973,7 @@ NS.STAND_DOWN[#NS.STAND_DOWN + 1] = function()
     clear()
     manual, dismissed = false, false
     stopTicker()
-    if panel then NS.FadeHide(panel) end
+    hide("stood down")
 end
 NS.STAND_UP[#NS.STAND_UP + 1] = function()
     if not NS.Bus.tracked then listen() end
