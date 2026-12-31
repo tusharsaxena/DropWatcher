@@ -239,11 +239,13 @@ Total.
 - flush notes: Drops > Item lists' description takes the row gap above its id list
 - flush notes: Drops > Situations' table sits the row gap under the rows above it
 
-### test_confirm_combat.lua (5)
+### test_confirm_combat.lua (7)
 
 - confirm combat: Reset all settings and General's Defaults open no popup in combat
 - confirm combat: Reset all settings' Yes in combat resets nothing; out of combat it resets
 - confirm combat: /dw resetall is the slash surface and keeps the addon's own rule
+- comparison defaults: it asks first, names what goes, and only Yes discards the weights
+- confirm combat: Comparison's Defaults opens no popup in combat, and its Yes resets nothing
 - confirm combat: Purge history… opens no popup in combat, and its Yes purges nothing
 - confirm combat: a shorter window's Yes in combat deletes nothing and keeps the agreed window
 
@@ -2537,7 +2539,7 @@ Total.
 
 - load notices: OnEnable hosts Drop Watcher on the announcer, with no shared job and its own label
 - load notices: enabled() is on by default, off with the setting off, stood down, perf-held or in test mode
-- load notices: the setting announce.indexing is on by default, a bool on General › Chat
+- load notices: the setting announce.indexing is on by default, a bool closing General › Master controls
 - load notices: the feed restore's stepper descriptor carries announce = feedRestore and host = DropWatcher
 - load notices: a reload restore prints one Indexing done line with its time, under the prefix, and no start line; the setting off prints none
 
@@ -2692,6 +2694,14 @@ Total.
 - toast stack: in test mode the sticky placeholders stack too
 - toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
+
+### test_settings_review.lua (5)
+
+- toast opacity: solid by default, live on a toast on screen, read again on a profile switch
+- toast sound: Epic loot on Master by default, the sound a toast always played
+- toast sound: a picked sound plays its file on the picked channel; one nothing registers plays Epic loot
+- toast sound: the picker leads with Epic loot, then the shared sounds by name; three channels, the library's
+- toast sound: without LibSharedMedia the picker holds Epic loot alone and nothing raises
 
 ### test_glow.lua (18)
 
@@ -3309,7 +3319,7 @@ Total.
 | test_save_boxes.lua | 6 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
-| test_confirm_combat.lua | 5 |
+| test_confirm_combat.lua | 7 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3417,6 +3427,7 @@ Total.
 | test_insights_sections.lua | 10 |
 | test_toast.lua | 52 |
 | test_toast_stack.lua | 17 |
+| test_settings_review.lua | 5 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 17 |
 | test_layers.lua | 10 |
@@ -3447,4 +3458,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2840** |
+| **Total** | **2847** |

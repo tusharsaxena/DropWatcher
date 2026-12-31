@@ -126,7 +126,7 @@ end
 test("role override: General's strip is the same on both clients, and Comparison's is Scoring, Weights, Unwanted types", function()
     local NS, m = boot()
     -- red under: the Role tab still on General (WoW Forever), a one-line tab that is not the page's first
-    assertEqual(stripOf((openPage(NS, m, "general"))), "Master controls|Simulator|Window|Chat|Appearance|Keybindings")
+    assertEqual(stripOf((openPage(NS, m, "general"))), "Master controls|Simulator|Window|Appearance|Keybindings")
     -- red under: the Role row with a group of its own, which opens a fourth tab rather than joining Scoring
     local ctx, drawn = openPage(NS, m, "comparison")
     assertEqual(stripOf(ctx), "Scoring|Weights|Unwanted types")
@@ -158,6 +158,7 @@ test("role override: Comparison's Defaults keeps the role and says so; /dw reset
     assertTrue(NS.SchemaRuntime.Set("char.role", "tank"))
     assertTrue(NS.SchemaRuntime.Set("comparison.sidegradeBand", 7))
     ctx.panel.defaultsOnClick()
+    m.StaticPopupDialogs.DROPWATCHER_RESET_COMPARISON.OnAccept()   -- it asks first (D-4)
     -- red under: char.role missing from resetExempt, so the page's Defaults clears a per-character pick
     assertEqual(NS.addon.db.char.role.override, "TANK", "the page's Defaults leaves the role alone")
     assertTrue(NS.Setting("comparison.sidegradeBand") ~= 7, "and still resets the page's own rows")

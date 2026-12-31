@@ -177,6 +177,8 @@ local CARD_STYLES = choices{
 local RULES = choices{ "personal", L["Personal loot"], "group", L["Group loot"], "legacy", L["Legacy loot"] }
 -- Where each stacked toast after the first goes (issue #14): the shell's DOWN and UP.
 local STACK_GROW = choices{ "down", L["Down"], "up", L["Up"] }
+-- The shell's three channels (LibKa0s-Toast-1.0 CHANNELS), in the library's words.
+local SOUND_CHANNELS = choices{ "Master", L["Master"], "SFX", L["Sound effects"], "Dialog", L["Dialog"] }
 local PANEL_SIDES = choices{ "right", L["Right"], "left", L["Left"] }
 -- LibCustomGlow-1.0's four effects, named as KickCD's glow style dropdown names them, in the order
 -- the Upgrade glow tab's style subsections read (Pixel border first, feedback-24; the default is
@@ -206,8 +208,12 @@ end
 -- A row declaring `clients` (clients-§4) is registered only where NS.Compat.ForClient(clients) is
 -- true: on the other client it is not in the schema at all, so the panel, `/dw list|get|set|reset`
 -- and the defaults reset never see it (Forever port design §4.4's Retail-only rows).
+--
+-- `needs` is the row's dependent tail ("Needs <row>.", options-ui-§21), written after its words. The
+-- library puts the default sentence between the two at the hover (`defaultAfter`, options-ui-§32).
 local function add(row)
     if not NS.Compat.ForClient(row.clients) then return row end
+    if row.needs then row.defaultAfter, row.tooltip = row.tooltip, row.tooltip .. " " .. row.needs end
     Rows[#Rows + 1] = row
     return row
 end
@@ -571,7 +577,7 @@ local function toast()
     bool("toast.enabled", T.enabled, L["Show a toast"],
         L["Pop up a toast for a likely tradeable upgrade for you."],
         with(at, { solo = true, onChange = function(v) NS.Toast.OnEnabledChanged(v) end }))
-    -- Its seven knobs dim while it is off, each tooltip ending "Needs Show a toast." (options-ui-§21,
+    -- Its knobs dim while it is off, each tooltip ending "Needs Show a toast." (options-ui-§21,
     -- settings rework 2026-12-09 S3), as Auto-ask's two and the glow's Style rows do.
     at = with(at, { disabledIf = unless("toast.enabled", true) })
     slider("toast.minGain", T.minGain, 1, 50, 1, L["Least gain (item levels)"],
@@ -582,6 +588,16 @@ local function toast()
     bool("toast.inCombat", T.inCombat, L["Show in combat"], L["Show toasts in combat too. Needs Show a toast."],
         with(at, { onChange = function() NS.Toast.OnInCombatChanged() end }))
     bool("toast.sound", T.sound, L["Play a sound"], L["Play a sound with each toast. Needs Show a toast."], at)
+    -- Which sound, and the game's volume slider it follows (settings review 2026-12-30, D-3): both read
+    -- as a toast plays, so neither needs a reaction. Any string is taken, as skin.font's row does: a
+    -- media pack may register its key after this file loads.
+    local soundOff = with(at, { needs = L["Needs Play a sound."],
+        disabledIf = function() return NS.Setting("toast.enabled") ~= true or NS.Setting("toast.sound") ~= true end })
+    add(with(soundOff, { path = "toast.soundFile", type = "string", default = T.soundFile, label = L["Toast sound"],
+        tooltip = L["The sound a toast plays."], dialogControl = "Ka0sMedia_Sound",
+        values = function() return NS.Toast.SoundValues() end, validate = function(v) return type(v) == "string" end }))
+    pick("toast.soundChannel", T.soundChannel, SOUND_CHANNELS, L["Sound channel"],
+        L["The game's volume slider the sound follows."], soundOff)
     -- The stack (issue #14): how many show at once (1 is one at a time) and which way they grow,
     -- both live on the toasts on screen (NS.Toast.ApplyStack, the shell's SetStack).
     local restack = with(at, { onChange = function() NS.Toast.ApplyStack() end })
@@ -596,6 +612,9 @@ local function toast()
     slider("toast.scale", T.scale, 0.5, 2, 0.05, L["Scale (%)"],
         L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."],
         with(at, { isPercent = true, onChange = function() NS.Toast.ApplyScale() end }))
+    -- The shell's own range, so the slider cannot ask for less than a toast is drawn at (D-2).
+    slider("toast.opacity", T.opacity, 0.1, 1, 0.05, L["Toast opacity"], L["How solid the toast is."],
+        with(at, { isPercent = true, needs = L["Needs Show a toast."], onChange = function() NS.Toast.ApplyOpacity() end }))
 end
 
 -- ── Alerts › Upgrade glow (feedback-21; Window's until feedback-24): the glow on an upgrade's icon
@@ -825,19 +844,6 @@ local function simulation()
         { page = "general", group = L["Simulator"], validate = SC.ValidStepDelay })
 end
 
--- ── General › Chat (LN-AD-DropWatcher): the load-time notice ─────────────────────────────────
---
--- One switch, on by default (owner, 2026-12-23): one end line in chat, with the time (no start line), for
--- the indexing a load runs. Its tab follows Simulator and Window (settings/Panel.lua puts the fade
--- rows after the last Simulator row), before Skin and Keybindings. Read at each announcement
--- (modules/FeedRestore.lua's FR.AnnounceEnabled), so it needs no reaction.
-
-local function chat()
-    bool("announce.indexing", P.announce.indexing, L["Announce load-time indexing in chat"],
-        L["Prints one line in chat when the indexing Drop Watcher runs at load (after a /reload, rebuilding the Drops tab from History) is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."],
-        { page = "general", group = L["Chat"] })
-end
-
 -- ── General › Skin (skinning-§2/§3): the skin this addon wears ──────────────────────────────
 --
 -- Per addon, per profile. The tab is the library's O.AppearanceTab (settings/Panel.lua), which
@@ -890,7 +896,6 @@ local function skin()
 end
 
 simulation()
-chat()
 skin()
 situations()
 feed()

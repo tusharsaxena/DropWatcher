@@ -178,6 +178,19 @@ L["Where each toast after the first goes: below the one before it, or above it. 
     "Where each toast after the first goes: below the one before it, or above it. Needs Show a toast."
 L["The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."] =
     "The toast's size, from half to double. It grows or shrinks about the place you put it. Needs Show a toast."
+L["Reset the Comparison page to its defaults? Every spec's stat weights and unwanted types are discarded, with the scoring settings."] =
+    "Reset the Comparison page to its defaults? Every spec's stat weights and unwanted types are discarded, with the scoring settings."
+L["Toast sound"] = "Toast sound"
+L["The sound a toast plays."] = "The sound a toast plays."
+L["Needs Play a sound."] = "Needs Play a sound."
+L["Sound channel"] = "Sound channel"
+L["The game's volume slider the sound follows."] = "The game's volume slider the sound follows."
+L["Master"] = "Master"
+L["Sound effects"] = "Sound effects"
+L["Dialog"] = "Dialog"
+L["Toast opacity"] = "Toast opacity"
+L["How solid the toast is."] = "How solid the toast is."
+L["Needs Show a toast."] = "Needs Show a toast."
 L["Upgrade glow"] = "Upgrade glow"
 L["Pixel border"] = "Pixel border"
 L["Main spec lines"] = "Main spec lines"
@@ -448,7 +461,6 @@ L["Alerts"] = "Alerts"
 L["Reset the Alerts page's settings (toast and upgrade glow) to their defaults."] =
     "Reset the Alerts page's settings (toast and upgrade glow) to their defaults."
 L["Simulator"] = "Simulator"
-L["Chat"] = "Chat"
 L["Announce load-time indexing in chat"] = "Announce load-time indexing in chat"
 L["Prints one line in chat when the indexing Drop Watcher runs at load (after a /reload, rebuilding the Drops tab from History) is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."] =
     "Prints one line in chat when the indexing Drop Watcher runs at load (after a /reload, rebuilding the Drops tab from History) is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."

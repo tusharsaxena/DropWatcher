@@ -102,8 +102,13 @@ local _, NS = ...
 -- rewrites `toast.point`. Its shape, { point, relativePoint, x, y }, is the one this file always
 -- stored, so no saved point needed a migration.
 --
--- SOUND. With `toast.sound` on, each toast plays the client's alert sound (the shell's: SOUNDKIT's
--- UI_EPICLOOT_TOAST, else RAID_WARNING, on the Master channel).
+-- OPACITY. `toast.opacity` (0.1 to 1, Alerts › Toast's Toast opacity, the settings review of 2026-12-30)
+-- is the shell's `alpha`, read as each toast shows and on a profile reload, and set live on what is on
+-- screen by the row's reaction (ApplyOpacity). The shell keeps the close mark at full opacity.
+--
+-- SOUND. With `toast.sound` on, each toast plays the LibSharedMedia sound `toast.soundFile` names, or
+-- with none picked (or one no addon registers now) the shell's own alert: SOUNDKIT's
+-- UI_EPICLOOT_TOAST, else RAID_WARNING. Either plays on `toast.soundChannel` (Master, SFX or Dialog).
 --
 -- PURE: Qualifies and Compose take a drop record and read nothing else (Compose answers the rows'
 -- parts, not joined lines); test_toast drives them. The edge below reads the feed, the settings and
@@ -553,6 +558,28 @@ local function setPosition(pt)
     store().point = { pt[1], pt[2], pt[3], pt[4] }
 end
 
+local function lsm() return LibStub and LibStub("LibSharedMedia-3.0", true) end
+
+--- The Toast sound row's list: Epic loot (the shell's own alert, stored as "") first, then every
+--- LibSharedMedia sound, read as the list is drawn, since a media pack may register after this file.
+--- @return table { { value, text } }
+function Toast.SoundValues()
+    local out, keys, media = { { value = "", text = L["Epic loot"] } }, {}, lsm()
+    for key in pairs(media and media:HashTable("sound") or {}) do keys[#keys + 1] = key end
+    table.sort(keys, function(a, b) return a:upper() < b:upper() end)
+    for _, key in ipairs(keys) do out[#out + 1] = { value = key, text = key } end
+    return out
+end
+
+--- The file the picked sound names, read as a toast shows. Nil for Epic loot, a key nothing
+--- registers now, or no LibSharedMedia: the shell then plays its own alert.
+--- @return string|number|nil
+function Toast.SoundFile()
+    local key, media = setting("soundFile"), lsm()
+    if type(key) ~= "string" or key == "" or not media then return nil end
+    return media:Fetch("sound", key, true)
+end
+
 toast = NS.NewToast({
     name            = Toast.NAME,
     build           = build,
@@ -574,7 +601,10 @@ toast = NS.NewToast({
     defaultPosition = Toast.POINT,
     duration        = function() return setting("duration") end,
     scale           = function() return setting("scale") end,
+    alpha           = function() return setting("opacity") end,
     sound           = function() return setting("sound") end,
+    soundFile       = Toast.SoundFile,
+    channel         = function() return setting("soundChannel") end,
     -- Only in test mode can it be placed: its placeholders toast like live drops.
     draggable       = function() return NS.State.testMode == true end,
     getPosition     = getPosition,
@@ -767,11 +797,11 @@ function Toast.OnInCombatChanged() syncHold() end
 
 --- A profile switch, copy or reset (core/DropWatcher.lua's reloadProfile): no row reaction runs,
 --- so the incoming `toast.enabled` and `toast.inCombat` are read here, and a built toast takes the
---- incoming scale and point.
+--- incoming scale, point, stack and opacity.
 function Toast.OnProfileReloaded()
     if setting("enabled") ~= true then stopAll("profile") end
     syncHold()
-    toast:Refresh()   -- the incoming profile's scale and point
+    toast:Refresh()   -- the incoming profile's scale, point, stack and opacity
 end
 
 --- Test mode turned on or off (core/DropWatcher.lua NS.SetTestMode): turned off, a test drop's
@@ -797,6 +827,10 @@ function Toast.ApplyScale()
     toast:Refresh()
     NS.IconStyle.Resnap()   -- the toast's icon edge stays one pixel at the new scale (R5-ICON)
 end
+
+--- The `toast.opacity` row's reaction: every toast on screen takes it at once, and each later one as
+--- it shows.
+function Toast.ApplyOpacity() toast:SetAlpha(setting("opacity")) end
 
 --- Forget the saved position: the toast goes back under the top of the screen.
 function Toast.ResetPosition() toast:ResetPosition() end

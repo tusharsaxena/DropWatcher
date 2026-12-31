@@ -48,6 +48,18 @@ local function showResetPopup()
     StaticPopup_Show(Settings.RESET_POPUP, nil, nil, Settings.RESET_FROM_PANEL)
 end
 
+-- The host's own row after the canonical ones, through the composer's `extra` slot (options-ui-§16):
+-- the load-time indexing notice (LN-AD-DropWatcher), where Ka0s Search Master and TradeCraft have
+-- it. On by default (owner, 2026-12-23): one end line in chat, with the time and no start line, for
+-- the indexing a load runs. A General › Chat tab of its own until the settings review of 2026-12-30
+-- (D-1). Read at each announcement (modules/FeedRestore.lua's FR.AnnounceEnabled), so no reaction.
+local ANNOUNCE_TIP = L["Prints one line in chat when the indexing Drop Watcher runs at load (after a /reload, rebuilding the Drops tab from History) is done, with the time it took. Work the Ka0s addons share, such as the ForeverDB load or the recipe index, is announced once, by one addon."]
+local ANNOUNCE_ROW = {
+    path = "announce.indexing", type = "bool", default = C.PROFILE.announce.indexing, startsLine = true,
+    label = L["Announce load-time indexing in chat"], tooltip = ANNOUNCE_TIP, defaultAfter = ANNOUNCE_TIP,
+    validate = Settings.Checks.isBool,
+}
+
 local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     prefix           = "",
     page             = "general",
@@ -69,6 +81,7 @@ local MASTER_ROWS, MASTER_TAIL = Helpers.MasterControls{
     },
     onResetPosition  = function() if NS.Window then NS.Window.ResetPosition() end end,
     onResetAll       = showResetPopup,
+    extra            = { ANNOUNCE_ROW },
 }
 
 -- Each composed row reacts the way every other surface's write to the same path does.

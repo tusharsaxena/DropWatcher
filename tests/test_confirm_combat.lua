@@ -2,7 +2,7 @@
 -- "A host confirmation is refused in combat too", MUST from the LibKa0s v1.130.0 re-vendor;
 -- anti-pattern #132). Each StaticPopup a settings-page control opens sits above the page's combat
 -- cover, so its accept can arrive mid-pull where the library's write seam never sees it. Reset all
--- settings (General's Master controls button and the page's header Defaults), Drops › Retention's
+-- settings (General's Master controls button and the page's header Defaults), Comparison's Defaults, Drops › Retention's
 -- Purge history… and Keep history for's shorter-window confirmation each ask the options instance's
 -- O.RefuseInCombat on the press and again at the top of OnAccept: in combat nothing is shown or
 -- written, the library prints its gray notice once and writes one `Cfg` line per refused act.
@@ -125,6 +125,49 @@ test("confirm combat: /dw resetall is the slash surface and keeps the addon's ow
     m.StaticPopupDialogs[S.RESET_POPUP].OnAccept(nil, shown[4])
     assertFalse(NS.Setting("scale") == 1.5, "the slash path's Yes is not the settings page's")
     assertEqual(notices(m), 0)
+end)
+
+-- ── Comparison's Defaults ───────────────────────────────────────────────────────────────────
+
+local WEIGHTS = { [62] = { ITEM_MOD_HASTE_RATING_SHORT = 2 } }
+local ASK = "DROPWATCHER_RESET_COMPARISON"
+
+-- red under: a Defaults that resets on the press (settings review 2026-12-30, D-4; options-ui-§13)
+test("comparison defaults: it asks first, names what goes, and only Yes discards the weights", function()
+    local NS, _, m = T.enableAddon()
+    local ctx = open(NS, m, "comparison")
+    assertTrue(NS.SchemaRuntime.Set("comparison.weights", WEIGHTS))
+    ctx.panel.defaultsOnClick()
+    assertEqual(popupsNamed(m, ASK), 1, "the question")
+    assertTrue(next(NS.Setting("comparison.weights")) ~= nil, "nothing reset while it is open")
+    local popup = m.StaticPopupDialogs[ASK]
+    assertEqual(popup.text, "Reset the Comparison page to its defaults? Every spec's stat weights and unwanted types are discarded, with the scoring settings.")
+    assertTrue(popup.OnCancel == nil and popup.whileDead and popup.hideOnEscape, "No and Escape do nothing")
+    popup.OnAccept()
+    assertTrue(next(NS.Setting("comparison.weights")) == nil, "Yes resets the page")
+    -- The other pages hold nothing you typed for each spec: theirs still act at once.
+    local before = #m.popupsShown
+    open(NS, m, "window").panel.defaultsOnClick()
+    assertEqual(#m.popupsShown, before)
+end)
+
+test("confirm combat: Comparison's Defaults opens no popup in combat, and its Yes resets nothing", function()
+    local NS, _, m = T.enableAddon()
+    local cfg = spyDebug(NS)
+    local ctx = open(NS, m, "comparison")
+    assertTrue(NS.SchemaRuntime.Set("comparison.weights", WEIGHTS))
+    m.inCombat = true
+    ctx.panel.defaultsOnClick()
+    assertEqual(popupsNamed(m, ASK), 0, "no popup in combat")
+    assertTrue(has(cfg, "reset the comparison page refused (in combat)"), "its Cfg line")
+    m.inCombat = false
+    ctx.panel.defaultsOnClick()
+    assertEqual(popupsNamed(m, ASK), 1)
+    m.inCombat = true
+    -- red under: an OnAccept that resets without asking again
+    m.StaticPopupDialogs[ASK].OnAccept()
+    assertTrue(next(NS.Setting("comparison.weights")) ~= nil, "a Yes in combat resets nothing")
+    assertEqual(notices(m), 1, "one notice for the whole combat")
 end)
 
 -- ── Purge history… ──────────────────────────────────────────────────────────────────────────

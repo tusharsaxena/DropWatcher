@@ -1228,7 +1228,8 @@ DropAdded(id) / DropUpdated(id) ─> Toast.Consider: toast.enabled? not toasted 
        mark, `321 ▼10 / 300 ▲11`, and the frame Toast.WidthFor(row 3) wide, never under WIDTH:
        feedback-21 H7);
        trade word (Trade tone) + short reason (muted, cut at the inset); tooltip = Trade cell's
-       ─> the shell: sound? (toast.sound), toast.duration countdown (none when sticky), placed: the
+       ─> the shell: sound? (toast.sound: toast.soundFile's file, else the epic loot kit, on
+          toast.soundChannel), toast.opacity, toast.duration countdown (none when sticky), placed: the
           first (the head) at the saved point, each after it under the one before (toast.stackGrow
           down) or above it (up), a gap between (in test mode the gap grows by the strip's
           height: a test drop's toast carries the TEST strip on its top edge, dock = "hud", RX-23)
@@ -1253,6 +1254,7 @@ drag (test mode only: the shell's draggable; on any toast, it moves the head and
     ─> setPosition ─> profile.toast.point (offsets x
     toast.scale: UIParent's units, the shape it always had)
 Reset position ─> Toast.ResetPosition ─> shell:ResetPosition ─> setPosition(nil)
+toast.opacity (the row's reaction, Toast.ApplyOpacity) ─> shell:SetAlpha, on every toast on screen
 toast.scale (the row's reaction, Toast.ApplyScale) / each toast / profile reload
     ─> shell:Refresh: SetScale(toast.scale), then SetPoint(getPosition's offsets / toast.scale);
        it reads toast.stack and toast.stackGrow again too (a profile reload's incoming stack)

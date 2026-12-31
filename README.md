@@ -6,7 +6,7 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2840%2F2840_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2847%2F2847_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
@@ -86,7 +86,7 @@ While a roll is on, the **Rolls panel** sits against the window and lists each w
 
 Your own drops get **Offer** instead of Ask. It ranks the group by how much each person would gain, and you can whisper one of them or **Announce to group**. With no other player in the group (followers and delve companions don't count) the row reads No action. The bottom strip counts what you can trade, and **Post my tradeables** lists it in group chat. **Scan group** (or `/dw scan`) inspects everyone before the loot starts, and `/dw offer` with an item link opens Offer for something in your bags.
 
-When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why.
+When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, opacity and sound, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why.
 
 ### History and Insights
 

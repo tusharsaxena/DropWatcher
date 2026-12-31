@@ -446,6 +446,7 @@ Kit.run{
         "test_insights_sections",
         "test_toast",
         "test_toast_stack",
+        "test_settings_review",
         "test_glow",
         "test_icon_style",
         "test_layers",

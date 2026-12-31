@@ -1,4 +1,4 @@
-Status: awaiting rulings
+Status: building
 Lenses: coverage, layout, words
 
 # 04 Plan: Ka0s Drop Watcher settings (2026-12-30)
@@ -7,28 +7,41 @@ Lenses: coverage, layout, words
 
 | Decision | Question id | Ruling | Date |
 |---|---|---|---|
-| D-1 | `SETTINGS:move:general/Chat` | pending | |
-| D-2 | `SETTINGS:gap:modules/Toast.lua:opacity` | pending | |
-| D-3 | `SETTINGS:gap:modules/Toast.lua:sound` | pending | |
-| D-4 | `SETTINGS:gap:settings/Pages.lua:comparison-defaults` | pending | |
-| D-5 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | pending | |
-| D-6 | `SETTINGS:words:all/defaults` | pending | |
-| D-7 | `SETTINGS:words:general/Master controls` | pending | |
-| D-8 | `SETTINGS:words:feed/Rolls` | pending | |
-| D-9 | `SETTINGS:words:window/Columns` | pending | |
-| D-10 | `SETTINGS:words:messages/Auto-ask` | pending | |
-| D-11 | `SETTINGS:words:alerts/Toast` | pending | |
-| D-12 | `SETTINGS:words:alerts/Upgrade glow` | pending | |
-| D-13 | `SETTINGS:words:all/page-defaults` | pending | |
+| D-1 | `SETTINGS:move:general/Chat` | do it, as recommended | 2026-12-31 |
+| D-2 | `SETTINGS:gap:modules/Toast.lua:opacity` | build, as recommended | 2026-12-31 |
+| D-3 | `SETTINGS:gap:modules/Toast.lua:sound` | build, as recommended | 2026-12-31 |
+| D-4 | `SETTINGS:gap:settings/Pages.lua:comparison-defaults` | build, as recommended | 2026-12-31 |
+| D-5 | `SETTINGS:gap:docs/settings-panel.md:fixed-by-design` | fixed (the table as drafted), as recommended | 2026-12-31 |
+| D-6 | `SETTINGS:words:all/defaults` | fix, as recommended | 2026-12-31 |
+| D-7 | `SETTINGS:words:general/Master controls` | fix, as recommended | 2026-12-31 |
+| D-8 | `SETTINGS:words:feed/Rolls` | fix, as recommended | 2026-12-31 |
+| D-9 | `SETTINGS:words:window/Columns` | fix, as recommended | 2026-12-31 |
+| D-10 | `SETTINGS:words:messages/Auto-ask` | fix, as recommended | 2026-12-31 |
+| D-11 | `SETTINGS:words:alerts/Toast` | fix, as recommended | 2026-12-31 |
+| D-12 | `SETTINGS:words:alerts/Upgrade glow` | fix, as recommended | 2026-12-31 |
+| D-13 | `SETTINGS:words:all/page-defaults` | fix, as recommended | 2026-12-31 |
+
+The owner answered every question "yes, as recommended" on 2026-12-31 (`docs/pre-release-checklist/attempt.json`).
 
 ## Final layout
 
-Written from the rulings, starting from the target panel in `03_PROPOSAL.md`.
+Every decision was taken as recommended, so the target panel of `03_PROPOSAL.md` stands. The tabs that change:
+
+| Page | Tab | Rows, in order | Rows per section |
+|---|---|---|---|
+| General | Master controls | the canonical nine, then Announce load-time indexing in chat, then the two reset buttons | 10 |
+| General | the strip | Master controls, Simulator, Window, Skin, Keybindings (no Chat) | |
+| Alerts | Toast | Show a toast; Gain threshold, Toast duration; Show in combat, Play a sound; Toast sound, Sound channel; Maximum toasts, Growth direction; Toast scale, Toast opacity | 11 |
+
+No other tab gains, loses or moves a row. Every section stays at 12 rows or fewer and every tab at 6 sections or fewer.
 
 ## Claude's calls
 
 Settled here because each follows a written rule and no player would choose differently:
 
+- The channel entries read Master, Sound effects and Dialog, the words the library uses for them; the stored values are Master, SFX and Dialog.
+- A picked sound that no addon registers any more plays Epic loot.
+- The new cases are in a suite of their own, `tests/test_settings_review.lua`, because the two settings suites are over 1000 lines.
 - The default sentence is stamped with `defaultAfter`, so the library works it out and it follows a changed default.
 - The roll popup card gets no scale setting; it goes on the fixed list, because it has to match the game's popup.
 - The card layout editor of issue #24 is not part of this review.
@@ -40,11 +53,11 @@ Items are cut when the rulings are in. One item is one commit, and each commit k
 
 | Item | From | What | State |
 |---|---|---|---|
-| SET-01 | D-1 | The Chat tab folded into Master controls | waiting |
-| SET-02 | D-2 | Toast opacity | waiting |
-| SET-03 | D-3 | Toast sound and channel | waiting |
-| SET-04 | D-4 | A question before Comparison Defaults | waiting |
-| SET-05 | D-5 | Fixed by design table | waiting |
+| SET-01 | D-1 | The Chat tab folded into Master controls (PANEL-15) | done |
+| SET-02 | D-2 | Toast opacity (PANEL-16) | done |
+| SET-03 | D-3 | Toast sound and channel (PANEL-17) | done |
+| SET-04 | D-4 | A question before Comparison Defaults (PANEL-18) | done |
+| SET-05 | D-5 | Fixed by design table | done |
 | SET-06 | D-6 | Default sentences | waiting |
 | SET-07 | D-7 | Reset question | waiting |
 | SET-08 | D-8 | Labels on Drops | waiting |

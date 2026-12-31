@@ -27,7 +27,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..14 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the message boxes that show whether their text is saved (PANEL-14, LibKa0s v1.151.0) |
+| PANEL-1..18 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the message boxes that show whether their text is saved (PANEL-14, LibKa0s v1.151.0); the indexing notice on Master controls (PANEL-15, the settings review of 2026-12-30), and from the same review the toast's opacity (PANEL-16) its sound (PANEL-17) and Comparison's Defaults asking first (PANEL-18) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..16 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138); a locked window's grip hidden through the library on every lock route, a fold and expand and a show (STATE-16, R8B-GRIP) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
@@ -471,6 +471,39 @@ Result: pass (owner-marked 2026-12-10)
    the text stays. On Drops › Item lists the add box has no Save button left over from Messages.
 Fail: text stored without Enter or Save, unsaved text lost or shown under another profile, a state told by color
 alone, a stale count after Escape, or a Lua error.
+Result:
+
+**PANEL-15. The indexing notice is on Master controls (settings review 2026-12-30, D-1).** Client: both. Before the
+update, untick Announce load-time indexing in chat. After it: `/dw config` → General's strip reads Master controls,
+Simulator, Window, Skin, Keybindings, with no Chat tab. Master controls' last checkbox, above Reset position and Reset
+all settings, is Announce load-time indexing in chat, on a line of its own and still unticked. Hover it → the tooltip
+ends `Default: on.` Tick it, get a few drops and `/reload` → one `Indexing done: drop feed ...` line in chat.
+Fail: a Chat tab, the switch in two places or in none, your choice lost, or a Lua error.
+Result:
+
+**PANEL-16. Toast opacity (settings review 2026-12-30, D-2).** Client: both. `/dw test` with Show a toast on, so a
+sample toast stays up. Settings › Alerts › Toast: Toast opacity is beside the toast's scale and reads 100% → the toast
+looks as it did before the update. Drag it to 50% → the toast on screen turns half see-through at once, its close mark
+still solid. Drag it to its left end → 10%, still visible. Untick Show a toast → the slider is dimmed. Put it back with
+the page's Defaults → solid. Master opacity (General) still changes the window and not the toast.
+Fail: a toast fainter than before at 100%, no change until the next toast, or a Lua error.
+Result:
+
+**PANEL-17. Toast sound and Sound channel (settings review 2026-12-30, D-3).** Client: both. Settings › Alerts ›
+Toast: Toast sound and Sound channel sit under Play a sound and are dimmed until it is ticked. Tick it, leave both as
+they are (Epic loot, Master), `/dw test` → the sound you always had. Open Toast sound → Epic loot first, then the shared
+sounds, each with a button that plays it. Pick one, set Sound channel to Sound effects, turn test mode off and on → the
+picked sound, and the game's Effects volume slider changes how loud it is. Pick Epic loot → the old sound, on the picked
+channel.
+Fail: another sound or volume with nothing changed, silence, a channel that does not follow its slider, or a Lua error.
+Result:
+
+**PANEL-18. Comparison's Defaults asks first (settings review 2026-12-30, D-4).** Client: both. Settings › Comparison
+› Weights: change one weight. Press the page's Defaults → a question, `Reset the Comparison page to its defaults? Every
+spec's stat weights and unwanted types are discarded, with the scoring settings.` No, then again and Escape → the
+weight is as you set it. Defaults, then Yes → the weight is back and Scoring reads its defaults; on WoW Forever your
+Role stays. In combat, press Defaults → no question, one gray line in chat. Drops' Defaults still resets at once.
+Fail: a reset with no question, a weight lost on No, a question in combat, or a Lua error.
 Result:
 
 ## Profiles
@@ -5388,7 +5421,7 @@ The owner's request of 2026-12-23 (Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_N
 indexing runs at load prints one end line in chat, with the time it took (no start line since LibKa0s
 v1.140.1). Drop Watcher's one
 load-time indexing is the reload's feed restore (`modules/FeedRestore.lua`), announced as `drop feed`
-through LibKa0s v1.140.1's announcer; the switch is General → Chat → **Announce load-time indexing in
+through LibKa0s v1.140.1's announcer; the switch is General → Master controls → **Announce load-time indexing in
 chat** (`announce.indexing`, on). `tests/test_load_notices.lua` guards the headless side. Owed: LN-DW-1.
 
 **LN-DW-1. A reload announces the feed restore once, and the switch silences it.** Client: both.

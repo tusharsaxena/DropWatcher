@@ -781,7 +781,8 @@ icon and Ask holding the countdown, a drop met in combat after a switch's Clear 
 full duration, `toast.inCombat` turned off mid-combat (by its row or a profile switch) keeping the
 toast on screen up and holding the next (AT-A3), and the drops gone from the feed leaving the queue
 on a shell whose `Stats` names no waiting keys; its edge cases run at a stack of 1, the
-one-at-a-time toast), `test_toast_stack` (the stack, DW-T2, issue #14: at the default `toast.stack`
+one-at-a-time toast), `test_settings_review` (what the settings review of 2026-12-30 added and changed: the toast's
+opacity, sound and channel, each at the default what a toast did before), `test_toast_stack` (the stack, DW-T2, issue #14: at the default `toast.stack`
 of 3, N qualifying drops give min(N, 3) toasts on frames of their own, each painted with its drop;
 past the stack they queue under the queue's cap; Down and Up hang each toast under or over the one
 before from the saved point; a closed toast re-flows the rest and the next waiting comes up; each

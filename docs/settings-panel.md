@@ -14,7 +14,7 @@ A switch with dependent knobs sits alone on its line (`solo`) and its knobs pair
 | Page | Covers |
 |---|---|
 | Ka0s Drop Watcher (landing) | The logo, the TOC notes line and the slash command list, drawn by the library's `BuildLandingPage` |
-| General | `Master controls`, `Simulator`, `Window`, `Chat`, `Skin`, `Keybindings` |
+| General | `Master controls`, `Simulator`, `Window`, `Skin`, `Keybindings` |
 | Drops (key `feed`) | `Situations`, `Quality`, `Items`, `Item lists`, `Retention`, `Rolls` |
 | Comparison | `Scoring` (with `Role` last on WoW Forever), `Weights`, `Unwanted types` |
 | Messages | `Sending`, `Auto-ask`, `Templates` |
@@ -66,15 +66,19 @@ canonical order (options-ui-§15):
 | Lock frame (`locked`) | Debug console (`state.debugConsole`, session) |
 | Minimap button (`global.minimap.shown`) | Test mode (`state.testMode`, session) |
 | Sim mode (`state.sim`, session) | |
+| Announce load-time indexing in chat (`announce.indexing`) | |
 | Reset position (button) | Reset all settings (button, asks first) |
 
 Every row writes through the one seam (`NS.SchemaRuntime.Set`), and its reaction is the same one
 the CLI, the launcher and the host verbs trigger (`Settings.REACTIONS` in `settings/Schema.lua`).
 The header's Defaults button and Reset all settings both open the confirmation popup; the global
 reset is a profile reset and never touches the minimap button (options-ui-§12, launcher-§3).
+Comparison's Defaults asks first too (`DROPWATCHER_RESET_COMPARISON`, `settings/Pages.lua`; D-4 of the
+settings review of 2026-12-30): its weights and unwanted types are typed by the player for each spec.
+The other pages' Defaults act at once.
 Every confirmation a page opens refuses in combat through the library's `O.RefuseInCombat`, on the
-press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Purge history… and
-Keep history for's shorter-window question print the library's gray notice once per combat and do
+press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Comparison's Defaults,
+Purge history… and Keep history for's shorter-window question print the library's gray notice once per combat and do
 nothing (`Settings.RefusedInCombat`, `settings/Schema.lua`). `/dw resetall` opens the same reset
 question as the slash surface, and its Yes keeps the addon's own rule: no refusal.
 
@@ -91,6 +95,17 @@ any route, its close button and Escape included, re-reads the box. Reset all set
 writes the row's default, which stops a running sim and never starts one. The sim and test mode
 already refuse each other (`core/DropWatcher.lua`, `modules/Sim.lua`), so the boxes need no rule of
 their own.
+
+**Announce load-time indexing in chat** (LN-AD-DropWatcher, the owner's request of 2026-12-23; on by
+default) is the host's own row after the canonical ones, through the composer's `extra` slot
+(options-ui-§16), where Ka0s Search Master and TradeCraft have it. It had a one-row Chat tab of its own
+until the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, D-1); its path did not move. The
+indexing a load runs prints one end line with its time (`Indexing done: drop feed 0.42 s (12 steps)`)
+under the `[DW]` prefix, and no start line. Drop Watcher's one such job is the reload's feed restore
+(`modules/FeedRestore.lua`, its stepper's `announce = "feedRestore"`), through LibKa0s-Stepper-1.0's
+announcer, which `FR.HostAnnounce` registers at OnEnable with no shared job (this addon runs no
+ForeverDB load and no recipe index). The switch is read at each announcement (`FR.AnnounceEnabled`,
+which is also off while stood down, perf-held or in test mode), so it carries no reaction.
 
 The launcher's right-click menu mirrors five of these: Enabled, Locked, Test mode, Sim mode and Show
 window (launcher-§2). Lock frame has a third surface in the window itself: the title bar's lock
@@ -135,20 +150,6 @@ The tooltip is the library's, composed from the windows `settings/Panel.lua`'s `
 this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale." A change
 resizes the open windows at once, each around its own center (the row's `onChange` is the library's), and
 the fade switch does not dim the row.
-
-## General → Chat
-
-One switch (LN-AD-DropWatcher, the owner's request of 2026-12-23), **Announce load-time indexing in
-chat** (`announce.indexing`, on by default): the indexing a load runs prints one end line with its time
-(`Indexing done: drop feed 0.42 s (12 steps)`) under the `[DW]` prefix, and no start line (LibKa0s v1.140.1
-dropped the `Indexing: ...` line). Drop Watcher's one such job is the reload's feed restore
-(`modules/FeedRestore.lua`, its stepper's `announce = "feedRestore"`), through LibKa0s-Stepper-1.0's
-announcer, which `FR.HostAnnounce` registers at OnEnable with no shared job (this addon runs no ForeverDB
-load and no recipe index). The tooltip says it prints one line when the indexing is done, and that work the Ka0s addons share (the
-ForeverDB load, the recipe index) is announced once, by one addon. The switch is read at each
-announcement (`FR.AnnounceEnabled`, which is also off while stood down, perf-held or in test mode), so
-it carries no reaction; `/dw set announce.indexing false` reaches it too. The tab sits after Simulator
-and Window and before Skin and Keybindings.
 
 ## General → Skin
 
@@ -501,8 +502,12 @@ is part of the window.
 Toasts at once | Stack direction (DW-T2, issue #14: a 1-5 slider by 1, default 3, 1 the
 one-at-a-time toast; a Down | Up dropdown, default Down; both applied live to the toasts on screen,
 `NS.Toast.ApplyStack`), and its Scale (%) (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
-stored 0.5-2, applied live to a toast on screen about the place it was put), each live only while it
-is on, and each of the seven tooltips ending `Needs Show a toast.` (options-ui-§21).
+stored 0.5-2, applied live to a toast on screen about the place it was put) | Toast opacity (settings
+review 2026-12-30, D-2: 10 to 100 %, live too), each live only while it
+is on, and each tooltip ending `Needs Show a toast.` (options-ui-§21). Under Play a sound, **Toast sound**
+(`Ka0sMedia_Sound`: Epic loot, the game's own sound and the default, then every LibSharedMedia sound) |
+**Sound channel** (Master, Sound effects or Dialog; D-3), both live only while Play a sound is on too and
+ending `Needs Play a sound.`
 
 **Upgrade glow** (feedback-21; on the Window page until feedback-24): the glow on a drop's icon in the Drops table, the compact card and
 the detail card's header (never the toast, History, the Offer panel or the Replaces rows), two glows
@@ -528,3 +533,32 @@ is off, its tooltip ending `Needs Main spec glow.` or `Needs Off-spec glow.` (op
 tooltips carry no tail yet, side finding DW-SR-1); a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
 column of a shown subsection). A hidden row is still a schema row, which `/dw set` and Defaults reach. A color and its Use class color are never dimmed (anti-pattern #74). Every change restarts the glowing icons at once
 (`NS.Glow.Refresh`). Ranges and defaults: [`schema.md`](schema.md#alerts--upgrade-glow-feedback-21). Under each glow's Use class color, **Use the skin's color** (on; `glow.<g>.colorFromSkin`, FS-DW-FLIP) draws it in the skin's color; the swatch is not read while it is on, and is never dimmed.
+
+## Fixed by design
+
+What a player might look for and will not find: each value below is fixed, with the reason and what
+would reopen it (options-ui-§27). The owner ruled the list on 2026-12-31 (D-5 of the settings review
+of 2026-12-30). A settings review reads it first and does not raise a row again unless its reason has
+changed. The secondary stats' hues and the roll glyphs are in `Kit.skinValues` (`tests/run.lua`) and
+are not repeated here.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Least window size | `core/Constants.lua:39` | 1080 by 260; compact 400 to 520 wide | Below it the columns or the cards do not fit | A column leaves the table for good | 2026-12-31, settings/2026-12-30 |
+| Window layers | `core/Constants.lua:153` | medium, panels and alerts above | The window has to sit under the game's dialogs | A player reports it covered | 2026-12-31, settings/2026-12-30 |
+| Detail card, message editor and Offer panel sizes | `core/Constants.lua:95` | 248 high, 380 and 440 wide | Laid out for their content; Master scale covers their size | Their content changes | 2026-12-31, settings/2026-12-30 |
+| Rolls panel width | `modules/RollsPanel.lua:93` | 290 | It follows the window's scale and the table font | A player asks for a wider panel | 2026-12-31, settings/2026-12-30 |
+| Roll popup card size | `modules/RollPopup.lua:86` | 150 wide at the least | It has to line up with the game's own popup | A player cannot read it | 2026-12-31, settings/2026-12-30 |
+| Toast size and waiting line | `modules/Toast.lua:125` | laid for its rows, 5 waiting | Toast scale covers the size; more waiting toasts would be stale | The toast gains a row | 2026-12-31, settings/2026-12-30 |
+| Which drops glow | `modules/Glow.lua:57` | trade estimate Yes or Likely | A glow means you can act on the drop | A player asks for a glow on every upgrade | 2026-12-31, settings/2026-12-30 |
+| Lines in the row tooltip and detail card | `modules/RowTooltip.lua:41` | all that apply | They are the full account the table shortens | A player asks to hide some | 2026-12-31, settings/2026-12-30 |
+| Insights cards, sections and top 10 | `modules/InsightsRows.lua:229` | fixed order, 10 rows | A report read as a whole; the period filter is its control | A player asks for a longer list | 2026-12-31, settings/2026-12-30 |
+| Insights thresholds | `modules/InsightsStats.lua:43` | weeks after 62 days, 2 visits, 50% green | They keep the charts readable | The charts change | 2026-12-31, settings/2026-12-30 |
+| Inspect pacing | `modules/Inspect.lua:70` | 2 seconds apart, 10 minutes fresh | The game limits inspects; Track turns them off | The game changes its limit | 2026-12-31, settings/2026-12-30 |
+| Space between sends | `core/Constants.lua:676` | 1.5 seconds | The game drops messages sent faster | The game changes its limit | 2026-12-31, settings/2026-12-30 |
+| Extra wait of an off-spec ask | `modules/AutoAsk.lua:62` | 5 seconds | Main spec players ask first | A player asks for it | 2026-12-31, settings/2026-12-30 |
+| Time an all-passed roll stays | `modules/Pending.lua:58` | 60 seconds | Long enough to be read, then out of the way | A player misses one | 2026-12-31, settings/2026-12-30 |
+| Time an unassigned master loot item is held | `modules/PendingML.lua:39` | 15 minutes | A forgotten item has to leave the list | Raids are seen to take longer | 2026-12-31, settings/2026-12-30 |
+| Most drops kept | `modules/LootFeed.lua:92` | 200 in the feed, 50 in a History group, 5000 in History | They bound memory and drawing; Keep history for is the player's control | A player reaches a limit | 2026-12-31, settings/2026-12-30 |
+| Length of the trade window | `core/Constants.lua:622` | four hours | The game's rule | The game changes it | 2026-12-31, settings/2026-12-30 |
+| Clocks and small waits | `core/Constants.lua:66` | footer 5 seconds, countdown 1 second, skin picker 2 seconds after login | They mean nothing to a player | The performance budgets change | 2026-12-31, settings/2026-12-30 |

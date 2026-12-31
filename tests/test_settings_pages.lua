@@ -17,7 +17,7 @@ local PAGES = {
     -- "Appearance" is the Skin tab's key (the library labels it "Skin"; tests/test_skin_setup.lua).
     -- The same on both clients since the settings rework of 2026-12-09 moved WoW Forever's Role tab
     -- to Comparison › Scoring (tests/test_role_override.lua pins where it went).
-    { key = "general",    title = "General",    strip = { "Master controls", "Simulator", "Window", "Chat", "Appearance", "Keybindings" } },
+    { key = "general",    title = "General",    strip = { "Master controls", "Simulator", "Window", "Appearance", "Keybindings" } },
     -- item 020 folded the Situations page into Drops as its first tab (DRO-L01).
     { key = "feed",       title = "Drops",      strip = { "Situations", "Quality", "Items", "Item lists", "Retention", "Rolls" } },
     { key = "comparison", title = "Comparison", strip = { "Scoring", "Weights", "Unwanted types" } },
@@ -1054,6 +1054,8 @@ test("pages: a page's Defaults resets that page's rows and no other page's", fun
     assertEqual(NS.Setting(winPath), winValue, "Window's row untouched")
     local cctx = open(NS, m, "comparison")
     cctx.panel.defaultsOnClick()
+    -- It asks first (settings review 2026-12-30, D-4): tests/test_confirm_combat.lua has the question.
+    m.StaticPopupDialogs.DROPWATCHER_RESET_COMPARISON.OnAccept()
     assertTrue(next(NS.Setting("comparison.weights")) == nil, "the weights map reset whole")
 end)
 

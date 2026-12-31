@@ -259,7 +259,10 @@ NS.C = {
             duration = 8,       -- seconds on screen
             inCombat = false,
             sound    = false,
-            scale    = 1,       -- the frame's scale, 0.5 to 2 (Window › Toast's Scale, 50 to 200 %)
+            soundFile = "",     -- "": the shell's own alert, the game's epic loot sound; else a LibSharedMedia sound key
+            soundChannel = "Master", -- the game's volume slider the sound follows: Master, SFX or Dialog
+            scale    = 1,       -- the frame's scale, 0.5 to 2 (Alerts › Toast's Toast scale, 50 to 200 %)
+            opacity  = 1,       -- the frame's opacity, 0.1 to 1
             stack    = 3,       -- toasts on screen at once, 1 to 5 (1: one at a time; issue #14)
             stackGrow = "down", -- where each toast after the first goes: "down" or "up"
         },

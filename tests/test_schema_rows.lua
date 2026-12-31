@@ -579,7 +579,7 @@ test("tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end wi
         -- red under: the tooltip with no tail, the parent named nowhere
         assertEqual(tip:sub(-#want), want, path)
     end
-    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale" }) do
+    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale", "opacity" }) do
         tail("toast." .. leaf, " Needs Show a toast.")
     end
     tail("messages.autoAsk.delay", " Needs Ask automatically.")
@@ -624,10 +624,9 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     for _, r in ipairs(NS.addon.Settings.RowsForPage("alerts")) do
         if r.group == "Toast" then order[#order + 1] = r.path end
     end
-    assertEqual(order[#order], "toast.scale", "the tab's last row")
-    assertEqual(order[#order - 1], "toast.stackGrow")
-    assertEqual(order[#order - 2], "toast.stack")
-    assertEqual(order[#order - 3], "toast.sound")
+    -- red under: the settings review's three rows left out, or a sound row away from Play a sound
+    assertEqual(table.concat(order, ","), "toast.enabled,toast.minGain,toast.duration,toast.inCombat,toast.sound,"
+        .. "toast.soundFile,toast.soundChannel,toast.stack,toast.stackGrow,toast.scale,toast.opacity")
 end)
 
 -- ── Alerts › Toast: the stack (issue #14, DW-T2) ────────────────────────────────────────────
@@ -786,7 +785,7 @@ local CLIENT_SKIN = ({ retail = "ka0s", forever = "forever" })[os.getenv("KA0S_K
 
 local PINNED_ROWS = {
     { "alpha", "number", "1" },
-    -- LN-AD-DropWatcher (load-time notice, owner 2026-12-23): General › Chat, a new row, on by default.
+    -- LN-AD-DropWatcher (load-time notice, owner 2026-12-23), on by default; on Master controls since the settings review of 2026-12-30.
     { "announce.indexing", "bool", "true" },
     { "autoOpen", "bool", "true" },
     -- DW-7 (issue #7): Drops › Situations › Loot specialization, Retail's alone, off by default.
@@ -959,6 +958,10 @@ local PINNED_ROWS = {
     -- TS-5 (test-sim 2026-12-09): session-only, its default false so Reset all settings ends it.
     { "state.testMode", "bool", "false" },
     { "toast.duration", "number", "8" },
+    -- The settings review of 2026-12-30 (D-2, D-3): new stored paths, additive, no schema step.
+    { "toast.opacity", "number", "1" },
+    { "toast.soundChannel", "string", "\"Master\"" },
+    { "toast.soundFile", "string", "\"\"" },
     { "toast.enabled", "bool", "true" },   -- on for a new profile since 2026-10-25, no migration
     { "toast.inCombat", "bool", "false" },
     { "toast.minGain", "number", "10" },
