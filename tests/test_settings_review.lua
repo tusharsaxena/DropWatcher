@@ -128,10 +128,10 @@ local function hovering(NS, m)
     end
 end
 
--- A map's rows are drawn by an editor, a color says none unless it starts on the skin's, and the
--- session rows and the library's own Skin tab are not this addon's words.
+-- A map's rows are drawn by an editor, and the session rows and the library's own Skin tab are not this
+-- addon's words. Every color here starts on the skin's, and says so.
 local function sayable(row)
-    if row.skipRender or row.type == "map" or row.type == "color" or row.type == "table" then return false end
+    if row.skipRender or row.type == "map" or row.type == "table" then return false end
     return not row.path:find("^state%.")
 end
 
@@ -160,6 +160,7 @@ test("words: a default reads as the panel draws it: a choice, a unit, a word at 
         ["window.autoClose.seconds"] = " seconds. Needs Auto-close the window.",
         ["glow.main.pixelLength"] = "Pixel style only. Default: Automatic. Needs Main spec glow.",
         ["glow.main.autocastFrequency"] = "Auto cast style only. Default: 0.125. Needs Main spec glow.",
+        ["glow.main.color"] = "which then applies. Default: the skin's color.",
         ["toast.scale"] = "Default: 100%. Needs Show a toast.",
         ["toast.soundFile"] = "The sound a toast plays. Default: Epic loot. Needs Play a sound.",
         ["feed.categories.questItem"] = "no gain for anyone. Default: on.",

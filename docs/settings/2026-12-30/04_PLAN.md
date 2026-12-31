@@ -1,4 +1,4 @@
-Status: building
+Status: closed
 Lenses: coverage, layout, words
 
 # 04 Plan: Ka0s Drop Watcher settings (2026-12-30)
@@ -49,20 +49,20 @@ Settled here because each follows a written rule and no player would choose diff
 
 ## Ledger
 
-Items are cut when the rulings are in. One item is one commit, and each commit keeps the gate green.
+Items are cut when the rulings are in. The items went in as two commits, D-1 to D-5 and D-6 to D-13, and the whole gate was green on each. The two glow swatches' sentence (*the skin's color*, D-6) followed in the commit that closes this bundle. Reviewed again in `docs/settings/2026-12-31/`.
 
 | Item | From | What | State |
 |---|---|---|---|
-| SET-01 | D-1 | The Chat tab folded into Master controls (PANEL-15) | done |
-| SET-02 | D-2 | Toast opacity (PANEL-16) | done |
-| SET-03 | D-3 | Toast sound and channel (PANEL-17) | done |
-| SET-04 | D-4 | A question before Comparison Defaults (PANEL-18) | done |
-| SET-05 | D-5 | Fixed by design table | done |
-| SET-06 | D-6 | Default sentences (PANEL-19) | done |
-| SET-07 | D-7 | Reset question (PANEL-20) | done |
-| SET-08 | D-8 | Labels on Drops (PANEL-20) | done |
-| SET-09 | D-9 | Label and tooltip on Columns (PANEL-20) | done |
-| SET-10 | D-10 | Labels on Messages (PANEL-20) | done |
-| SET-11 | D-11 | Labels on Toast (PANEL-20) | done |
-| SET-12 | D-12 | Words and one step on Upgrade glow (PANEL-20) | done |
-| SET-13 | D-13 | Page Defaults tooltips and pointers (PANEL-20) | done |
+| SET-01 | D-1 | The Chat tab folded into Master controls (PANEL-15) | done, `a95aba9` |
+| SET-02 | D-2 | Toast opacity (PANEL-16) | done, `a95aba9` |
+| SET-03 | D-3 | Toast sound and channel (PANEL-17) | done, `a95aba9` |
+| SET-04 | D-4 | A question before Comparison Defaults (PANEL-18) | done, `a95aba9` |
+| SET-05 | D-5 | Fixed by design table | done, `a95aba9` |
+| SET-06 | D-6 | Default sentences (PANEL-19) | done, `03cfb27` |
+| SET-07 | D-7 | Reset question (PANEL-20) | done, `03cfb27` |
+| SET-08 | D-8 | Labels on Drops (PANEL-20) | done, `03cfb27` |
+| SET-09 | D-9 | Label and tooltip on Columns (PANEL-20) | done, `03cfb27` |
+| SET-10 | D-10 | Labels on Messages (PANEL-20) | done, `03cfb27` |
+| SET-11 | D-11 | Labels on Toast (PANEL-20) | done, `03cfb27` |
+| SET-12 | D-12 | Words and one step on Upgrade glow (PANEL-20) | done, `03cfb27` |
+| SET-13 | D-13 | Page Defaults tooltips and pointers (PANEL-20) | done, `03cfb27` |

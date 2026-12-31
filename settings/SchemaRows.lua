@@ -734,6 +734,8 @@ local function glow()
              label = i == 1 and L["Main spec color"] or L["Off-spec color"],
              tooltip = L["The glow's color. Its alpha makes the glow fainter. Not read while Use the skin's color is on, or while Use class color is on, except for its opacity, which then applies."],
              validate = isColor, startsLine = i == 1 or nil, classColorSource = "player",
+             -- It starts on the skin's color, so its default sentence says that (options-ui-§32).
+             defaultSkin = function() return G[key].colorFromSkin == true and "color" or nil end,
              page = at.page, group = at.group, subgroup = at.subgroup, onChange = refreshGlow, clients = GLOW_CLIENTS[key] }
     end
     for i, key in ipairs(GLOWS) do
