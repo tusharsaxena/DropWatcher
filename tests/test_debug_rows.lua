@@ -1,4 +1,4 @@
--- tests/test_debug_rows.lua — the debug lines of docs/debug-coverage/2026-12-30 (debug-logging-§4,
+-- tests/test_debug_rows.lua — the debug lines of docs/debug-coverage/2026-12-30 and 2026-12-31 (debug-logging-§4,
 -- §8, §9, §14): nothing written out while logging is off; why the window and the Rolls panel show,
 -- hide or stay shut; how a roll ended and with how many changes; a press refused before the
 -- messaging edge; the purge, the deleted profile and every other ending that left no line; the
@@ -427,4 +427,25 @@ test("debug: the same caught error is one line however often it is raised, and i
     once(NS, "OnSituationEvent raised: bang")
     for _ = 1, 100 do pcall(NS.RunIsolated, { function() error("sunk", 0) end }, "Init", "test sink") end
     once(NS, "test sink failed: sunk")
+end)
+
+test("debug: an error in the trade estimate leaves its message, once per error, and nothing with logging off", function()
+    local words = "boom"
+    local bad = setmetatable({}, { __index = function() error(words, 0) end })
+    local NS = dungeon()
+    for i = 1, 101 do
+        if i == 101 then words = "bang" end
+        local out = NS.TradeRules.Estimate(bad, nil, {})
+        assertEqual(out.state .. "/" .. out.reasonKey, "unknown/error", "the drop still reads unknown")
+    end
+    once(NS, "[TRADE] trade estimate raised: boom")   -- red under: the pcall's error dropped, as before DC-17
+    once(NS, "[TRADE] trade estimate raised: bang")
+
+    local quiet = dungeon(true)
+    local real, built = quiet.SafeToString, 0
+    quiet.SafeToString = function(v) built = built + 1; return real(v) end
+    quiet.TradeRules.Estimate(bad, nil, {})
+    quiet.SafeToString = real
+    assertEqual(#quiet.DebugLog.buffer, 0, "nothing written with logging off")
+    assertEqual(built, 0, "nothing built with logging off")
 end)

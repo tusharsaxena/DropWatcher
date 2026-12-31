@@ -894,10 +894,10 @@ OptionsKeybinds minor 4), its combat refusal and the Defaults tooltip; on the ki
 item level and trade reason, a re-judged drop, the encounter and keystone edges, each hold and its
 release over an encounter or combat, the trade scan logged on change only, the search box once on
 focus lost, and the report's drop, toast-queue and auto-ask lines), `test_debug_rows` (the approved rows of
-`docs/debug-coverage/2026-12-30`: no debug call builds text before the gate, read from every file's
+`docs/debug-coverage/2026-12-30` and `2026-12-31`: no debug call builds text before the gate, read from every file's
 source and counted on a drop; why the window and the Rolls panel show, hide or stay shut; how a roll
 ended and after how many changes; each early refusal, deletion and hold; the paths that stay quiet when
-repeated; and the report's `pending` section), `test_locale` (every literal
+repeated; the message of an error in a trade estimate; and the report's `pending` section), `test_locale` (every literal
 `L["..."]` / `NS.L["..."]` in an addon file has a raw entry in `locales/enUS.lua`,
 `locales/enUS_Settings.lua` or `locales/enUS_Tooltips.lua`, the key-on-miss fallback bypassed, and
 every enUS key's text appears in an addon file, a loose reverse since some keys are reached

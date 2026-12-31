@@ -3086,7 +3086,7 @@ Total.
 - debug: the trade timer's bag scan logs on change only, not on every scan
 - debug: the search box logs its text once, when it loses focus, never per keystroke
 
-### test_debug_rows.lua (16)
+### test_debug_rows.lua (17)
 
 - debug: no call writes its values out before the gate
 - debug: with logging off a drop added writes out neither verdict nor estimate
@@ -3104,6 +3104,7 @@ Total.
 - debug: a full list says once that its oldest drop leaves with each new one
 - debug: the login prune and the first-run skin picker say when combat holds them
 - debug: the same caught error is one line however often it is raised, and is raised every time
+- debug: an error in the trade estimate leaves its message, once per error, and nothing with logging off
 
 ### test_vendor_sync.lua (3)
 
@@ -3460,7 +3461,7 @@ Total.
 | test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 17 |
 | test_debug_coverage.lua | 11 |
-| test_debug_rows.lua | 16 |
+| test_debug_rows.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
 | test_eol.lua | 2 |
@@ -3474,4 +3475,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2863** |
+| **Total** | **2864** |

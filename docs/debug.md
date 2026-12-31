@@ -98,7 +98,7 @@ cause (`source`, `bag`, `collection`), its item level and source, both verdicts 
 scan's counts while you have own drops, the own drops and the live timers: an unchanged scan writes
 nothing, debug-logging-§9; one per trade re-estimate that moved drops, with how many; one per warning, with the
 drop, the item and the seconds left; one when a drop's trade time is over (`trade time over: drop 5 [Item 302]`); one per trade-helper give or open, with the bag slot and the
-unit, and one per refusal, with its reason), `MSG` (one line per ask, offer or announce sent, queued
+unit, and one per refusal, with its reason; one when working out a trade estimate raises, with the error's message, once per distinct error (`trade estimate raised: <the error>`), the drop itself reading `trade=unknown/error`), `MSG` (one line per ask, offer or announce sent, queued
 with the restriction that held it, failed with its reason, refused with its reason (a press refused before the messaging edge names itself
 and its drop: `refused offer, drop 5: alone`), or canceled by a
 click or because its looter left; one per flush started, with its trigger and the queue length; one
@@ -130,3 +130,17 @@ needs work is built behind `NS.DebugLog:IsEnabled()` (`tests/test_debug_rows.lua
 Every feature tag of design spec §13 is in use (`PARSE`, `FEED`, `EVAL`, `INSPECT`, `TRADE`, `MSG`,
 `SIT`, `QUAL`, `UI`, `SCORE`); `RES`, `ROSTER`, `ITEM` and `GEAR` are this build's additions for the
 edges the spec's module map added, and `PENDING` and `POPUP` the Forever port's (the store of drops not yet assigned and the roll popup mark).
+
+## Not traced on purpose
+
+These write no line, by the owner's ruling (debug-logging-§8). Another line or the report already answers
+the question, or a line for each would flood the log.
+
+| Flow | Why it writes nothing | Ruled |
+|---|---|---|
+| A chat line that is not loot | Every such line would write one; the report's `feed` section counts them as ignored | 2026-12-31 |
+| A repaint, or a pass of the bag scan that finds the same as before | Both repeat for as long as the window is open or the bags change; the `[TRADE]` line comes when a scan's counts move | 2026-12-31 |
+| A drop not good enough for a toast or for Auto-ask | The drop's own `[FEED]` line gives both verdicts | 2026-12-31 |
+| A roll you get no popup for, which opens no window | The report's `pending` section says whether each open roll has your popup | 2026-12-31 |
+| A click that stops the window from closing by itself | An `auto-close armed` line with no `auto-close` after it means that | 2026-12-31 |
+| A send held in the middle of a run of queued messages | The `[RES]` line at that moment names what stopped it, and the report lists what is still queued | 2026-12-31 |

@@ -28,7 +28,7 @@ local _, NS = ...
 -- The rule names are the client's own (C.TRADE_RULE_NAMES): a Retail rule is no override there.
 --
 -- It NEVER THROWS: garbage in answers `unknown` with a reason, and the public entry point runs
--- under pcall as the last line of defense.
+-- under pcall as the last line of defense; an error caught there leaves one debug line with its message.
 
 NS.TradeRules = NS.TradeRules or {}
 local TR = NS.TradeRules
@@ -156,5 +156,6 @@ end
 function TR.Estimate(facts, looterEval, ctx)
     local ok, res = pcall(estimate, facts, looterEval, ctx)
     if ok then return res end
+    NS.DebugError("TRADE", "trade estimate", "raised", res)
     return result("unknown", "error", "rule", { tostring(res) })
 end
