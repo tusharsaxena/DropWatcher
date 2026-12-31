@@ -193,9 +193,8 @@ fixture tables, with no network.
   review` rejection) moved to LibKa0s with their rulings (`retail-classes_rulings.json`,
   `forever-classes_rulings.json`); the 2026-11-15 bundles' `ANALYSIS.md` gives the in-game check for
   each.
-- **The next Retail run** has a flag waiting: `C.ITEM_CLASS.TRADEGOODS` (added by DW-RG1 after the
-  2026-11-15 run) reads `Tradeskill` on the 12.1.5 build, so `shipped:enum:ITEM_CLASS:TRADEGOODS` comes
-  up for a ruling.
+- **`shipped:enum:ITEM_CLASS:TRADEGOODS` is kept on Retail** (owner ruling, 2026-12-31): item class 7
+  reads `Tradeskill` there and `Trade Goods` on Forever, and the id is the same on both.
 - **A ruling outlives its flag.** Once a flag stops being raised its ruling stays in the file as
   provenance, and that is not an error.
 - **A shared helper** for the build pin, the cache, the bundle and the rulings is LibKa0s#91's to
