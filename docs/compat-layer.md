@@ -304,15 +304,23 @@ delimiter; `test_text_parse` drives the pure walk with the templates passed in.
 | `modules/WindowInsights.lua` | `ClassColor` |
 | `modules/LootParser.lua` | `FormatToPattern`, `GlobalString`, `UnitCharacterName`; `UnitGUID` (`core/CompatWorld.lua`) |
 | `modules/LootSpec.lua` | `LootSpecID`, `PlayerSpecID`, `SpecName` (`core/CompatClient.lua`) |
-| `modules/Inspect.lua` | `CanInspectUnit`, `InInspectRange`, `NotifyInspect`, `ClearInspectPlayer`, `InspectSpecID`, `IsInspectFrameShown`, `HookNotifyInspect`, `InventoryItemID`, `InventoryItemLink`, `InventoryItemLevel`; `UnitGUID`, `InstanceState` (`core/CompatWorld.lua`) |
+| `modules/Inspect.lua` | `CanInspectUnit`, `InInspectRange`, `NotifyInspect`, `ClearInspectPlayer`, `InspectSpecID`, `IsInspectFrameShown`, `HookNotifyInspect`, `InventoryItemID`, `InventoryItemLink`, `InventoryItemLevel`; `UnitGUID`, `UnitLevel`, `InstanceState` (`core/CompatWorld.lua`) |
 | `modules/LootFeed.lua` | `LootHistoryDrop` (`core/CompatLoot.lua`), `ChallengeMapName`; `InstanceState`, `InstanceInfo` (`core/CompatWorld.lua`), `UnitCharacterName` |
+| `modules/Pending.lua` | `LootHistoryEncounters`, `LootHistoryDropsFor`, `LootHistoryRolls`, `LootHistoryNow`, `LootRollInfo`, `ActiveLootRolls` (`core/CompatLoot.lua`) |
+| `modules/PendingML.lua` | `LootMethod`, `LootSlots`, `LootThreshold` (`core/CompatLoot.lua`); `InGroup`, `InstanceInfo` (`core/CompatWorld.lua`) |
+| `modules/RollCells.lua` | `LootRollTimeLeft` (`core/CompatLoot.lua`) |
+| `modules/RollPopup.lua` | `ActiveLootRolls`, `LootRollInfo`, `LootHistoryNow`, `RollPopupFrame`, `HookRollPopup`, `RollPopupOpen`, `RollPopupRight`, `GamepadUI` (`core/CompatLoot.lua`) |
+| `modules/RollsPanel.lua` | `LootHistoryNow` (`core/CompatLoot.lua`); `GroupSize` (`core/CompatWorld.lua`); `ItemIcon`; `TooltipHyperlink` (`core/CompatItem.lua`) |
+| `modules/RollsPanelRows.lua` | `ClassDisplayName` (`core/CompatCollect.lua`) |
+| `modules/RowTooltip.lua`, `modules/WindowPending.lua` | `LootHistoryNow` (`core/CompatLoot.lua`) |
 | `modules/GroupPlace.lua` | `IsSecret`; `InstanceState`, `InstanceInfo`, `DifficultyName`, `KeystoneLevel` (`core/CompatWorld.lua`: a group's instance and difficulty name) |
 | `modules/TradeTimer.lua` | `TradeTimeRemaining`, `GetBagItemGUID`, `BagSlotCount`, `BagItemLink` |
 | `modules/TradeHelper.lua` | `InitiateTrade`, `InTradeRange` |
-| `modules/Asks.lua` | `ChatSender`, `GlobalString`; `InGroup`, `InRaid`, `InstanceGroupCategory` (`core/CompatWorld.lua`) |
+| `modules/Asks.lua` | `ChatSender`, `GlobalString`; `InGroup`, `InRaid`, `InstanceGroupCategory` (`core/CompatWorld.lua`); `LootMethod` (`core/CompatLoot.lua`: whether you are the master looter) |
 | `core/VerdictSetup.lua` | `PlayerRole` alone (`host.reads`: this addon's role store, which the library's own read does not know); every other read LibKa0s-Verdict-1.0's instance makes is the library's `lib.Reads`, through `v.R`, which the simulator's seam covers in place (`Sim:Cover`, LibKa0s#111) |
 | `modules/Session.lua` | `IsSecret`; `InstanceState`, `InstanceInfo` (`core/CompatWorld.lua`: the instance map id This instance is kept by) |
 | `modules/History.lua` | `TradeItemLinks`, `TradePartnerName`, `IsTradeCompleteMessage` |
+| `modules/HistoryRetention.lua` | `InCombatLockdown` (`core/CompatWorld.lua`) |
 | `modules/HistoryCard.lua` | `InsertChatLink` |
 | `modules/WindowGroup.lua` | `ItemIcon`, `ClassColor`, `InsertChatLink`, `DressUpItem`, `BagItemLink`, `InventoryItemLink`; `TooltipBagItem`, `TooltipInventoryItem`, `TooltipHyperlink` (`core/CompatItem.lua`) |
 | `modules/DetailCard.lua` | `InsertChatLink`, `SpecName` |
@@ -328,14 +336,17 @@ delimiter; `test_text_parse` drives the pure walk with the templates passed in.
 | `modules/Toast.lua` | `InCombatLockdown` (`core/CompatWorld.lua`; the alert sound is LibKa0s-Toast-1.0's since AT-A2, `Compat.PlayAlertSound` retired) |
 | `modules/Window.lua` | `PlayerInCombat` (`core/CompatWorld.lua`: the show decision off a combat edge) |
 | `core/SkinSetup.lua` | `InCombatLockdown` (`core/CompatWorld.lua`: the first-run skin picker waits out combat) |
+| `core/SimSetup.lua` | `UnitClass` (`core/CompatWorld.lua`: the class of the sample "you") |
 | `core/DropWatcher.lua` | `InCombatLockdown` (`core/CompatWorld.lua`: test mode's refusal); `IsAddOnLoaded` (`core/CompatWorld.lua`: the optional-addon line at logging on) |
-| `modules/TestMode.lua` | `UnitCharacterName`; `UnitClass`, `UnitGUID` (`core/CompatWorld.lua`: you, as a placeholder's looter) |
+| `modules/TestMode.lua` | `UnitClass`, `UnitGUID` (`core/CompatWorld.lua`: you, as a placeholder's looter) |
 | `modules/Diagnostics.lua` | `PawnIsReady`, `PawnVisibleScale`, `PawnScaleForSpec`, `PlayerRole`, `TransmogSource`; `IsAddOnLoaded` (`core/CompatWorld.lua`: the optional-addon line) |
+| `settings/Schema.lua` | `RoleStore`, `SetRoleOverride` (`core/CompatClient.lua`: the Role row) |
+| `settings/SchemaRows.lua` | `AutomaticRole` (`core/CompatClient.lua`: the Role row's tooltip) |
 | `settings/SlashVerbs.lua` | `BagSlotCount`, `BagItemLink` (`/dw offer` finds the bag item); `GetItemInfo` (an item list entry's name) |
 | `modules/Sim.lua` | `RestrictionTypes` |
 | `modules/SimPool.lua` | `JournalSelection`, `JournalSelect`, `JournalInstances`, `JournalEncounterName`, `JournalLoot`; `ItemEquipLoc`, `GetDetailedItemLevel`, `GetItemInfo` (the entries' facts); `IsCosmeticItem`, `ItemLinkByID` (`core/CompatCollect.lua`: plain gear, a curated sample's link); `InventoryItemLink`, `BagSlotCount`, `BagItemLink` (the own-items fallback, read past the seam) |
 | `modules/SimRoster.lua` | `NameRealm` (who shares your realm), `ClientKey` (Forever's surnames) |
-| `modules/SimWorld.lua` | `NameRealm`, `BagSlotCount` (read past the seam); `PlayerSpecID`, `ClassSpecIDs` (`core/CompatClient.lua`: the session's loot specialization); `GetDetailedItemLevel` (a member's slot level); `InstanceGroupCategory`. Its providers answer the members listed under the world reads; `TooltipHyperlink` (`core/CompatItem.lua`: a member's item level read off the tooltip) |
+| `modules/SimWorld.lua` | `NameRealm`, `BagSlotCount` (read past the seam); `PlayerSpecID`, `ClassSpecIDs` (`core/CompatClient.lua`: the session's loot specialization); `GetDetailedItemLevel` (a member's slot level); `InstanceGroupCategory`, `UnitClass`, `UnitGUID` (`core/CompatWorld.lua`: your own row on a simulated roll). Its providers answer the members listed under the world reads; `TooltipHyperlink` (`core/CompatItem.lua`: a member's item level read off the tooltip) |
 | `modules/SimEvents.lua` | `GroupSize`, `UnitCharacterName`, `UnitGUID`, `NameRealm`, `GlobalString`, `InCombatLockdown` (the encounter's group size, your own loot line, who shares your realm, the `LOOT_ITEM*` lines, the stop's combat check). Its providers answer `InCombatLockdown` and `PlayerInCombat` |
 
 The secret guards (`IsSecret`, `IsSafeKey`) are read by most of the edges above on every client

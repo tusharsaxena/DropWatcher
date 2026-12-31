@@ -49,6 +49,9 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   (every drop the feed showed, kept across sessions on every character, with its outcome and a
   detail card that expands inline), plus the filter bar, the footer's health line, the restriction
   badge, Scan group, minimize, test mode and auto-open.
+- **The loot specialization reminder** (issue #7, `modules/LootSpec.lua`, Retail only, off by
+  default). One chat line on entering a dungeon, raid, keystone or delve when your loot specialization
+  is set to another specialization than the one you play. It never changes the loot specialization.
 - **Insights** (issue #12, [`superpowers/specs/2026-11-05-drop-watcher-insights-design.md`](superpowers/specs/2026-11-05-drop-watcher-insights-design.md)).
   A third tab of charts over the kept history, drawn through LibKa0s-Charts-1.0: eight cards (drops
   seen, upgrades for you, asks sent, items received, ask success, active days, offers sent, traded
@@ -172,7 +175,7 @@ companion items are.
   popup.
 - Wishlists, BiS lists, tier and catalyst flags, Droptimizer import.
 - Addon-to-addon communication, and interop with other loot-trading addons.
-- Void Core tracking, loot-spec nudges.
+- Void Core tracking.
 - Item Search: where an item comes from, its quests and recipes, and a Keep / Hold / Auction /
   Vendor / Toss badge on every item tooltip (DropWatcher#17). It moved to its own addon, Ka0s Item
   Search, now Ka0s Search Master (https://github.com/tusharsaxena/SearchMaster, WoW Forever), and Drop Watcher keeps nothing

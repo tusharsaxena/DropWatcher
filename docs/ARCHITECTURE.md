@@ -265,7 +265,7 @@ a click or the ask queue's timer, after combat, range and restriction checks; th
 watches `NotifyInspect` through `hooksecurefunc` and never clears an inspect it did not start; the
 simulator's seam keeps sends, inspects and trades from the client; the roll popup mark only reads
 Blizzard's popups and hooks their `OnShow` / `OnHide` once; the master-loot kind only reads the loot
-window; and the three confirmations take `preferredIndex = 3`. The whole account, touch by touch,
+window; and the four confirmations take `preferredIndex = 3`. The whole account, touch by touch,
 is in [`taint.md`](taint.md).
 
 ## Known Limitations

@@ -768,6 +768,22 @@
       "answer": null,
       "date": null,
       "applied": false
+    },
+    {
+      "id": "DOCS:core/SkinSetup.lua:C.CHEVRON_ROW",
+      "asked_by": "docs",
+      "apply_in": "docs",
+      "kind": "docs",
+      "question": "Shall a code comment that names a constant which no longer exists be corrected?",
+      "evidence": "core/SkinSetup.lua:146",
+      "before": "The comment beside the row chevron's color reads \"C.CHEVRON_ROW\". That constant was removed when the colors moved to the skins, so a search for it finds nothing.",
+      "after": "The comment reads \"was C.CHEVRON_ROW, before the skins\". Comment only.",
+      "recommendation": "Yes.",
+      "changes_files": true,
+      "blocks_release": false,
+      "answer": null,
+      "date": null,
+      "applied": false
     }
   ],
   "version": null,
