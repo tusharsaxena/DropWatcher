@@ -2620,7 +2620,7 @@ Total.
 - insights sections: a skin switch marks a fresh layout, so the host's colors are bound again
 - insights sections: By boss's empty line names Mythic+ keys on Retail alone (clients-§4)
 
-### test_toast.lua (52)
+### test_toast.lua (53)
 
 - toast: Qualifies wants someone else's upgrade for you of minGain or more, likely or yes to trade
 - toast: on Forever a score-led upgrade passes the gain gate
@@ -2656,6 +2656,7 @@ Total.
 - toast edge: test mode's placeholder toasts and stays until test mode ends
 - toast edge: test mode's placeholder toast carries the test strip on its top edge; a live one none
 - toast: a simulated drop's toast carries the cyan SIM strip, never the amber one
+- toast: at a low Toast opacity the TEST and SIM strips stay solid
 - toast edge: a drop that leaves the feed takes its toast and its place in the queue
 - toast edge: the cap's trim takes the trimmed drop's toast, through the real feed
 - toast edge: Ask on a toast whose drop is gone takes the toast down and asks nothing
@@ -3448,7 +3449,7 @@ Total.
 | test_insights_rows.lua | 21 |
 | test_window_insights.lua | 28 |
 | test_insights_sections.lua | 10 |
-| test_toast.lua | 52 |
+| test_toast.lua | 53 |
 | test_toast_stack.lua | 17 |
 | test_settings_review.lua | 9 |
 | test_glow.lua | 18 |
@@ -3482,4 +3483,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2867** |
+| **Total** | **2868** |

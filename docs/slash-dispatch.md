@@ -134,5 +134,9 @@ back, but no further than Keep history for, so under the default 90 days Insight
 are by week, as they are on a long-kept log; picking Last 30 days draws them by day. Its History also holds
 the lockbox, container, reagent, quest item and catch-all entries, which Insights counts by kind.
 
+**The toast's opacity, sound and channel (docs/test-sim/2026-12-31).** The toasts `/dw test` and `/dw sim` bring up
+are drawn at Toast opacity and play the picked sound on the picked channel, as a live drop's does. Their TEST and
+SIM strips stay solid at any opacity, so a faint toast still says its drop is made up.
+
 With the library absent, the stub in `settings/Slash.lua` dispatches the same table, keeps the
 same live list, and the schema CLI verbs say the library is missing.

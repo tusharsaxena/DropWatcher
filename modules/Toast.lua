@@ -104,7 +104,8 @@ local _, NS = ...
 --
 -- OPACITY. `toast.opacity` (0.1 to 1, Alerts › Toast's Toast opacity, the settings review of 2026-12-30)
 -- is the shell's `alpha`, read as each toast shows and on a profile reload, and set live on what is on
--- screen by the row's reaction (ApplyOpacity). The shell keeps the close mark at full opacity.
+-- screen by the row's reaction (ApplyOpacity). The shell keeps the close mark at full opacity, and
+-- modeStrip the TEST and SIM strips, so a faint sample still says it is one.
 --
 -- SOUND. With `toast.sound` on, each toast plays the LibSharedMedia sound `toast.soundFile` names, or
 -- with none picked (or one no addon registers now) the shell's own alert: SOUNDKIT's
@@ -379,6 +380,14 @@ local function buildTrade(f)
     f.reason:SetPoint("RIGHT", f, "RIGHT", -Toast.INSET, 0)
 end
 
+-- A mode's strip on the toast's top edge, at full opacity whatever `toast.opacity` says (the library
+-- does the same for the strips it docks on its own displays). Nil with no library.
+local function modeStrip(f, words, kind)
+    local s = NS.MakeTestStrip(f, words, kind, { target = f })
+    if s and s.SetIgnoreParentAlpha then s:SetIgnoreParentAlpha(true) end
+    return s
+end
+
 -- The rows, made once on the shell's frame (its first toast). The shell already made the close mark
 -- (`f.close`, top-right; none without LibKa0s-Core's MakeCloseButton, and Ask takes its corner) and
 -- wired the frame's own hover pause, right-click and drag; the icon and Ask are attached here so
@@ -397,9 +406,9 @@ local function makeRows(f)
     buildVerdicts(f)
     buildTrade(f)
     -- The placeholder's strip (TEST MODE above), on the toast's top edge; nil with no library.
-    f.testStrip = NS.MakeTestStrip(f, L["TEST: a sample drop. Nothing is whispered; combat ends it."], nil, { target = f })
+    f.testStrip = modeStrip(f, L["TEST: a sample drop. Nothing is whispered; combat ends it."])
     -- A simulated drop's strip (SIMULATION above), cyan, in the same place; nil with no library.
-    f.simStrip = NS.MakeTestStrip(f, L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."], "sim", { target = f })
+    f.simStrip = modeStrip(f, L["SIM: a simulated drop. Nothing is sent; /dw sim stop ends it."], "sim")
     -- The toast's tooltip is the Trade cell's: the full reason row 4 may cut (feedback-9 spec §0).
     NS.Window.AttachTooltip(f, function() return unpack(f.tipLines or {}) end)
     toast:Attach(f.icon)

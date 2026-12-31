@@ -770,7 +770,8 @@ for or gone skipped, the Ask button through the host handler, the sound, the dra
 with the point saved and Reset position, `toast.scale` applied live and at the build about the saved
 anchor, the point saved in UIParent's units and unchanged by a scale change, a profile switch taking
 the incoming scale (feedback-21 G10), test mode's placeholder toast, a simulated drop's toast
-carrying the cyan SIM strip and never the amber one (TS-1), a drop leaving the feed (a
+carrying the cyan SIM strip and never the amber one (TS-1), both strips solid at a low Toast
+opacity (TS-1 of docs/test-sim/2026-12-31), a drop leaving the feed (a
 clear, the cap's trim) taking its toast and its place in the queue, an Ask on a gone drop, no typed
 `×` close mark when Core has no close mark (Ask in its corner, a right-click still closes; DW-P21),
 no toast at all without LibKa0s (the seam's stub), turning the toast off or switching to a profile

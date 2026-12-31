@@ -685,6 +685,28 @@ test("toast: a simulated drop's toast carries the cyan SIM strip, never the ambe
     assertTrue(live.simStrip == nil or not live.simStrip:IsShown(), "a live drop's toast carries no sim strip")
 end)
 
+-- red under: a strip that takes the toast's own opacity (modules/Toast.lua's modeStrip without
+-- SetIgnoreParentAlpha), so at a 10% Toast opacity the line saying the drop is a sample is as faint as
+-- the toast (TS-1 of docs/test-sim/2026-12-31/; preview-mode's visible text marker)
+test("toast: at a low Toast opacity the TEST and SIM strips stay solid", function()
+    local NS, m = T.enableAddon()
+    assertTrue(NS.SchemaRuntime.Set("toast.enabled", true)); assertTrue(NS.SchemaRuntime.Set("toast.opacity", 0.1))
+    m.seedGearJournal()
+    NS.SetTestMode(true)
+    local f = NS.Toast.Frame()
+    assertEqual(f:GetAlpha(), 0.1, "the sample toast is drawn at the setting")
+    assertTrue(f.testStrip:IsShown()); assertTrue(f.testStrip:IsIgnoringParentAlpha(), "the TEST strip")
+    NS.SetTestMode(false)
+    local NS2 = enabled({ drop({ sim = true }) })
+    assertTrue(NS2.SchemaRuntime.Set("toast.opacity", 0.1))
+    assertTrue(T.simBare(NS2):Start({ scenario = "test" }), "a session runs")
+    added(NS2, 1)
+    local g = NS2.Toast.Frame()
+    assertEqual(g:GetAlpha(), 0.1)
+    assertTrue(g.simStrip:IsShown()); assertTrue(g.simStrip:IsIgnoringParentAlpha(), "the SIM strip")
+    NS2.Sim:Stop()
+end)
+
 -- ── the toast follows its drop and its switch (DW-62 review F-001, F-004) ───────────────────
 
 test("toast edge: a drop that leaves the feed takes its toast and its place in the queue", function()
