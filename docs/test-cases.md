@@ -149,7 +149,7 @@ Total.
 - tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end with Needs <row>.
 - labels: Row height and the glow's pixel knobs carry (px)
 - toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's rows, live only with the toast on
-- toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down
+- toast stack: Maximum toasts is a 1-5 slider by 1, default 3, and Growth direction picks Down or Up, default Down
 - icons: Window › Icons is the Zoom row then the composed Border block, with the owner's defaults
 - composed rows: the border and font swatches keep the class-color sentence after this addon's words
 - icons: the border rows refuse what they cannot draw, and dim with Show border off
@@ -230,11 +230,13 @@ Total.
 - flush notes: Drops > Item lists' description takes the row gap above its id list
 - flush notes: Drops > Situations' table sits the row gap under the rows above it
 
-### test_confirm_combat.lua (5)
+### test_confirm_combat.lua (7)
 
 - confirm combat: Reset all settings and General's Defaults open no popup in combat
 - confirm combat: Reset all settings' Yes in combat resets nothing; out of combat it resets
 - confirm combat: /dw resetall is the slash surface and keeps the addon's own rule
+- comparison defaults: it asks first, names what goes, and only Yes discards the weights
+- confirm combat: Comparison's Defaults opens no popup in combat, and its Yes resets nothing
 - confirm combat: Purge history… opens no popup in combat, and its Yes purges nothing
 - confirm combat: a shorter window's Yes in combat deletes nothing and keeps the agreed window
 
@@ -563,7 +565,7 @@ Total.
 - shell: Usable by me hides what you can't use or don't want; Upgrade for me keeps your upgrades
 - shell: Comparator orders newest, oldest, by item level and by your gain
 - shell: the footer composer says inspect freshness, last loot, the situation and Pawn
-- shell: the not-tracking situation tooltip points at Settings > Drops > Situations
+- shell: the not-tracking situation tooltip points at Drops > Situations
 - shell: the live footer reads the client; the filter bar's Sort follows the active tab
 - shell: the footer's ticker runs only while the whole window is on screen
 - shell: minimize collapses to the title bar, keeps the size, and counts every drop added
@@ -1321,7 +1323,7 @@ Total.
 - test mode: the composed row's default false is the library's; the host passes none
 - test mode: the row's set(false) while off is no change and says nothing
 
-### test_test_mode_data.lua (28)
+### test_test_mode_data.lua (31)
 
 - test mode: Forever samples use only the nine classes
 - test mode data: the five protagonists are LibKa0s-Sim-1.0's sample characters, per client
@@ -1331,6 +1333,7 @@ Total.
 - test mode: Forever samples name Forever places, whatever pool they draw on
 - test mode data: each sample group names who was in it, you first, as many as its content brings (fb17)
 - test mode data: the session drops what such groups see; History holds far more, every content (fb17)
+- test mode data: History reaches past the weekly strips' limit, and no further back than a shorter Keep history for
 - test mode data: each group is one real place, its loot that place's at the group's difficulty (fb17)
 - test mode data: the other members' drops cover every Me and Them verdict (board 03)
 - test mode data: every trade estimate, inspect state and ask state is there
@@ -1339,16 +1342,18 @@ Total.
 - test mode data: an Offer candidate's off-spec upgrade ranks below main-spec upgrades, above a downgrade
 - test mode data: History holds an off-spec entry you asked for and one you received
 - test mode data: the sixth boss drops every item kind, each with its collection verdict (issue #13)
-- test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word
+- test mode data: the sixth boss drops a lockbox, a container, a reagent, a tradeable quest item and a catch-all item, each feed-only with its kind word
 - test mode data: an item kind draws on the pool's items of that kind before any stand-in
 - test mode data: History holds a world boss's mount new to you and a pet of yours you have (issue #13)
 - test mode data: History's sent and settled entries carry the stamps a live one does
 - test mode data: one received sample is legacy, and one member traded you twice
 - test mode data: History holds every item kind, and a boss kill with an upgrade for you
+- test mode data: History holds the five kind words, as NS.History keeps them
 - test mode data: a key run and four bosses, every item a pool item that keeps its slot
 - test mode data: worn items are other pool items of the slot, nearest the level the change implies
 - test mode data: the trade reason's two levels are the drop's and the looter's worn item's
 - test mode data: an empty pool gives no sample, and a pool short of a slot borrows a real item
+- test mode data: each History drop takes its sample row and its looter in turn
 - test mode data: the History sample has your groups, every outcome, and an alt's, oldest first
 - test mode data: each member's class, spec and GUID (DW#20 characterization)
 
@@ -1460,7 +1465,7 @@ Total.
 - compat collect: the simulator's seam wraps every collection member (the TOC order)
 - compat collect: no other shipped file names a collection API in code
 
-### test_compat_loot.lua (21)
+### test_compat_loot.lua (20)
 
 - compat loot: rolls answer every row with its state and number
 - compat loot: a secret playerName drops the name, keeps the row
@@ -1468,7 +1473,6 @@ Total.
 - compat loot: a nil roll stays nil
 - compat loot: lootListKey is read on Forever-shaped drops
 - compat loot: LootHistoryDrop is unchanged
-- compat loot: LootHistoryEncounter answers the encounter's name, else nil
 - compat loot: LootHistoryEncounters lists the encounter ids
 - compat loot: LootHistoryNow answers the history clock, else nil
 - compat loot: ActiveLootRolls answers the open roll ids, plain ones only
@@ -1484,7 +1488,7 @@ Total.
 - rx30: RollPopupRight is nil for a secret, absent or unplaced right edge
 - rx30: RollPopupRight scales the edge into UIParent's units, and a secret scale counts as 1
 
-### test_text_parse.lua (10)
+### test_text_parse.lua (8)
 
 - textparse: the module is pure — it names no client global and reads no _G
 - textparse: EscapePattern makes every magic character literal
@@ -1492,9 +1496,7 @@ Total.
 - textparse: ExpandPlural spells out two- and three-form grammars, and leaves plain text alone
 - textparse: DecodeDuration sums the terms it is given and refuses leftovers
 - textparse: TradeTimeRemaining reads only the whole trade line
-- textparse: ItemLevel and UpgradeLine read their lines and nothing else
-- textparse: StatLine reads a primary stat line's value, grouping marks dropped
-- textparse: ClassSet maps the listed names and asks for the map only on a match
+- textparse: ItemLevel reads its line and nothing else
 - textparse: ScanLines answers the first parse over the wanted type, through the guards it is handed
 
 ### test_constants.lua (15)
@@ -2528,7 +2530,7 @@ Total.
 
 - load notices: OnEnable hosts Drop Watcher on the announcer, with no shared job and its own label
 - load notices: enabled() is on by default, off with the setting off, stood down, perf-held or in test mode
-- load notices: the setting announce.indexing is on by default, a bool on General › Chat
+- load notices: the setting announce.indexing is on by default, a bool closing General › Master controls
 - load notices: the feed restore's stepper descriptor carries announce = feedRestore and host = DropWatcher
 - load notices: a reload restore prints one Indexing done line with its time, under the prefix, and no start line; the setting off prints none
 
@@ -2609,7 +2611,7 @@ Total.
 - insights sections: a skin switch marks a fresh layout, so the host's colors are bound again
 - insights sections: By boss's empty line names Mythic+ keys on Retail alone (clients-§4)
 
-### test_toast.lua (52)
+### test_toast.lua (53)
 
 - toast: Qualifies wants someone else's upgrade for you of minGain or more, likely or yes to trade
 - toast: on Forever a score-led upgrade passes the gain gate
@@ -2645,6 +2647,7 @@ Total.
 - toast edge: test mode's placeholder toasts and stays until test mode ends
 - toast edge: test mode's placeholder toast carries the test strip on its top edge; a live one none
 - toast: a simulated drop's toast carries the cyan SIM strip, never the amber one
+- toast: at a low Toast opacity the TEST and SIM strips stay solid
 - toast edge: a drop that leaves the feed takes its toast and its place in the queue
 - toast edge: the cap's trim takes the trimmed drop's toast, through the real feed
 - toast edge: Ask on a toast whose drop is gone takes the toast down and asks nothing
@@ -2683,6 +2686,19 @@ Total.
 - toast stack: in test mode the sticky placeholders stack too
 - toast stack: while a simulation runs the gap grows by the strip's height
 - toast stack: the diagnostics name the stack and every toast on screen
+
+### test_settings_review.lua (10)
+
+- toast opacity: solid by default, live on a toast on screen, read again on a profile switch
+- toast sound: Epic loot on Master by default, the sound a toast always played
+- toast sound: a picked sound plays its file on the picked channel; one nothing registers plays Epic loot
+- toast sound: the picker leads with Epic loot, then the shared sounds by name; three channels, the library's
+- toast sound: without LibSharedMedia the picker holds Epic loot alone and nothing raises
+- words: every drawn row's tooltip says its default once, before any Needs
+- words: a default reads as the panel draws it: a choice, a unit, a word at 0, three decimals, a message
+- words: the Situations table's cells say their row's default too
+- words: a grayed cell of the Situations table and Color by item quality say what they need
+- words: labels are 40 characters at the most, and both glow switches say which drops glow
 
 ### test_glow.lua (18)
 
@@ -2826,7 +2842,7 @@ Total.
 - sim roster: the content's level is the median of the pool's drops
 - sim roster: Create draws the group from the session's pool and the stop forgets it
 
-### test_sim_events.lua (38)
+### test_sim_events.lua (39)
 
 - sim lines: every LOOT_ITEM* shape is written from its GlobalString and read back by the parser
 - sim lines: a locale that reorders its arguments is written in its own order
@@ -2838,6 +2854,7 @@ Total.
 - sim loot: a member's line goes through the parser into the feed, under their GUID
 - sim loot: n random lines, and nothing without a running simulation or a pool
 - sim lines: about one line in eight is one of the pool's extras, and without them nothing moves (issue #13)
+- sim drop: a tradeable quest item is WoW Forever's curated Darkmoon card, asked for when the pool is built
 - sim drop: one drop of a named kind goes through the parser into the feed, judged for your collection
 - sim inspect: a looter is read through the broker's queue after the reply, never the fast path
 - sim inspect: a failing member times out; a member out of range waits and gives up
@@ -3069,6 +3086,26 @@ Total.
 - debug: the trade timer's bag scan logs on change only, not on every scan
 - debug: the search box logs its text once, when it loses focus, never per keystroke
 
+### test_debug_rows.lua (17)
+
+- debug: no call writes its values out before the gate
+- debug: with logging off a drop added writes out neither verdict nor estimate
+- debug: the window says when it is shown and why it is hidden, once per change
+- debug: a drop that does not open the window says why, once per kind of content and reason
+- debug: the Rolls panel says when it is shown, why it is hidden and why a press is refused
+- debug: a roll names its item, and its last line says who won it after how many changes
+- debug: a roll nobody took says whether everyone passed or its time ran out
+- debug: a roll popup not taken in, a roll with no link and an empty corpse each say so
+- diagnostics: the pending section lists each open roll, its leader and whether your popup is up
+- debug: a press refused before the messaging edge names the press, the drop and the reason
+- debug: purging the history and deleting a profile each write one line
+- debug: a drop good enough for Auto-ask and left out says why, once
+- debug: the trade time running out writes one line per drop
+- debug: a full list says once that its oldest drop leaves with each new one
+- debug: the login prune and the first-run skin picker say when combat holds them
+- debug: the same caught error is one line however often it is raised, and is raised every time
+- debug: an error in the trade estimate leaves its message, once per error, and nothing with logging off
+
 ### test_vendor_sync.lua (3)
 
 - libs/LibKa0s is the LibKa0s release CLAUDE.md says this addon bundles
@@ -3298,7 +3335,7 @@ Total.
 | test_settings_pages.lua | 55 |
 | test_item_lists_panel.lua | 5 |
 | test_flush_notes.lua | 4 |
-| test_confirm_combat.lua | 5 |
+| test_confirm_combat.lua | 7 |
 | test_skin_setup.lua | 21 |
 | test_launcher_skin_entry.lua | 2 |
 | test_skin_outline.lua | 11 |
@@ -3348,15 +3385,15 @@ Total.
 | test_row_tooltip.lua | 24 |
 | test_tooltip_placement.lua | 5 |
 | test_test_mode.lua | 32 |
-| test_test_mode_data.lua | 28 |
+| test_test_mode_data.lua | 31 |
 | test_sample_names.lua | 5 |
 | test_real_name.lua | 6 |
 | test_compat.lua | 58 |
 | test_compat_client.lua | 8 |
 | test_role_override.lua | 7 |
 | test_compat_collect.lua | 6 |
-| test_compat_loot.lua | 21 |
-| test_text_parse.lua | 10 |
+| test_compat_loot.lua | 20 |
+| test_text_parse.lua | 8 |
 | test_constants.lua | 15 |
 | test_offspec.lua | 2 |
 | test_verdict_setup.lua | 23 |
@@ -3404,15 +3441,16 @@ Total.
 | test_insights_rows.lua | 21 |
 | test_window_insights.lua | 28 |
 | test_insights_sections.lua | 10 |
-| test_toast.lua | 52 |
+| test_toast.lua | 53 |
 | test_toast_stack.lua | 17 |
+| test_settings_review.lua | 10 |
 | test_glow.lua | 18 |
 | test_icon_style.lua | 17 |
 | test_layers.lua | 10 |
 | test_auto_ask.lua | 25 |
 | test_sim_core.lua | 27 |
 | test_sim_pool.lua | 27 |
-| test_sim_events.lua | 38 |
+| test_sim_events.lua | 39 |
 | test_sim_scenario.lua | 35 |
 | test_sim_e2e.lua | 22 |
 | test_sim_report.lua | 18 |
@@ -3423,6 +3461,7 @@ Total.
 | test_run_isolated.lua | 5 |
 | test_diagnostics.lua | 17 |
 | test_debug_coverage.lua | 11 |
+| test_debug_rows.lua | 17 |
 | test_vendor_sync.lua | 3 |
 | test_locale.lua | 7 |
 | test_eol.lua | 2 |
@@ -3436,4 +3475,4 @@ Total.
 | test_toc_paths.lua | 2 |
 | test_foreverdb_loads.lua | 3 |
 | Skipped | 6 |
-| **Total** | **2833** |
+| **Total** | **2864** |

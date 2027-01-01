@@ -21,7 +21,8 @@ local _, NS = ...
 -- kind, else its curated samples (NS.SimPool.KindDrops), else another pool item stands in.
 --
 -- THE HISTORY (FB-10). While test mode is on, the History tab reads test mode's own session-only
--- log (State.testHistory, NS.History.Log): four weeks of sample groups covering every outcome. It is never
+-- log (State.testHistory, NS.History.Log): ten weeks of sample groups covering every outcome, no
+-- further back than Keep history for (NS.HistoryRetention.Days). It is never
 -- written to `global.history` and goes when test mode turns off.
 --
 -- THE HOOKS. A sample carries its own inspect entry (`testInspect`, read in place of
@@ -182,7 +183,7 @@ function TM.HistoryLog()
     local build = log.build
     if build then
         log.build = nil
-        log.groups = TD.History(build.now, build.you, TM.Source(build.pool)).groups
+        log.groups = TD.History(build.now, build.you, TM.Source(build.pool), NS.HistoryRetention.Days()).groups
     end
     return log
 end
@@ -239,7 +240,7 @@ local function fill(pool)
     TM.HistoryLog().build = { now = time(), you = you(), pool = pool }
     changed()
     if n == 0 then NS.Print(L["Test mode found no items to show."]) end
-    NS.Debug(TAG, "test mode: %d sample drops from %d pool items (%s)", n, #pool.entries, tostring(pool.source))
+    NS.Debug(TAG, "test mode: %d sample drops from %d pool items (%s)", n, #pool.entries, pool.source)
     return n
 end
 

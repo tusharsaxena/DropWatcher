@@ -102,7 +102,7 @@ test("load notices: enabled() is on by default, off with the setting off, stood 
     assertTrue(enabled() == true, "back on")
 end)
 
-test("load notices: the setting announce.indexing is on by default, a bool on General › Chat", function()
+test("load notices: the setting announce.indexing is on by default, a bool closing General › Master controls", function()
     local NS = T.enableAddon()
     assertTrue(NS.C.PROFILE.announce.indexing == true, "defaults/Profile.lua")
     assertTrue(NS.addon.db.profile.announce.indexing == true, "a new profile reads on")
@@ -111,7 +111,15 @@ test("load notices: the setting announce.indexing is on by default, a bool on Ge
     assertEqual(row.type, "bool")
     assertTrue(row.default == true)
     assertEqual(row.page, "general")
-    assertEqual(row.group, "Chat")
+    -- red under: the row left on a Chat tab of its own (the settings review of 2026-12-30, D-1)
+    assertEqual(row.group, "Master controls")
+    local last
+    for _, r in ipairs(NS.addon.Settings.RowsForPage("general")) do
+        if r.group == "Master controls" then last = r.path end
+    end
+    assertEqual(last, "announce.indexing", "after the canonical rows, through the composer's extra slot")
+    assertTrue(row.startsLine == true, "on a line of its own")
+    assertTrue(row.validate(false) == true and row.validate(1) == false, "a bool alone")
     assertEqual(row.label, "Announce load-time indexing in chat")
     assertTrue(row.tooltip:find("announced once", 1, true) ~= nil, "the tooltip says shared work is announced once")
 end)

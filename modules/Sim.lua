@@ -162,7 +162,7 @@ function Host.Begin(s, def, opts)
     s.situation = opts.situation or def.situation
     s.guids, s.restrictions, s.lockdown, s.log = {}, {}, false, { v = 1, groups = {} }
     Host.counts = { sends = 0, handOvers = 0 }
-    NS.Debug(TAG, "simulation started: %s (%s)", tostring(s.scenario), tostring(s.situation))
+    NS.Debug(TAG, "simulation started: %s (%s)", s.scenario, s.situation)
 end
 
 -- ── restrictions ────────────────────────────────────────────────────────────────────────────
@@ -350,7 +350,7 @@ end
 
 local function refreshWindow(_, reason)
     if NS.Window and NS.Window.IsShown() then NS.Window.Refresh() end
-    NS.Debug(TAG, "simulation stopped (%s): %d sends printed", tostring(reason), Host.counts.sends)
+    NS.Debug(TAG, "simulation stopped (%s): %d sends printed", reason, Host.counts.sends)
 end
 
 -- The stop's engine steps, in order, after the later modules' own (OnStop, registered at their

@@ -485,7 +485,7 @@ function OP.Open(dropID)
     panel = panel or build()
     sink().dropId = dropID
     NS.WindowOwn.Reveal(dropID)
-    NS.Debug("UI", "offer panel: drop %s", tostring(dropID))
+    NS.Debug("UI", "offer panel: drop %s", dropID)
     NS.FadeShow(panel)   -- through the fader (LibKa0s#98): a fade-out under way reverses
     if NS.Window.IsShown() then NS.Window.Refresh() else OP.Refresh() end
     besideMoved()

@@ -1,0 +1,100 @@
+budget: windowFirstOpen open ok ms=8.538/100 bytes=3996526/4156000 api=911/927 rows=0/0 frames=113/118 widgets=0/0
+budget: windowHide frame ok ms=0.021/32 bytes=736/800 api=1/2 frames=0/0 widgets=0/0
+budget: windowReshow frame ok ms=0.290/32 bytes=15537/15900 api=34/35 rows=0/0 frames=0/0 widgets=0/0
+budget: testModeOnFirst transition ok ms=23.072/32 bytes=11720481/11957600 api=4276/6424 rows=11/11 frames=319/319 widgets=0/0
+budget: testModeOn transition ok ms=10.150/32 bytes=1283655/1312000 api=1723/1732 rows=11/11 frames=0/0 widgets=0/0
+budget: testModeOff transition ok ms=0.535/32 bytes=20010/20100 api=32/33 rows=0/0 frames=0/0 widgets=0/0
+budget: dropsRepaint repaint ok ms=2.985/32 bytes=318568/325000 api=511/522 rows=11/11 frames=0/0 widgets=0/0
+budget: dropsSearch repaint ok ms=3.135/32 bytes=274936/293600 api=382/452 rows=10/10 frames=0/0 widgets=0/0
+budget: dropsViewPick repaint ok ms=1.775/32 bytes=136991/138200 api=259/265 rows=1/2 frames=0/0 widgets=0/0
+budget: dropsSortPick repaint ok ms=3.636/32 bytes=330625/337300 api=511/522 rows=11/11 frames=0/0 widgets=0/0
+budget: dropsCardOpen transition ok ms=3.539/32 bytes=318251/324700 api=511/522 rows=11/11 frames=0/0 widgets=0/0
+budget: dropsCardClose transition ok ms=2.979/32 bytes=318211/324700 api=511/522 rows=11/11 frames=0/0 widgets=0/0
+budget: editorFirstOpen frame ok ms=0.717/32 bytes=310109/377800 api=58/60 frames=9/10 widgets=0/0
+budget: offerFirstOpen frame ok ms=3.794/32 bytes=915498/933900 api=665/679 frames=20/21 widgets=0/0
+budget: offerReopen frame ok ms=4.020/32 bytes=337153/343900 api=572/584 frames=0/0 widgets=0/0
+budget: compactSwitchFirst transition ok ms=16.463/32 bytes=9730670/9925200 api=2985/3045 frames=223/223 widgets=0/0
+budget: compactSwitch transition ok ms=4.061/32 bytes=385138/400800 api=724/739 frames=0/0 widgets=0/0
+budget: compactRepaint repaint ok ms=3.418/32 bytes=363057/378700 api=714/729 frames=0/0 widgets=0/0
+budget: fullSwitch transition ok ms=4.109/32 bytes=345202/352200 api=571/583 rows=11/11 frames=0/0 widgets=0/0
+budget: fold transition ok ms=0.468/32 bytes=15279/15600 api=23/24 frames=0/0 widgets=0/0
+budget: unfold transition ok ms=3.312/32 bytes=335024/341800 api=573/585 rows=11/11 frames=0/0 widgets=0/0
+budget: tabHistoryFirst transition ok ms=12.322/32 bytes=4577586/4669000 api=2164/2208 rows=5/6 frames=103/103 widgets=0/0
+budget: tabInsightsFirst transition ok ms=17.994/32 bytes=13586480/13850300 api=2892/2964 frames=400/423 widgets=0/0
+budget: tabDrops transition ok ms=3.673/32 bytes=337275/344100 api=574/586 rows=11/11 frames=0/0 widgets=0/0
+budget: tabHistory transition ok ms=4.194/32 bytes=283883/374800 api=771/787 rows=5/6 frames=0/0 widgets=0/0
+budget: tabInsights transition ok ms=0.635/32 bytes=17771/20800 api=26/27 frames=0/0 widgets=0/0
+budget: historyRepaint repaint ok ms=3.270/32 bytes=272241/359900 api=759/775 rows=5/6 frames=0/0 widgets=0/0
+budget: historyCardOpen transition ok ms=7.287/32 bytes=3201849/3264600 api=1448/1477 rows=5/6 frames=73/73 widgets=0/0
+budget: historyCollapseAll transition ok ms=4.196/32 bytes=206387/289700 api=715/730 rows=0/0 frames=0/0 widgets=0/0
+budget: insightsPick repaint ok ms=7.750/32 bytes=933824/952500 api=1377/1383 frames=6/6 widgets=0/0
+budget: insightsReset repaint ok ms=8.677/32 bytes=928234/945800 api=1539/1612 frames=0/0 widgets=0/0
+budget: simStart transition ok ms=6.796/32 bytes=2333464/2382600 api=702/1333 frames=44/48 lines=3/4 widgets=0/0
+budget: page_general open ok ms=1.087/100 bytes=389082/396900 api=15/16 frames=7/8 widgets=28/29
+budget: page_general_Simulator transition ok ms=0.367/32 bytes=62293/65900 api=2/3 frames=0/0 widgets=3/4
+budget: page_general_Window transition ok ms=0.409/32 bytes=108730/129500 api=2/3 frames=0/0 widgets=8/9
+budget: page_general_Appearance transition ok ms=0.885/32 bytes=517156/527500 api=2/3 frames=0/0 widgets=48/49
+budget: page_general_Keybindings transition ok ms=0.328/32 bytes=105593/111700 api=5/6 frames=0/0 widgets=8/9
+budget: page_feed open ok ms=1.656/100 bytes=1044947/1065900 api=36/37 frames=28/29 widgets=63/65
+budget: page_feed_Quality transition ok ms=0.591/32 bytes=122697/123200 api=2/3 frames=0/0 widgets=9/10
+budget: page_feed_Items transition ok ms=0.852/32 bytes=343923/347700 api=2/3 frames=0/0 widgets=33/33
+budget: page_feed_Itemlists transition ok ms=0.620/32 bytes=154435/491500 api=4/5 frames=2/3 widgets=10/11
+budget: page_feed_Retention transition ok ms=0.558/32 bytes=210638/211900 api=2/3 frames=0/0 widgets=17/18
+budget: page_feed_Rolls transition ok ms=0.699/32 bytes=246786/582700 api=2/3 frames=0/0 widgets=23/24
+budget: page_comparison open ok ms=0.558/100 bytes=171234/202200 api=12/14 frames=4/5 widgets=10/14
+budget: page_comparison_Weights transition ok ms=0.824/32 bytes=241100/363800 api=11/12 frames=3/4 widgets=19/20
+budget: page_comparison_Unwantedtypes transition ok ms=0.658/32 bytes=177075/514900 api=11/12 frames=3/4 widgets=12/13
+budget: page_messages open ok ms=0.470/100 bytes=171824/173100 api=12/13 frames=4/5 widgets=10/11
+budget: page_messages_Autoask transition ok ms=0.359/32 bytes=85341/420600 api=2/3 frames=0/0 widgets=7/8
+budget: page_messages_Templates transition ok ms=1.044/32 bytes=463476/805200 api=8/9 frames=0/0 widgets=42/43
+budget: page_window open ok ms=3.328/100 bytes=1175874/1470600 api=285/291 frames=34/35 widgets=47/48
+budget: page_window_Columns transition ok ms=0.772/32 bytes=301971/347400 api=2/3 frames=0/0 widgets=30/31
+budget: page_window_Startingview transition ok ms=0.760/32 bytes=219695/261500 api=2/3 frames=0/0 widgets=21/22
+budget: page_window_Icons transition ok ms=0.782/32 bytes=274976/277100 api=6/7 frames=0/0 widgets=27/28
+budget: page_alerts open ok ms=0.783/100 bytes=302228/308300 api=11/12 frames=3/4 widgets=25/26
+budget: page_alerts_Upgradeglow transition ok ms=1.174/32 bytes=445903/683100 api=2/3 frames=0/0 widgets=45/46
+budget: reportDiagnostics frame ok ms=2.868/32 bytes=401405/404400 api=218/224 frames=17/18 lines=111/113 widgets=0/0
+budget: reportSituation frame ok ms=0.179/32 bytes=5972/6000 api=11/12 frames=0/0 lines=4/5 widgets=0/0
+budget: reportList frame ok ms=1.340/32 bytes=132962/135700 api=211/213 frames=0/0 lines=210/212 widgets=0/0
+budget: reportProfile frame ok ms=0.063/32 bytes=2076/2200 api=4/5 frames=0/0 lines=3/4 widgets=0/0
+budget: reportWhitelist frame ok ms=0.166/32 bytes=3841/4000 api=5/6 frames=0/0 lines=3/4 widgets=0/0
+budget: reportBlacklist frame ok ms=0.144/32 bytes=3844/4000 api=5/6 frames=0/0 lines=3/4 widgets=0/0
+budget: 61 checks, 0 over (factor 2)
+budget: drops200Repaint repaint ok ms=8.085/32 bytes=433898/665500 api=385/642 rows=16/28 frames=0/0
+budget: drops200Search repaint ok ms=4.972/32 bytes=440827/666700 api=385/642 rows=16/28 frames=0/0
+budget: drops200Card transition ok ms=4.553/32 bytes=303308/414300 api=291/424 rows=8/14 frames=0/0
+budget: drops200Scroll frame ok ms=5.164/32 bytes=564713/839400 api=511/783 rows=23/38 frames=0/0
+budget: compact200First transition ok ms=13.042/32 bytes=7139933/7267500 api=1894/2002 frames=164/164
+budget: compact200Repaint repaint ok ms=3.437/32 bytes=241229/255300 api=266/344 frames=0/0
+budget: full200Switch transition ok ms=5.628/32 bytes=460359/696700 api=396/650 rows=16/28 frames=0/0
+budget: history5000Warm step ok ms=5.191/10 bytes=7854805/9000000 api=126/400 steps=5 frames=0/0
+budget: history5000TabFirst transition ok ms=15.966/32 bytes=10246844/10399900 api=2310/2357 rows=30/30 frames=374/374
+budget: history5000Repaint repaint ok ms=4.230/32 bytes=440240/448200 api=316/323 rows=30/30 frames=0/0
+budget: history5000Search repaint ok ms=9.469/32 bytes=437049/437600 api=445/455 rows=7/7 frames=0/0
+budget: history5000ExpandAll transition ok ms=8.031/32 bytes=951415/970500 api=319/323 rows=30/30 frames=0/0
+budget: history5000Collapse transition ok ms=2.029/32 bytes=131905/134600 api=481/488 rows=0/0 frames=0/0
+budget: history5000Changed repaint ok ms=3.607/32 bytes=136772/137600 api=479/489 rows=0/0 frames=0/0
+budget: insights5000Warm step ok ms=5.187/10 bytes=5334219/5650000 api=2307/3000 steps=5 frames=0/0
+budget: insights5000First transition ok ms=22.504/32 bytes=8193505/8354100 api=1676/1706 frames=284/284
+budget: insights5000Pick repaint ok ms=18.603/32 bytes=1433836/1709800 api=1227/1248 frames=18/18
+budget: insights5000Reset repaint ok ms=16.573/32 bytes=833498/847100 api=1041/1058 frames=0/0
+budget: insights5000Changed repaint ok ms=16.739/32 bytes=847437/861400 api=1076/1094 frames=0/0
+budget: restore50Step step ok ms=7.399/10 bytes=883547/1000000 api=1375/1600 steps=58 frames=0/0
+budget: gear50Step step ok ms=7.332/10 bytes=386520/450000 api=279/340 steps=44 frames=0/0
+budget: 21 checks, 0 over (factor 2)
+Ka0s Drop Watcher — offline perf  (v2.2.0, label 'offline')
+
+scenario                    iters     ms/iter notes/iter  bytes/iter
+refreshCaptureOff            1000     0.10221       0.00     11600.0
+refreshCaptureOn             1000     0.09792       1.00     11600.0
+refreshCompactCaptureOff     1000     0.09680       0.00      7248.0
+refreshCompactCaptureOn      1000     0.09108       1.00      7248.0
+showDecisionStoodDown        1000     0.00095       0.00         0.0
+parseCaptureOff              1000     0.01272       0.00       664.0
+parseCaptureOn               1000     0.01268       1.00       664.0
+insightsCompute                20    24.74720       0.00   4974296.0
+insightsPickKept               20     7.15245       0.00    425368.0
+rollsPanelRaid                200     1.23428       0.00     80256.0
+
+timings are for orientation only — compare scenarios within a run, never across machines
+wrote docs/automated-tests/20270101-032725/perf.json

@@ -167,9 +167,15 @@ end
 
 local function warn(e, left)
     e.warned = true
-    NS.Debug(TAG, "expiring: drop %s %s, %ds left", tostring(e.dropID), e.link, math.floor(left))
+    NS.Debug(TAG, "expiring: drop %s %s, %ds left", e.dropID, e.link, math.floor(left))
     NS.Print(L["%s: %d min left to trade it."]:format(e.link, math.ceil(left / 60)))
     NS.addon:SendMessage(NS.MSG.TRADE_TIMER_EXPIRING, e.dropID, e.guid, left)
+end
+
+-- The trade time of a drop that had a countdown is over: said once, by whichever sees it first, the
+-- ticker's sweep or a bag scan whose item no longer shows a window.
+local function logOver(e)
+    if e.hadWindow and not e.expired then NS.Debug(TAG, "trade time over: drop %s %s", e.dropID, e.link) end
 end
 
 -- Expires what has run out and warns what has reached the threshold.
@@ -179,6 +185,7 @@ local function sweep()
         if isLive(e) then
             local left = TT.Remaining(e)
             if left <= 0 then
+                logOver(e)
                 e.expired = true
             elseif not e.warned and warnAt > 0 and left <= warnAt then
                 warn(e, left)
@@ -334,6 +341,7 @@ local function readEntry(it, timers, t, rec)
     elseif isBoE(rec) then
         e.expiresAt, e.expired, e.permanent = nil, false, true
     else
+        logOver(e)
         e.expiresAt, e.expired = nil, true
     end
     return e
@@ -352,7 +360,7 @@ local function scan()
     s.timers, s.lastScanAt, s.scans = timers, t, s.scans + 1
     -- On change only: BAG_UPDATE_DELAYED scans often, and unchanged counts are steady state
     -- (debug-logging-§9), so the line carries no cause.
-    if own.n > 0 then
+    if own.n > 0 and NS.DebugLog:IsEnabled() then
         NS.DebugChanged("trade.scan", TAG, "scan: %d own drops, %d live timers", own.n, TT.LiveCount())
     end
     return had or own.n > 0

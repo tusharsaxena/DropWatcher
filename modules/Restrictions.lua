@@ -158,7 +158,7 @@ function R.Refresh(cause)
     local prev = State.restrictionSignature or UNRESTRICTED
     if sig == prev then return false end
     State.restrictionSignature = sig
-    NS.Debug(TAG, "restrictions %s -> %s (%s)", prev, sig, tostring(cause))
+    NS.Debug(TAG, "restrictions %s -> %s (%s)", prev, sig, cause)
     NS.addon:SendMessage(NS.MSG.RESTRICTION_CHANGED, s.reason, s.canSendChat)
     return true
 end

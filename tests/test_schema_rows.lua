@@ -579,7 +579,7 @@ test("tooltips: the toast's knobs, Auto-ask's two and the glow Style rows end wi
         -- red under: the tooltip with no tail, the parent named nowhere
         assertEqual(tip:sub(-#want), want, path)
     end
-    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale" }) do
+    for _, leaf in ipairs({ "minGain", "duration", "inCombat", "sound", "stack", "stackGrow", "scale", "opacity" }) do
         tail("toast." .. leaf, " Needs Show a toast.")
     end
     tail("messages.autoAsk.delay", " Needs Ask automatically.")
@@ -596,7 +596,7 @@ test("labels: Row height and the glow's pixel knobs carry (px)", function()
     -- red under: the unitless labels (Row height, Main spec X offset, ...)
     assertEqual(S.FindRow("window.rowHeight").label, "Row height (px)")
     local want = { xOffset = "Main spec X offset (px)", yOffset = "Main spec Y offset (px)",
-        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec line length (px, 0 = automatic)" }
+        pixelThickness = "Main spec thickness (px)", pixelLength = "Main spec length (px, 0 = automatic)" }
     for knob, label in pairs(want) do assertEqual(S.FindRow("glow.main." .. knob).label, label, knob) end
 end)
 
@@ -607,7 +607,7 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     local S = NS.SchemaRuntime
     local row = S.FindRow("toast.scale")
     assertTrue(row ~= nil, "toast.scale has a row")
-    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Scale (%)", "options-ui-§21: the unit in the label")
+    assertEqual(row.page, "alerts"); assertEqual(row.group, "Toast"); assertEqual(row.label, "Toast scale", "the readout says %")
     assertEqual(row.type, "number")
     assertEqual(row.min, 0.5); assertEqual(row.max, 2); assertEqual(row.step, 0.05)
     assertEqual(row.default, 1, "today's size"); assertEqual(NS.C.PROFILE.toast.scale, 1)
@@ -624,23 +624,22 @@ test("toast scale: a 50-200 % slider by 5 on Alerts › Toast, after the stack's
     for _, r in ipairs(NS.addon.Settings.RowsForPage("alerts")) do
         if r.group == "Toast" then order[#order + 1] = r.path end
     end
-    assertEqual(order[#order], "toast.scale", "the tab's last row")
-    assertEqual(order[#order - 1], "toast.stackGrow")
-    assertEqual(order[#order - 2], "toast.stack")
-    assertEqual(order[#order - 3], "toast.sound")
+    -- red under: the settings review's three rows left out, or a sound row away from Play a sound
+    assertEqual(table.concat(order, ","), "toast.enabled,toast.minGain,toast.duration,toast.inCombat,toast.sound,"
+        .. "toast.soundFile,toast.soundChannel,toast.stack,toast.stackGrow,toast.scale,toast.opacity")
 end)
 
 -- ── Alerts › Toast: the stack (issue #14, DW-T2) ────────────────────────────────────────────
 
-test("toast stack: Toasts at once is a 1-5 slider by 1, default 3, and Stack direction picks Down or Up, default Down", function()
+test("toast stack: Maximum toasts is a 1-5 slider by 1, default 3, and Growth direction picks Down or Up, default Down", function()
     local NS = T.enableAddon()
     local S = NS.SchemaRuntime
     local n, g = S.FindRow("toast.stack"), S.FindRow("toast.stackGrow")
     assertTrue(n ~= nil and g ~= nil, "both have a row")
-    assertEqual(n.page, "alerts"); assertEqual(n.group, "Toast"); assertEqual(n.label, "Toasts at once")
+    assertEqual(n.page, "alerts"); assertEqual(n.group, "Toast"); assertEqual(n.label, "Maximum toasts")
     assertEqual(n.type, "number"); assertEqual(n.min, 1); assertEqual(n.max, 5); assertEqual(n.step, 1)
     assertEqual(n.default, 3); assertEqual(NS.C.PROFILE.toast.stack, 3)
-    assertEqual(g.page, "alerts"); assertEqual(g.group, "Toast"); assertEqual(g.label, "Stack direction")
+    assertEqual(g.page, "alerts"); assertEqual(g.group, "Toast"); assertEqual(g.label, "Growth direction")
     assertEqual(g.type, "string"); assertEqual(g.default, "down"); assertEqual(NS.C.PROFILE.toast.stackGrow, "down")
     assertEqual(#g.values, 2)
     assertEqual(g.values[1].value, "down"); assertEqual(g.values[1].text, "Down")
@@ -786,7 +785,7 @@ local CLIENT_SKIN = ({ retail = "ka0s", forever = "forever" })[os.getenv("KA0S_K
 
 local PINNED_ROWS = {
     { "alpha", "number", "1" },
-    -- LN-AD-DropWatcher (load-time notice, owner 2026-12-23): General › Chat, a new row, on by default.
+    -- LN-AD-DropWatcher (load-time notice, owner 2026-12-23), on by default; on Master controls since the settings review of 2026-12-30.
     { "announce.indexing", "bool", "true" },
     { "autoOpen", "bool", "true" },
     -- DW-7 (issue #7): Drops › Situations › Loot specialization, Retail's alone, off by default.
@@ -959,6 +958,10 @@ local PINNED_ROWS = {
     -- TS-5 (test-sim 2026-12-09): session-only, its default false so Reset all settings ends it.
     { "state.testMode", "bool", "false" },
     { "toast.duration", "number", "8" },
+    -- The settings review of 2026-12-30 (D-2, D-3): new stored paths, additive, no schema step.
+    { "toast.opacity", "number", "1" },
+    { "toast.soundChannel", "string", "\"Master\"" },
+    { "toast.soundFile", "string", "\"\"" },
     { "toast.enabled", "bool", "true" },   -- on for a new profile since 2026-10-25, no migration
     { "toast.inCombat", "bool", "false" },
     { "toast.minGain", "number", "10" },

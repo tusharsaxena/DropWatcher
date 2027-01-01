@@ -281,6 +281,12 @@ test("test mode: the start leaves the sample History for its first read, which b
         assertEqual(calls, 1, "a second read built it again")
         NS.SetTestMode(false)
         assertNil(NS.State.testHistory, "the samples outlived test mode")
+        -- TS-1 of docs/test-sim/2026-12-30/: the samples reach no further back than Keep history for
+        -- (red under: HistoryLog not passing the window).
+        NS.HistoryRetention.Days = function() return 30 end
+        NS.SetTestMode(true)
+        assertEqual(#NS.History.Log().groups, #TD.HISTORY - 3, "a chosen 30 days")
+        NS.SetTestMode(false)
     end)
     TD.History = real
     if not ok then error(err, 0) end
@@ -593,7 +599,7 @@ test("labels: your own rows on Drops say Offer, and no cell of theirs ends in an
 end)
 
 test("labels: no button the addon builds is labeled with a trailing ellipsis", function()
-    local files = { "modules/WindowTitleBar.lua", "modules/WindowGroup.lua", "modules/DropsStrip.lua",
+    local files = { "modules/WindowTitleBar.lua", "modules/WindowActions.lua", "modules/DropsStrip.lua",
         "modules/OfferPanel.lua", "modules/WindowHistory.lua", "modules/DetailCard.lua", "modules/Toast.lua",
         "modules/FooterRow.lua", "modules/HistoryCard.lua" }
     local buttons = 0

@@ -175,7 +175,7 @@ Watch: `testModeOnFirst` (21-26 ms; 319 frames on Retail, 288 on Forever since t
 toasts and the Rolling now rows made the first time), `compactSwitchFirst` (14-25 ms, 210 frames) and
 `tabInsightsFirst` (12-17 ms and 233 frames before the heatmap, 418 frames with it, DW-169) are over the raw 16 ms though within the factor; each is a
 first build. A later test mode start is 9-12 ms.
-`reportList` writes 156 lines (Forever) to 204 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
+`reportList` writes 162 lines (Forever) to 210 (Retail) in one frame, over `REPORT_SYNC_LINES` (100):
 the library's schema CLI.
 
 Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero figures left out):
@@ -237,7 +237,7 @@ Measured 2026-12-20 (Retail kit profile; ms = largest iteration / limit; zero fi
 | `page_window_Icons` | transition | 1.2 / 32 | bytes=271612 api=6 widgets=27 |
 | `page_alerts` | open | 1.4 / 100 | bytes=248504 api=11 frames=3 widgets=20 |
 | `page_alerts_Upgradeglow` | transition | 2.0 / 32 | bytes=669627 api=2 widgets=45 |
-| `reportDiagnostics` | frame | 4.3 / 32 | bytes=382847 api=209 frames=17 lines=100 |
+| `reportDiagnostics` | frame | 4.2 / 32 | bytes=401609 api=218 frames=17 lines=111 |
 | `reportSituation` | frame | 0.3 / 32 | bytes=5836 api=11 lines=4 |
 | `reportList` | frame | 1.5 / 32 | bytes=129872 api=205 lines=204 |
 | `reportProfile` | frame | 0.1 / 32 | bytes=2076 api=4 lines=3 |

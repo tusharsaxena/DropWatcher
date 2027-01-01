@@ -697,13 +697,6 @@ function P.LootHistoryEncounters(live)
     return out
 end
 
-function P.LootHistoryEncounter(live, encounterID)
-    for _, r in ipairs(W.Rolls()) do
-        if r.encounterID == encounterID then return r.encounterName end
-    end
-    return live(encounterID)
-end
-
 -- The history's clock is the session's while it holds a roll (a roll's startTime is GetTime()).
 function P.LootHistoryNow(live)
     if #W.Rolls() > 0 then return GetTime() end

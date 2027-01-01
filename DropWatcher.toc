@@ -2,7 +2,7 @@
 ## Title: Ka0s Drop Watcher
 ## Notes: Watches your group's loot, shows who each drop is an upgrade for and whether it can be traded, and asks for it politely in one click.
 ## Author: add1kted2ka0s
-## Version: 2.2.0
+## Version: 2.3.0
 ## IconTexture: Interface\AddOns\DropWatcher\media\logos\dropwatcher.logo.128.tga
 ## SavedVariables: DropWatcherDB, DropWatcherPerfDB
 ## OptionalDeps: Pawn, CanIMogIt, Ace3, LibStub, CallbackHandler-1.0, LibSharedMedia-3.0, LibDataBroker-1.1, LibDBIcon-1.0, LibCustomGlow-1.0, EllesmereUI
@@ -358,6 +358,9 @@ modules\FeedRestore.lua
 # NS.L at load, and NS.Window, NS.Skin, NS.TipMarks, NS.CompactChrome and NS.HistoryRetention at
 # call time.
 modules\WindowTabs.lua
+# Conventional: publishes NS.WindowLog, the debug lines that say why the window is shown, hidden or
+# not opened. NS.DebugLog and its gates, NS.State and NS.Setting are read at call time.
+modules\WindowLog.lua
 # LOAD-BEARING: its NS.STAND_DOWN / NS.STAND_UP steps run in TOC order, after those of the modules
 # above. Publishes NS.Window; reads NS.Perf, NS.L, NS.Constants, NS.Bus and NS.MSG (core\ and
 # locales\, above) and NS.WindowTabs (modules\WindowTabs.lua, above) at load, and registers its bus
@@ -465,6 +468,10 @@ modules\IconStyle.lua
 # (modules\DetailCard.lua, below) and the host handlers (core\DropWatcher.lua) are read at call time,
 # when the tab is built and repainted.
 modules\WindowGroup.lua
+# LOAD-BEARING: adds the action buttons (their tone, words and cell) to NS.WindowGroup, whose rows call
+# them when they are built and painted; takes NS.WindowCells, NS.Constants and NS.L (above) at load.
+# The asks, NS.WindowOwn, NS.Window and NS.WindowTitleBar are read at call time.
+modules\WindowActions.lua
 # Conventional: publishes NS.WindowPending, the Drops tab's Rolling now section (the pending items
 # above the boss groups, in both layouts) and the Rolls box a roll table is drawn in (Forever port
 # design §5.3); takes NS.Constants and NS.L at load. NS.Pending, NS.RollCells, NS.WindowCells,
@@ -544,8 +551,12 @@ modules\CompactHistory.lua
 # strip and the one-line footer); takes NS.Constants and NS.L at load. Everything else is read at
 # call time.
 modules\CompactChrome.lua
-# Conventional: publishes NS.TestData, test mode's pure sample data (the drops and the History
-# groups over pool items); takes NS.Constants and NS.L at load. NS.Item is read at call time.
+# LOAD-BEARING: publishes NS.TestDataForever, WoW Forever's own sample places and groups, which
+# modules\TestData.lua (below) takes at load; takes NS.L at load.
+modules\TestDataForever.lua
+# LOAD-BEARING: publishes NS.TestData, test mode's pure sample data (the drops and the History
+# groups over pool items); takes NS.TestDataForever (above), NS.Constants and NS.L at load. NS.Item
+# is read at call time.
 modules\TestData.lua
 # LOAD-BEARING: takes NS.TestData (modules\TestData.lua, above) at load; its NS.STAND_DOWN step runs
 # in TOC order, after those of the modules above. Publishes NS.TestMode, test mode's edge (the item

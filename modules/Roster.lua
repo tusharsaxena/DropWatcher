@@ -161,7 +161,7 @@ function Ro.Refresh(cause)
     State.roster = roster
     local changed = not prev or prev.signature ~= roster.signature
     if changed then
-        NS.Debug(TAG, "roster: %d members (%s)", #roster.list, tostring(cause))
+        NS.Debug(TAG, "roster: %d members (%s)", #roster.list, cause)
     end
     return changed
 end

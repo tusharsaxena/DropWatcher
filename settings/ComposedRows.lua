@@ -64,6 +64,16 @@ local function styleOff()
     return borderOff() or NS.Setting("icons.borderStyleFromSkin") == true
 end
 
+-- The composer stamps its own rows for the default sentence and leaves an `extra` row to its host
+-- (options-ui-§32), so each extra is stamped with its words, as settings/SchemaRows.lua's rows are,
+-- and its `needs`, the dependent tail (options-ui-§21), follows them.
+local function sayDefaults(rows)
+    for _, row in ipairs(rows) do
+        row.defaultAfter = row.defaultAfter or row.tooltip
+        if row.needs then row.tooltip = row.tooltip .. " " .. row.needs end
+    end
+end
+
 local BORDER = Helpers.BorderGroup{
     page = "window", group = L["Icons"], subgroup = L["Border"],
     show = true, prefix = "icons.",
@@ -96,6 +106,7 @@ local BORDER = Helpers.BorderGroup{
         path = "icons.borderQuality", type = "bool", default = I.borderQuality,
         label = L["Color by item quality"],
         tooltip = L["Draw each icon's border in its item's quality color (green, blue, purple ...) instead of the swatch. The swatch's alpha still applies; an item whose quality is not known keeps the swatch."],
+        needs = L["Needs Show border."],
     } },
 }
 
@@ -115,6 +126,7 @@ for _, row in ipairs(BORDER) do
     for k, v in pairs(CHECKS[row.path] or {}) do row[k] = v end
     row.onChange = Settings.RefreshIcons
 end
+sayDefaults(BORDER)
 NS.SchemaRuntime.AddRows(BORDER)
 
 -- ── Window › Layout › Tables' font ──────────────────────────────────────────────────────────
@@ -176,4 +188,5 @@ for _, row in ipairs(FONT) do
     row.onChange = Settings.RepaintWindow
     if row.path == "window.fontSize" then row.onChange = repaintWithPanel end
 end
+sayDefaults(FONT)
 NS.SchemaRuntime.AddRows(FONT)

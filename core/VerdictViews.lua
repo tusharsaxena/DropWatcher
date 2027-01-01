@@ -205,7 +205,7 @@ local Score = V.Score
 -- The once-per-key debug line for a stat the verdict does not score (NS.DebugOnce).
 local function warn(key, name)
     if NS.DebugOnce then
-        NS.DebugOnce(key, "SCORE", "%s is not a stat the verdict scores; it counts 0", tostring(name))
+        NS.DebugOnce(key, "SCORE", "%s is not a stat the verdict scores; it counts 0", name)
     end
 end
 

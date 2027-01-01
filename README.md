@@ -6,13 +6,13 @@
 <br>
 [![License](https://img.shields.io/badge/License-MIT-orange)](LICENSE)
 [![Standard](https://img.shields.io/badge/Ka0s-WoW_Addon_Standard-yellow)](https://github.com/tusharsaxena/WowAddonStandards)
-[![Tests](https://img.shields.io/badge/Tests-2833%2F2833_passing-green)](docs/automated-tests/RESULTS.md)
+[![Tests](https://img.shields.io/badge/Tests-2864%2F2864_passing-green)](docs/automated-tests/RESULTS.md)
 
 ![Drop Watcher: Know which drops you can ask for](https://media.forgecdn.net/attachments/2505/176/dropwatcher-showcase-webp.webp)
 
 When a piece of loot drops for somebody in your group, Drop Watcher tells you whether it beats yours, whether it beats theirs, and whether they could hand it over at all. If you want it, one click sends a polite whisper asking for it.
 
-It watches what your party or raid receives and compares each item with your gear and with the looter's. Your own drops are listed with everyone else's, with the time left to trade each one and the people it would help. Out of the box it stays in its window, apart from a small popup when someone loots a big upgrade you could ask for. Sounds are opt-in, and nobody gets a whisper unless you click Ask or turn on auto-ask.
+It watches what your party or raid receives and compares each item with your gear and with the looter's. Your own drops are listed with everyone else's, with the time left to trade each one and the people it would help. Out of the box it stays in its window, apart from a small popup when someone loots a big upgrade you could ask for. Sounds are opt-in, and nobody gets a whisper unless you click Ask.
 
 Supports Retail and WoW Forever.
 
@@ -60,7 +60,7 @@ Type `/dw show`, or pick Show window from the minimap button's right-click menu.
 
 During a run it's a narrow column of cards (the compact view), and afterwards the full table. The button next to minimize switches between them, as do `/dw compact` and `/dw full`. On the Drops tab the compact view grows and shrinks with its cards, up to the height you drag its corner to. Settings › Window › Layout turns that off, and its **Card style** gives lighter cards; the tooltips keep every number.
 
-The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off.
+The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pins the window and hides its resize grip, and the gear opens the settings. Minimize folds the window to its title bar, which stays folded across a reload and counts new drops (`2 new`). Click it again or double-click the title bar to unfold it. Options → Keybindings has a key for the window. Settings › General › Window sets how fast windows fade in and out, or turns the fade off. Tool window scale on the same tab resizes the skin picker, the simulation panel and the debug windows.
 
 ### The Drops tab
 
@@ -70,7 +70,7 @@ The lock button on the title bar (or `/dw lock`, and `/dw unlock` to free it) pi
 - Trade is Yes, No or ? with a short reason, like `No Bonus roll` or `Yes Not their upgrade`. On Retail, Trade window shows the time they have left. On WoW Forever bind-on-pickup is soulbound on loot, so Trade reads `No Soulbound`, only bind-on-equip drops can change hands, and there's no Trade window column.
 - **Ask** whispers the looter, once. In a boss fight it waits until the fight ends.
 
-Upgrades you could actually get glow, green for your spec and blue for an off-spec (Retail only). Click a row for the full reasoning, or hover a cell for its basis.
+Upgrades you could actually get glow: green for your spec in the Ka0s Default skin (other skins use their own color), and blue for an off-spec (Retail only). Click a row for the full reasoning, or hover a cell for its basis. The bar above the list searches by item or looter, filters (Usable by me or Upgrade for me, say) and sorts; History has the same bar.
 
 ### Item kinds and lists
 
@@ -86,7 +86,7 @@ While a roll is on, the **Rolls panel** sits against the window and lists each w
 
 Your own drops get **Offer** instead of Ask. It ranks the group by how much each person would gain, and you can whisper one of them or **Announce to group**. With no other player in the group (followers and delve companions don't count) the row reads No action. The bottom strip counts what you can trade, and **Post my tradeables** lists it in group chat. **Scan group** (or `/dw scan`) inspects everyone before the loot starts, and `/dw offer` with an item link opens Offer for something in your bags.
 
-When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why.
+When someone loots a big upgrade you could ask for, a toast pops up. Settings › Alerts › Toast sets its size, opacity and sound, how many stack at once (three by default, up to five) and which way, or turns it off. Auto-ask is off until you turn it on under Settings › Messages › Auto-ask. Then a likely tradeable upgrade pops up as a prompt after the boss dies, and the whisper goes when you click its Ask. If a whisper can't go out, chat says why. The wording of every message is yours to change under Settings › Messages › Templates. Turn on Edit before sending under Sending to look each one over before it goes.
 
 ### History and Insights
 
@@ -94,7 +94,7 @@ When someone loots a big upgrade you could ask for, a toast pops up. Settings �
 
 ### Test mode, the simulator and skins
 
-With no group around, `/dw test` (or Test mode under Settings › General › Master controls) fills the window with sample drops of every kind, a sample roll and four weeks of made-up history. An amber TEST strip marks it and nothing is whispered; `/dw test` again, combat or Reset all settings ends it. The simulator plays a made-up group through a whole run, judged like real loot but sending nothing and saving nothing: `/dw sim start key` (`dungeon`, `raid` and `world` work on both clients, `key`, `lfr` and `delve` on Retail only). A cyan SIM strip marks it, and `/dw sim stop` ends it. While it runs, `/dw sim roll`, `raid` and `ml` add a group roll, a 40-player raid roll and a master-loot item, and `/dw sim drop mount` (or `token`, `pet` and the rest) one item of that kind.
+With no group around, `/dw test` (or Test mode under Settings › General › Master controls) fills the window with sample drops of every kind, a sample roll and ten weeks of made-up history. An amber TEST strip marks it and nothing is whispered; `/dw test` again, combat or Reset all settings ends it. The simulator plays a made-up group through a whole run, judged like real loot but sending nothing and saving nothing: `/dw sim start key` (`dungeon`, `raid` and `world` work on both clients, `key`, `lfr` and `delve` on Retail only). A cyan SIM strip marks it, and `/dw sim stop` ends it. While it runs, `/dw sim roll`, `raid` and `ml` add a group roll, a 40-player raid roll and a master-loot item, and `/dw sim drop mount` (or `token`, `pet` and the rest) one item of that kind.
 
 Settings › General › Skin offers nine skins (or EllesmereUI's, when it's installed), and a small picker offers them the first time you log in. `/dw skin` opens the picker again. A skin previews as you hover it, **Apply** keeps it, and closing the picker any other way puts your old one back. The eye toggles test mode so there are sample drops to look at. The same tab sets the font, bar texture and outlines.
 
@@ -127,7 +127,7 @@ Everything else is in **Settings → AddOns → Ka0s Drop Watcher**, which `/dw`
 | Can it tell me whether I have the look? | On Retail, yes, the detail card says `New look` or `Look known`. CanIMogIt is used when it is installed. WoW Forever has no transmog. |
 | Does it show other people's rolls? | Yes, on both clients: everyone's Need, Greed and Pass while the roll is open, counted on a line of icons with every roll in its tooltip, then the numbers and the winner, kept in History. Settings › Drops › Rolls has the switches. |
 | Why does it show green items on WoW Forever? | The minimum quality starts at Uncommon there, because a green is still often worth a look. On Retail it starts at Rare. Change it under Settings › Drops › Quality. |
-| Can I stop the window closing by itself? | Yes. Untick Auto-close the window under Settings › Drops › Situations › Opening and closing, or set Close after to anything from 5 to 120 seconds. Only a window that opened by itself ever closes, and never while your pointer is over it or after you've clicked inside it. |
+| Can I stop the window closing by itself? | Yes. Untick Auto-close the window under Settings › Drops › Situations › Opening and closing, or set Auto-close delay to anything from 5 to 120 seconds. Only a window that opened by itself ever closes, and never while your pointer is over it or after you've clicked inside it. |
 | Can it remind me to check my loot specialization? | On Retail, yes. Turn on Loot specialization reminder under Settings › Drops › Situations › Loot specialization. When you enter a dungeon, raid, key or delve with your loot specialization set to a spec other than the one you play, it says so once in chat, after combat if you are fighting. It never changes your loot specialization. WoW Forever has no loot specialization. |
 
 ## Troubleshooting
@@ -163,6 +163,7 @@ Please file reports there rather than in comments, so nothing gets lost.
 
 | Version | Date | Highlights |
 |---|---|---|
+| 2.3.0 | 2027-01-02 | - Added a Tradeable quest items kind, on by default: quest items that aren't soulbound now show as Quest item, and on WoW Forever a Darkmoon card shows as Darkmoon card<br>- Added When items drop to the Insights tab, a chart of your history's drops by day of the week and hour<br>- History now keeps 90 days by default, up from 30. If yours was set to 30 days it moves to 90 too; any other choice stays as it was<br>- Added the toast's opacity, sound and sound channel under Settings › Alerts › Toast, and Tool window scale under Settings › General › Window for the skin picker, simulator and debug windows<br>- Changed the settings pages: tooltips now give each setting's default, several labels are renamed (Close after is now Auto-close delay), and Defaults on the Comparison page asks before it discards your stat weights |
 | 2.2.0 | 2026-12-26 | - Added Announce load-time indexing in chat under Settings › General › Chat (on by default): after a reload, one line in chat says when your drops were restored and how long it took<br>- The window stays smooth with a long history: the Drops and History tables and the compact cards draw only the rows on screen, and the History and Insights tabs keep their work between redraws<br>- After a gear change, and after a reload, drops are judged again a few at a time instead of all in one frame, which matters most on WoW Forever with Pawn<br>- The login cleanup of old History waits until you are out of combat<br>- The search box has a clear mark, and the window's title bar reads "Drop Watcher" |
 | 2.1.0 | 2026-12-17 | - Added a Card style setting under Settings › Window › Layout › Cards: Detailed (the cards as before), Two lines, Three lines or Four lines for the compact Drops and History cards, with a live preview<br>- On the Drops tab the compact view now grows and shrinks with its cards, up to the height you drag its corner to. **Fit the compact view to its drops** under Settings › Window › Layout turns it off<br>- Added a loot specialization reminder on Retail, off by default. Entering a dungeon, raid, key or delve with your loot spec set to another spec prints one chat line; it never changes the loot spec<br>- Added window fades. The window, the Offer and Rolls panels and the card beside the roll popup fade in and out, set on the new **Window** tab in the settings (on by default, 0.2 seconds each way)<br>- Test mode and the simulator show a sample name and realm instead of your character's |
 | 2.0.0 | 2026-12-13 | - Added WoW Forever support alongside Retail, with its own trade rules (bind-on-pickup is soulbound, only bind-on-equip drops change hands) and Pawn and stat weights by talent tree<br>- Added everyone's rolls: Rolling on the Drops tab, a Rolls panel beside the window (`/dw rolls`), a card beside the game's roll popup and the roll table kept in History. Under master loot, Ask whispers the master looter<br>- Added mounts, battle pets, toys, recipes, cosmetics, tier tokens, lockboxes, bags and crafting reagents to what is watched, each with its own switch, plus Always watch and Never watch lists (`/dw whitelist`, `/dw blacklist`)<br>- Added an Insights tab (`/dw insights`) that turns your history into cards and charts, and nine skins (or EllesmereUI's) with a picker on first login (`/dw skin`)<br>- Changed the window to open for a loot-roll popup and close about 10 seconds after the loot stops. Up to five toasts stack, auto-ask asks before it whispers, and several settings were renamed or moved |

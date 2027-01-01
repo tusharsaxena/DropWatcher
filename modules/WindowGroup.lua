@@ -19,7 +19,8 @@ local _, NS = ...
 -- `profile.window.columns[key] = false` hides a column (Item never hides); a row too narrow for them
 -- all sheds columns by their `shed` order (WG.Fit) rather than clip Actions. What every
 -- cell says, and its reason tooltip, is modules/WindowCells.lua's and modules/SideCells.lua's
--- (pure); this file is the frame edge that paints it. Nothing is ever blank. A column tooltip draws
+-- (pure); this file is the frame edge that paints it, but for the Actions column's button
+-- (modules/WindowActions.lua, on NS.WindowGroup too). Nothing is ever blank. A column tooltip draws
 -- the verdict marks as NS.TipMarks' inline textures (the tooltip's face has no ▲ ≈ ▼).
 --
 -- THE ROWS. Pooled through LibKa0s-Pool-1.0 (NS.Pool), one pool for the drop rows and one for the
@@ -200,7 +201,7 @@ end
 --- @param collapsedNow boolean
 function WG.ToggleGroup(key, collapsedNow)
     view().collapsed[key] = not collapsedNow
-    NS.Debug("UI", "group %s %s", tostring(key), collapsedNow and "expanded" or "collapsed")
+    NS.Debug("UI", "group %s %s", key, collapsedNow and "expanded" or "collapsed")
     repaint()
 end
 
@@ -219,7 +220,7 @@ function WG.ToggleExpand(id)
     if id == nil then return end
     local v = view()
     if v.expanded == id then v.expanded = nil else v.expanded = id end
-    NS.Debug("UI", "drop %s %s", tostring(id), v.expanded and "expanded" or "collapsed")
+    NS.Debug("UI", "drop %s %s", id, v.expanded and "expanded" or "collapsed")
     repaint()
 end
 
@@ -384,26 +385,6 @@ function WG.PlaceSide(f, nIcons, hasLevel, hasGlyph, dual)
     if hasGlyph then gap = S.GLYPH_GAP end
     after(f.text, true)
     f.text:SetPoint("RIGHT", f, "RIGHT", 0, 0)
-end
-
---- Color an action button's label and mark by whose move it is (feedback-4 spec §1): red your
---- move (cyan for an Offer, feedback-6 spec §2), yellow waiting on someone else, green done
---- (WindowCells.ActionTone); white for a state that is none of them. Every Ask, Offer and Announce
---- button goes through here, in both layouts.
---- @param b table a Window.TextButton (`b.label`, `b.art`)
---- @param state string|nil the button's state (WindowCells.ActionTone's key)
---- @param kind string|nil `offer` for a button that reads Offer
-function WG.ToneButton(b, state, kind)
-    local tone = NS.WindowCells.ActionTone(state, kind)
-    local c = tone and C.TONE[tone]
-    b.tone = c and tone or nil
-    if not c then
-        -- Untoned: the skin's button look. A bare `{ label }` (a suite's) has no window button.
-        if b.art then return NS.WindowTitleBar.PaintButtonLook(b) end
-        return b.label:SetTextColor(NS.SkinColor("btn.text"))
-    end
-    b.label:SetTextColor(c.r, c.g, c.b)
-    if b.art then b.art:SetVertexColor(c.r, c.g, c.b) end
 end
 
 -- ── the item button ─────────────────────────────────────────────────────────────────────────
@@ -655,16 +636,6 @@ local function sideCell(row, key)
 end
 WG.SideCell = sideCell
 
-local function actionsCell(row)
-    local f = CreateFrame("Frame", nil, row)
-    f.key = "actions"
-    f.ask = NS.Window.TextButton(f, K.ASK_W, "chat", L["Ask"], function(b) NS.WindowOwn.PressAction(b) end)
-    f.ask:SetPoint("LEFT", f, "LEFT", 0, 0)
-    NS.WindowRows.RaiseAction(f.ask, row)   -- over the row's text cells (rolls UX spec §3.1)
-    NS.Window.AttachTooltip(f.ask, function() return tipOf(f.ask) end)
-    return f
-end
-
 -- The Trade window cell: the countdown at the top, its K.BAR_H bar at the bottom (the row is the
 -- bar's room taller while the column shows).
 local function tradeWindowCell(row)
@@ -683,7 +654,7 @@ local function tradeWindowCell(row)
     return f
 end
 
-local BUILDERS = { item = itemCell, me = sideCell, them = sideCell, actions = actionsCell, tradeWindow = tradeWindowCell,
+local BUILDERS = { item = itemCell, me = sideCell, them = sideCell, actions = function(row) return WG.ActionsCell(row) end, tradeWindow = tradeWindowCell,
     looter = function(row, key) return NS.WindowRows.MarkedCell(textCell(row, key)) end }
 
 --- A drop row's (or compact card's) expand indicator: the header's chevron texture, ROW_CHEVRON
@@ -879,34 +850,6 @@ local function paintSide(f, c, unit)
 end
 WG.PaintSide = paintSide   -- the Offer panel's Their eq cell too (feedback-7 spec §0)
 
---- The ask's state and reason; `traded` once the history settled the drop received (History.lua).
-function WG.AskState(drop)
-    local target = NS.AskTargetOf(drop)
-    if not target then return NS.History.AskState(drop, "ready") end
-    return NS.History.AskState(drop, NS.TestMode.AskState(drop, NS.Asks.StateOf("ask", target, drop.id)))
-end
-
---- A row's action (both layouts): your own drop's Offer (NS.WindowOwn.Offer), else the Ask
---- (WindowCells.Ask's look in the ask's state).
---- @param drop table
---- @return table WindowCells.Ask's shape (`offer` true for an Offer)
-function WG.Action(drop)
-    if drop.isMine then return NS.WindowOwn.Offer(drop) end
-    local state, reason = WG.AskState(drop)
-    return WC.Ask(drop, state, reason, NS.Setting("messages.transmogAsk") == true)
-end
-
-local function paintActions(f, drop)
-    local a = WG.Action(drop)
-    f.ask.dropId, f.ask.offer = drop.id, a.offer == true
-    NS.Window.SetButtonMark(f.ask, a.text, a.icon)   -- No action where there is none (feedback-11 spec §1)
-    f.ask:SetEnabled(a.enabled)
-    f.ask:SetAlpha(a.enabled and 1 or 0.6)
-    f.ask.tipLines = a.tip
-    f.ask.state = a.state
-    WG.ToneButton(f.ask, a.state, a.kind)
-end
-
 -- What a cell's text may take of its width, so a long name is cut short rather than spilling into
 -- the next column: the item button takes its share. A Me or Them cell's pieces are placed one after
 -- the other, and the column is their widest (WG.SIDE); the last ends at the cell's right edge
@@ -981,7 +924,7 @@ local function paintRow(row, drop, layout, now, metrics)
     paintSide(cells.me, SC.Me(drop, NS.TestMode.GearOf(drop, equipped), classFile), not drop.test and "player" or nil)
     paintSide(cells.them, WG.ThemCell(drop, inspectGear(drop), now))
     if layout.tradeWindow then paintTradeWindow(cells.tradeWindow, drop, now, metrics.warnAt) end
-    paintActions(cells.actions, drop)
+    WG.PaintActions(cells.actions, drop)
 end
 
 local function paintHeader(h, e, now)

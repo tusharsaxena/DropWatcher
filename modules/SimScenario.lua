@@ -215,7 +215,7 @@ local function poolReady(s, def, opts, ready)
     NS.SimEvents.Join()
     local pool = NS.SimPool.Status()
     NS.Debug(TAG, "scenario %s ready: %d members, %d pool items (%s)", s.scenario, #members, pool.size,
-        tostring(pool.source))
+        pool.source)
     NS.Print(L["Simulation ready: %d members, %d items. It plays now: /dw sim pause holds it, /dw sim step plays one event at a time."]
         :format(#members, pool.size))
     NS.ShowWindow()

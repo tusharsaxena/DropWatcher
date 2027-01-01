@@ -153,6 +153,9 @@ for _, way in ipairs(DISABLES) do
     test("disabled 2: through " .. way[1] .. ", nothing is registered, scheduled or shown", function()
         local NS, _, m = T.enableAddon()
         m.seedGearJournal()   -- the sample +19 crown qualifies for a toast (tests/test_toast.lua)
+        -- The mock answers an item load through a timer of its own, the client's side of the request
+        -- (the simulator's curated sample, modules/SimPool.lua); only the addon's are counted here.
+        m.C_Item.RequestLoadItemDataByID = function() end
         NS.SetTestMode(true)
         assertTrue(NS.IsWindowShown())
         assertTrue(NS.RollsPanel.IsShown(), "test mode's sample roll shows the Rolls panel")

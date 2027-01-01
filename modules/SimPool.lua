@@ -140,9 +140,12 @@ end
 --- Curated item ids per item kind (`tierToken` and the collectible kinds), drawn on by
 --- `/dw sim drop <kind>` and test mode's samples when the journal lists none of that kind. An id
 --- goes in only once `/dw add item:<id>` has shown it in the client as that kind (smoke check
---- COLL-8): none is guessed, so each list stays empty until then.
+--- COLL-8): none is guessed, so each list stays empty until then. WoW Forever's quest item is Ace of
+--- Portals, a Darkmoon card the owner passed in that client on 2026-12-29 (COLL-11); Retail files the
+--- cards as Trade Goods, so there it is no sample of this kind (COLL-12).
 P.COLLECTIBLE_SAMPLES = { tierToken = {}, mount = {}, pet = {}, toy = {}, recipe = {}, cosmetic = {}, lockbox = {},
-    container = {}, reagent = {}, questItem = {}, other = {} }
+    container = {}, reagent = {}, other = {},
+    questItem = NS.Compat.ClientKey() == "forever" and { 19276 } or {} }
 
 -- Plain gear, known from the cheap facts P.Facts fills (class, subclass, equip location) and the
 -- client's cosmetic flag: an armor or weapon item with a slot the comparisons know, not cosmetic
@@ -204,6 +207,11 @@ function P.Samples(kind)
         end
     end
     return out
+end
+
+-- Ask for every curated sample the client has not cached, so `/dw sim drop <kind>` finds it.
+local function warmSamples()
+    for kind in pairs(P.COLLECTIBLE_SAMPLES) do P.Samples(kind) end
 end
 
 --- The drops of one kind: the pool's (its gear for `equipment`), else the curated samples of it.
@@ -321,7 +329,7 @@ function P.ReadJournal(source, filter, keystoneLevel)
     local ok, entries, pending = pcall(readAll, sel.tiers, source, filter, keystoneLevel)
     Compat.JournalSelect(sel)
     if not ok then
-        NS.Debug(TAG, "journal read failed: %s", NS.SafeToString(entries))
+        NS.Debug(TAG, "journal read failed: %s", entries)
         return nil, 0, "error"
     end
     return entries, pending
@@ -392,6 +400,7 @@ local function finish(b)
         pool = P.Fallback(b.host.fallbackLine, not C.FEATURE.journalPool)
     end
     for _, e in ipairs(pool.entries) do P.Facts(e) end
+    warmSamples()
     holder.pool = pool
     NS.Debug(TAG, "pool: %d items from the %s (%d still loading)", #pool.entries, pool.source, pool.pending)
     if b.done then b.done(pool) end

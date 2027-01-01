@@ -445,6 +445,7 @@ Kit.run{
         "test_insights_sections",
         "test_toast",
         "test_toast_stack",
+        "test_settings_review",
         "test_glow",
         "test_icon_style",
         "test_layers",
@@ -462,6 +463,7 @@ Kit.run{
         "test_run_isolated",
         "test_diagnostics",
         "test_debug_coverage",
+        "test_debug_rows",
         "test_vendor_sync",
         "test_locale",
         { name = "test_eol",                  dir = "tests/_kit/" },   -- line-endings-§7

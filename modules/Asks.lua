@@ -360,7 +360,7 @@ local function succeed(a, chatType)
     local s = store()
     M.MarkSent(s.book, a.key, now())
     s.sent = s.sent + 1
-    NS.Debug(TAG, "sent %s to %s (%s), drop %s", a.kind, a.target, tostring(chatType), tostring(a.dropID))
+    NS.Debug(TAG, "sent %s to %s (%s), drop %s", a.kind, a.target, chatType, a.dropID)
     if a.kind == "askML" then NS.Pending.NoteAskedML(a.dropID) end
     confirm(a, chatType)
 end
@@ -369,7 +369,7 @@ local function fail(a, reason)
     local s = store()
     M.MarkFailed(s.book, a.key, reason)
     s.failed = s.failed + 1
-    NS.Debug(TAG, "send failed: %s to %s, drop %s: %s", a.kind, a.target, tostring(a.dropID), reason)
+    NS.Debug(TAG, "send failed: %s to %s, drop %s: %s", a.kind, a.target, a.dropID, reason)
 end
 
 -- Sends one ready ask (a test ask is printed instead), reports the result to the core and on the bus.
@@ -385,7 +385,11 @@ end
 local function refused(reason, length)
     local s = store()
     s.refused = s.refused + 1
-    NS.Debug(TAG, "refused: %s%s", tostring(reason), length and (" (" .. length .. " bytes)") or "")
+    if length then
+        NS.Debug(TAG, "refused: %s (%s bytes)", reason, length)
+    else
+        NS.Debug(TAG, "refused: %s", reason)
+    end
     return "refused", reason
 end
 
@@ -413,8 +417,8 @@ local function act(res, test, pace)
     local a = res.ask
     a.test = test
     if res.action == "queue" then
-        NS.Debug(TAG, "queued %s to %s, drop %s (%s)", a.kind, a.target, tostring(a.dropID),
-            pace and "paced" or tostring(NS.Restrictions.ActiveReason()))
+        NS.Debug(TAG, "queued %s to %s, drop %s (%s)", a.kind, a.target, a.dropID,
+            pace and "paced" or NS.Restrictions.ActiveReason())
         changed(a)
         -- Paced (DW-6): the flush timer takes it one interval after the send before it; under a
         -- restriction it waits for the lift's flush as any queued ask does.
@@ -497,7 +501,7 @@ function A.Cancel(kind, target, dropID)
     local key = filedTarget(kind, target, dropID)
     local a = key and M.Cancel(store().book, M.Key(kind, key, dropID))
     if not a then return false end
-    NS.Debug(TAG, "canceled %s to %s, drop %s", a.kind, a.target, tostring(a.dropID))
+    NS.Debug(TAG, "canceled %s to %s, drop %s", a.kind, a.target, a.dropID)
     changed(a, "ready", "canceled")
     return true
 end
@@ -512,7 +516,7 @@ function A.CancelFor(kind, dropID)
     for _, a in ipairs(A.Queued()) do
         if a.kind == kind and a.dropID == dropID and M.Cancel(book, a.key) then
             n = n + 1
-            NS.Debug(TAG, "canceled %s to %s, drop %s: its item closed", a.kind, a.target, tostring(a.dropID))
+            NS.Debug(TAG, "canceled %s to %s, drop %s: its item closed", a.kind, a.target, a.dropID)
             changed(a, "ready", "closed")
         end
     end
@@ -561,7 +565,7 @@ function A.Flush(trigger)
     local s = store()
     if not M.ShouldFlush(s.book, trigger, NS.Restrictions.CanSendChat()) then return false end
     s.flushes = s.flushes + 1
-    NS.Debug(TAG, "flush (%s): %d queued", tostring(trigger), queuedCount())
+    if NS.DebugLog:IsEnabled() then NS.Debug(TAG, "flush (%s): %d queued", trigger, queuedCount()) end
     flushStep()
     return true
 end
@@ -607,7 +611,7 @@ function A.OnRosterChanged()
         if gone(first) then
             for _, a in ipairs(M.CancelTarget(book, first.target)) do
                 n = n + 1
-                NS.Debug(TAG, "canceled %s to %s, drop %s: left the group", a.kind, a.target, tostring(a.dropID))
+                NS.Debug(TAG, "canceled %s to %s, drop %s: left the group", a.kind, a.target, a.dropID)
                 changed(a, "ready", "left")
             end
         end
@@ -624,7 +628,7 @@ function A.CancelQueued(why)
     for _, a in ipairs(A.Queued()) do
         if M.Cancel(book, a.key) then
             n = n + 1
-            NS.Debug(TAG, "canceled %s to %s, drop %s: %s", a.kind, a.target, tostring(a.dropID), tostring(why))
+            NS.Debug(TAG, "canceled %s to %s, drop %s: %s", a.kind, a.target, a.dropID, why)
             changed(a, "ready", why)
         end
     end

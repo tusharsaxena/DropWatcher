@@ -481,6 +481,7 @@ local ladderHiding = false
 local function onHide(self)
     if not self:IsShown() then
         if not ladderHiding then
+            NS.WindowLog.Closed()
             NS.State.windowOpen = false
             NS.WindowAutoClose.Disarm()
         end
@@ -858,6 +859,7 @@ end
 --- @param inCombat boolean|nil the combat edge, when a PLAYER_REGEN handler asks
 function Window.UpdateVisibility(inCombat)
     local want = Window.ShouldShow(inCombat)
+    NS.WindowLog.Visibility(want, Window.IsShown())
     if want then
         ensureFrame()
         Window.Refresh()
@@ -989,14 +991,12 @@ end
 -- NS.SetTestMode fills the feed before Window.OnTestModeChanged, so the drops can open it first.
 -- A drop restored after a reload (feedback-15 spec §0) was seen before it: it opens nothing, and
 -- a window minimized before the reload does not count it new.
--- A ROLL opens it too (RX-16): its Blizzard roll popup is up and Pending admitted it into Rolling
--- now past the same gates (onPendingOpened). `what` names the drop or the roll in the debug line.
+-- A ROLL opens it too (RX-16, onPendingOpened): `what` names the drop or the roll in the debug line.
 local function maybeAutoOpen(rec, what)
-    if NS.State.windowOpen == true or setting("autoOpen") == false or rec.source == "restore" then return end
-    local Sit = NS.Situations
-    local key = Sit.Current()
-    if not Sit.ShouldAutoOpen(key) then return end
-    NS.Debug(TAG, "auto-open: %s %s in %s", what or "drop", tostring(rec.id), tostring(key))
+    if NS.State.windowOpen == true or rec.source == "restore" then return end
+    local key = NS.Situations.Current()
+    if setting("autoOpen") == false or not NS.Situations.ShouldAutoOpen(key) then return NS.WindowLog.NoAutoOpen(key) end
+    NS.WindowLog.AutoOpen(what, rec.id, key)
     NS.WindowCompact.OnAutoOpen(key)   -- compact during a run (`window.compactInRuns`)
     Window.SelectTab("group")
     Window.Open()

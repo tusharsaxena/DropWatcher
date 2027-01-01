@@ -12,7 +12,7 @@ The seeds checked here are Drop Watcher's own files: the item enum fallback lite
 `PROFESSION`). These are name and existence checks only, with no candidates: they mirror the
 client's enums and are not a curated list. Nothing else in `core/` or `modules/` is a seed: the
 inventory slots (`C.SLOT`) are FrameXML constants that no DB2 table holds, and
-`core/CompatJournal.lua`, `modules/TestData.lua` and the simulator's files hold reads or invented
+`core/CompatJournal.lua`, `modules/TestData.lua`, `modules/TestDataForever.lua` and the simulator's files hold reads or invented
 test data, not game ids.
 
 **The class lists are LibKa0s's.** The hand-curated class lists (clients-§5: the class ids, armor
@@ -193,9 +193,8 @@ fixture tables, with no network.
   review` rejection) moved to LibKa0s with their rulings (`retail-classes_rulings.json`,
   `forever-classes_rulings.json`); the 2026-11-15 bundles' `ANALYSIS.md` gives the in-game check for
   each.
-- **The next Retail run** has a flag waiting: `C.ITEM_CLASS.TRADEGOODS` (added by DW-RG1 after the
-  2026-11-15 run) reads `Tradeskill` on the 12.1.5 build, so `shipped:enum:ITEM_CLASS:TRADEGOODS` comes
-  up for a ruling.
+- **`shipped:enum:ITEM_CLASS:TRADEGOODS` is kept on Retail** (owner ruling, 2026-12-31): item class 7
+  reads `Tradeskill` there and `Trade Goods` on Forever, and the id is the same on both.
 - **A ruling outlives its flag.** Once a flag stops being raised its ruling stays in the file as
   provenance, and that is not an error.
 - **A shared helper** for the build pin, the cache, the bundle and the rulings is LibKa0s#91's to

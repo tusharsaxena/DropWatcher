@@ -66,15 +66,26 @@ canonical order (options-ui-§15):
 | Lock frame (`locked`) | Debug console (`state.debugConsole`, session) |
 | Minimap button (`global.minimap.shown`) | Test mode (`state.testMode`, session) |
 | Sim mode (`state.sim`, session) | |
+| Announce load-time indexing in chat (`announce.indexing`) | |
 | Reset position (button) | Reset all settings (button, asks first) |
+
+Every drawn row says its default at the end of its words and before any `Needs <row>.`
+(options-ui-§32, D-6 of the settings review of 2026-12-30): `add()` in `settings/SchemaRows.lua` stamps
+each row with `defaultAfter`, takes the tail from the row's `needs`, and the library reads the value from
+the row's own `default` at the hover, so no tooltip types it. `defaultText` is for the few it cannot say
+itself: a message (quoted), a word drawn at 0, a number finer than two decimals. The Situations table
+draws its own cells, so `tipOf` (`settings/PageEditors.lua`) asks the library for the sentence.
 
 Every row writes through the one seam (`NS.SchemaRuntime.Set`), and its reaction is the same one
 the CLI, the launcher and the host verbs trigger (`Settings.REACTIONS` in `settings/Schema.lua`).
 The header's Defaults button and Reset all settings both open the confirmation popup; the global
 reset is a profile reset and never touches the minimap button (options-ui-§12, launcher-§3).
+Comparison's Defaults asks first too (`DROPWATCHER_RESET_COMPARISON`, `settings/Pages.lua`; D-4 of the
+settings review of 2026-12-30): its weights and unwanted types are typed by the player for each spec.
+The other pages' Defaults act at once.
 Every confirmation a page opens refuses in combat through the library's `O.RefuseInCombat`, on the
-press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Purge history… and
-Keep history for's shorter-window question print the library's gray notice once per combat and do
+press and again on Yes (options-ui-§2, LibKa0s v1.130.0): Reset all settings, Comparison's Defaults,
+Purge history… and Keep history for's shorter-window question print the library's gray notice once per combat and do
 nothing (`Settings.RefusedInCombat`, `settings/Schema.lua`). `/dw resetall` opens the same reset
 question as the slash surface, and its Yes keeps the addon's own rule: no refusal.
 
@@ -91,6 +102,17 @@ any route, its close button and Escape included, re-reads the box. Reset all set
 writes the row's default, which stops a running sim and never starts one. The sim and test mode
 already refuse each other (`core/DropWatcher.lua`, `modules/Sim.lua`), so the boxes need no rule of
 their own.
+
+**Announce load-time indexing in chat** (LN-AD-DropWatcher, the owner's request of 2026-12-23; on by
+default) is the host's own row after the canonical ones, through the composer's `extra` slot
+(options-ui-§16), where Ka0s Search Master and TradeCraft have it. It had a one-row Chat tab of its own
+until the settings review of 2026-12-30 (`docs/settings/2026-12-30/`, D-1); its path did not move. The
+indexing a load runs prints one end line with its time (`Indexing done: drop feed 0.42 s (12 steps)`)
+under the `[DW]` prefix, and no start line. Drop Watcher's one such job is the reload's feed restore
+(`modules/FeedRestore.lua`, its stepper's `announce = "feedRestore"`), through LibKa0s-Stepper-1.0's
+announcer, which `FR.HostAnnounce` registers at OnEnable with no shared job (this addon runs no
+ForeverDB load and no recipe index). The switch is read at each announcement (`FR.AnnounceEnabled`,
+which is also off while stood down, perf-held or in test mode), so it carries no reaction.
 
 The launcher's right-click menu mirrors five of these: Enabled, Locked, Test mode, Sim mode and Show
 window (launcher-§2). Lock frame has a third surface in the window itself: the title bar's lock
@@ -110,8 +132,7 @@ the unit joined the label, and the tooltip opens `Paces /dw sim:`, in item 020):
 seconds the simulator waits between steps as it plays, 0.5
 to 10 in steps of 0.5, 1 by default (2 until the owner's 2026-10-23 simulator feedback). `/dw set sim.stepDelay <n>` reaches it too (the slash parser
 clamps a number outside the range to it). A change takes effect from the next step of a running
-timeline. It is a one-row tab of its own because the General page holds nothing else schema-drawn (Master
-controls, the library's Skin tab, Keybindings), the placement options-ui-§13 and §21 allow since v2.129.0.
+timeline. It is a one-row tab of its own, the placement options-ui-§13 and §21 allow since v2.129.0.
 
 ## General → Window
 
@@ -136,20 +157,6 @@ The tooltip is the library's, composed from the windows `settings/Panel.lua`'s `
 this addon's debug console, copy, simulator, performance and skin picker windows. Separate from Master scale." A change
 resizes the open windows at once, each around its own center (the row's `onChange` is the library's), and
 the fade switch does not dim the row.
-
-## General → Chat
-
-One switch (LN-AD-DropWatcher, the owner's request of 2026-12-23), **Announce load-time indexing in
-chat** (`announce.indexing`, on by default): the indexing a load runs prints one end line with its time
-(`Indexing done: drop feed 0.42 s (12 steps)`) under the `[DW]` prefix, and no start line (LibKa0s v1.140.1
-dropped the `Indexing: ...` line). Drop Watcher's one such job is the reload's feed restore
-(`modules/FeedRestore.lua`, its stepper's `announce = "feedRestore"`), through LibKa0s-Stepper-1.0's
-announcer, which `FR.HostAnnounce` registers at OnEnable with no shared job (this addon runs no ForeverDB
-load and no recipe index). The tooltip says it prints one line when the indexing is done, and that work the Ka0s addons share (the
-ForeverDB load, the recipe index) is announced once, by one addon. The switch is read at each
-announcement (`FR.AnnounceEnabled`, which is also off while stood down, perf-held or in test mode), so
-it carries no reaction; `/dw set announce.indexing false` reaches it too. The tab sits after Simulator
-and Window and before Skin and Keybindings.
 
 ## General → Skin
 
@@ -214,7 +221,7 @@ Everything set per situation, on the Drops page's first tab (General › When to
 Rules until feedback-24; a page of its own from feedback-24 until item 020). Two subsections since
 the settings rework of 2026-12-09 (options-ui-§7: two subjects on one tab). **Opening and closing:**
 the master `autoOpen` row (Auto-open the window); on the line beneath it (`startsLine`), Auto-close the window
-(`window.autoClose.enabled`) and Close after (seconds) (`window.autoClose.seconds`, a 5 to 120
+(`window.autoClose.enabled`) and Auto-close delay (seconds) (`window.autoClose.seconds`, a 5 to 120
 slider), both dimmed while Auto-open the window is off and the seconds while Auto-close is off too,
 each tooltip ending "Needs <row>." (options-ui-§21, rolls UX design §3.6, RX-10). **Loot
 specialization** (Retail only, issue #7, DW-7; not registered on WoW Forever): Loot specialization
@@ -234,7 +241,8 @@ the panel's own CheckBox and Dropdown widgets. The columns sit at fixed offsets,
 and 424, with both dropdowns 150 wide, so the table ends at 574, clear of the panel's scroll gutter
 in every skin (DW-02, owner ruling D-18; it ended at 610 before, cutting Loot rule off). An
 untracked situation's `Auto-open`, `Quality` and `Loot rule` are dimmed and its name grays; every
-situation's `Auto-open` is dimmed while the master row is off. On WoW Forever the Open world group
+situation's `Auto-open` is dimmed while the master row is off. The three tooltips end `Needs Track.`,
+Auto-open's with `Needs Auto-open the window.` after it (options-ui-§21). On WoW Forever the Open world group
 line starts with Track and Auto-open both checked (RX-01, rolls UX ruling 7); on Retail both start
 unchecked. Each cell dims exactly when its schema row's `disabledIf` says so
 (`Editors.SituationRows`), so the rule has one home. Hovering a cell shows its row's label and
@@ -297,8 +305,8 @@ live feed's items), and each entry is drawn with its icon and name. Its add and 
 the other list, or already on this one) is raised again as its sentence, so the box keeps the typed
 text and says why. The write repaints the scalar widgets only, and IdList redraws this page alone
 through `ctx.rebuild`. The page's Defaults keeps both lists (the seam's `resetExempt`; plan #13, Q9),
-which its tooltip says: *Reset the Drops page's settings (situations, quality, item kinds and item
-level, how long drops are kept, and rolls) to their defaults. The item lists are kept.*
+which its tooltip says: *Restore
+every Drops setting on this profile to its default: situations, quality, item kinds and item level, how long drops are kept, and rolls. The item lists are kept.*
 
 **Retention:** two subsections. **History:** Keep history for (7 to 180 days or Never delete,
 default 90; account-wide, which its tooltip opens by saying, `Account-wide: shared by every profile.`,
@@ -335,8 +343,8 @@ Show rolls | Keep rolls in history, then Mark the roll popup.
 
 **Panel** (rolls panel design §3.5, RX-17; both clients): **Show the Rolls panel beside the window**
 (`rolls.panel.enabled`, on), **Side** (`rolls.panel.side`, a Right / Left dropdown; its tooltip says
-it flips when the screen has no room), **Keep the panel open after the last roll (seconds, 0 = at
-once)** (`rolls.panel.linger`, a 0 to 60 slider, whole seconds, default 10; RX-21's panel-level
+it flips when the screen has no room), **Panel
+close delay (seconds, 0 = at once)** (`rolls.panel.linger`, a 0 to 60 slider, whole seconds, default 10; RX-21's panel-level
 linger: finished rolls stay until every roll is over, then the panel stays that long and closes, a
 new roll canceling the count) and **Fold Pass and Waiting in a raid** (`rolls.panel.foldInRaid`, on;
 raid mode, a group of more than 5 or a roll of more than 5 players, RX-18, RX-19: each folded line
@@ -349,7 +357,7 @@ restates its tab's name (options-ui-§7), and the location strings read `Drops >
 see the rows act without a group (RX-19): `/dw test` fills the panel with test mode's sample roll
 (nine players, so raid mode), `/dw sim start dungeon` then `/dw sim roll` shows the dungeon layout,
 and `/dw sim raid` a 40-player roll on six items in raid mode. The lines (RX-30): Show the Rolls
-panel beside the window alone on its line (`solo`), then Side | Keep the panel open, then Fold Pass
+panel beside the window alone on its line (`solo`), then Side | Panel close delay, then Fold Pass
 and Waiting in a raid.
 
 ## Comparison
@@ -398,7 +406,7 @@ channel | Offer transmog asks (`messages.transmogAsk`; the `Ask for transmog` ch
 feedback-24, the label its template's: on, also offer an ask, with the Ask for transmog template, on
 a drop that is no gain for you but whose look you have not collected). Item 020 (DRO-L08) set this
 order; until then it read Offer transmog asks | Ask once, then Edit before sending | Announce channel. **Auto-ask:** Ask automatically
-alone on its line, then its Delay | Least gain, live only while it is on, each tooltip ending `Needs Ask
+alone on its line, then its Prompt delay | Gain threshold, live only while it is on, each tooltip ending `Needs Ask
 automatically.` (options-ui-§21). Turning Ask automatically
 on the first time prints auto-ask's one-time notice; turning it off cancels the asks waiting to go.
 Since DW-5 (events-frames-taint-§11) a due auto-ask never whispers by itself: it shows the drop's
@@ -453,10 +461,10 @@ rework of 2026-12-09): a checkbox per optional Drops
 column, generated from its column list (Ilvl, Slot, Type since DW-D3, feedback-4 spec §3, Looter,
 Me, Them, Trade, Trade window since DW-E1, feedback-5 spec §1, and Actions; My eq and Their eq,
 there since DW-83, went with DW-F1, feedback-6 spec §1, when Me and Them took the worn gear).
-**Trade window:** Mark a trade window ending within (seconds) (`trade.warnAt`; Trade › Timers'
-`Warn before a trade window closes` until feedback-24): your own drop's Trade window countdown takes
-its warning color this many seconds before it closes; 0 turns the mark off. It tints that column and
-does nothing else. The Trade window checkbox and this subsection are Retail's alone (DW-FP11,
+**Trade window:** Ending soon threshold (seconds, 0 = off) (`trade.warnAt`; Trade › Timers'
+`Warn before a trade window closes` until feedback-24, `Mark a trade window ending within` until the
+settings review of 2026-12-30): with this many seconds left on your own drop, its Trade window countdown
+takes the warning color and one line is printed in chat (`modules/TradeTimer.lua`); 0 turns both off. The Trade window checkbox and this subsection are Retail's alone (DW-FP11,
 DW-FP21): on WoW Forever the table has no Trade window column and the tab is Drops table alone.
 
 **Starting view** (Feed › Filters until feedback-24): what a fresh Drops tab opens on. **Show only** (*View* until the settings rework of 2026-12-09):
@@ -478,7 +486,8 @@ feedback-21 H6; it starts at Core's `ICON_CROP`, and a value stored under it dra
 Border thickness (px) (1 to 16; 2), then Border color (black, opaque) | **Use class color** (off;
 the player's class color, the swatch's alpha kept, options-ui-§17), then the block's two extras, Use the skin's color and
 **Color by item quality** (off: on, each border takes its item's quality color in place of the
-swatch, its alpha kept; an item with no quality known keeps the swatch). The block's skin companion,
+swatch, its alpha kept; an item with no quality known keeps the swatch; its tooltip ends `Needs Show
+border.`). The block's skin companion,
 **Use the skin's border** (on; `icons.borderStyleFromSkin`, the composer's `fromSkin = "icon"`,
 DW-03), draws the border in the skin's icon border style and thickness and dims Border style and
 Border thickness while it is on. Style, thickness, Color by
@@ -493,12 +502,16 @@ Ranges and defaults: [`schema.md`](schema.md#window--icons-feedback-21-g11).
 Window › Toast and Window › Upgrade glow until feedback-24: both say an upgrade dropped, and neither
 is part of the window.
 
-**Toast:** Show a toast alone on its line, then Least gain | Duration, Show in combat | Play a sound,
-Toasts at once | Stack direction (DW-T2, issue #14: a 1-5 slider by 1, default 3, 1 the
+**Toast:** Show a toast alone on its line, then Gain threshold | Toast duration, Show in combat | Play a sound,
+Maximum toasts | Growth direction (DW-T2, issue #14: a 1-5 slider by 1, default 3, 1 the
 one-at-a-time toast; a Down | Up dropdown, default Down; both applied live to the toasts on screen,
-`NS.Toast.ApplyStack`), and its Scale (%) (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
-stored 0.5-2, applied live to a toast on screen about the place it was put), each live only while it
-is on, and each of the seven tooltips ending `Needs Show a toast.` (options-ui-§21).
+`NS.Toast.ApplyStack`), and its Toast scale (feedback-21 G10: a 50-200 % slider by 5, `isPercent` on the
+stored 0.5-2, applied live to a toast on screen about the place it was put) | Toast opacity (settings
+review 2026-12-30, D-2: 10 to 100 %, live too), each live only while it
+is on, and each tooltip ending `Needs Show a toast.` (options-ui-§21). Under Play a sound, **Toast sound**
+(`Ka0sMedia_Sound`: Epic loot, the game's own sound and the default, then every LibSharedMedia sound) |
+**Sound channel** (Master, Sound effects or Dialog; D-3), both live only while Play a sound is on too and
+ending `Needs Play a sound.`
 
 **Upgrade glow** (feedback-21; on the Window page until feedback-24): the glow on a drop's icon in the Drops table, the compact card and
 the detail card's header (never the toast, History, the Offer panel or the Replaces rows), two glows
@@ -512,15 +525,44 @@ kept). Each companion sits below its swatch, not immediately to its right: a doc
 options-ui-§17 deviation, the owner's choice (main spec left, off-spec right on every row;
 [`ARCHITECTURE.md`](ARCHITECTURE.md#documented-deviations)). Then **Offset** (X and Y, for Pixel, Proc and Auto cast: three of the four styles, so it comes
 first), then one subsection per style, in the order and the words the Style dropdown lists them
-(feedback-24): **Pixel border** (lines, frequency, line length in pixels with 0 Automatic, thickness in pixels, dark
-border), **Auto cast sparkles** (particles, frequency, scale), **Button (rotating rays)**
-(frequency), **Proc (flipbook)** (duration in seconds, start animation). A style's subsection is
+(feedback-24): **Pixel border** (lines, speed, length in pixels with 0 Automatic, thickness in pixels, dark
+border), **Auto cast sparkles** (particles, speed, scale), **Button (rotating rays)**
+(speed), **Proc (flipbook)** (duration in seconds, start animation). A style's subsection is
 drawn only while either glow's Style selects it (DW-04, owner ruling D-17: `shownWhen = { any = ... }`
 on both rows of every pair, LibKa0s OptionsSwitch minor 1), so the defaults (both Proc) draw Effect,
 Offset and Proc (flipbook) alone, and two styles chosen draw both their subsections; a Style change
 re-renders the tab on the next frame. It follows the Style alone: a glow turned off still opens its
 style's subsection. Offset serves three styles and is always drawn. A glow's Style is dimmed while it
-is off, its tooltip ending `Needs Main spec glow.` or `Needs Off-spec glow.` (options-ui-§21; the shared knob
-tooltips carry no tail yet, side finding DW-SR-1); a drawn knob also while its glow is in a style the knob does not apply to (the other glow's
+is off, its tooltip ending `Needs Main spec glow.` or `Needs Off-spec glow.` (options-ui-§21), as every
+knob's does since the settings review of 2026-12-30; a drawn knob is dimmed also while its glow is in a style the knob does not apply to (the other glow's
 column of a shown subsection). A hidden row is still a schema row, which `/dw set` and Defaults reach. A color and its Use class color are never dimmed (anti-pattern #74). Every change restarts the glowing icons at once
 (`NS.Glow.Refresh`). Ranges and defaults: [`schema.md`](schema.md#alerts--upgrade-glow-feedback-21). Under each glow's Use class color, **Use the skin's color** (on; `glow.<g>.colorFromSkin`, FS-DW-FLIP) draws it in the skin's color; the swatch is not read while it is on, and is never dimmed.
+
+## Fixed by design
+
+What a player might look for and will not find: each value below is fixed, with the reason and what
+would reopen it (options-ui-§27). The owner ruled the list on 2026-12-31 (D-5 of the settings review
+of 2026-12-30). A settings review reads it first and does not raise a row again unless its reason has
+changed. The secondary stats' hues and the roll glyphs are in `Kit.skinValues` (`tests/run.lua`) and
+are not repeated here.
+
+| Element | Where | Fixed value | Why | Re-open when | Ruled |
+|---|---|---|---|---|---|
+| Least window size | `core/Constants.lua:39` | 1080 by 260; compact 400 to 520 wide | Below it the columns or the cards do not fit | A column leaves the table for good | 2026-12-31, settings/2026-12-30 |
+| Window layers | `core/Constants.lua:153` | medium, panels and alerts above | The window has to sit under the game's dialogs | A player reports it covered | 2026-12-31, settings/2026-12-30 |
+| Detail card, message editor and Offer panel sizes | `core/Constants.lua:95` | 248 high, 380 and 440 wide | Laid out for their content; Master scale covers their size | Their content changes | 2026-12-31, settings/2026-12-30 |
+| Rolls panel width | `modules/RollsPanel.lua:93` | 290 | It follows the window's scale and the table font | A player asks for a wider panel | 2026-12-31, settings/2026-12-30 |
+| Roll popup card size | `modules/RollPopup.lua:86` | 150 wide at the least | It has to line up with the game's own popup | A player cannot read it | 2026-12-31, settings/2026-12-30 |
+| Toast size and waiting line | `modules/Toast.lua:126` | laid for its rows, 5 waiting | Toast scale covers the size; more waiting toasts would be stale | The toast gains a row | 2026-12-31, settings/2026-12-30 |
+| Which drops glow | `modules/Glow.lua:57` | trade estimate Yes or Likely | A glow means you can act on the drop | A player asks for a glow on every upgrade | 2026-12-31, settings/2026-12-30 |
+| Lines in the row tooltip and detail card | `modules/RowTooltip.lua:41` | all that apply | They are the full account the table shortens | A player asks to hide some | 2026-12-31, settings/2026-12-30 |
+| Insights cards, sections and top 10 | `modules/InsightsRows.lua:229` | fixed order, 10 rows | A report read as a whole; the period filter is its control | A player asks for a longer list | 2026-12-31, settings/2026-12-30 |
+| Insights thresholds | `modules/InsightsStats.lua:43` | weeks after 62 days, 2 visits, 50% green | They keep the charts readable | The charts change | 2026-12-31, settings/2026-12-30 |
+| Inspect pacing | `modules/Inspect.lua:70` | 2 seconds apart, 10 minutes fresh | The game limits inspects; Track turns them off | The game changes its limit | 2026-12-31, settings/2026-12-30 |
+| Space between sends | `core/Constants.lua:676` | 1.5 seconds | The game drops messages sent faster | The game changes its limit | 2026-12-31, settings/2026-12-30 |
+| Extra wait of an off-spec ask | `modules/AutoAsk.lua:62` | 5 seconds | Main spec players ask first | A player asks for it | 2026-12-31, settings/2026-12-30 |
+| Time an all-passed roll stays | `modules/Pending.lua:58` | 60 seconds | Long enough to be read, then out of the way | A player misses one | 2026-12-31, settings/2026-12-30 |
+| Time an unassigned master loot item is held | `modules/PendingML.lua:39` | 15 minutes | A forgotten item has to leave the list | Raids are seen to take longer | 2026-12-31, settings/2026-12-30 |
+| Most drops kept | `modules/LootFeed.lua:92` | 200 in the feed, 50 in a History group, 5000 in History | They bound memory and drawing; Keep history for is the player's control | A player reaches a limit | 2026-12-31, settings/2026-12-30 |
+| Length of the trade window | `core/Constants.lua:622` | four hours | The game's rule | The game changes it | 2026-12-31, settings/2026-12-30 |
+| Clocks and small waits | `core/Constants.lua:66` | footer 5 seconds, countdown 1 second, skin picker 2 seconds after login | They mean nothing to a player | The performance budgets change | 2026-12-31, settings/2026-12-30 |

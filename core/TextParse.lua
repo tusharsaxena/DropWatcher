@@ -1,8 +1,8 @@
 local _, NS = ...
 -- core/TextParse.lua — the pure text parsers behind core/Compat.lua's tooltip and duration readers
 -- (DW-61): Lua patterns from printf-style GlobalStrings, the `|4a:b;` plural grammar, the localized
--- duration decoder (design spec §7.4), the tooltip line scan and the item level, upgrade track and
--- class list lines. A tier token's words (TT-1) are LibKa0s-Verdict-1.0's (its TierTokens).
+-- duration decoder (design spec §7.4), the tooltip line scan and the item level line. A tier
+-- token's words (TT-1) are LibKa0s-Verdict-1.0's (its TierTokens).
 --
 -- PURE. Nothing here calls a client API or reads a global: every localized GlobalString arrives as
 -- an argument, already read and secret-guarded by core/Compat.lua, whose compat family stays the only code
@@ -130,47 +130,6 @@ end
 --- @return number|nil
 function TextParse.ItemLevel(text, fmt)
     return tonumber(text:match("^" .. TextParse.FormatToPattern(fmt)))
-end
-
---- The value on a stat line written from `fmt` (ITEM_MOD_AGILITY's "%c%s Agility" in enUS, `%c`
---- the sign), whatever its sign and with its grouping marks dropped ("+1,689" reads 1689), or nil.
---- @return number|nil
-function TextParse.StatLine(text, fmt)
-    local pattern = TextParse.FormatToPattern((fmt:gsub("%%c", "\3"))):gsub("\3", "[%%+%%-]")
-    local value = text:match("^" .. pattern .. "$")
-    if not value then return nil end
-    return tonumber((value:gsub("%D", "")))
-end
-
---- The track name and ranks on an ITEM_UPGRADE_TOOLTIP_FORMAT_STRING line ("Upgrade Level: %s
---- %d/%d" in enUS), as `{ trackString, currentLevel, maxLevel, source = "tooltip" }`, or nil.
---- @return table|nil
-function TextParse.UpgradeLine(text, fmt)
-    local track, cur, max = text:match("^" .. TextParse.FormatToPattern(fmt) .. "$")
-    if not (track and tonumber(cur) and tonumber(max)) then return nil end
-    return { trackString = track, currentLevel = tonumber(cur), maxLevel = tonumber(max),
-        source = "tooltip" }
-end
-
---- The classes on an ITEM_CLASSES_ALLOWED line ("Classes: Warrior, Paladin"), as a set of
---- classFiles, or nil when the line is not that one or names no class `byName()` knows. `byName`
---- answers the localized name -> classFile map and is called only once the line matches.
---- @param delim string|nil  LIST_DELIMITER (", " when nil)
---- @param byName function
---- @return table|nil
-function TextParse.ClassSet(text, fmt, delim, byName)
-    local list = text:match("^" .. TextParse.FormatToPattern(fmt) .. "$")
-    if not list then return nil end
-    delim = delim or ", "
-    local map, set = byName(), nil
-    for name in (list .. delim):gmatch("(.-)" .. TextParse.EscapePattern(delim)) do
-        local classFile = map[name]
-        if classFile then
-            set = set or {}
-            set[classFile] = true
-        end
-    end
-    return set
 end
 
 --- The first non-nil `parse(text, line)` answer over the tooltip `lines` whose type is `wanted`

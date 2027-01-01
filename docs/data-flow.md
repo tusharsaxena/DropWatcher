@@ -1228,7 +1228,8 @@ DropAdded(id) / DropUpdated(id) ─> Toast.Consider: toast.enabled? not toasted 
        mark, `321 ▼10 / 300 ▲11`, and the frame Toast.WidthFor(row 3) wide, never under WIDTH:
        feedback-21 H7);
        trade word (Trade tone) + short reason (muted, cut at the inset); tooltip = Trade cell's
-       ─> the shell: sound? (toast.sound), toast.duration countdown (none when sticky), placed: the
+       ─> the shell: sound? (toast.sound: toast.soundFile's file, else the epic loot kit, on
+          toast.soundChannel), toast.opacity, toast.duration countdown (none when sticky), placed: the
           first (the head) at the saved point, each after it under the one before (toast.stackGrow
           down) or above it (up), a gap between (in test mode the gap grows by the strip's
           height: a test drop's toast carries the TEST strip on its top edge, dock = "hud", RX-23)
@@ -1253,6 +1254,7 @@ drag (test mode only: the shell's draggable; on any toast, it moves the head and
     ─> setPosition ─> profile.toast.point (offsets x
     toast.scale: UIParent's units, the shape it always had)
 Reset position ─> Toast.ResetPosition ─> shell:ResetPosition ─> setPosition(nil)
+toast.opacity (the row's reaction, Toast.ApplyOpacity) ─> shell:SetAlpha, on every toast on screen
 toast.scale (the row's reaction, Toast.ApplyScale) / each toast / profile reload
     ─> shell:Refresh: SetScale(toast.scale), then SetPoint(getPosition's offsets / toast.scale);
        it reads toast.stack and toast.stackGrow again too (a profile reload's incoming stack)
@@ -1338,7 +1340,7 @@ how many handlers it called.
 | `UI_INFO_MESSAGE` | `DW.OnHistoryInfoMessage` | the client's "Trade complete." (`Compat.IsTradeCompleteMessage`), before the close or within the grace after it, completes the trade: the offer's items you got mark the matching drops `received`, the items you gave your own `tradedAway`; sends `HistoryChanged`. Any other message, or no trade, returns at once |
 | `UI_SCALE_CHANGED`, `DISPLAY_SIZE_CHANGED` | `DW.OnIconScaleEvent` | the client's UI scale or display size moved every pixel: each item button made so far whose effective scale changed re-snaps its icon edge to one physical pixel (`NS.IconStyle.Resnap`, `modules/IconStyle.lua`; the window's and the toast's Scale rows call it too, R5-ICON) |
 
-AceDB's `OnProfileChanged`, `OnProfileCopied` and `OnProfileReset` callbacks are setup and stay up
+AceDB's `OnProfileChanged`, `OnProfileCopied`, `OnProfileReset` and `OnProfileDeleted` callbacks are setup and stay up
 while disabled. Events the client refuses are kept in `NS.rejectedEvents` and reported by the
 `[Init]` summary and the diagnostics report.
 

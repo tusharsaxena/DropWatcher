@@ -163,6 +163,16 @@ local function fresh(rec)
     return rec.test == true or (num(rec.at) or 0) >= enabledAt
 end
 
+-- Why a drop good enough to ask for is still left out; the other reasons (not good enough, gone,
+-- restored) are the drop's own line, or nothing to ask about. `older`: seen before auto-ask was on.
+local LEFT_OUT = { noTarget = true, asked = true, received = true, older = true }
+
+-- Once per drop and reason: an update of the same drop writes nothing more.
+local function logLeftOut(id, why)
+    if not NS.DebugLog:IsEnabled() then return end
+    NS.DebugOnce("autoAsk.leftOut." .. tostring(id) .. "." .. why, TAG, "auto-ask skipped: drop %s (%s)", id, why)
+end
+
 --- Consider a drop for an automatic ask (DropAdded, DropUpdated): scheduled once when it qualifies.
 --- @param id any the drop's id
 --- @return boolean scheduled
@@ -172,14 +182,18 @@ function AA.Consider(id)
     if wasOn == nil then wasOn = cfg.enabled end
     if not cfg.enabled then return false end
     local rec = NS.LootFeed.Get(id)
-    if blocker(rec, cfg) or not fresh(rec) then return false end
+    local why = blocker(rec, cfg) or (not fresh(rec) and "older") or nil
+    if why then
+        if LEFT_OUT[why] then logLeftOut(id, why) end
+        return false
+    end
     considered[id] = true
     local _, _, how = NS.Toast.Qualifies(rec, cfg.minGain)
     pending[id] = { target = NS.AskTargetOf(rec), at = rec.test and now() or rec.at, test = rec.test == true,
         offSpec = how == "offSpec" }
     counts.scheduled = counts.scheduled + 1
     arm(id)
-    NS.Debug(TAG, "auto-ask scheduled: drop %s to %s%s", tostring(id), pending[id].target,
+    NS.Debug(TAG, "auto-ask scheduled: drop %s to %s%s", id, pending[id].target,
         inEncounter and ", after the encounter" or "")
     return true
 end
@@ -195,7 +209,7 @@ function AA.Cancel(id, why)
     stopTimer(p)
     pending[id] = nil
     counts.canceled = counts.canceled + 1
-    NS.Debug(TAG, "auto-ask canceled: drop %s (%s)", tostring(id), tostring(why))
+    NS.Debug(TAG, "auto-ask canceled: drop %s (%s)", id, why)
     return true
 end
 
@@ -233,7 +247,7 @@ function AA.Fire(id)
     if not why and looterGone(p) then why = "left" end
     if why then
         counts.canceled = counts.canceled + 1
-        NS.Debug(TAG, "auto-ask dropped when due: drop %s (%s)", tostring(id), why)
+        NS.Debug(TAG, "auto-ask dropped when due: drop %s (%s)", id, why)
         return nil
     end
     -- Read again: a re-judge since Consider (a spec or gear change) can move it either way.
@@ -241,16 +255,16 @@ function AA.Fire(id)
     if p.offSpec and mainWaiting() then
         pending[id] = p
         arm(id, now() + AA.OFFSPEC_LAG)
-        NS.Debug(TAG, "auto-ask off-spec held: drop %s waits for a main-spec ask", tostring(id))
+        NS.Debug(TAG, "auto-ask off-spec held: drop %s waits for a main-spec ask", id)
         return nil
     end
     if not NS.Toast.Prompt(id) then
         counts.canceled = counts.canceled + 1
-        NS.Debug(TAG, "auto-ask dropped when due: drop %s (gone)", tostring(id))
+        NS.Debug(TAG, "auto-ask dropped when due: drop %s (gone)", id)
         return nil
     end
     counts.prompted = counts.prompted + 1
-    NS.Debug(TAG, "auto-ask: drop %s to %s -> prompted, waiting for your click", tostring(id), p.target)
+    NS.Debug(TAG, "auto-ask: drop %s to %s -> prompted, waiting for your click", id, p.target)
     return "prompted"
 end
 
@@ -272,7 +286,7 @@ function AA.Notice()
     local cfg = AA.Config()
     NS.Print(L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."]
         :format(cfg.minGain, cfg.delay))
-    NS.Print(L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."])
+    NS.Print(L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."])
     return true
 end
 

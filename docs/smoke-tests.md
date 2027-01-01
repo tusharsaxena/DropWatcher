@@ -27,12 +27,12 @@ read, are [`forever-probes.md`](forever-probes.md).
 | KEYBIND-1..3 | Keybindings | Item 015 (DW-KB): Options → Keybindings's own Ka0s Drop Watcher section with the new label (KEYBIND-1, SM-DW-KB1); General → Keybindings and Options → Keybindings in step, both binding sets (KEYBIND-2, SM-DW-KB2); the bound key, Escape during capture and the combat refusal (KEYBIND-3, SM-DW-KB3) |
 | LAYER-1..4 | Frame layering | Item 030 (DW-ZS): the main window raised on click (LAYER-1, SM-DW-ZS); the floating Offer panel over the window's rows and under the toast (LAYER-2); the compact Filters panel and a dropdown opened from it (LAYER-3; superseded by COMPACT-11); the Edit message box over the floating Offer panel (LAYER-4) |
 | LAYOUT-1..4 | [Settings layout](#settings-layout) | Item 020 (DW-LY): Drops opening on its Situations tab, the pointer and the Defaults that now reaches the situations, and the Items and Retention relabels, rewritten by the settings rework of 2026-12-09 for Situations' two headings, the three renamed subsections, Purge history…, the compact-run tail and WoW Forever's Role on Comparison › Scoring (LAYOUT-1, owed); General's Defaults tooltip and the Simulator row (LAYOUT-2); Window › Layout's Mode and Tables, the run label and the View tooltips (LAYOUT-3); Messages › Sending's order (LAYOUT-4); all SM-DW-LY, every setting kept across a `/reload` |
-| PANEL-1..13 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0) |
+| PANEL-1..21 | Settings panel | Landing page, General → Master controls, the Defaults button (PANEL-1..3); the pages of design spec §12.2 (regrouped by feedback-24): Situations and Drops (PANEL-4), Comparison (PANEL-5), Messages (PANEL-6), DW-41; the rows that act on the feed, the verdict, the sends and the table (PANEL-7); the situation table never riding a released frame (PANEL-8, DW-P21); a mode drawing its own value (PANEL-9); a font and a border row on the only media picker (PANEL-10); LibKa0s v1.85.0's sim checkbox re-cut, the panel unchanged (PANEL-11, R6-RV2); a note's row gap above its control (PANEL-12, ISS-LK127); the confirmations refused in combat (PANEL-13, LibKa0s v1.130.0); the indexing notice on Master controls (PANEL-15, the settings review of 2026-12-30), and from the same review the toast's opacity (PANEL-16) its sound (PANEL-17) and Comparison's Defaults asking first (PANEL-18), the default in every tooltip (PANEL-19) and the renamed rows (PANEL-20); what the grayed boxes need (PANEL-21, the settings review of 2026-12-31) |
 | PROFILE-1..3 | Profiles | The Profiles page, the `profile` verb, and the settings rows kept per profile (PROFILE-3, DW-40) |
 | STATE-1..16 | State | Enable/disable, lock, test mode (STATE-3); test mode with real items, History test data and no trailing ellipses (STATE-4, DW-84); one refusal line while disabled, inert across combat and zones (STATE-5, DW-P16); test mode's data looks like real play (STATE-6, feedback-17); test mode's sample roll in Rolling now and its History roll table, Rolling now following the feed the window shows (STATE-7, DW-FP17); the title bar's lock button at the top right and the grip it hides (STATE-8, RX-08, RX-14); auto-close (STATE-9, RX-10); a roll popup for a watched item opening the window (STATE-10, RX-16); test mode's people named by the collection's sample-character convention (STATE-11, AD-87-DW); its others and the alt from the library's sample crowd (STATE-12, FB2-DW-01); the sixth boss's lockbox, container, reagent and catch-all item (STATE-13, TS-3); Reset all settings ending test mode (STATE-14, TS-5); test mode naming you by the sample "you", your real class kept (STATE-15, RV-DW, LibKa0s#138); a locked window's grip hidden through the library on every lock route, a fold and expand and a show (STATE-16, R8B-GRIP) |
 | COMPAT-1..4 | Compat | The client facts `core/Compat.lua` relies on (DW-20); the optional-addon probe (COMPAT-4, DW-P20) |
 | COMBAT-1..4 | Combat | Loot reads mid-encounter, restrictions, test mode ended by combat; both combat edges announced under the Combat restriction (COMBAT-4, DW-I11) |
-| DIAG-1..5 | Diagnostics | The debug console, the report, perf and the perf-hold refusal (DIAG-1..2); the State and Scoring sections of design spec §13 (DIAG-3, DW-43); the perf nesting confirmed by a capture (DIAG-4, DW-P24); the debug console's minimize mark and fold (DIAG-5, RV133-DW, LibKa0s v1.133.0) |
+| DIAG-1..6 | Diagnostics | The debug console, the report, perf and the perf-hold refusal (DIAG-1..2); the State and Scoring sections of design spec §13 (DIAG-3, DW-43); the perf nesting confirmed by a capture (DIAG-4, DW-P24); the debug console's minimize mark and fold (DIAG-5, RV133-DW, LibKa0s v1.133.0); what the log says over a real dungeon (DIAG-6, debug coverage 2026-12-30) |
 | DEGRADED-1..4 | Degraded | The install with LibKa0s missing; the toast's close degrading to nothing (DEGRADED-2, DW-P21; superseded by AT-A2); no toast at all without LibKa0s, the toast's shell being LibKa0s-Toast-1.0 (DEGRADED-3, SM-DW-AT8, AT-A2); the Insights tab without LibKa0s-Charts-1.0 (DEGRADED-4, DW-N2, issue #12) |
 | FEED-1..127 | Feed | The loot parser (FEED-1, DW-25), the feed (FEED-2..6, DW-27), a Devourer looter (FEED-7, DW-10/DW-11), the window's shell (FEED-8..9, DW-30), the Drops table (the Group drops table until DW-E3; FEED-10..12, DW-31), the detail card (FEED-13..15, DW-32), the header beside Loot History (FEED-16, DW-81), the filter bar beside it (FEED-17, DW-82) and the equipment columns, the two new filters and auto-open on every drop (FEED-18, DW-83); the two-Yoke regression, nothing hidden or refused silently and `n drops · m shown` (FEED-19, DW-A0); View: All by default, the checkboxes as multi-select View values, the bullet tooltip and the settings migration (FEED-20, DW-A1); item tooltips beside the window (FEED-21, DW-A2); group headers naming the party, class-colored, on Drops and History (FEED-22, DW-A3); the Character dropdown, Current by default, filtering History by who saw each drop (FEED-23, DW-A4); the tables' font and row height beside Loot History's, on both tabs (FEED-24, DW-A8); your own drops under the same group headers, and a tooltip that never covers the docked Offer panel (FEED-25, DW-A9) every row tooltip at the row's top right (FEED-26, DW-B2) and the filter bar's tooltips above their controls (FEED-27, DW-B1); group headers naming the instance, the boss, the difficulty and only your character (FEED-28, DW-B4); the filter bar's tooltips below their controls near the top of the screen (FEED-29, DW-B5; its tab counts retired by DW-E3); what a delve's header names, and whether the client gives its tier (FEED-30, DW-B4); one tone per verdict in Me and Them, the arrow before the number (FEED-31, DW-D0); the action buttons colored by whose move it is, full and compact, your own drops' Offer and the Offer panel (FEED-32, DW-D1); nothing dismisses or hides a drop (FEED-33, DW-D2); the Type column's values (FEED-34, DW-D3); gold column labels, the search box spanning to the window's edge and the least width equal to the default in both layouts (FEED-35..37, DW-D4); the gold header chevron (FEED-38, DW-E0), the row chevron and indent (FEED-39, DW-E0), the Actions width (FEED-40, DW-E0), the Trade window column on every drop, ticking each second (FEED-41, DW-E1), your own drop's Trade count (FEED-42, DW-E2), `(Details)` (`(Multiple)` until DW-F3) and the keep? rule (FEED-43, DW-E2), Offer and its tones (FEED-44, DW-E2), the strip and Post (FEED-45, DW-E3), the tabs Drops and History (FEED-46, DW-E3), the least width and the compact card's line 2 (FEED-47, DW-E4); the Trade window column fitted to its widest answer (FEED-48, DW-F0), My eq merged into Me and Their eq into Them, on Drops, History and compact line 3 (FEED-49, DW-F1), the retired My eq and Their eq toggles (FEED-50, DW-F1), Offer in cyan everywhere (FEED-51, DW-F2), the (Details) tooltip's lines and fit (FEED-52, DW-F3), no glyph boxes in any tooltip (FEED-53, DW-F3), the least width 1038 (FEED-54, DW-F1), no glyph boxes outside tooltips: the toast, the detail card and the Offer panel (FEED-55, DW-F5); the Offer panel's Their eq column and no Trade button (FEED-56, DW-G0), its rows without the class bar and striped (FEED-57, DW-G0), an icon on every action button (FEED-58, DW-G1), Trade `No` in red (FEED-59, DW-G2), `Name [YOU]` (FEED-60, DW-G2), `Upgrade for N` and Trade without its count (FEED-61, DW-G2), columnar gear tooltips with the table's arrows (FEED-62, DW-G3), Post above Sort and Scan group beside it (FEED-63, DW-G4), the empty state's buttons centered (FEED-64, DW-G4); Situations as one table, a line per situation (FEED-65, DW-H0); the toast as four rows beside a four-row icon, its colors, verdicts, trade reason and right-click close (FEED-66, DW-I0); the filled downgrade glyph `▼` (FEED-67, DW-J0), Offer's `external-link` icon (FEED-68, DW-J1), the compact cards' new lines with no countdown (FEED-69, DW-J2), Sort on the tab's strip beside Scan group, Post and Clear history (FEED-70, DW-J3); no `(…)` after a compact card's name while Them reads `…`, Them cut at the card's right inset (FEED-71, DW-K0), the gray `No action` button wherever a drop has no action (FEED-72, DW-K1); History's outcomes in the action buttons' colors (FEED-73, DW-L0); no `0 shown` header where Character or Content left a group empty (FEED-74, DW-L1); each tab's default filters (FEED-75, DW-M0); no Lua error from a gear tooltip in combat (FEED-76, DW-N0); Content per tab (FEED-77, DW-Q1); one footer button kind and Expand all / Collapse all on both tabs and layouts (FEED-78, DW-Q2); a group's tooltip as rows (FEED-79, feedback-17); an off-spec upgrade cyan with the spec's name and its detail card's chip and Spec row (FEED-80, DW-O1), an off-spec groupmate below main-spec upgrades in the Offer panel (FEED-81, DW-O3); the compact card's `Trade <word>` on line 3 and no ⊕ after a cross-realm looter, the gray `No action`'s tooltip while disabled and your own upgrade's trade reason, no Looter row on your own drop's detail card (FEED-82..84, feedback-20); Trade muted green beside Can't use and auto-open on Drops (FEED-85); a late bonus roll in the same dungeon joins the key's group (FEED-86); Can't use in dim red on every surface, Not wanted still gray (FEED-87, feedback-21), Trade's `Can't use` on a drop none of your specs can use and Yes or Likely kept beside an off-spec use (FEED-88, feedback-21), every tooltip as bulleted rows, one per fact (FEED-89, feedback-21), a gear grid under the title, muted gold labels and an arrow on every worn item (FEED-90, feedback-21 H3), the detail card's glyphs, titles, stat colors and Replaces row (FEED-91, feedback-21 H5), a mark per worn item on a two-item slot wherever a verdict mark is drawn (FEED-92, feedback-21 H7), one mark where the drop was judged against one item or a bag item, or a larger Font size leaves no room (FEED-93, feedback-21 R5); both rings on a unique-equipped ring drop (FEED-94), Trade as Yes, No or ? and a short reason, on its own compact line 4, the taller compact card and the wider Trade column (FEED-95), the glow only on a tradeable upgrade (FEED-96), the trade box above the comparisons on the detail card (FEED-97; feedback-22); the compact action button on lines 2 and 3, Them on line 4 when it does not fit beside You, and the 400 compact width (FEED-98, feedback-23); the settings pages regrouped (FEED-99, feedback-24); the test-mode banner as LibKa0s-Widgets' strip (FEED-100, DW-06); the filter bar's search box as LibKa0s-Widgets' SearchBox (FEED-101, DW-07); the cyan simulation strip, and the title words only while minimized (FEED-102, DW-10); Trade on the compact card's line 3 beside the button, You and Them on line 4 to the card's edge (FEED-103, feedback-25); line 2's caps with `[YOU]` whole and the action button on top (FEED-104, RX-05); one footer line, the status after the strip's words and the grip in its corner (FEED-105, RX-09); the strip under the title bar and the library's footer, both layouts and the Rolls panel (FEED-106, UC-DW); the footer's words on its own line, its controls icon marks with tooltips, Sort on the filter bar, both layouts and the Offer panel's Announce (FEED-107, RX-24); every window's title-bar marks on one strip, extras · settings · close, with a settings mark (FEED-108, AD-86-DW); every content tooltip beside the window group, level with the hovered row (FEED-109, AD-92-DW), every chrome tooltip centered above its control (FEED-110, AD-92-DW), the Insights charts' tooltips beside the window (FEED-111, AD-92-DW); the footer's words up to the first icon shown, no slot for a hidden one (FEED-112, SD-DW-94, LibKa0s#94); the Rolls panel, the Offer panel and the Edit message box as companions with no gear, the feed window keeping its own (FEED-113, FB-DW-01); the detail card's bare `Ask` (FEED-114, FB-DW-02); a dropdown's selected rows apart from the others in every skin (FEED-115, FB2-DW-01); an item tooltip the client fills in after Show placed again beside the window group (FEED-116, RV124A-DW); the window's minimize on the library's stock mark and fold, its faces and words (FEED-117, MIN-DW), and the folded state kept in the profile with the saved size and position untouched (FEED-118, MIN-DW); the fold through the stock mark in test mode and in a simulation (FEED-119, docs/test-sim/2026-12-14); the search box's clear mark and typing debounce (FEED-120, PL-R-DropWatcher); the frame-budget fixes at the ceilings: the viewport's rows alone (FEED-121), History's cache (FEED-122), Insights' (FEED-123), the stepped gear re-judge (FEED-124) and reload restore (FEED-125), the combat-gated prune and the timing section (FEED-126; PL-R-DropWatcher); test mode's start and a History entry's first card (FEED-127, the PL-R-DropWatcher review) |
 | ROSTER-1..3 | Roster | The group's members and the name resolver (DW-22); the roster kept current when another handler on its shared event raises (ROSTER-3, DW-P18) |
@@ -47,7 +47,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SCORE-1..5 | Scoring | The Pawn adapter (SCORE-1), your weights and the Pawn scale import (SCORE-2), DW-50; Pawn counts only once initialized (SCORE-3), DW-62; Pawn with its default settings, no setup (SCORE-4), feedback-21 H1; the scale you show in Pawn (SCORE-5), feedback-21 R4 |
 | HIST-1..9 | [History](#history) | A completed trade recorded (HIST-1), the History tab across a reload, its row menu and Purge history… (HIST-2), DW-51, and the Drops tab across a reload (HIST-2, DW-Q0); Keep history for, its confirmation, the login prune and step 4 (HIST-3), DW-A5; the prune after a disabled start and a stale confirmation (HIST-4), DW-A9; the undone Expired and This instance across a reload (HIST-5), DW-Q0; Clear history in Settings, off the footers (HIST-6), DW-Q3, with the storage readout above it since the 2026-12-09 polish run (HIST-6, owed); the History tab's detail card (HIST-7), DW-Q4; the row menu as the skinned Ka0s menu (HIST-8), V89A-DWH |
 | INSIGHT-1..10 | [Insights](#insights) | Issue #12 (DW-N1..DW-N4): the tab, its tooltip and the period caption following the retention, `/dw insights` (INSIGHT-1); the seven data-driven filters and their fallback to All (INSIGHT-2); the cards and every section on real history, the empty lines, no Sort and no shared bar (INSIGHT-3); an ask that ends in a trade and the gain kept after equipping the item (INSIGHT-4); test mode filling every section, the strip under the tabs (INSIGHT-5); a simulation's drops and trade alone, and the restore (INSIGHT-6); compact, a skin switch and a resize (INSIGHT-7); the slot the client gives an item you cannot equip, and an Always watch item of no kind as Watched item (INSIGHT-8); a HistoryChanged burst settling into one recompute, with a capture (INSIGHT-9, DW-4); the heatmap When items drop (INSIGHT-10, DW-169) |
-| TOAST-1..10 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1) |
+| TOAST-1..11 | [Toast](#toast) | The upgrade toast (on for a new profile since 2026-10-25): shown, paused, held in combat, placed in test mode and its sound (TOAST-1), DW-52; it leaves with its drop and with its switch (TOAST-2) and fires for an empty slot (TOAST-3), DW-62; its close mark with the library present (TOAST-4, DW-P21); the off-spec toast's title, and auto-ask sending main spec first (TOAST-5, DW-O2); its Scale, 50 to 200 %, live and about the place you put it (TOAST-6, feedback-21 G10); the toast on the LibKa0s-Toast-1.0 shell, everything the player saw before kept: place, look, lifetime, closes, combat hold, test mode, sound and diagnostics (TOAST-7, SM-DW-AT2..AT7, AT-A2); the toast as tall as DpsRace's new-best toast, every element scaled (TOAST-8, DW-05); three upgrades at once, stacked (TOAST-9, DW-T2, issue #14); a simulated drop's toast carrying the cyan SIM strip (TOAST-10, TS-1); the TEST and SIM strips solid on a faint toast (TOAST-11, TS-1 of docs/test-sim/2026-12-31) |
 | GLOW-1..13 | [Upgrade glow](#upgrade-glow) | The glow on an upgrade's icon (feedback-21): the main-spec glow on each of the three surfaces and nowhere else, the toast's icon never (GLOW-1, G9), the off-spec glow (GLOW-2), each style: Button (GLOW-3), Proc (GLOW-4), Pixel border (GLOW-5), Auto cast (GLOW-6), each glow turned off (GLOW-7), a style's knobs dimmed for another style (GLOW-8), Use class color (GLOW-9), the H6 defaults and the color rows main left, off-spec right (GLOW-10), every style on the LibKa0s-Glow-1.0 driver (GLOW-11, SM-DW-15); the Proc defaults, #19FF19 and #3FC7EB (GLOW-12, DW-03); only the chosen styles' sections drawn (GLOW-13, DW-04) |
 | ICON-1..6 | [Item icons](#item-icons) | Every item icon's look, Settings › Window › Icons (feedback-21 G11): the default look (H6: zoom 0.1, a Solid border, the skin's color since R5-ICON) and the tab's rows (ICON-1), Icon zoom on every surface (ICON-2), the border block with its Use class color and the glow over it (ICON-3), Color by item quality (ICON-4), Solid in the Border style list and a stored profile keeping its values (ICON-5); the one-pixel edge unchanged on LibKa0s-Core-1.0's PixelSize (ICON-6, RV124A-DW) |
 | TMOG-1 | [Transmog](#transmog) | The look chip and the opt-in For transmog ask, with and without CanIMogIt (TMOG-1), DW-53 |
@@ -59,6 +59,7 @@ read, are [`forever-probes.md`](forever-probes.md).
 | SKIN-31..33 | [Skins](#skins) | LibKa0s v1.83.0 (DW-F01, 2026-10-31): the window fits the new faces under both outline modes (SKIN-31), WoW Default differs from Ka0s Default (SKIN-32), the media pickers preview (SKIN-33); SKIN-4, SKIN-15 and SKIN-16 reopened |
 | SKIN-37..43 | [Skins](#skins) | The full skinning run (LibKa0s v1.85.0, FS-DW-FLIP, FS-DW-FIX): Ka0s Default's pixels, the shadow, the border and glow colors, the companions, the one step, the record through Defaults, and the look changes |
 | SKIN-44 | [Skins](#skins) | The owner's third smoke round (R3-FRIZ): a stored pick of the deleted Ka0s Friz Quadrata TT lands on Ka0s Ubuntu; SKIN-15 and SKIN-32 reopened |
+| SKIN-45 | [Skins](#skins) | Item icon borders are 1 pixel in every skin (R3-FIX) |
 | SKIN-46 | [Skins](#skins) | The owner's fourth smoke round (R4-SEP): no line under any window's title, the debug, copy and skin windows included |
 | SKIN-47..49 | [Skins](#skins) | The owner's fifth smoke round: LibKa0s re-cut (SKIN-47, R5-RV): Ka0s Default's darker band, the skin list closing on an outside press, the library windows' band and centered header; every window's header on the band like Ka0s Loot History's, the Offer panel and Edit message box included (SKIN-48, R5-WIN); item icons edged in the window's gray outline, the toast's black, one pixel (SKIN-49, R5-ICON) |
 | SKIN-50 | [Skins](#skins) | The owner's sixth smoke round, LibKa0s re-cut (R6-RV): the skin selector at picker minor 11 opens, previews, applies and closes as before |
@@ -70,6 +71,10 @@ read, are [`forever-probes.md`](forever-probes.md).
 | ROLLS-1..22 | [Rolls](#rolls) | Everyone's loot rolls on Retail (Forever port design §5 to §7, DW-FP13 to DW-FP20): the Rolling now section live (ROLLS-1), the resolved drop's Rolls box and its History roll table (ROLLS-2), Drops › Rolls' three rows (ROLLS-3), the roll popup mark (ROLLS-4), two copies of one item (ROLLS-5), a `/reload` mid-roll (ROLLS-6), Guild Master Loot's awaiting item and Ask master looter (ROLLS-7); the rolls UX round on both clients: the icon count line and its tooltip (ROLLS-8, RX-06), the popup's side card and its flip (ROLLS-9, RX-07), the roll's time left (ROLLS-10, RX-02), lockboxes, containers and the catch-all (ROLLS-11, RX-04, RX-15); the Rolls panel (RX-17 to RX-19): the dungeon layout (ROLLS-12), the side and its flip (ROLLS-13), the linger and the hover (ROLLS-14), raid mode and the collapsers (ROLLS-15), the compact layout (ROLLS-16), a minimized or closed window, the close button and `/dw rolls` (ROLLS-17), test mode's sample in it (ROLLS-18); test mode's roll popup (ROLLS-19, RX-22); a Drops row's tooltip flush to the window unless it would cover the Rolls panel (ROLLS-20, AF-DW-TIP); the side card's Drop Watcher header (ROLLS-21, AF-DW-ROLLHDR); the countdown bar, winner wash and `[YOU]` in the skin's accent (ROLLS-22, SD-SK-DW) |
 | FOREVER-1..21 | [WoW Forever](#wow-forever) | The Forever port (DW-FP01 to DW-FP21) on the WoW Forever client: the install through the `_forever_` folder (FOREVER-1); the Retail-only features absent (FOREVER-2); two-word names (FOREVER-3); the class data and armor by level (FOREVER-4); Pawn by talent tree and the weights strip (FOREVER-5); score-first verdicts (FOREVER-6); the ranged slot (FOREVER-7); BoE and BoP trade (FOREVER-8); the situations (FOREVER-9); rolls live and final (FOREVER-10, FOREVER-11); master-loot pending and Ask master looter (FOREVER-12); the roll popup mark and its BoP wording (FOREVER-13); the simulator (FOREVER-14); test mode (FOREVER-15); running the `both` checks on Forever (FOREVER-16); Forever's defaults, the open-world group and Fixed Uncommon (FOREVER-17, RX-01); the detail card's Sources chip with ForeverDB, without it, and absent on Retail (FOREVER-18..20, SF-DW-01; 18 and 19 superseded by Item Search, IS-DW-07); no Item Search left after it moved to Ka0s Item Search (FOREVER-21, DropWatcher#19) |
 | SKIN-34..36 | [Skins](#skins) | The findings remediation (2026-10-31): the tabs' labels (SKIN-34) and the tables' plain color (SKIN-35) after the repaint allocation fix, the tooltips after the locale split (SKIN-36); SIM-18 is the journal shims' move |
+| RV138-1..2 | [LibKa0s v1.138.0 re-vendor](#libka0s-v11380-re-vendor) | The window's title through a skin switch and a resize (RV138-1), and beside `TEST` compact and minimized (RV138-2) |
+| RV143-1 | [LibKa0s v1.143.0 re-vendor](#libka0s-v11430-re-vendor) | The Insights cards drawn as figure boxes, like Loot History's Farm Session panel |
+| RV145-1 | [LibKa0s v1.145.0 re-vendor](#libka0s-v11450-re-vendor) | The Insights bars reach close to their names and numbers |
+| IR138-1..7 | [Icon crop and the virtual band](#icon-crop-and-the-virtual-band-ir-r-dropwatcher) | Item icons cropped (IR138-1), the Icon zoom slider's least value (IR138-2), glyphs drawn whole (IR138-3), the band's rows on scroll (IR138-4), the settings pages through every switch (IR138-5), no clipped title (IR138-6) and the compact title through a resize drag (IR138-7) |
 | WT-1 | [Window titles](#window-titles) | The owner's window-title ruling of 2026-12-18 (WT-DW): the main window, the sim panel, the debug console and the perf panel read `Drop Watcher`, without `Ka0s` |
 | FADE-1..15 | [Fade](#fade) | LibKa0s#98 (FF-2, LibKa0s v1.134.0): General › Window's three rows (FADE-1); the main window's fade in and out at the Master opacity, a reversal by a second toggle and 0 s or the switch off at once (FADE-2..4); the Offer panel and the Edit message box (FADE-5), the Rolls panel (FADE-6), the roll popup's side card and the stand-ins (FADE-7), the library's windows (FADE-8) and the combat ladder (FADE-9); the folded window's mode word, the fold's marker (FADE-10, FF-3), in the title's own size (FADE-11, R8-DW1); what test mode and a simulation open (FADE-12, TS2-2, TS2-3); Tool window scale, the tab's fourth row (FADE-13, RV-DW, LibKa0s v1.148.0), and the default a composed row's tooltip says (FADE-14, RV-DW); the windows Tool window scale's tooltip names (FADE-15, R2-DW, LibKa0s v1.149.0) |
 
@@ -281,19 +286,18 @@ rework, so its earlier pass (owner, 2026-11-05) no longer stands; it owes a new 
 reads General, Drops, Comparison, Messages, Window, Alerts, Profiles: no Situations page. General's strip
 reads Master controls, Simulator, Skin, Keybindings on both clients (no Role tab on WoW Forever). Drops'
 strip reads Situations, Quality, Items, Item lists, Retention, Rolls, and the page opens on Situations: an
-`Opening and closing` heading over Auto-open the window, then Auto-close the window | Close after
+`Opening and closing` heading over Auto-open the window, then Auto-close the window | Auto-close delay
 (seconds); then a `Tracking` heading over the per-situation table (Situation, Track, Auto-open, Quality,
 and on Retail Loot rule) with every value you had set before the update. Click Quality → the table is
 gone and the In force now line is drawn, with `A situation can set a quality of its own: the Quality
 column on the Situations tab.` under it. Click Items, Retention, then Situations again → the table is
-there once, under Tracking, never on another tab. Hover the page's Defaults → `Reset the Drops page's
-settings (situations, quality, item kinds and item level, how long drops are kept, and rolls) to their
-defaults. The item lists are kept.` Tick Delve's Track, set Mythic+'s Loot rule to Group loot (Retail),
+there once, under Tracking, never on another tab. Hover the page's Defaults → `Restore
+every Drops setting on this profile to its default: situations, quality, item kinds and item level, how long drops are kept, and rolls. The item lists are kept.` Tick Delve's Track, set Mythic+'s Loot rule to Group loot (Retail),
 put an item on Always watch, press Defaults → both go back, with the Quality tab's rows; the Always
 watch entry and a Window value stay. `/dw list` → the situation rows are listed in the `feed` section,
 and there is no `situations` section. Untick Solo's Track, then, solo with the window open, hover the
 footer's situation segment (since RX-09 the status after the strip's words, one tooltip holding every
-segment's rows: FEED-105) → its Turned on in row reads `Settings > Drops > Situations`. Items: a `Kinds`
+segment's rows: FEED-105) → its Turned on in row reads `Drops > Situations`. Items: a `Kinds`
 heading (not `Item kinds`) over the item kinds two to a line, `Equipment` | `Tier tokens` first, then an
 `Item level` heading. Retention: the tab is still Retention; hover Keep history for → its tooltip opens
 `Account-wide: shared by every profile.`; under it a line reads `N groups, M drops · kept for 90 days`, and
@@ -449,6 +453,69 @@ combat from a settings press, anything reset, purged or deleted by a Yes in comb
 Lua error.
 Result: pass (owner-marked 2026-12-10)
 
+**PANEL-15. The indexing notice is on Master controls (settings review 2026-12-30, D-1).** Client: both. Before the
+update, untick Announce load-time indexing in chat. After it: `/dw config` → General's strip reads Master controls,
+Simulator, Window, Skin, Keybindings, with no Chat tab. Master controls' last checkbox, above Reset position and Reset
+all settings, is Announce load-time indexing in chat, on a line of its own and still unticked. Hover it → the tooltip
+ends `Default: on.` Tick it, get a few drops and `/reload` → one `Indexing done: drop feed ...` line in chat.
+Fail: a Chat tab, the switch in two places or in none, your choice lost, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-16. Toast opacity (settings review 2026-12-30, D-2).** Client: both. `/dw test` with Show a toast on, so a
+sample toast stays up. Settings › Alerts › Toast: Toast opacity is beside the toast's scale and reads 100% → the toast
+looks as it did before the update. Drag it to 50% → the toast on screen turns half see-through at once, its close mark
+still solid. Drag it to its left end → 10%, still visible. Untick Show a toast → the slider is dimmed. Put it back with
+the page's Defaults → solid. Master opacity (General) still changes the window and not the toast.
+Fail: a toast fainter than before at 100%, no change until the next toast, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-17. Toast sound and Sound channel (settings review 2026-12-30, D-3).** Client: both. Settings › Alerts ›
+Toast: Toast sound and Sound channel sit under Play a sound and are dimmed until it is ticked. Tick it, leave both as
+they are (Epic loot, Master), `/dw test` → the sound you always had. Open Toast sound → Epic loot first, then the shared
+sounds, each with a button that plays it. Pick one, set Sound channel to Sound effects, turn test mode off and on → the
+picked sound, and the game's Effects volume slider changes how loud it is. Pick Epic loot → the old sound, on the picked
+channel.
+Fail: another sound or volume with nothing changed, silence, a channel that does not follow its slider, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-18. Comparison's Defaults asks first (settings review 2026-12-30, D-4).** Client: both. Settings › Comparison
+› Weights: change one weight. Press the page's Defaults → a question, `Reset the Comparison page to its defaults? Every
+spec's stat weights and unwanted types are discarded, with the scoring settings.` No, then again and Escape → the
+weight is as you set it. Defaults, then Yes → the weight is back and Scoring reads its defaults; on WoW Forever your
+Role stays. In combat, press Defaults → no question, one gray line in chat. Drops' Defaults still resets at once.
+Fail: a reset with no question, a weight lost on No, a question in combat, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-19. Every tooltip says its default (settings review 2026-12-30, D-6).** Client: both. Hover rows on each page
+→ each one's words are followed by its default, read as the panel draws it, and then by any `Needs` line: Drops ›
+Situations, Auto-close delay `Default: 10 seconds. Needs Auto-close the window.`; the table's Track box `Default:
+on.`; Drops › Rolls, Side `Default: Right.`; Messages › Templates, a box shows its shipped message in quotes; Alerts ›
+Upgrade glow with a style of Auto cast sparkles, Main spec speed `Default: 0.125. Needs Main spec glow.`; Alerts ›
+Toast, Toast scale `Default: 100%.` On WoW Forever, Comparison › Scoring's Role says `Default: Automatic.` above what
+Automatic picks now.
+Fail: a row with no default, one said twice, one after its `Needs` line, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-20. The renamed rows and questions (settings review 2026-12-30, D-7 to D-13).** Client: both. None is cut off
+in the panel, and each keeps the value you had: Drops › Situations, Auto-close delay (seconds); Drops › Rolls, Panel
+close delay (seconds, 0 = at once); Messages › Auto-ask, Prompt delay (seconds) and Gain threshold (item levels);
+Alerts › Toast, Gain threshold (item levels), Toast duration (seconds), Maximum toasts, Growth direction and Toast
+scale; Alerts › Upgrade glow, Main spec speed and Main spec length (px, 0 = automatic), with the off-spec pair on
+Retail; Window › Columns on Retail, Ending soon threshold (seconds, 0 = off). Hover each page's Defaults → `Restore
+every <page> setting on this profile to its default: ...`. Reset all settings asks with `Everything you have configured
+or added in it is discarded`; press No. With Solo's Track off, the footer's situation tooltip points at `Drops >
+Situations`.
+Fail: an old name, a label cut off, a value lost, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
+**PANEL-21. The grayed boxes say what they need (settings review 2026-12-31, D-1 and D-2).** Client: both, Loot rule on
+Retail only. Drops › Situations, untick Track for Solo → its Auto-open, Quality and Loot rule gray. Hover each: Quality
+and Loot rule end `Needs Track.`, and Auto-open ends `Needs Track. Needs Auto-open the window.`, each after its default.
+Tick Track again. Window › Icons, untick Show border → Color by item quality grays, and its tooltip ends `Default: off.
+Needs Show border.` Tick it again. No box or icon looks different from before.
+Fail: a `Needs` line missing, one before the default or said twice, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
+
 ## Profiles
 
 **PROFILE-1. The Profiles page.** Client: both. Settings → Ka0s Drop Watcher → Profiles → AceDB's page draws;
@@ -510,7 +577,7 @@ head row a helm, the ring rows rings), and the Ilvl column shows each item's rea
 game's own tooltip agrees with it. Them shows a real worn item and its level for the inspected looters.
 The looter names stay invented (Seta, Butterz, …; Samplemender, Mockaxe, … since AD-87-DW, STATE-11). Every state of STATE-3 is still there. Open History → two
 groups, `Placeholder key run` (a day ago) and `Placeholder boss` (two hours ago) (superseded by feedback-17,
-2026-10-16: twenty-two groups over four weeks; STATE-6), whose rows read Seen,
+2026-10-16: twenty-two groups over four weeks; STATE-6; thirty over ten since docs/test-sim/2026-12-30, INSIGHT-5), whose rows read Seen,
 Asked, Offered, Received, Traded away, Expired and Declined, over real items. `/dw test` off → the History
 tab shows your own kept groups again, untouched (none of the samples among them, after a `/reload` too). On
 Drops your own sample's button reads `Offer`, with no ellipsis; an expired row's Trade window reads `Window
@@ -544,7 +611,8 @@ LFR raid bosses (four or five drops, twenty or twenty-five people) and world bos
 no difficulty, the situation word `Open world group` instead. On Drops, expand any row whose Me has a
 level → the detail card's `Replaces … · N` is the row's first `You` level (a ring or trinket row reads
 `N/M`, M at least N), never your own equipped item's level, in both layouts (feedback-18). `/dw test` off →
-your own History is back. Result: passed in the client, 2026-10-16 (the owner).
+your own History is back. (Since docs/test-sim/2026-12-30 the sample History has thirty groups and reaches
+ten weeks back: INSIGHT-5.) Result: passed in the client, 2026-10-16 (the owner).
 
 **STATE-7. Test mode's sample roll, and Rolling now following the feed (DW-FP17).** Client: both.
 The headless `test_test_mode` and `test_window_pending` cover the shape. Solo, out of combat, `/dw
@@ -574,7 +642,7 @@ not. Result:
 
 **STATE-9. Auto-close (RX-10, rolls UX ruling 4; Review Focus 4).** Client: both. The headless
 `test_window_autoclose` covers the timer. Settings › Drops › Situations → on the line beneath
-Auto-open the window, Auto-close the window (ticked) and Close after (seconds) at 10, on both
+Auto-open the window, Auto-close the window (ticked) and Auto-close delay (seconds) at 10, on both
 clients; untick Auto-open the window → both dim; tick it again. Close the window. In a tracked
 situation (a dungeon, or `/dw sim start dungeon`), let a drop open the window by itself → with
 nothing rolling and no new drop, it closes about 10 seconds later. Again, and before the count runs
@@ -583,7 +651,7 @@ Rolling now has the roll, and closes about 10 seconds after it ends. Auto-opened
 on the window → it does not close while the pointer is over it; move off → it closes about 10
 seconds later. Auto-opened, click a tab, a row's button or the title bar, or drag the window → it
 stays open for that show. Open the window yourself (`/dw show`, the minimap button, the key binding)
-→ it never closes by itself, whatever drops then arrive. Set Close after to 30 → the next
+→ it never closes by itself, whatever drops then arrive. Set Auto-close delay to 30 → the next
 auto-opened window waits about 30 seconds. Untick Auto-close the window → an auto-opened window
 stays. In combat it closes too, with no Lua error. Result:
 
@@ -635,15 +703,16 @@ names past the five (`Mockaxe`, `Mockstorm`, `Samplealt` as the alt) are retired
 a name outside the `Sample…`/`Mock…` shape, two people with one name, a class color that changed for
 a slot, or a Lua error. Result:
 
-**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item (TS-3,
-docs/test-sim/2026-12-09/; DW-26B).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
-a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
+**STATE-13. Test mode's sixth boss drops a lockbox, a container, a reagent, a tradeable quest item and a catch-all item (TS-3,
+docs/test-sim/2026-12-09/; DW-26B; TS-2, docs/test-sim/2026-12-30/).** Client: both. The headless `test_test_mode_data` (`the sixth boss drops a lockbox,
+a container, a reagent, a tradeable quest item and a catch-all item, each feed-only with its kind word`) covers the data. `/dw test` →
 Drops holds 40 drops; the sixth boss (the one with the mount, the pet and the tier token) also shows five rows
-whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, and `Darkmoon card`, in gold, each someone else's, each with
+whose Me reads `Lockbox`, `Container`, `Reagent` and `Item`, in the plain tone, and in gold `Darkmoon card` on WoW Forever or `Quest item` on Retail, each someone else's, each with
 the gray `No action` and no glow, and none of them toasts. Open each one's detail card → its Kind row reads
-`Lockbox`, `Container`, `Reagent`, `Darkmoon card` or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
-another item and named for its kind (on WoW Forever, whose pool is your own gear, all five are). Fail: a
-verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (owner-marked 2026-12-29)
+`Lockbox`, `Container`, `Reagent`, `Darkmoon card` (Retail: `Quest item`) or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
+another item and named for its kind (on WoW Forever, whose pool is your own gear, all but the Darkmoon card,
+which is Ace of Portals once the client has loaded it). Fail: `Darkmoon card` on Retail, a
+verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -786,6 +855,17 @@ title bar where it stood: the log, the scroll bar, the footer and the resize gri
 drags it. The mark now draws the expand face (never blank: `expand` is on the icon line) and hovers
 "Expand window". Click it again → the log comes back at the height it had, a size you set with the grip
 first included. Fail: a blank mark, a console that moves or loses its size, or a Lua error. Result: pass (owner-marked 2026-12-16)
+
+**DIAG-6. The log over a real dungeon (debug coverage 2026-12-30, DC-1 to DC-16).** Client: both. `/dw debug on`, then
+a dungeon in a group, General › Visibility on Out of combat. Pull with the window open → `window hidden: in combat
+(visibility outOfCombat)`, and `window shown` after the fight, one line each. On a group roll → one `item N [link]:
+open`, nothing as members roll, and one last line: `closed (won by <name>, n changes)`, `everyone passed` or `time ran
+out`. While a roll is up, `/dw diagnostics` → a `pending:` line names it, its leader and `popup=yes`. Turn Auto-open
+off and loot → one `no auto-open in dungeon: Auto-open is off`, not one per drop. Create a profile, switch back and
+delete it → `deleted '<name>'`. Stand still for a minute → no new line.
+Fail: a line per member or per drop where one is written above, a hide with no reason, a `<secret>` where a name
+should be, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
 
 ## Degraded
 
@@ -1965,9 +2045,9 @@ Purge history… beside it, Clear history until 2026-12-09, then Clear on boss k
 polish run the storage readout and then Purge history… sit under Keep history for, HIST-6). Comparison: Scoring, Weights, Unwanted types.
 Messages opens on Sending (`Offer transmog asks | Ask once`, `Edit before sending | Announce
 channel`), then Auto-ask (Ask automatically alone), then Templates. Window: Layout (Window layout),
-Columns (a note naming the full layout's Drops table, Drops table (Shown columns until 2026-12-09), then Trade window's `Mark a trade
-window ending within`), Starting view (Show only, View until 2026-12-09: Interesting … Upgrade for me; Content and sort), Icons.
-Alerts: Toast (Show a toast alone, `Least gain | Duration`, `Show in combat | Play a sound`, Scale, `Scale (%)` since 2026-12-09),
+Columns (a note naming the full layout's Drops table, Drops table (Shown columns until 2026-12-09), then Trade window's `Ending
+soon threshold (seconds, 0 = off)`), Starting view (Show only, View until 2026-12-09: Interesting … Upgrade for me; Content and sort), Icons.
+Alerts: Toast (Show a toast alone, `Gain threshold | Toast duration`, `Show in combat | Play a sound`, Toast scale),
 Upgrade glow (Effect, Offset, then Pixel border, Auto cast sparkles, Button, Proc, the Style dropdown
 listing them in that order). Each page's Defaults resets only its own tabs. Result: passed in the client, 2026-10-23 (the owner).
 
@@ -2557,18 +2637,19 @@ on a card or a coin, a gain, an Ask or a toast on one, a tier token's slot on Ac
 Result: pass (owner-marked 2026-12-29)
 
 **COLL-12. The Darkmoon card sample, old entries, and Retail's cards (DW-26B).** Client: both. `/dw test` → the
-last boss shows a drop reading `Darkmoon card`, in gold, someone else's, with the gray `No action`; its detail
-card's chip reads `DARKMOON CARD` and its Kind row `Darkmoon card`. End test mode → entries kept in History
+last boss shows a drop in gold, someone else's, with the gray `No action`: on WoW Forever it reads
+`Darkmoon card`, its detail card's chip `DARKMOON CARD` and its Kind row `Darkmoon card`; on Retail
+`Quest item`, `QUEST ITEM` and `Quest item` (TS-2, docs/test-sim/2026-12-30/). End test mode → entries kept in History
 before this version keep their old word (`Item` for a card or a coin). On Retail a Darkmoon card still reads
 `Reagent`. Insights' Your verdicts counts the cards and the coins as one row, `Quest item`. Fail: an old entry
-renamed, two rows in Insights, or a Lua error. Result: pass (owner-marked 2026-12-29)
+renamed, two rows in Insights, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 **COLL-13. A tradeable quest item locked to classes (R2-DW, LK-27, DropWatcher#27).** Client: WoW Forever. The headless
 `test_feed` and LibKa0s-Verdict-1.0's `test_verdict_facts` cover the rule. Tradeable quest items ticked, a quest item that
 is not soulbound and has a "Classes:" line dropped or rolled on (an Ahn'Qiraj idol or a Dire Maul class book) → `Quest
 item`, in gold, on a character of a class it names and on one of another class; its icon's tooltip says `Kind: Quest
 item`. Untick Tradeable quest items → the next one stays out of Drops. Fail: a tier token, an upgrade or an item
-level gain, `Can't use`, an Ask or a toast on one, or a Lua error. Result:
+level gain, `Can't use`, an Ask or a toast on one, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Gear
 
@@ -3232,11 +3313,16 @@ under the tabs (not one bar's height lower), and every card has a number: Offers
 included. Every section draws rows and none shows its empty line: Drops by outcome has Expired among
 others' drops, Upgrades for me by boss lists raid bosses, Most generous group members has Kragmar
 with more than one item, Item level gained from items received has one row marked `as last judged`
-(the legacy sample), and Drops by category lists Equipment, Tier token, Mount, Pet, Toy, Recipe
-and Cosmetic. Hover Asks sent → one ask is counted from an item received before asks were
+(the legacy sample), and Drops by category lists Equipment, Tier token, Mount, Pet, Toy, Recipe,
+Cosmetic, Lockbox, Container, Reagent, Quest item and Other loot. With Keep history for at 90 days the two
+strips are headed Asks per week and Drops per week, and hovering a bar names `Week of …`; pick Last 30 days
+→ they read Asks per day and Drops per day; back to All → by week again. With Keep history for at 30 days,
+turn test mode off and on → they are by day from the start. When items drop has quiet and busy hours. The
+History tab has a raid boss about three weeks back whose five drops read `Lockbox`, `Container`, `Reagent`,
+`Item`, and `Darkmoon card` (Retail: `Quest item`) in gold. Hover Asks sent → one ask is counted from an item received before asks were
 stamped. The Character dropdown lists you and Emberwick. Turn test mode off → the tab shows your own
 account's history again at once, with the filters corrected against it. Fail: an empty section, the
-strip a bar's height below the tabs, or the samples left behind. Result: Passed (owner, 2026-11-05)
+strip a bar's height below the tabs, a week view after Last 30 days is picked, or the samples left behind. Result:
 
 **INSIGHT-6. The simulator.** Client: both. With some real history kept, `/dw sim start dungeon`, `/dw sim pause`,
 `/dw sim loot 2 me`, then a member's drop, and `/dw sim trade <its id>` for one of each (as SIM-5)
@@ -3275,7 +3361,7 @@ seconds, a pick that waits, or a Lua error. Result: owner reported pass (2026-12
 
 **INSIGHT-10. When items drop, by weekday and hour (DW-169, LibKa0s#169).** Client: both. The headless
 `test_insights_stats`, `test_insights_rows` and `test_insights_sections` (`the heatmap`, `When items drop`)
-cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day, the heatmap When
+cover the counts. Open Insights with a week of data, or `/dw test` → under Drops per day (per week in test mode: INSIGHT-5), the heatmap When
 items drop shows days down and hours across, quiet hours green, the busiest red, empty hours dark, with a
 Fewer to More legend at the right of its heading. Hover a cell, a day and an hour → each names itself and
 its count. Pick another period or instance → the map follows. Change the skin → the map recolors at once.
@@ -3309,7 +3395,7 @@ then Settings › Profiles › switch to a profile with Show a toast off → it 
 toast's Ask stay pressable for a drop that is gone, and no Lua error shows. Result: passed in the client, 2026-10-23 (the owner).
 
 **TOAST-3. An upgrade into an empty slot toasts and auto-asks (DW-62).** Client: both. Take off a ring. Toast on
-with Least gain 50, auto-ask on. In a group: `/dw add <a BoE ring link> <member>` → a toast reading
+with Gain threshold 50, auto-ask on. In a group: `/dw add <a BoE ring link> <member>` → a toast reading
 `Looted by <member> · empty ▲ · Tradeable` (superseded by feedback-9, 2026-10-13: row 3 reads `Looted
 by <member> · You ▲ empty · Them …`, `empty` in green, and row 4 `Tradeable` with its reason; FEED-66); after the auto-ask delay the whisper goes and reads
 `It'd be an empty-slot upgrade for me`: never the ring's item level, never `+?` and never `+an`.
@@ -3329,10 +3415,10 @@ off-spec ask about 5 s after it, never before it. Result: passed in the client, 
 
 **TOAST-6. The toast's Scale (feedback-21 G10).** Client: both. The headless `test_toast` (`toast.scale scales a toast
 on screen live`, `the first toast is built at toast.scale`) and `test_schema_rows` (`toast scale`) cover
-it. Settings › Alerts › Toast: Scale (`Scale (%)` since 2026-12-09) is the tab's last row, under Play a sound (since DW-T2, under the
-stack's two rows: TOAST-9), reads `100%` and dims
+it. Settings › Alerts › Toast: Toast
+scale is under the stack's two rows (TOAST-9), beside Toast opacity, reads `100%` and dims
 while Show a toast is unticked. Tick Show a toast, `/dw test` → the test toast shows at today's size under
-the top of the screen. Drag Scale to `150%` → the toast on screen grows as you release, its top edge's
+the top of the screen. Drag Toast scale to `150%` → the toast on screen grows as you release, its top edge's
 middle staying where it was; `50%` → half size, same anchor; `200%` → double, still on screen. Drag the
 toast somewhere else at `200%`, set Scale back to `100%` → it shrinks about where you dropped it, not back
 under the top. `/reload`, `/dw test` → it comes back at the stored scale, in the same place. General ›
@@ -3397,18 +3483,18 @@ Glass → the same, in each skin's face. Result: Owner reported pass, 2026-10-31
 **TOAST-9. Three upgrades at once, stacked (DW-T2, issue #14).** Client: both. The headless `test_toast_stack`
 covers the shape (min(N, stack) toasts, the re-flow, the queue past the stack, the combat hold, Up and
 Down, the rows live, Prune and Ask on a toast below the first) and `test_schema_rows` (`toast stack`)
-the rows; this is the client's word on it. Settings › Alerts › Toast: Toasts at once reads `3` and
-Stack direction `Down`, both under Show in combat | Play a sound and above Scale, both dimmed while Show
-a toast is unticked. With Show a toast on and Least gain at `1` (so more drops qualify), `/dw sim start
+the rows; this is the client's word on it. Settings › Alerts › Toast: Maximum toasts reads `3` and
+Growth direction `Down`, both under Show in combat | Play a sound and above Toast scale, both dimmed while Show
+a toast is unticked. With Show a toast on and Gain threshold at `1` (so more drops qualify), `/dw sim start
 raid`, `/dw sim pull`, `/dw sim kill`, then `/dw sim loot 8` (again if fewer than three of the drops on
 Drops read Me ▲ with Trade Likely or Yes) → three toasts are on screen at once, the first under the top
 of the screen and each of the others just below the one before, a small gap between them, none
 overlapping; any more wait. Each one has its own countdown (hover the second → it stays while the
-other two go after Duration and the waiting ones come up below it), its own hover pause, its own Ask
+other two go after Toast duration and the waiting ones come up below it), its own hover pause, its own Ask
 (press the third's Ask → only the third's button reads `Queued` or `Asked`, and the whisper names the
 third's item) and its own close mark (close the middle one → the one below closes the gap, and a
-waiting drop comes up at the bottom). Set Stack direction to `Up` with toasts on screen → they re-stack
-above the first at once; Toasts at once `1` → only the first stays and the others wait their turn, `5`
+waiting drop comes up at the bottom). Set Growth direction to `Up` with toasts on screen → they re-stack
+above the first at once; Maximum toasts `1` → only the first stays and the others wait their turn, `5`
 → the waiting ones come up. Pull a mob with three on screen and Show in combat off → all three go, and
 all three come back when combat ends. `/dw test` → the placeholders that qualify stack the same way
 and stay until closed; drag any of them → the whole stack moves with the first, and its place survives
@@ -3419,13 +3505,22 @@ not run
 **TOAST-10. A simulated drop's toast carries the cyan SIM strip (TS-1, docs/test-sim/2026-12-09/).** Client: both.
 The headless `test_toast` (`a simulated drop's toast carries the cyan SIM strip, never the amber one`) and
 `test_toast_stack` (`while a simulation runs the gap grows by the strip's height`) cover the shape. With Show a
-toast on and Least gain at `1`, `/dw sim start raid`, play to the first loot step (or `/dw sim pull`, `/dw sim
+toast on and Gain threshold at `1`, `/dw sim start raid`, play to the first loot step (or `/dw sim pull`, `/dw sim
 kill`, `/dw sim loot 8`) → each simulated upgrade's toast carries the cyan SIM strip on its top edge, outside it,
 reading `SIM: a simulated drop. Nothing is sent; /dw sim stop ends it.`; near the screen's top it flips under the
 toast. With two or three toasts stacked, no toast covers the strip of the one beside it. No toast carries the
 amber TEST strip. `/dw sim stop` → the simulated toasts go. A live drop's toast afterwards carries no strip.
 Fail: a simulated toast with no strip or the amber one, a strip covered by the next toast, or a Lua error.
 Result: pass (owner-marked 2026-12-10)
+
+**TOAST-11. The TEST and SIM strips stay solid on a faint toast (TS-1, docs/test-sim/2026-12-31/).** Client: both.
+The headless `test_toast` (`at a low Toast opacity the TEST and SIM strips stay solid`) covers the shape. With Show a
+toast on, `/dw test` → a sample toast with its amber strip. Settings › Alerts › Toast › Toast opacity to 10% → the toast
+is faint, and its TEST strip and close mark are as solid as before and easy to read. `/dw test` again to end it, set Gain
+threshold to `1`, `/dw sim start raid` and play to the first loot step → each simulated toast is faint and its cyan SIM
+strip solid. `/dw sim stop`, then put Toast opacity and Gain threshold back.
+Fail: a strip that fades with the toast, a strip left on screen after its toast went, or a Lua error.
+Result: pass (the owner's word, 2027-01-01)
 
 ## Upgrade glow
 
@@ -3459,7 +3554,7 @@ toast on), the toast's icon shows no glow (G9). Result: passed in the client, 20
 
 **GLOW-3. The Button style (feedback-21).** Client: both. Main spec style → Button (rotating rays) → every main-spec
 upgrade icon (GLOW-1's list) at once shows the action-button rays instead of the pixel border, no old
-effect left under it. Main spec frequency 2 → the rays turn faster; 0.05 → slower. Main spec color →
+effect left under it. Main spec speed 2 → the rays turn faster; 0.05 → slower. Main spec color →
 pick a red with alpha half way → the rays turn red and fainter. Defaults puts it back. Result: passed in the client, 2026-10-23 (the owner).
 
 **GLOW-4. The Proc style (feedback-21).** Client: both. Main spec style → Proc (flipbook) → the yellow flipbook
@@ -3471,15 +3566,15 @@ back. Main spec duration (seconds) 3 → one loop takes visibly longer. Main spe
 Result: passed in the client, 2026-10-23 (the owner).
 
 **GLOW-5. The Pixel border style (feedback-21).** Client: both. Main spec style Pixel border (the default, H6) → lines
-run around each main-spec upgrade icon. Main spec lines 20 → many short lines; 1 → one. Main spec frequency 2 → they run
-faster. Main spec line length (px, 0 = automatic) 20 → long lines; back to 0 → sized from the icon. Main
+run around each main-spec upgrade icon. Main spec lines 20 → many short lines; 1 → one. Main spec speed 2 → they run
+faster. Main spec length (px, 0 = automatic) 20 → long lines; back to 0 → sized from the icon. Main
 spec thickness (px) 6 → thick lines. Main spec dark border on → a dark border inside the lines. Main spec X
 and Y offset move the lines out or in. The off-spec glow (pixel too) answers its own column's rows
 the same and never the main spec's. Result: passed in the client, 2026-10-23 (the owner).
 
 **GLOW-6. The Auto cast style (feedback-21).** Client: both. Main spec style → Auto cast sparkles → sparkles circle
-each main-spec upgrade icon. Main spec particles 12 → more sparkles in each ring; 1 → one. Main spec
-frequency 2 → they circle faster. Main spec scale 3 → bigger sparkles; 0.5 → smaller. The offsets move
+each main-spec upgrade icon. Main spec particles 12 → more sparkles in each ring; 1 → one. Main
+spec speed 2 → they circle faster. Main spec scale 3 → bigger sparkles; 0.5 → smaller. The offsets move
 the rings out or in. Off-spec style → Auto cast sparkles too → the off-spec icons sparkle in blue, the
 main ones in their own color. Result: passed in the client, 2026-10-23 (the owner).
 
@@ -3494,7 +3589,7 @@ the defaults (both Pixel border, H6): in each column the Pixel border and Offset
 Auto cast sparkles, Button (rotating rays) and Proc (flipbook) rows dimmed. Main spec style → Proc
 (flipbook) → its Proc and Offset rows live, its Pixel border rows dimmed, the off-spec column as it was.
 Main spec style → Button (rotating rays) → only
-its Button frequency is live in the main column, the Offset rows dimmed too. Untick Off-spec glow → every
+its Button speed is live in the main column, the Offset rows dimmed too. Untick Off-spec glow → every
 off-spec row below it, its Style included, dims, but Off-spec color and its Use class color stay live
 (a color pair is never dimmed); Main spec's stay as they were. A dimmed row keeps its value and is
 never hidden. Result: passed in the client, 2026-10-23 (the owner).
@@ -3515,7 +3610,7 @@ that never touched the tab (or Defaults on the Alerts page): Settings › Alerts
 spec glow | Off-spec glow both ticked, Main spec style | Off-spec style both Pixel border, Main spec
 color | Off-spec color on one line (a yellow, `#FFF468`, and a blue, `#3FC7EB`, both opaque), Use class
 color (main spec) | Use class color (off-spec) on the next, both unticked, and under Pixel border lines
-8 | 8, frequency 0.10 | 0.10, line length 0 (Automatic) | 0, thickness 1 | 1. Every line of the tab has
+8 | 8, speed 0.10 | 0.10, length 0 (Automatic) | 0, thickness 1 | 1. Every line of the tab has
 the main spec on the left and the off-spec on the right, no line holding one of each glow's controls
 out of place. `/dw test` → the main-spec upgrades wear a yellow pixel border and the off-spec ones a
 blue one, their lines running slowly round the icon. On a profile that stored a glow's color or style
@@ -3661,7 +3756,7 @@ within a few seconds, the looter's. `/dw diagnostics` → the `sim:` lines show 
 pool's size and `source=journal`, `timeline step=11/11` and the sends printed. Result: passed in the client, 2026-10-23 (the owner).
 
 **SIM-3. A `raid` run with a large roster (DW-73).** Client: both. The headless `test_sim_scenario` (`sim e2e raid`)
-covers the same ground. Turn on Settings > Messages > Auto-ask first, then `/dw sim start raid 19` → the Drops tab's roster shows 19 invented
+covers the same ground. Turn on Messages > Auto-ask first, then `/dw sim start raid 19` → the Drops tab's roster shows 19 invented
 members besides you (raid2 onward), the footer reads `Simulating: Raid · 19 members`, and `/dw
 situation` says Raid. The run plays on its own (procedure amended for auto-play, DW-01, 2026-10-23) → two bosses, each
 with a loot burst of five lines from random looters (a member from another realm named Name-Realm).
@@ -3886,12 +3981,15 @@ the panel closed and nothing running, an untick that leaves the panel open, or a
 Result: pass (owner-marked 2026-12-10)
 
 **SIM-21. `/dw sim drop` and the item kinds in a burst (DW-CAT6, issue #13).** Client: both. `/dw sim` → the usage
-lists `/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]` among the host verbs.
+lists `/dw sim drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]` among the host verbs.
+On WoW Forever, with a simulation running, `/dw sim drop questitem` → one drop, Ace of Portals, reading
+`Darkmoon card` in gold, with no Ask and no toast (TS-4, docs/test-sim/2026-12-30/); on Retail → *The simulation has no
+item of that kind to drop.*
 `/dw sim start raid`, `/dw sim drop equipment` → one drop, a random looter; `/dw sim drop equipment
 <a member's name>` → that member's; `/dw sim drop mount Nobody` → *No one by that name is in the
 simulated group.* Play a whole run (`/dw sim start raid`, let it finish): when the journal lists any
 mount, pet, toy, recipe or token, about one line in eight of the loot bursts is one of them. Nothing
-is whispered and saved history is untouched (SIM-1). Result: Passed (owner, 2026-11-05)
+is whispered and saved history is untouched (SIM-1). Result:
 
 **SIM-22. `/dw sim roll` (DW-FP17).** Client: both. `/dw sim` → the usage lists `/dw sim roll: a
 simulated group-loot roll, chosen and won over the next seconds.` among the host verbs. `/dw sim roll`
@@ -4615,7 +4713,7 @@ color. The verdict badges (`UPGRADE`, `LIKELY TRADEABLE`), the trade box and the
 boxes look as they did. Put Loot History's Farm Session panel beside it → its chips and these read as
 one style. Switch to Obsidian, WoW Midnight and High Contrast with a card open → the chips and their
 muted labels follow each skin. Fail: a label as bright as its value, a chip left in the old skin's
-colors, a verdict badge that lost its color, a chip that grew, or a Lua error. Result:
+colors, a verdict badge that lost its color, a chip that grew, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Rolls
 
@@ -4788,8 +4886,8 @@ second runs; when the second ends both stay about 10 seconds, then the panel clo
 another roll during those 10 seconds → the count stops and both finished rolls stay with the new
 one. Rest the pointer on the panel as the last roll ends and keep it there past 10 seconds → nothing
 closes; move the pointer off (from the body, the scroll bar, a button or the strip too) → the count
-starts over, about 10 seconds from then. Keep the panel open after the last roll (seconds, 0 = at
-once): 0 → the panel closes as the last roll ends; 60 → about a minute. An auto-opened window
+starts over, about 10 seconds from then. Panel
+close delay (seconds, 0 = at once): 0 → the panel closes as the last roll ends; 60 → about a minute. An auto-opened window
 (STATE-9, STATE-10) does not close while the panel holds a roll, and closes its own count later; put
 the panel away with its close button while a finished roll lingers → the window's own count closes
 it (RX-28). Rest the pointer on the panel as the last roll ends, then close the window (or minimize
@@ -5026,7 +5124,7 @@ to FOREVER-13 run them on Forever with its probes. Result: owner reported pass (
 **FOREVER-17. Forever's defaults (RX-01, rolls UX ruling 7).** Client: WoW Forever. Settings ›
 Profiles → create a new profile. Drops › Situations → Open-world group has Track and Auto-open
 ticked, as Dungeon, Raid and Solo do, and PvP neither; Auto-open the window and Auto-close the
-window are ticked and Close after reads 10. Drops › Quality → Minimum quality Fixed at Uncommon,
+window are ticked and Auto-close delay reads 10. Drops › Quality → Minimum quality Fixed at Uncommon,
 Always show upgrades for me ticked, and the closing line reads `In force now: Quality: Uncommon+`;
 the filter bar's Quality reads `Uncommon+`. In a group in the open world, someone loots a green you
 could use → the window opens by itself with the drop, and closes as STATE-9 says. Switch back to
@@ -5199,7 +5297,7 @@ error. Result: pass (owner-marked 2026-12-29)
 Window → hover **Tool window scale** → "Scales this addon's debug console, copy, simulator, performance and skin
 picker windows. Separate from Master scale.", then "Default: 1." Open each: `/dw debug`, the console's Copy,
 `/dw sim`, `/dw perf` and `/dw skin`. Fail: an export or icon window named, one of the five missing, or a Lua
-error. Result:
+error. Result: pass (the owner's word, 2027-01-01)
 
 ## Window titles
 
@@ -5249,7 +5347,7 @@ tab, Loot History's Farm Session panel open beside it. Every card has its small 
 its larger white figure under it, centered, on the same card; a figure with a color of its own keeps it;
 the cards are the size they were. Switch skins → they follow with no reload. Fail: a gold figure, a
 figure over its label, the two overlapping, or a card that keeps the old skin.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## LibKa0s v1.145.0 re-vendor
 
@@ -5260,7 +5358,7 @@ Insights tab. In every section the bars start a small gap after the longest name
 the numbers, and all bars of a section start and end level; a legend stands under its section's bars. Change
 the skin and the window's scale → the same. Fail: a wide empty strip beside the numbers, text over a bar, or
 a name newly cut with "…".
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Icon crop and the virtual band (IR-R-DropWatcher)
 
@@ -5353,7 +5451,7 @@ The owner's request of 2026-12-23 (Ka0sAddonsCommonTasks `docs/2026-12-23-LOAD_N
 indexing runs at load prints one end line in chat, with the time it took (no start line since LibKa0s
 v1.140.1). Drop Watcher's one
 load-time indexing is the reload's feed restore (`modules/FeedRestore.lua`), announced as `drop feed`
-through LibKa0s v1.140.1's announcer; the switch is General → Chat → **Announce load-time indexing in
+through LibKa0s v1.140.1's announcer; the switch is General → Master controls → **Announce load-time indexing in
 chat** (`announce.indexing`, on). `tests/test_load_notices.lua` guards the headless side. Owed: LN-DW-1.
 
 **LN-DW-1. A reload announces the feed restore once, and the switch silences it.** Client: both.
@@ -5490,6 +5588,10 @@ Owed by the LibKa0s v1.149.0 re-vendor (2026-12-29; `docs/revendor/2026-12-29-v1
 `docs/2026-12-29-ISSUE_BATCH_2/`): FADE-15 (the windows Tool window scale's tooltip names) and COLL-13 (a tradeable
 quest item locked to classes), new. Results blank. An agent never marks one passed.
 
+Owed by the test and sim mode re-look (2026-12-30; `docs/test-sim/2026-12-30/`): STATE-13 and COLL-12 (TS-2),
+INSIGHT-5 (TS-1, TS-3) and SIM-21 (TS-4), whose steps or expected results changed and whose pass marks went
+with them. Results blank. An agent never marks one passed.
+
 Owed by DW-28 (2026-12-29, issue #28; Ka0sAddonsCommonTasks `docs/2026-12-29-ISSUE_BATCH_2/`): COLL-10, whose
 `Kind: Reagent` tooltip line the addon now shows and whose pass mark went with it. Result blank. An agent never
 marks one passed.
@@ -5500,6 +5602,11 @@ pass marks went with them. Results blank. An agent never marks one passed.
 
 Owed by DW-169 (2026-12-28, LibKa0s#169; Ka0sAddonsCommonTasks `docs/2026-12-28-ISSUE_BATCH/`): INSIGHT-10, new;
 INSIGHT-3, whose order of sections gains the heatmap and whose pass mark went with it. Results blank. An agent never marks one passed.
+
+Owed by the settings review (2026-12-31; `docs/settings/2026-12-31/`): PANEL-21, new. Result blank. An agent never
+marks one passed.
+
+Owed by the debug coverage fixes (2026-12-31; `docs/debug-coverage/2026-12-30/`): DIAG-6, new.
 
 Owed by the LibKa0s v1.130.0 re-vendor (2026-12-09; `docs/revendor/2026-12-09-v1.130.0/`): PANEL-13 (B1), new;
 SIM-28 (B5), its expected results amended for the session pin, with SIM-20, SIM-27 and SKIN-37, whose step
@@ -5541,4 +5648,4 @@ documentation spill) change no code the client runs, and have no in-client check
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)

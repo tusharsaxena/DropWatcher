@@ -197,22 +197,8 @@ test("compat loot: LootHistoryDrop is unchanged", function()
 end)
 
 -- ---------------------------------------------------------------------------------------------
--- The encounter, the clock
+-- The encounters, the clock
 -- ---------------------------------------------------------------------------------------------
-
-test("compat loot: LootHistoryEncounter answers the encounter's name, else nil", function()
-    local Compat, m = fresh()
-    m.lootEncounters[1] = { encounterID = 2900, encounterName = "Vexie", startTime = 1, duration = 60 }
-    assertEqual(Compat.LootHistoryEncounter(2900), "Vexie")
-    assertNil(Compat.LootHistoryEncounter(2901), "unknown")
-    assertNil(Compat.LootHistoryEncounter("2900"), "the id must be a number")
-    m.lootEncounters[1].encounterName = ""
-    assertNil(Compat.LootHistoryEncounter(2900), "an empty name")
-    m.lootEncounters[1].encounterName = T.secret("Vexie")
-    assertNil(Compat.LootHistoryEncounter(2900), "a secret name")
-    m.C_LootHistory = nil
-    assertNil(Compat.LootHistoryEncounter(2900), "no API")
-end)
 
 test("compat loot: LootHistoryEncounters lists the encounter ids", function()
     local Compat, m = fresh()
@@ -381,7 +367,7 @@ end)
 -- The family's contract
 -- ---------------------------------------------------------------------------------------------
 
-local MEMBERS = { "LootHistoryRolls", "LootHistoryDrop", "LootHistoryDropsFor", "LootHistoryEncounter",
+local MEMBERS = { "LootHistoryRolls", "LootHistoryDrop", "LootHistoryDropsFor",
     "LootHistoryEncounters", "LootHistoryNow", "ActiveLootRolls", "LootRollInfo", "LootMethod", "LootSlots" }
 
 test("compat loot: no member raises with every API gone", function()

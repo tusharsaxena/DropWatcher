@@ -201,7 +201,9 @@ function R.PruneAll(days)
         groups, drops = groups + g, drops + d
     end
     if groups > 0 then
-        NS.Debug(TAG, "history: kept for %s, deleted %d groups (%d drops)", R.Label(days), groups, drops)
+        if NS.DebugLog:IsEnabled() then
+            NS.Debug(TAG, "history: kept for %s, deleted %d groups (%d drops)", R.Label(days), groups, drops)
+        end
         changed()
     end
     return groups, drops
@@ -215,6 +217,7 @@ function R.LoginPrune()
     -- ends in (PLAYER_REGEN_ENABLED's, the performance standard's §14); it looks again COMBAT_RETRY
     -- seconds on, the stand-down taking that timer back as it does this one.
     if NS.Compat.InCombatLockdown() then
+        NS.DebugOnce("history.loginPrune", TAG, "history: login prune held: in combat")   -- not per retry
         timer = C_Timer.NewTimer(R.COMBAT_RETRY, R.LoginPrune)
         return
     end
@@ -222,7 +225,9 @@ function R.LoginPrune()
     local hist, days = NS.History.Store(), R.Days()
     if not hist then return end
     local groups, drops = R.Prune(hist, days, clock())
-    NS.Debug(TAG, "history: login prune, kept for %s: deleted %d groups (%d drops)", R.Label(days), groups, drops)
+    if NS.DebugLog:IsEnabled() then
+        NS.Debug(TAG, "history: login prune, kept for %s: deleted %d groups (%d drops)", R.Label(days), groups, drops)
+    end
     if groups > 0 then changed() end
 end
 

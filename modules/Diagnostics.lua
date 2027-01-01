@@ -350,6 +350,31 @@ local function drops(out)
     for i = #list, math.max(1, #list - DROP_LINES + 1), -1 do dropLine(out, list[i]) end
 end
 
+-- The rolls and master-loot items still open (Forever port design §5.2, §6), the newest PENDING_LINES,
+-- oldest first: each one's state, its leading roll and whether you have its popup. A roll everyone
+-- passed stays listed while it lingers. Stored state only.
+local PENDING_LINES = 20
+
+local function leaderOf(item)
+    local lead = type(item.roll) == "table" and item.roll.leader
+    if type(lead) ~= "table" then return "none" end
+    return lead.name or "?", lead.roll
+end
+
+local function pending(out)
+    local st = NS.Pending.Stats()
+    if not st then return out:add(TAG, "pending: nothing seen yet") end
+    out:add(TAG, "pending: open=%s popups=%s ticker=%s", st.open, st.popups, st.ticking and "on" or "off")
+    local list = NS.Pending.All()
+    for i = math.max(1, #list - PENDING_LINES + 1), #list do
+        local item = list[i]
+        local leader, roll = leaderOf(item)
+        out:add(TAG, "pending: %s %s %s state=%s leader=%s roll=%s popup=%s changes=%s age=%ss", item.id, item.kind,
+            item.link, item.state, leader, roll or "none", item.rollID ~= nil and "yes" or "no", item.changes or 0,
+            math.floor(GetTime() - item.at))
+    end
+end
+
 -- The trade helper's counts (once it has been used), then the trade timer's entries (design spec
 -- §7.4, §13): the live and expired counts, the scans and the ticker's period, then one line per
 -- entry. Stored state only.
@@ -531,6 +556,7 @@ function NS.Diagnostics.Sections()
         { "gear",         gear },
         { "feed",         feed },
         { "drops",        drops },
+        { "pending",      pending },
         { "trade",        trade },
         { "scoring",      scoring },
         { "messaging",    messaging },

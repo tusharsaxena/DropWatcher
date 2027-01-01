@@ -1,0 +1,31 @@
+{
+ "build": "12.1.7.71586",
+ "candidates": [],
+ "checked": {
+  "enum literals": 55,
+  "skill lines": 20
+ },
+ "date": "2026-12-30",
+ "flags": [
+  {
+   "build": "Tradeskill",
+   "key": "shipped:enum:ITEM_CLASS:TRADEGOODS",
+   "kind": "enum",
+   "notes": [],
+   "shipped": "Tradegoods = 7",
+   "subject": "ITEM_CLASS:TRADEGOODS"
+  }
+ ],
+ "flavor": "retail",
+ "product": "wow",
+ "seedFiles": [
+  "core/Constants.lua",
+  "modules/CollectCells.lua"
+ ],
+ "served": {
+  "ItemClass": "Wed, 30 Dec 2026 15:30:04 GMT",
+  "ItemSubClass": "Wed, 30 Dec 2026 15:30:05 GMT",
+  "SkillLine": "Wed, 30 Dec 2026 15:30:02 GMT"
+ },
+ "tool": "tools/seeds/seeds.py derive"
+}

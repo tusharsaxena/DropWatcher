@@ -46,9 +46,11 @@ local _, NS = ...
 -- `tokenSlot` and made `equipLoc`). The item is one of the pool's of that kind (its `extras`), else
 -- another pool item that stands in for it. The same boss drops the five kinds that are neither gear
 -- nor collected (TS-3 of docs/test-sim/2026-12-09/, DW-26B): a lockbox, a container, a reagent, a
--- tradeable quest item (a Darkmoon card, its verdict's `word`) and an item of no kind, each
--- someone else's, each feed-only with its kind word for its verdict (`Lockbox`, `Container`, `Reagent`,
--- `Darkmoon card`, `Item`; the `notGear` reason, as NS.Collectibles.Verdict answers it), no slot and no inspect; the catch-all's facts carry no category, as a live read leaves them.
+-- tradeable quest item (QUEST_WORD: on WoW Forever a Darkmoon card, its verdict's `word`; Retail
+-- files those cards as reagents, so there a plain quest item) and an item of no kind, each someone
+-- else's, each feed-only with its kind word for its verdict (`Lockbox`, `Container`, `Reagent`,
+-- `Quest item` or `Darkmoon card`, `Item`; the `notGear` reason, as NS.Collectibles.Verdict answers it),
+-- no slot and no inspect; the catch-all's facts carry no category, as a live read leaves them.
 --
 -- OFF-SPEC (feedback-19 spec §4). Your samples' spec is Protection (paladin, OFF_MAIN) and the
 -- off-spec they show is Holy: a Me of `{ "cantUse", reason = "primaryStat", off = { 65, verdict,
@@ -80,8 +82,8 @@ local _, NS = ...
 -- Only the levels come from the items: the drop's own, the worn items', and the trade reason's
 -- two levels. Every player name is invented; nothing names a real player.
 --
--- THE HISTORY (FB-10). History(nowEpoch, you, src) answers a session-only log of the last four
--- weeks (HISTORY): twenty-two groups you saw across Mythic+ 10 runs, Heroic dungeons, Heroic,
+-- THE HISTORY (FB-10). History(nowEpoch, you, src, keep) answers a session-only log of the last ten
+-- weeks (HISTORY): thirty groups across Mythic+ 10 runs, Heroic dungeons, Heroic,
 -- Mythic and Raid Finder raids and world bosses, mostly drops you only saw and every outcome among
 -- them (seen, asked, offered, expired, declined, received, traded away), and one seen by an invented
 -- alt on your realm (ALT), so the Character dropdown (feedback-2 spec §4) lists two characters and
@@ -91,7 +93,11 @@ local _, NS = ...
 -- `settledAt`, `got`), one ask expired unanswered, one received item is legacy (no stamps: its ask
 -- inferred, its gain as last judged), m12 traded you twice, and the raid bosses' upgrades fill
 -- Upgrades for me by boss. The alt's group is ten days old, so a Keep history for of 7 days
--- (feedback-2 spec §5) asks to delete it with the older ones. modules/TestMode.lua holds it while
+-- (feedback-2 spec §5) asks to delete it with the older ones. The last three groups are six to ten
+-- weeks old, so under the default 90 days the Insights strips draw by week
+-- (NS.InsightsStats.WEEK_AFTER); a shorter Keep history for (`keep`) leaves out those past it. One raid
+-- boss holds the five kinds that are neither gear nor collected (docs/test-sim/2026-12-30/, TS-1, TS-3).
+-- modules/TestMode.lua holds the log while
 -- test mode is on; it is never written to the account's history.
 
 NS.TestData = NS.TestData or {}
@@ -99,6 +105,7 @@ local TD = NS.TestData
 local C  = NS.Constants
 local L  = NS.L
 local D  = C.DIFFICULTY
+local FOREVER = NS.TestDataForever   -- WoW Forever's own places and groups
 
 -- The client picked once (clients-§5): the people, the places and the groups below are each
 -- client's own lists (Forever port design §4.4, §8). The rows a group drops (its `yours` and
@@ -230,6 +237,10 @@ local KNOWN = { newCollect = false, collected = true }
 -- A kind that is neither gear nor collected (TS-3) has no slot and no collection state; `other`, the
 -- catch-all, is no item's category, so its facts carry none.
 local PLAIN_KIND = { lockbox = true, container = true, reagent = true, questItem = true, other = true }
+
+-- The word of the tradeable quest item sampled: a Darkmoon card's on WoW Forever, none (`Quest item`) on
+-- Retail, where the cards are Trade Goods and read Reagent (core/Constants.lua, C.DARKMOON_CARDS).
+local QUEST_WORD = CLIENT == "forever" and "darkmoonCard" or nil
 
 local function stampKind(facts, spec, kind)
     if PLAIN_KIND[kind] then
@@ -483,10 +494,7 @@ end
 -- ── the places ──────────────────────────────────────────────────────────────────────────────
 
 -- Each content's group: its kind, its situation and its difficulty's name (a key run's is its level),
--- one list per client. WoW Forever's has no key run, Heroic, Mythic or Raid Finder: a dungeon (its
--- one difficulty, which the header leaves to the situation's word), a 20-player and a 40-player
--- raid, and a world boss. Its pool is your own gear (no journal places it), so each content names
--- its own place (`place`: an instance and the bosses its groups take in turn).
+-- one list per client (WoW Forever's: modules/TestDataForever.lua).
 local CONTENT_LISTS = {
     retail = {
         key           = { kind = "run", situation = "mythicPlus" },
@@ -496,17 +504,7 @@ local CONTENT_LISTS = {
         raidLFR       = { kind = "encounter", situation = "raidLFR", difficulty = L["Looking For Raid"] },
         worldBoss     = { kind = "encounter", situation = "openWorldGroup" },
     },
-    forever = {
-        dungeon   = { kind = "encounter", situation = "dungeon", place = { instance = L["Shadowfang Keep"],
-            bosses = { L["Razorclaw the Butcher"], L["Baron Silverlaine"], L["Commander Springvale"], L["Archmage Arugal"] } } },
-        raid20    = { kind = "encounter", situation = "raid", difficulty = L["20 Player"],
-            place = { instance = L["Zul'Gurub"], bosses = { L["High Priestess Jeklik"], L["High Priest Venoxis"],
-                L["High Priestess Mar'li"], L["Bloodlord Mandokir"], L["High Priest Thekal"], L["Hakkar"] } } },
-        raid      = { kind = "encounter", situation = "raid", difficulty = L["40 Player"],
-            place = { instance = L["Molten Core"], bosses = { L["Lucifron"], L["Magmadar"], L["Garr"],
-                L["Baron Geddon"], L["Golemagg the Incinerator"], L["Ragnaros"] } } },
-        worldBoss = { kind = "encounter", situation = "openWorldGroup", place = { bosses = { L["Azuregos"], L["Lord Kazzak"] } } },
-    },
+    forever = FOREVER.CONTENT,
 }
 local CONTENT = CONTENT_LISTS[CLIENT]
 TD.CONTENT = CONTENT
@@ -549,7 +547,6 @@ local function round(n) return math.floor(n + 0.5) end
 
 -- The spec your samples' off-spec is judged against: Protection, whose off-spec is Holy (65).
 local OFF_MAIN = 66
-TD.OFF_MAIN = OFF_MAIN
 
 -- The item a change implies (a pool item near that level), or nil for no change.
 local function baselineOf(src, item, delta)
@@ -901,22 +898,12 @@ SESSION_LISTS.retail = {
         { who = "m03", me = { "lockbox", collect = "lockbox" }, trade = { "unknown", "collectible" } },
         { who = "m08", me = { "container", collect = "container" }, trade = { "unknown", "collectible" } },
         { who = "m09", me = { "reagent", collect = "reagent" }, trade = { "unknown", "collectible" } },
-        { who = "m11", me = { "questItem", collect = "questItem", word = "darkmoonCard" }, trade = { "unknown", "collectible" } },
+        { who = "m11", me = { "questItem", collect = "questItem", word = QUEST_WORD }, trade = { "unknown", "collectible" } },
         { who = "m10", me = { "item", collect = "other" }, trade = { "unknown", "collectible" } },
       } },
 }
--- WoW Forever's session, oldest first: two dungeon bosses some four hours ago, then six bosses of a
--- 20-player raid tonight, each dropping the same rows as Retail's group in its place (the showcase).
-SESSION_LISTS.forever = {
-    { content = "dungeon", n = 1, party = PARTIES[2], ago = 16200 },
-    { content = "dungeon", n = 2, party = PARTIES[1], ago = 15000 },
-    { content = "raid20", n = 1, party = RAID_20, ago = 14000 },
-    { content = "raid20", n = 2, party = RAID_20, ago = 7800 },
-    { content = "raid20", n = 3, party = RAID_20, ago = 240 },
-    { content = "raid20", n = 4, party = RAID_20, ago = 60 },
-    { content = "raid20", n = 5, party = RAID_20, ago = 30 },
-    { content = "raid20", n = 6, party = RAID_20, ago = 15 },
-}
+-- WoW Forever's groups each drop the same rows as Retail's group in their place (the showcase).
+SESSION_LISTS.forever = FOREVER.Session(PARTIES, RAID_20)
 for i, g in ipairs(SESSION_LISTS.forever) do
     g.yours, g.theirs = SESSION_LISTS.retail[i].yours, SESSION_LISTS.retail[i].theirs
 end
@@ -1039,6 +1026,16 @@ local RAID_KINDS = {
       trade = { "likely", "notUpgrade" }, outcome = "asked" },
 }
 
+-- A raid boss's lockbox, container, reagent, tradeable quest item and item of no kind, as a kept entry
+-- reads each: its kind word, nothing asked or offered.
+local KIND_WORDS = {
+    { me = { "lockbox", collect = "lockbox" }, trade = { "unknown", "collectible" }, outcome = "seen" },
+    { me = { "container", collect = "container" }, trade = { "unknown", "collectible" }, outcome = "seen" },
+    { me = { "reagent", collect = "reagent" }, trade = { "unknown", "collectible" }, outcome = "seen" },
+    { me = { "questItem", collect = "questItem", word = QUEST_WORD }, trade = { "unknown", "collectible" }, outcome = "seen" },
+    { me = { "item", collect = "other" }, trade = { "unknown", "collectible" }, outcome = "seen" },
+}
+
 -- Two old raid nights' boss drops m12 traded you (the Most generous section's member who gave
 -- twice): the older one from before asks and trades were stamped (`legacy`: its ask inferred from
 -- the item received, its gain as last judged), the other stamped and frozen as a trade now is.
@@ -1061,7 +1058,8 @@ local YOURS = {
     { me = { "upgrade", 23 }, trade = { "no", "bonusRoll" }, outcome = "seen" },
 }
 
--- The last four weeks, newest first: the content, how long ago, how many drops, which of them was
+-- The last four weeks, newest first, then the groups added since (their own rows, and three from six
+-- to ten weeks ago): the content, how long ago, how many drops, which of them was
 -- yours (`mine`, its place in the group's drops), `alt` for the group the alt saw, `rolled` for the
 -- drop that kept its group-loot roll table (DW-FP17), and `rows` for a
 -- group whose drops are its own list rather than the turn of THEIRS and YOURS. A raid night is
@@ -1094,37 +1092,13 @@ HISTORY_LISTS.retail = {
     { content = "raidHeroic", ago = 13 * DAY, drops = #RAID_KINDS, rows = RAID_KINDS },
     { content = "raidHeroic", ago = 24 * DAY, drops = #LEGACY_NIGHT, rows = LEGACY_NIGHT },
     { content = "raidHeroic", ago = 17 * DAY, drops = #SECOND_TRADE, rows = SECOND_TRADE },
+    { content = "raidHeroic", ago = 22 * DAY + 5 * HOUR, drops = #KIND_WORDS, rows = KIND_WORDS },
+    { content = "key", ago = 45 * DAY + 9 * HOUR, drops = 2 },
+    { content = "heroicDungeon", ago = 57 * DAY + 14 * HOUR, drops = 2, mine = 1 },
+    { content = "raidHeroic", ago = 70 * DAY + 7 * HOUR, drops = 4, mine = 2 },
 }
--- WoW Forever's last four weeks, newest first: 20-player raid nights, 40-player raid nights,
--- dungeon bosses and world bosses (its own contents, CONTENT_LISTS.forever).
-HISTORY_LISTS.forever = {
-    { content = "raid20", ago = DAY + 2 * HOUR, drops = 5, mine = 2 },
-    { content = "raid20", ago = DAY + 2 * HOUR + 25 * MIN, drops = 4 },
-    { content = "raid20", ago = DAY + 2 * HOUR + 50 * MIN, drops = 5, mine = 4 },
-    { content = "raid20", ago = DAY + 3 * HOUR + 15 * MIN, drops = 4 },
-    { content = "dungeon", ago = 2 * DAY + HOUR, drops = 2, mine = 1 },
-    { content = "dungeon", ago = 2 * DAY + 2 * HOUR, drops = 2 },
-    { content = "raid", ago = 3 * DAY + HOUR, drops = 4, mine = 3 },
-    { content = "raid", ago = 3 * DAY + HOUR + 35 * MIN, drops = 4 },
-    { content = "raid", ago = 3 * DAY + 2 * HOUR + 10 * MIN, drops = 5 },
-    { content = "dungeon", ago = 5 * DAY, drops = 1, rolled = 1 },
-    { content = "dungeon", ago = 5 * DAY + 15 * MIN, drops = 2, mine = 2 },
-    { content = "dungeon", ago = 5 * DAY + 30 * MIN, drops = 1 },
-    { content = "worldBoss", ago = 6 * DAY, drops = 3, mine = 1 },
-    { content = "dungeon", ago = 8 * DAY, drops = 2 },
-    { content = "raid", ago = 9 * DAY, drops = 4, mine = 1 },
-    { content = "raid", ago = 9 * DAY + 20 * MIN, drops = 3 },
-    { content = "raid", ago = 9 * DAY + 40 * MIN, drops = 5 },
-    { content = "raid20", ago = 10 * DAY, drops = 2, mine = 2, alt = true },
-    { content = "dungeon", ago = 12 * DAY, drops = 2, mine = 2 },
-    { content = "worldBoss", ago = 15 * DAY, drops = 2 },
-    { content = "dungeon", ago = 20 * DAY, drops = 2 },
-    { content = "dungeon", ago = 27 * DAY, drops = 2, mine = 1 },
-    { content = "worldBoss", ago = 4 * DAY, drops = #COLLECTED, rows = COLLECTED },
-    { content = "raid20", ago = 13 * DAY, drops = #RAID_KINDS, rows = RAID_KINDS },
-    { content = "raid20", ago = 24 * DAY, drops = #LEGACY_NIGHT, rows = LEGACY_NIGHT },
-    { content = "raid20", ago = 17 * DAY, drops = #SECOND_TRADE, rows = SECOND_TRADE },
-}
+-- WoW Forever's, in the same order.
+HISTORY_LISTS.forever = FOREVER.History(COLLECTED, RAID_KINDS, LEGACY_NIGHT, SECOND_TRADE, KIND_WORDS)
 local HISTORY = HISTORY_LISTS[CLIENT]
 TD.HISTORY = HISTORY
 
@@ -1143,7 +1117,7 @@ local function snap(spec, plain)
     if not spec then return nil end
     if spec.collect then
         return { verdict = spec[1], collect = true, category = spec.collect, count = spec.count, limit = spec.limit,
-            reasonKey = spec[1] == "cantUse" and "notYourProfession" or nil }
+            word = spec.word, reasonKey = spec[1] == "cantUse" and "notYourProfession" or nil }
     end
     local off = not plain and NS.OffSpec.Initialized() and spec.off or nil
     return { verdict = spec[1], ilvlDelta = spec[2],
@@ -1173,7 +1147,7 @@ local function historyEntry(src, seer, row, who, at, where)
     local f, m = item.facts, who and MEMBERS[who]
     return stamp({
         itemLink = item.link, itemID = item.itemID or NS.Item.ItemIDFromLink(item.link),
-        category = f.category, tokenSlot = f.tokenSlot, tokenUsers = f.tokenUsers,
+        category = f.category or row.me.collect, tokenSlot = f.tokenSlot, tokenUsers = f.tokenUsers,
         looter = m and m.name or seer.name, class = m and m.classFile or seer.classFile, isMine = m == nil or nil,
         ilvl = f.ilvl, equipLoc = f.equipLoc, quality = f.quality, me = snap(row.me, seer.alt), them = snap(row.them),
         trade = { state = row.trade[1], reasonKey = row.trade[2], basis = "rule", args = {} },
@@ -1210,16 +1184,42 @@ local function altSeer(you)
         seenBy = NS.CharFilter.Key(ALT.name, realm) }
 end
 
+-- How far back the sample log goes, in seconds, under a Keep history for of `keep` days: never less
+-- than thirty days, and no limit without one.
+local function oldestKept(keep)
+    return keep and keep > 0 and math.max(keep, 30) * DAY or math.huge
+end
+
+-- The `i`th drop of HISTORY's `gi`th group `g`: its sample row and the member who looted it, nil for
+-- whoever saw the group. A group with its own `rows` takes them by their place; any other takes the
+-- next of YOURS where the drop is yours, else the next of THEIRS (`turn` counts both across groups).
+local function sampleOf(g, gi, i, members, turn)
+    local who = members[(gi + i - 1) % #members + 1]
+    if g.rows then
+        local row = g.rows[i]
+        return row, not row.mine and (row.giver or who) or nil
+    end
+    if i == g.mine then
+        turn.yours = turn.yours + 1
+        return YOURS[(turn.yours - 1) % #YOURS + 1], nil
+    end
+    turn.theirs = turn.theirs + 1
+    return THEIRS[(turn.theirs - 1) % #THEIRS + 1], who
+end
+
 --- The History tab's session-only sample log (FB-10): { v = 1, groups }, HISTORY's groups over
 --- real items, oldest first, each at its place with the group its content brings, its drops
 --- looted in turn by its members (and the one `mine` names by whoever saw it), every outcome
---- among them. Pure.
+--- among them. A group more than thirty days old is left out when `keep` days would have deleted it, so
+--- a shorter window never draws what it cannot hold; the last thirty days always show. Pure.
 --- @param nowEpoch number time()
 --- @param you table your looter { name, classFile, seenBy (your recorder key) }
 --- @param src table TD.Source's
+--- @param keep number|nil Keep history for, in days (nil or 0: every group)
 --- @return table log
-function TD.History(nowEpoch, you, src)
-    local log, nth, theirs, yours = { v = 1, groups = {} }, {}, 0, 0
+function TD.History(nowEpoch, you, src, keep)
+    local oldest, turn = oldestKept(keep), { theirs = 0, yours = 0 }
+    local log, nth = { v = 1, groups = {} }, {}
     for gi, g in ipairs(HISTORY) do
         nth[g.content] = (nth[g.content] or 0) + 1
         local at, seer = nowEpoch - g.ago, g.alt and altSeer(you) or you
@@ -1229,22 +1229,12 @@ function TD.History(nowEpoch, you, src)
         group.at, group.roster, group.drops = at, roster(seer, members), {}
         group.seenBy, group.seenByClass = seer.seenBy, seer.classFile
         for i = 1, g.drops do
-            local row, who
-            if g.rows then
-                row = g.rows[i]
-                who = not row.mine and (row.giver or members[(gi + i - 1) % #members + 1]) or nil
-            elseif i == g.mine then
-                yours = yours + 1
-                row = YOURS[(yours - 1) % #YOURS + 1]
-            else
-                theirs = theirs + 1
-                row, who = THEIRS[(theirs - 1) % #THEIRS + 1], members[(gi + i - 1) % #members + 1]
-            end
+            local row, who = sampleOf(g, gi, i, members, turn)
             local e = historyEntry(src, seer, row, who, at + i * 20, where)
             if e and g.rolled == i then e.rolls = rolledOf(e, seer, members, at + i * 20) end
             group.drops[#group.drops + 1] = e
         end
-        if #group.drops > 0 then log.groups[#log.groups + 1] = group end
+        if #group.drops > 0 and g.ago <= oldest then log.groups[#log.groups + 1] = group end
     end
     table.sort(log.groups, function(a, b) return a.at < b.at end)   -- oldest first, as the log keeps them
     return log

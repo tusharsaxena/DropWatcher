@@ -11,7 +11,7 @@ A Retail and WoW Forever addon that watches the loot a party or raid receives, j
 looter, estimates whether it can be traded, and asks for it in one click ([`scope.md`](scope.md)).
 Ace3 (AceAddon, AceDB, AceEvent, AceTimer, AceConsole, AceGUI, AceConfig, AceDBOptions),
 LibSharedMedia, LibDataBroker, LibDBIcon and LibCustomGlow are vendored under `libs/`, and so is the
-LibKa0s v1.145.0 payload (thirty majors; media/icons pruned to the declared subset,
+LibKa0s payload (its tag is in `CLAUDE.md`; thirty majors; media/icons pruned to the declared subset,
 media/sounds to none, and the WoW Forever data files `LibKa0sForever.xml` lists pruned by
 `LibKa0s forever: no.`), twenty-one wired with one setup file each, three reached directly by the
 files that use them (`LibKa0s-Role-1.0` from `core/CompatClient.lua`,
@@ -265,7 +265,7 @@ a click or the ask queue's timer, after combat, range and restriction checks; th
 watches `NotifyInspect` through `hooksecurefunc` and never clears an inspect it did not start; the
 simulator's seam keeps sends, inspects and trades from the client; the roll popup mark only reads
 Blizzard's popups and hooks their `OnShow` / `OnHide` once; the master-loot kind only reads the loot
-window; and the three confirmations take `preferredIndex = 3`. The whole account, touch by touch,
+window; and the four confirmations take `preferredIndex = 3`. The whole account, touch by touch,
 is in [`taint.md`](taint.md).
 
 ## Known Limitations
@@ -309,8 +309,14 @@ directories, never row by row: `docs/audits/`, `docs/reviews/`, `docs/automated-
 `docs/perf-analysis/<run>/`, `docs/revendor/<date>-v<tag>/`, `docs/seed-research/<date>-<flavor>/`
 (the seed-validation bundles), `docs/test-sim/<date>/` (the test and sim mode re-looks of
 `/dev-copilot:wow-test-sim-mode-data`, frozen from approval but for their plan's ledger),
-`docs/settings-rework/<date>/` (the settings panel re-looks of `/dev-copilot:wow-settings-rework`, frozen
+`docs/settings-rework/<date>/` (older settings re-looks, kept as history, frozen
 like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from LibKa0s v1.130.0),
+`docs/settings/<date>/` (the settings panel reviews of `/dev-copilot:wow-settings`, frozen from approval but for
+their plan's ledger),
+`docs/debug-coverage/<date>/` (the debug coverage checks of `/dev-copilot:wow-debug-coverage`, frozen from approval but for
+their plan's ledger),
+`docs/pre-release-checklist/` (the release records, one `<date>/` bundle per check, and the living
+`attempt.json` beside them),
 `docs/superpowers/` (the research bundle, the design spec and the checkpointed plan) and
 `docs/investigations/`.
 
@@ -335,7 +341,7 @@ like every bundle store; the kit's prose gate skips it and `docs/test-sim/` from
 | `debug.md` | Present | The diagnostics dump ships in every addon (debug-logging-§14) |
 | `midnight-quirks.md` | Present | Clients includes Retail (documentation-§3): the vendored Retail catalog block (client-quirks-§1), then the addon's own Retail client-version workarounds; `core/Compat.lua` carries the addon's own client-version workarounds (secret guards on tooltip and gate answers, the deprecated-global fallbacks, enums by name, the trade-time decode) |
 | `forever-quirks.md` | Present | Clients includes Forever (`Retail · Forever`, forever-quirks-§1): the vendored Forever catalog block, then the addon's own Forever workarounds (the WoW Forever table: spec, Pawn, ranged slot, `lootListKey`) |
-| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 102 on 2026-12-16 (`core/Compat.lua` 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 17, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW; up from 99 with the loot-spec reminder's `PlayerSpecID` and `LootSpecID`, DW-7, and the simulator's `ClassSpecIDs`, TS-3) |
+| `compat-layer.md` | Present | The compat family publishes addon-specific shims (three or more), counted across the family per documentation-§3: `cat core/Compat*.lua \| grep -cE '^\s*function\s+[A-Za-z_][A-Za-z0-9_]*\.'` answered 101 on 2026-12-31 (`core/Compat.lua` 42, `core/CompatClient.lua` 13, `core/CompatLoot.lua` 16, `core/CompatWorld.lua` 18, `core/CompatItem.lua` 4, `core/CompatJournal.lua` 5, `core/CompatCollect.lua` 3; down from 132 when LibKa0s#111 moved the duplicate reads out, and from 100 when `PixelFactor` retired into LibKa0s-Core-1.0's `PixelSize`, RV124A-DW; up from 99 with the loot-spec reminder's `PlayerSpecID` and `LootSpecID`, DW-7, and the simulator's `ClassSpecIDs`, TS-3) |
 | `message-bus.md` | Present | More than ten messages are defined: `grep -cE '^    [A-Z_]+ += "Ka0s_DropWatcher_' core/Bus.lua` (the `NS.MSG` catalog) answered 11 on 2026-12-08 (`PENDING_CHANGED`, DW-FP14, was the eleventh) |
 | `known-limitations.md` | Present | Known Limitations passed roughly 60 lines in this hub and spilled there |
 | `taint.md` | Present | Taint Notes passed roughly 60 lines in this hub (65 on 2026-12-08) and spilled there |
@@ -376,6 +382,7 @@ deviation not in this table is not ratified.
 | standalone-windows, *Tooltip placement* rule 1 | A main-window row's body tooltip opens flush beside the window itself (right when it fits, else left, 2 px off, level with the row) and goes outside the whole window group only when that flush spot would overlap a shown docked panel (the Rolls or Offer panel); rule 3 (never over a frame of the group) still holds. A docked panel's own rows keep rule 1 | The owner's ruling on the adoption smoke (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, img-15 and img-16): a tooltip beyond the Rolls panel when the panel is nowhere near it is too far from the row (AF-DW-TIP) | 2026-11-19 | the standard adopting a flush-first body rule, or LibKa0s-Tooltip-1.0 gaining one |
 | standalone-windows, *Which marks a window owes* (anti-pattern #120) | The roll popup mark's side card carries a `Drop Watcher` header and no close (nor settings or lock) | The owner's ruling (Ka0sAddonsCommonTasks `docs/2026-11-19-ADOPTION_FEEDBACK/inputs/OWNER_FEEDBACK.md`, img-17): "no window controls needed". The card is an overlay that lives and dies with Blizzard's roll popup (and test mode's stand-in), not a window the player opens or closes; Settings › Drops › Rolls › Mark the roll popup turns it off (AF-DW-ROLLHDR) | 2026-11-19 | the card becoming movable or outliving its popup |
 | options-ui-§17 | the class-color companion sits below its swatch in the tab's mirrored two-column layout | owner's choice: main spec left, off-spec right on every row | 2026-10-18. Re-checked 2026-11-28 against v2.119.0 and v2.122.0 (audit DRW-11): neither edit moves the companion's placement. v2.119.0 added the class, skin, swatch precedence and *A preview shows a class*, and v2.122.0 the `disabledIf` MAY; the placement sentence (*placed immediately to its right in the two-column layout*) is unchanged since v2.38.0 | options-ui-§17's placement sentence changes, or LibKa0s gains a mirrored color-pair layout |
+| automated-tests-§4 (anti-pattern #53) | DRW-30: fourteen files stay in the 1000-1500 line band past three release runs: `locales/enUS.lua`, `modules/CompactGroup.lua`, `modules/History.lua`, `modules/TestData.lua`, `modules/Window.lua`, `modules/WindowCells.lua`, `modules/WindowGroup.lua`, `tests/test_feed.lua`, `tests/test_rolls_panel.lua`, `tests/test_schema_rows.lua`, `tests/test_settings_pages.lua`, `tests/test_window_group.lua`, `tests/test_window_shell.lua` and `tests/wow_mock.lua`. Owned by the addon's owner | They are flat tables, suites that grow with their cases, and modules with no function over CCN 15; none is over layout-§1's 1500-line cap. `TestData.lua` and `WindowGroup.lua`, the two past the 1250 lines their own dispositions set, were split under this id (`modules/TestDataForever.lua`, `modules/WindowActions.lua`) and are listed because they are still over 1000 | 2026-12-31 (owner, audit `docs/audits/2026-12-30` DRW-30); `CompactGroup.lua` and `Window.lua` added 2027-01-01 (owner, at their third release run) | One of them passes 1400 lines, or gains a function over CCN 15 |
 
 ### Files over the 1500-line cap
 
@@ -384,6 +391,7 @@ The layout-§1 census of authored `.lua` files over the 1500-line cap. Vendored 
 Item Search (DropWatcher#19).
 
 Nothing is over the cap today. `locales/enUS.lua` came back under it when the settings panel's
-strings moved to the topic file `locales/enUS_Settings.lua` (feedback-21), and it left the
-1000-line band when the tooltips' rows moved to `locales/enUS_Tooltips.lua` (2026-10-31), both split
-on localization-§6's shape, which owes no row here.
+strings moved to the topic file `locales/enUS_Settings.lua` (feedback-21); the
+tooltips' rows moved to `locales/enUS_Tooltips.lua` after them (2026-10-31). Both are split on
+localization-§6's shape, which owes no row here. The file has since grown back into the 1000-1500
+band, which the DRW-30 row above covers.

@@ -1,0 +1,87 @@
+{
+ "build": "1.60.1.71619",
+ "candidates": [],
+ "checked": {
+  "enum literals": 55,
+  "skill lines": 20
+ },
+ "date": "2026-12-30",
+ "flags": [
+  {
+   "build": "absent",
+   "key": "shipped:enum:RECIPE_SUBCLASS:INSCRIPTION",
+   "kind": "enum",
+   "notes": [],
+   "shipped": "Inscription = 11",
+   "subject": "RECIPE_SUBCLASS:INSCRIPTION"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:enum:RECIPE_SUBCLASS:JEWELCRAFTING",
+   "kind": "enum",
+   "notes": [],
+   "shipped": "Jewelcrafting = 10",
+   "subject": "RECIPE_SUBCLASS:JEWELCRAFTING"
+  },
+  {
+   "build": "Pet",
+   "key": "shipped:enum:MISC_SUBCLASS:COMPANION_PET",
+   "kind": "enum",
+   "notes": [],
+   "shipped": "CompanionPet = 2",
+   "subject": "MISC_SUBCLASS:COMPANION_PET"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:enum:MISC_SUBCLASS:MOUNT_EQUIPMENT",
+   "kind": "enum",
+   "notes": [],
+   "shipped": "MountEquipment = 6",
+   "subject": "MISC_SUBCLASS:MOUNT_EQUIPMENT"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:skill-line:RECIPE_SKILL_LINE:773",
+   "kind": "skill-line",
+   "notes": [],
+   "shipped": "INSCRIPTION",
+   "subject": "RECIPE_SKILL_LINE:773"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:skill-line:RECIPE_SKILL_LINE:755",
+   "kind": "skill-line",
+   "notes": [],
+   "shipped": "JEWELCRAFTING",
+   "subject": "RECIPE_SKILL_LINE:755"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:skill-line:PROFESSION:755",
+   "kind": "skill-line",
+   "notes": [],
+   "shipped": "Jewelcrafting",
+   "subject": "PROFESSION:755"
+  },
+  {
+   "build": "absent",
+   "key": "shipped:skill-line:PROFESSION:773",
+   "kind": "skill-line",
+   "notes": [],
+   "shipped": "Inscription",
+   "subject": "PROFESSION:773"
+  }
+ ],
+ "flavor": "forever",
+ "product": "wowf",
+ "seedFiles": [
+  "core/Constants.lua",
+  "modules/CollectCells.lua"
+ ],
+ "served": {
+  "ItemClass": "Wed, 30 Dec 2026 15:39:35 GMT",
+  "ItemSubClass": "Wed, 30 Dec 2026 15:39:37 GMT",
+  "SkillLine": "Wed, 30 Dec 2026 15:39:34 GMT"
+ },
+ "tool": "tools/seeds/seeds.py derive"
+}

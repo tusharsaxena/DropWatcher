@@ -2,7 +2,7 @@
 
 ## The green commit gate
 
-All three MUST pass before every commit (testing-§4). Drop Watcher is `Retail · Forever` (the
+All of these MUST pass before every commit (testing-§4). Drop Watcher is `Retail · Forever` (the
 roster's Clients column, clients-§2), so the headless suite runs under both kit profiles, and a
 suite green on one and red on the other is a failing suite (clients-§6):
 
@@ -36,7 +36,7 @@ provenance line names, so a run before the tag is cut reads two fewer passes tha
 
 ## The harness
 
-`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 82, never edited).
+`tests/run.lua` on the vendored LibKa0s kit (`tests/_kit/`, revision 84, never edited).
 `tests/loader.lua` builds a fresh, isolated addon per case from the TOC's own file list and the
 library files `libs/LibKa0s/LibKa0s.xml` names; `tests/wow_mock.lua` extends the kit's base mock with
 what this addon reads (combat state, the client's addon list, the chat sink, the launcher's two
@@ -48,8 +48,8 @@ and a mocked clock: `advance(seconds)` runs the kit's timer queue in due order, 
 `C_Timer.NewTicker` is a repeating ticker on the same queue (its handle carries `ticker`).
 `tests/wow_mock_collect.lua`, which `tests/wow_mock.lua`'s builder calls, holds the collection reads
 `core/CompatCollect.lua` wraps (the mount and pet journals, the toy box, the cosmetic flag, the
-professions, the recipe's known line and a tier token's slot names), split out to keep
-`tests/wow_mock.lua` out of the 1000-line band. `tests/wow_mock_loot.lua`, its own mock family, holds
+professions, the recipe's known line and a tier token's slot names), split out of
+`tests/wow_mock.lua` for its size. `tests/wow_mock_loot.lua`, its own mock family, holds
 the loot surface `core/CompatLoot.lua` wraps (`C_LootHistory`, which serves a drop's key as
 `lootListID` on the retail profile and `lootListKey` on the forever one, the roll globals,
 `C_PartyInfo.GetLootMethod`, the loot-window slots and plain `GroupLootFrame1`..`4` stand-ins).
@@ -132,7 +132,7 @@ their Use class color companions on the next (off, player-scoped; the pinned opt
 deviation), the refused values and colors, a style's knobs dimmed for another style and the style
 while its glow is off, the color pair never, the `NS.Glow.Refresh` reaction, `/dw set` on a color
 and `0 (Automatic)`, its subsections in the Style dropdown's order with Offset first (feedback-24);
-Alerts › Toast's Scale, feedback-21 G10: its 0.5-2 by 0.05 range, `isPercent`, default 1, dimmed
+Alerts › Toast's Toast scale, feedback-21 G10: its 0.5-2 by 0.05 range, `isPercent`, default 1, dimmed
 with the toast off, the refused values and its place after Play a sound; Window › Icons, feedback-21
 G11: the Zoom row then the composed Border block in order (the composer's labels, the quality extra
 after the mandated four), the H6 defaults (zoom 0.1, a Solid black border 2 pixels thick), the color
@@ -416,11 +416,12 @@ keep their slot and level, the worn items the nearest of their slot, an empty po
 feedback-17's realism: each group the size its content brings (five, twenty, twenty-five), the
 session's eight groups and forty drops, the sixth boss's six the item kinds of issue #13 with
 their collection verdicts, no inspect and the pool's item of each kind before a stand-in, its five
-more a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only
-with its kind word (TS-3, DW-26B),
+more a lockbox, a container, a reagent, a tradeable quest item (Quest item on Retail, Darkmoon card on
+WoW Forever) and a catch-all item, each feed-only with its kind word (TS-3, DW-26B), the same five in
+History, and History past the weekly strips' limit but never past Keep history for (docs/test-sim/2026-12-30),
 and
-History's world boss with a mount and a pet, History's twenty-plus groups across every content
-within 30 days, each group one real place whose loot is that boss's or dungeon's at the group's
+History's world boss with a mount and a pet, History's thirty groups across every content
+within the default 90 days, each group one real place whose loot is that boss's or dungeon's at the group's
 difficulty, the keys' loot read at Mythic+ 10 with the journal's preview put back; the sample
 characters, LibKa0s-Sim-1.0's per client, the others and the alt its seeded crowd, numbered
 placeholders without the library, Forever's nine classes and places; feedback-19's off-spec
@@ -457,7 +458,7 @@ secret answer, the recipe's known line by its whole text, a curated sample's lin
 `test_compat_loot` (`core/CompatLoot.lua`'s loot history and roll reads, DW-FP13, on both kit
 profiles: a drop's roll table field by field, a secret field, row or list degrading that field or
 row and never the table (Review Focus 2), the drop key under either client's name, `LootHistoryDrop`
-unchanged as a view, an encounter's drops and name, the history clock, your open rolls and a roll's
+unchanged as a view, an encounter's drops, the history clock, your open rolls and a roll's
 bind on pickup flag, the seam wrapping every member, and no other file naming the APIs),
 `test_text_parse` (the pure text parsers of `core/TextParse.lua`, the localized strings passed in,
 and that the module reads no global), `test_constants` (the game-data tables; the class lists, the
@@ -766,7 +767,8 @@ for or gone skipped, the Ask button through the host handler, the sound, the dra
 with the point saved and Reset position, `toast.scale` applied live and at the build about the saved
 anchor, the point saved in UIParent's units and unchanged by a scale change, a profile switch taking
 the incoming scale (feedback-21 G10), test mode's placeholder toast, a simulated drop's toast
-carrying the cyan SIM strip and never the amber one (TS-1), a drop leaving the feed (a
+carrying the cyan SIM strip and never the amber one (TS-1), both strips solid at a low Toast
+opacity (TS-1 of docs/test-sim/2026-12-31), a drop leaving the feed (a
 clear, the cap's trim) taking its toast and its place in the queue, an Ask on a gone drop, no typed
 `×` close mark when Core has no close mark (Ask in its corner, a right-click still closes; DW-P21),
 no toast at all without LibKa0s (the seam's stub), turning the toast off or switching to a profile
@@ -777,7 +779,9 @@ icon and Ask holding the countdown, a drop met in combat after a switch's Clear 
 full duration, `toast.inCombat` turned off mid-combat (by its row or a profile switch) keeping the
 toast on screen up and holding the next (AT-A3), and the drops gone from the feed leaving the queue
 on a shell whose `Stats` names no waiting keys; its edge cases run at a stack of 1, the
-one-at-a-time toast), `test_toast_stack` (the stack, DW-T2, issue #14: at the default `toast.stack`
+one-at-a-time toast), `test_settings_review` (what the settings reviews of 2026-12-30 and 2026-12-31 added and changed: the
+toast's opacity, sound and channel, each at the default what a toast did before; the default and the
+`Needs` lines in the tooltips), `test_toast_stack` (the stack, DW-T2, issue #14: at the default `toast.stack`
 of 3, N qualifying drops give min(N, 3) toasts on frames of their own, each painted with its drop;
 past the stack they queue under the queue's cap; Down and Up hang each toast under or over the one
 before from the saved point; a closed toast re-flows the rest and the next waiting comes up; each
@@ -889,14 +893,27 @@ OptionsKeybinds minor 4), its combat refusal and the Defaults tooltip; on the ki
 `test_debug_coverage` (what the debug log and the report carry, debug-logging-§8, §9, §14: a drop's
 item level and trade reason, a re-judged drop, the encounter and keystone edges, each hold and its
 release over an encounter or combat, the trade scan logged on change only, the search box once on
-focus lost, and the report's drop, toast-queue and auto-ask lines), `test_locale` (every literal
+focus lost, and the report's drop, toast-queue and auto-ask lines), `test_debug_rows` (the approved rows of
+`docs/debug-coverage/2026-12-30` and `2026-12-31`: no debug call builds text before the gate, read from every file's
+source and counted on a drop; why the window and the Rolls panel show, hide or stay shut; how a roll
+ended and after how many changes; each early refusal, deletion and hold; the paths that stay quiet when
+repeated; the message of an error in a trade estimate; and the report's `pending` section), `test_locale` (every literal
 `L["..."]` / `NS.L["..."]` in an addon file has a raw entry in `locales/enUS.lua`,
 `locales/enUS_Settings.lua` or `locales/enUS_Tooltips.lua`, the key-on-miss fallback bypassed, and
 every enUS key's text appears in an addon file, a loose reverse since some keys are reached
 dynamically; review F07, decision D8. Both read the union of the enUS files, listed from the TOC and
 loaded in its order (localization-§6), and it fails on a key written in two of them, on a folder
 topic file's key read outside its folder, and on a topic file misnamed, out of the block after
-`enUS.lua`, or keeping its own table). Kit suites, declared by directory: `test_eol`, `test_prose`,
+`enUS.lua`, or keeping its own table), `test_window_autoclose` (auto-close, RX-10: the count after the
+last roll and drop, what resets, restarts and cancels it, and the auto-open a roll popup for a watched
+item makes, RX-16), `test_header_marks` (every window's title-bar marks on the library's
+`HeaderButtons`: their order, size and pitch, and a settings mark on every window but a companion,
+AD-86-DW), `test_title_bar_controls` (each title-bar control's hover tooltip and its rest and hover
+colors, SR-DW), `test_section_header_bands` (the section headers' band and text colors, repainted on a
+skin switch, SR-DW), `test_launcher_skin_entry` (the launcher menu's *Open skin selector* entry runs
+the skin verb), `test_slash_report` (the report verbs write to the debug console with one chat pointer,
+debug-logging-§15) and `test_load_notices` (the load-time indexing line, its setting and when it stays
+quiet, LN-AD-DropWatcher). Kit suites, declared by directory: `test_eol`, `test_prose`,
 `test_layout_cap`, `test_diagnostics_contract`, `test_lizard_sighted`, the two skin gates
 (`test_skin_values`, `test_skin_switch`, below), `test_client_globals` (clients-§6) and
 `test_toc_paths` (kit revision 68, LibKa0s#112, toc-file-§5: every `core/`, `modules/` and
@@ -979,7 +996,7 @@ only read, so a suite's outcome does not depend on which suites ran before it. K
 suite sets up what it needs and restores what it moves; there is no before-suite hook.
 
 To check one suite alone, run it as its own shard: `lua tests/run.lua --shard I/N`, where N is the
-number of entries in the suite list in `tests/run.lua` (143 today) and I the suite's place in it.
+number of entries in the suite list in `tests/run.lua` (146 today) and I the suite's place in it.
 Sweeping every I on both profiles, and `--jobs 2, 3, 4, 5, 7, auto`, was green when this note was
 written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new order dependency.
 
@@ -987,7 +1004,8 @@ written (2026-12-17). The green gate's `--jobs auto` lines are what catch a new 
 
 A member with no shipped caller is removed, with one exception: a read or drive seam the suites use
 to pin shipped behavior they could not otherwise reach. These stay, each named here so a dead-export
-pass does not have to rule on it again (verified 2026-10-31: no string-keyed dispatch reaches them).
+pass does not have to rule on it again (verified 2026-10-31, the last seven rows 2026-12-30: no
+string-keyed dispatch reaches them).
 
 | Member | What a suite does with it |
 |---|---|
@@ -1002,6 +1020,13 @@ pass does not have to rule on it again (verified 2026-10-31: no string-keyed dis
 | `TG.Painted` (`modules/TipGrid.lua`) | reads what the last grid paint drew |
 | `TT.TickerPeriod` (`modules/TradeTimer.lua`) | reads the private ticker's period |
 | `Window.TooltipOf` (`modules/Window.lua`) | reads exactly what a hover would show |
+| `FR.Progress` (`modules/FeedRestore.lua`) | reads how far the private stepped restore has come |
+| `WH.EntriesCacheState` (`modules/WindowHistory.lua`) | reads the private entries cache and its build count |
+| `WI.RowsBuilt` (`modules/WindowInsights.lua`) | reads how many times the kept rows were built |
+| `AC.Armed` (`modules/WindowAutoClose.lua`) | reads whether auto-close is armed |
+| `Toast.IsPrompt` (`modules/Toast.lua`) | reads whether a drop's toast is an auto-ask prompt |
+| `RP.StandIn` (`modules/RollPopup.lua`) | reaches the n-th private stand-in popup |
+| `P.StorageText` (`settings/PageEditors.lua`) | reads the storage readout's line |
 
 ## The four suites, and which checkpoint each gates
 

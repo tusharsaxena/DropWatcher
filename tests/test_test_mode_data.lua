@@ -106,7 +106,7 @@ test("test mode: Forever samples use only the nine classes", function()
         assertTrue(C.SITUATION[s.group.situation] ~= nil, s.group.key .. ": " .. s.group.situation)
         if forever then assertForeverSpec(s) end
     end
-    for _, g in ipairs(TD.History(5000000, YOU, source(NS)).groups) do
+    for _, g in ipairs(TD.History(5000000, YOU, (source(NS))).groups) do
         assertTrue(C.SITUATION[g.situation] ~= nil, g.key .. ": " .. g.situation)
         for _, d in ipairs(g.drops) do
             if forever then assertTrue(FOREVER_CLASSES[d.class], g.key .. ": " .. tostring(d.class)) end
@@ -214,7 +214,7 @@ test("test mode: Forever samples name Forever places, whatever pool they draw on
     local TD = NS.TestData
     local session, history = {}, {}
     for _, s in ipairs(specs) do session[s.group.key] = s.group end
-    for _, g in ipairs(TD.History(5000000, YOU, source(NS)).groups) do history[g.key] = g end
+    for _, g in ipairs(TD.History(5000000, YOU, (source(NS))).groups) do history[g.key] = g end
     if not T.forever then
         for _, g in pairs(session) do assertTrue(g.label ~= "Molten Core" and g.instance ~= "Zul'Gurub", g.key) end
         return
@@ -294,7 +294,44 @@ test("test mode data: the session drops what such groups see; History holds far 
     assertTrue(#TD.HISTORY >= 20 and total >= 60, #TD.HISTORY .. " groups, " .. total .. " drops")
     hasAll(per, T.forever and { "dungeon", "raid20", "raid", "worldBoss" }
         or { "key", "heroicDungeon", "raidHeroic", "raidMythic", "raidLFR", "worldBoss" }, "content")
-    for _, g in ipairs(TD.HISTORY) do assertTrue(g.ago <= 28 * 86400, "inside the default 90 days, and a chosen 30") end
+    for _, g in ipairs(TD.HISTORY) do assertTrue(g.ago < 90 * 86400, "inside the default 90 days") end
+end)
+
+-- TS-1 of docs/test-sim/2026-12-30/: with the default at 90 days (DW-01) a long-kept History draws the
+-- Insights strips by week (NS.InsightsStats.WEEK_AFTER), which four weeks of samples never did.
+-- red under: no sample group older than WEEK_AFTER days, or old groups shown under a shorter window
+test("test mode data: History reaches past the weekly strips' limit, and no further back than a shorter Keep history for", function()
+    local NS = T.newAddon()
+    local TD, IS, IF, now = NS.TestData, NS.InsightsStats, NS.InsightsFilters, 50000000
+    local function groups(keep) return TD.History(now, YOU, (source(NS)), keep).groups end
+    local function stats(keep)
+        local rows = IF.Rows(groups(keep))
+        return IS.Compute(rows, IF.Period(rows, keep, "all", now)), rows
+    end
+    local s, rows = stats(90)
+    assertTrue(s.weekly, "by week over the default 90 days")
+    local weeks = 0
+    for _, b in ipairs(s.perDay) do if b.drops > 0 then weeks = weeks + 1 end end
+    assertTrue(weeks >= 6, weeks .. " weeks with a drop")
+    local f = { date = "30" }
+    local recent = IF.Filter(rows, f, now)
+    assertFalse(IS.Compute(recent, IF.Period(recent, 90, "30", now)).weekly, "by day once Last 30 days is picked")
+    assertFalse((stats(30)).weekly, "a player who keeps 30 days sees days, live and in test mode")
+    assertEqual(#groups(90), #TD.HISTORY); assertEqual(#groups(0), #TD.HISTORY, "Never delete")
+    assertEqual(#groups(nil), #TD.HISTORY, "no window given")
+    assertEqual(#groups(60), #TD.HISTORY - 1); assertEqual(#groups(30), #TD.HISTORY - 3)
+    assertEqual(#groups(7), #TD.HISTORY - 3, "a week still has the last four, so shortening the window has groups to delete")
+    -- The heatmap has a shape: several hours lit, a quiet one and a busy one (DW-169).
+    local hours, low = {}, s.heat.max
+    for day = 1, 7 do
+        for h = 0, 23 do
+            local n = s.heat.cells[day][h]
+            if n > 0 then hours[h] = true; low = math.min(low, n) end
+        end
+    end
+    local lit = 0
+    for _ in pairs(hours) do lit = lit + 1 end
+    assertTrue(lit >= 6, lit .. " hours lit"); assertTrue(low < s.heat.max, "a quiet hour and a busy one")
 end)
 
 -- A journal-shaped pool: two dungeons (Mythic Keystone 300, Heroic 280), a raid (Raid Finder 270,
@@ -553,10 +590,12 @@ test("test mode data: the sixth boss drops every item kind, each with its collec
     assertEqual(token.group.key, mount.group.key, "one boss drops them all")
 end)
 
--- red under: no lockbox, container, reagent, Darkmoon card or catch-all row on the sixth boss
+-- red under: no lockbox, container, reagent, quest item or catch-all row on the sixth boss
 -- (modules/TestData.lua), so neither test mode nor a scenario drew those kinds (TS-3 of
 -- docs/test-sim/2026-12-09/, DW-26B)
-test("test mode data: the sixth boss drops a lockbox, a container, a reagent, a Darkmoon card and a catch-all item, each feed-only with its kind word", function()
+-- TS-2 of docs/test-sim/2026-12-30/: Retail files the Darkmoon cards as Trade Goods, so no drop there
+-- ever reads Darkmoon card; its tradeable quest item reads Quest item (red under: one word on both).
+test("test mode data: the sixth boss drops a lockbox, a container, a reagent, a tradeable quest item and a catch-all item, each feed-only with its kind word", function()
     local NS, specs = placeholders()
     local byVerdict, sixth = {}, nil
     for _, s in ipairs(specs) do
@@ -584,7 +623,7 @@ test("test mode data: the sixth boss drops a lockbox, a container, a reagent, a 
         assertEqual(s.trade.state, "unknown"); assertEqual(s.trade.reasonKey, "collectible")
         -- The cell's word is the kind (NS.CollectCells.Text), not a verdict.
         assertEqual(NS.CollectCells.Text(s.me), ({ lockbox = "Lockbox", container = "Container",
-            reagent = "Reagent", questItem = "Darkmoon card", item = "Item" })[v])
+            reagent = "Reagent", questItem = T.forever and "Darkmoon card" or "Quest item", item = "Item" })[v])
         assertFalse(NS.Toast.Qualifies(s, 0), v .. ": never toasts")
     end
 end)
@@ -689,6 +728,26 @@ test("test mode data: History holds every item kind, and a boss kill with an upg
     assertTrue(bossUpgrade, "Upgrades for me by boss has a row")
 end)
 
+-- TS-3 of docs/test-sim/2026-12-30/. red under: no History sample of the kinds that are neither gear nor
+-- collected, one with no category (it reads as Equipment), or a snapshot that drops the word
+test("test mode data: History holds the five kind words, as NS.History keeps them", function()
+    local NS = T.newAddon()
+    local byVerdict = {}
+    for _, r in ipairs(sampleEntries(NS)) do
+        if r.e.me.collect then byVerdict[r.e.me.verdict] = r.e end
+    end
+    local quest = T.forever and "Darkmoon card" or "Quest item"
+    for v, want in pairs({ lockbox = { "lockbox", "Lockbox" }, container = { "container", "Container" },
+            reagent = { "reagent", "Reagent" }, questItem = { "questItem", quest }, item = { "other", "Item" } }) do
+        local e = byVerdict[v]
+        assertTrue(e ~= nil, "a " .. v .. " entry")
+        assertEqual(e.category, want[1]); assertEqual(NS.InsightsFilters.CategoryOf(e), want[1])
+        assertEqual(NS.CollectCells.Text(e.me), want[2])
+        assertEqual(e.equipLoc, "", v .. ": no slot"); assertEqual(e.outcome, "seen"); assertNil(e.them)
+        assertNil(e.me.reasonKey)
+    end
+end)
+
 test("test mode data: a key run and four bosses, every item a pool item that keeps its slot", function()
     local NS, specs, ids = placeholders()
     local groups, slots = {}, {}
@@ -755,6 +814,62 @@ test("test mode data: an empty pool gives no sample, and a pool short of a slot 
     local specs = TD.Placeholders(1000, YOU, src)
     assertEqual(#specs, 40, "every state still shows")
     for _, s in ipairs(specs) do assertTrue(ids[idOf(s.link)] == true) end
+end)
+
+-- Which sample each drop of the History takes and who looted it, pinned group by group as they were
+-- before TD.History was split into helpers (CCN 18): the others' rows and yours each in their own
+-- turn across the groups, a group's own list by its place, and the looters the group's members in turn.
+test("test mode data: each History drop takes its sample row and its looter in turn", function()
+    local NS = T.newAddon()
+    local TD = NS.TestData
+    local keyOf, byKey = {}, {}
+    for key, m in pairs(TD.MEMBERS) do keyOf[m.name] = key end
+    for _, g in ipairs(TD.History(5000000, YOU, (source(NS))).groups) do byKey[g.key] = g end
+    local function told(i)
+        local out = {}
+        for _, e in ipairs(byKey["test:history:" .. i].drops) do
+            out[#out + 1] = ("%s %s %s%s"):format(e.isMine and "you" or keyOf[e.looter] or "?", e.outcome,
+                e.me.verdict, e.me.ilvlDelta or "")
+        end
+        return table.concat(out, ", ")
+    end
+    local want = {
+        [1] = "m02 seen downgrade-6, you offered downgrade-8, m04 asked upgrade7, m05 seen sidegrade1, m06 seen cantUse",
+        [2] = "m03 received upgrade12, m04 seen downgrade-15, m05 declined upgrade3, m06 seen downgrade-3",
+        [3] = "m04 asked cantUse, m05 received cantUse, m06 seen upgrade5, you seen upgrade9, m08 asked upgrade8",
+        [4] = "m05 seen sidegrade2, m06 expired upgrade4, m07 seen downgrade-5, m08 seen upgrade6",
+        [5] = "you tradedAway downgrade-12, m02 seen downgrade-6",
+        [6] = "m15 asked upgrade7, m13 seen sidegrade1",
+        [7] = T.forever and "m03 seen cantUse, m04 received upgrade12, you expired downgrade-20, m06 seen downgrade-15"
+            or "m08 seen cantUse, m09 received upgrade12, you expired downgrade-20, m11 seen downgrade-15",
+        [8] = T.forever and "m04 declined upgrade3, m05 seen downgrade-3, m06 asked cantUse, m07 received cantUse"
+            or "m09 declined upgrade3, m10 seen downgrade-3, m11 asked cantUse, m12 received cantUse",
+        [9] = T.forever and "m05 seen upgrade5, m06 asked upgrade8, m07 seen sidegrade2, m08 expired upgrade4, m09 seen downgrade-5"
+            or "m10 seen upgrade5, m11 asked upgrade8, m12 seen sidegrade2, m13 expired upgrade4, m14 seen downgrade-5",
+        [10] = "m15 seen upgrade6",
+        [11] = "m23 seen downgrade-6, you seen upgrade23",
+        [12] = "m14 asked upgrade7",
+        [13] = "you offered downgrade-8, m02 seen sidegrade1, m01 seen cantUse",
+        [14] = "m15 received upgrade12, m13 seen downgrade-15",
+        [15] = "you seen upgrade9, m12 declined upgrade3, m13 seen downgrade-3, m14 asked cantUse",
+        [16] = "m12 received cantUse, m13 seen upgrade5, m14 asked upgrade8",
+        [17] = "m13 seen sidegrade2, m14 expired upgrade4, m15 seen downgrade-5, m16 seen upgrade6, m17 seen downgrade-6",
+        [18] = "m19 asked upgrade7, you tradedAway downgrade-12",
+        [19] = "m23 seen sidegrade1, you expired downgrade-20",
+        [20] = "m14 seen cantUse, m18 received upgrade12",
+        [21] = "m05 seen downgrade-15, m02 declined upgrade3",
+        [22] = "you seen upgrade23, m13 seen downgrade-3",
+        [23] = "m23 seen newCollect, you seen collected, m06 seen collectUnknown",
+        [24] = "m06 seen newCollect, you seen cantUse, m08 asked upgrade7",
+        [25] = "m12 received upgrade6, m08 seen downgrade-4",
+        [26] = "m12 received upgrade10",
+        [27] = "m09 seen lockbox, m10 seen container, m11 seen reagent, m12 seen questItem, m13 seen item",
+        [28] = "m14 asked cantUse, m18 received cantUse",
+        [29] = "you offered downgrade-8, m02 seen upgrade5",
+        [30] = "m12 asked upgrade8, you seen upgrade9, m14 seen sidegrade2, m15 expired upgrade4",
+    }
+    assertEqual(#want, #TD.HISTORY)
+    for i = 1, #want do assertEqual(told(i), want[i], "group " .. i) end
 end)
 
 test("test mode data: the History sample has your groups, every outcome, and an alt's, oldest first", function()

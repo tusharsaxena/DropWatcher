@@ -134,12 +134,6 @@ local function slotKey(row)
     return L["Other"]
 end
 
--- Each row's reads, made once and written onto the row itself: the Insights tab keeps its rows
--- while the log has not moved (modules/WindowInsights.lua), so a filter pick or Reset reads none of
--- them again (PL-R-DropWatcher CACHE). A row a moved log builds is a fresh table, read afresh.
--- PACKED: on the row, not a table of their own, and a false is left nil, so a typical row's facets
--- and reads fit the hash its eleven facets already take (sixteen slots): the reads cost no table
--- and no growth at the log's ceiling. `verdict` is never nil once read: it is the mark.
 -- A drop of yours: whether and when you offered it.
 local function mineFacts(row, e, IF)
     row.mine = true
@@ -160,6 +154,12 @@ local function theirsFacts(row, e, IF)
     if e.outcome == "received" then row.gain, row.gainLegacy = IS.Gain(e) end
 end
 
+-- Each row's reads, made once and written onto the row itself: the Insights tab keeps its rows
+-- while the log has not moved (modules/WindowInsights.lua), so a filter pick or Reset reads none of
+-- them again (PL-R-DropWatcher CACHE). A row a moved log builds is a fresh table, read afresh.
+-- PACKED: on the row, not a table of their own, and a false is left nil, so a typical row's facets
+-- and reads fit the hash its eleven facets already take (sixteen slots): the reads cost no table
+-- and no growth at the log's ceiling. `verdict` is never nil once read: it is the mark.
 local function factsOf(row)
     if row.verdict ~= nil then return row end
     local e, IF = row.e, NS.InsightsFilters

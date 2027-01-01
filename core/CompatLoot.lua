@@ -1,6 +1,6 @@
 local _, NS = ...
 -- core/CompatLoot.lua — the loot history and group-loot roll reads (Forever port design §5.1, plan
--- DW-FP13): a drop's whole roll table, an encounter's drops and its name, the history clock, your
+-- DW-FP13): a drop's whole roll table, an encounter's drops, the history clock, your
 -- open rolls, one roll's item and its time left (rolls UX RX-02), the loot method, the group's loot
 -- threshold (rolls UX RX-03) and the loot window's slots (design §6,
 -- DW-FP18), published on NS.Compat like the rest of the compat family, split
@@ -166,20 +166,6 @@ function Compat.LootHistoryEncounters()
         if id then out[#out + 1] = id end
     end
     return out
-end
-
---- An encounter's name (C_LootHistory.GetInfoForEncounter's encounterName), or nil: a non-plain
---- id, an unknown encounter, an empty or secret name, or no API. Trash and open-world ids are
---- opaque (R2 §6), so this name is the one way to label them.
---- @param encounterID number
---- @return string|nil
-function Compat.LootHistoryEncounter(encounterID)
-    local api = history("GetInfoForEncounter")
-    if not (api and plainNumber(encounterID)) then return nil end
-    local e = plainTable(api.GetInfoForEncounter(encounterID))
-    local name = e and plainString(e.encounterName)
-    if name == "" then return nil end
-    return name
 end
 
 --- The loot history's clock (C_LootHistory.GetLootHistoryTime, the one startTime is on), or nil.

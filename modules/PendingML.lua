@@ -71,7 +71,7 @@ local function close(item, state)
 end
 
 local function expire(item, why)
-    NS.Debug(TAG, "ml item %s: expired (%s)", tostring(item.id), why)
+    NS.Debug(TAG, "ml item %s: expired (%s)", item.id, why)
     close(item, "expired")
 end
 
@@ -81,7 +81,7 @@ local function admit(slot, key, lm, facts)
     local ok, why, out = NS.LootFeed.GateFor(facts, NS.Situations.Current())
     if not ok then
         P.Refuse(key)
-        return NS.Debug(TAG, "ml slot %s: %s not pending (%s)", key, tostring(slot.link), tostring(why))
+        return NS.Debug(TAG, "ml slot %s: %s not pending (%s)", key, slot.link, why)
     end
     local item = P.Hold({ kind = "ml", key = key, link = slot.link, itemID = NS.Item.ItemIDFromLink(slot.link),
         at = GetTime(), state = "awaiting", facts = facts, forced = out.forced, me = out.me, where = where(),
@@ -121,8 +121,17 @@ function P.OnLootOpened()
     local lm = NS.Compat.LootMethod()
     if not (lm and lm.method == "master") or lm.isML then return end
     lm.threshold = NS.Compat.LootThreshold()
-    for _, slot in ipairs(NS.Compat.LootSlots()) do
-        if slot.link and slot.sourceGUID and slot.quality and slot.quality >= lm.threshold then open(slot, lm) end
+    local slots, reached = NS.Compat.LootSlots(), 0
+    for _, slot in ipairs(slots) do
+        if slot.link and slot.sourceGUID and slot.quality and slot.quality >= lm.threshold then
+            reached = reached + 1
+            open(slot, lm)
+        end
+    end
+    -- LOOT_READY and LOOT_OPENED both come for one corpse: its GUID keeps it to one line.
+    if reached == 0 then
+        NS.DebugChanged("pending.ml", TAG, "master loot: 0 of %d items at the threshold (%s)", #slots,
+            slots[1] and slots[1].sourceGUID)
     end
 end
 
@@ -136,7 +145,7 @@ function P.ClaimML(itemID)
     local t = GetTime()
     for _, item in ipairs(mlItems()) do   -- oldest first
         if item.itemID == itemID and t - item.at <= P.ASSIGN_WINDOW then
-            NS.Debug(TAG, "ml item %s: assigned", tostring(item.id))
+            NS.Debug(TAG, "ml item %s: assigned", item.id)
             close(item, "assigned")
             return item.id, item.askedML
         end
@@ -152,7 +161,7 @@ function P.NoteAskedML(id)
     local item = P.Get(id)
     if not (item and item.kind == "ml") then return false end
     item.askedML = true
-    NS.Debug(TAG, "ml item %s: asked", tostring(id))
+    NS.Debug(TAG, "ml item %s: asked", id)
     return true
 end
 

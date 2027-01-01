@@ -151,7 +151,7 @@ L["Loot your group receives appears here, grouped by boss."] = "Loot your group 
 L["No drops yet"] = "No drops yet"
 L["Placeholder boss"] = "Placeholder boss"
 L["Placeholder key run"] = "Placeholder key run"
--- WoW Forever's sample places (modules/TestData.lua): its pool is your own gear, which no journal
+-- WoW Forever's sample places (modules/TestDataForever.lua): its pool is your own gear, which no journal
 -- places, so each content names an instance, its bosses and its difficulty
 L["Shadowfang Keep"] = "Shadowfang Keep"
 L["Razorclaw the Butcher"] = "Razorclaw the Butcher"
@@ -204,8 +204,8 @@ L["Diagnostic report written to the debug console: %d lines. Use Copy to share i
 L["General"] = "General"
 L["No drops yet. Loot your group receives appears here."] = "No drops yet. Loot your group receives appears here."
 L["Profiles"] = "Profiles"
-L["Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."] =
-    "Reset this profile to the addon's defaults? Everything you have configured in it is discarded \226\128\148 your other profiles are not affected."
+L["Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."] =
+    "Reset this profile to the addon's defaults? Everything you have configured or added in it is discarded \226\128\148 your other profiles are not affected."
 L["Settings panel is not available."] = "Settings panel is not available."
 L["Slash Commands"] = "Slash Commands"
 L["Announced in %s: %s"] = "Announced in %s: %s"
@@ -227,8 +227,8 @@ L["|cffFFFF00%s|r takes a setting path: |cffFFFF00%s|r (try |cffFFFF00%s|r). To 
 -- Auto-ask's one-time notice (modules/AutoAsk.lua, design spec §9.4)
 L["Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."] =
     "Auto-ask is on: when someone else loots a likely tradeable upgrade of %d or more item levels for you, a prompt shows %d seconds after the boss kill or the drop; click its Ask to whisper your ask template."
-L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."] =
-    "It holds off when you ask yourself, they leave or you get the item. Turn it off in Settings > Messages > Auto-ask."
+L["It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."] =
+    "It holds off when you ask yourself, they leave or you get the item. Turn it off in Messages > Auto-ask."
 
 -- The simulator (core/SimSetup.lua, modules/Sim.lua, simulator spec §5): the printed sends and
 -- hand-overs, the refusals, start and stop
@@ -269,7 +269,7 @@ L["Simulate a group session through the real engine — `/dw sim` for its verbs"
 L["%s pull: engage the next simulated boss."] = "%s pull: engage the next simulated boss."
 L["%s kill: kill the engaged simulated boss."] = "%s kill: kill the engaged simulated boss."
 L["%s loot [n] [player|me]: a burst of n simulated drops."] = "%s loot [n] [player|me]: a burst of n simulated drops."
-L["%s drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]: one simulated drop of that kind."] = "%s drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]: one simulated drop of that kind."
+L["%s drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]: one simulated drop of that kind."] = "%s drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]: one simulated drop of that kind."
 L["%s lockdown on|off: turn the simulated chat lockdown on or off."] = "%s lockdown on|off: turn the simulated chat lockdown on or off."
 L["%s trade <drop id>: complete a simulated trade of that drop."] = "%s trade <drop id>: complete a simulated trade of that drop."
 L["Simulated %s: %d members, %d sends printed."] = "Simulated %s: %d members, %d sends printed."
@@ -962,6 +962,7 @@ L["not an upgrade for %s"] = "not an upgrade for %s"
 L["group loot: four hours to trade"] = "group loot: four hours to trade"
 L["bind on equip"] = "bind on equip"
 L["bind on pickup"] = "bind on pickup"
+L["Epic loot"] = "Epic loot"
 L["Big upgrade for you"] = "Big upgrade for you"
 L["Auto-ask: click Ask to whisper"] = "Auto-ask: click Ask to whisper"
 L["Off-spec upgrade for you (%s)"] = "Off-spec upgrade for you (%s)"

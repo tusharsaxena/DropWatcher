@@ -14,10 +14,10 @@ each client's own rules, a feature the other lacks absent there (`module-map.md`
 features), and everyone's loot rolls on both.
 
 It respects Midnight's addon restrictions: asks queue while chat sending is restricted, and every
-value the client may hand over as a secret is guarded. It is quiet by default; auto-ask, toasts and
-sound are opt-in.
+value the client may hand over as a secret is guarded. It is quiet by default: the upgrade toast is on,
+and auto-ask and sound are opt-in.
 
-## What exists at v2.2.0
+## What exists at v2.3.0
 
 Everything design spec §1 puts in v1 is built; what is still owed is the in-game sign-off
 ([`smoke-tests.md`](smoke-tests.md)).
@@ -49,12 +49,15 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   (every drop the feed showed, kept across sessions on every character, with its outcome and a
   detail card that expands inline), plus the filter bar, the footer's health line, the restriction
   badge, Scan group, minimize, test mode and auto-open.
+- **The loot specialization reminder** (issue #7, `modules/LootSpec.lua`, Retail only, off by
+  default). One chat line on entering a dungeon, raid, keystone or delve when your loot specialization
+  is set to another specialization than the one you play. It never changes the loot specialization.
 - **Insights** (issue #12, [`superpowers/specs/2026-11-05-drop-watcher-insights-design.md`](superpowers/specs/2026-11-05-drop-watcher-insights-design.md)).
   A third tab of charts over the kept history, drawn through LibKa0s-Charts-1.0: eight cards (drops
   seen, upgrades for you, asks sent, items received, ask success, active days, offers sent, traded
-  away) and fourteen sections (drops by outcome, your verdicts, trade estimates, upgrades by instance
+  away) and fifteen sections (drops by outcome, your verdicts, trade estimates, upgrades by instance
   and by boss, top instances per visit, the most generous members, the item level items received
-  gained you, asks and drops per day, and drops by looter class, quality, slot and item kind). Its
+  gained you, asks and drops per day, when items drop by weekday and hour, and drops by looter class, quality, slot and item kind). Its
   own bar of seven filters (Character, Instance, Difficulty, Situation, Date, Quality, Category),
   each listing only the values present with their counts; the footer names the period the kept history
   covers. `/dw insights` opens it.
@@ -100,7 +103,7 @@ Everything design spec §1 puts in v1 is built; what is still owed is the in-gam
   default: DW-T2), on for a new profile since 2026-10-25, and
   auto-ask, off by default: a one-click prompt, never a whisper on its own (DW-5).
 - **Test mode and the simulator.** `/dw test` fills every surface with sample drops of real items in
-  every state, a sample roll and four weeks of sample History (session-only, ended by its own switch,
+  every state, a sample roll and ten weeks of sample History (session-only, ended by its own switch,
   combat or Reset all settings). `/dw sim` plays a made-up group through the real engine, nothing sent
   and nothing saved: the scenarios `key`, `dungeon`, `raid`, `lfr`, `delve` and `world` on Retail,
   `dungeon`, `raid` and `world` on WoW Forever, and the host verbs `trade`, `roll`, `raid`, `ml` and
@@ -134,10 +137,12 @@ Two item-ID lists override the kinds (Drops › Item lists, or `/dw whitelist|bl
 lets an item through whatever its kind, the minimum item level and the quality gate say, but not the
 situation gate; Never watch hides it, gear included, and wins over Always watch. An ID sits on one
 list at a time. Test mode's sixth boss draws every kind: a mount, a pet, a toy, a recipe, a cosmetic
-and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent, a Darkmoon card and a catch-all item,
+and a tier token beside its gear, and (TS-3) a lockbox, a container, a reagent, a tradeable quest item (a Darkmoon card on
+WoW Forever, a plain quest item on Retail) and a catch-all item, and its History holds every kind too,
 each a kind the pool lacks drawn on another item and named for its kind. The simulator
-(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens and the collectibles; the
-lockbox, container, reagent, quest item and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
+(`/dw sim drop <kind>`, one burst line in eight) produces gear, tier tokens, the collectibles and
+(`questitem`, WoW Forever's curated Darkmoon card) a tradeable quest item; the lockbox, container, reagent
+and catch-all kinds reach it only when the journal lists such an item. Enum values are resolved by name (the brackets are the
 12.x numbers).
 
 | Category | Default | Detection | Collected or known | Shown as |
@@ -159,8 +164,8 @@ A collectible (mount, pet, toy, recipe, cosmetic), a lockbox, a container, a rea
 lets in are feed-only: no Ask, toast, AutoAsk, Offer, Announce, Post my tradeables or glow, and no
 Me/Them gain (the kind word stands where gear shows a verdict, never Unknown; your roll popup reads
 the same word for any roll). Not watched unless rolled on with the catch-all on: soulbound quest items and quest starters,
-reagents (high quality included), Junk that does not open, keystones, currencies (never `|Hitem:`
-loot lines), profession tools and accessories, gems, trade goods, item enhancements, consumables and
+items of the client's Reagent class [5] (Trade Goods are watched as Crafting reagents, above), Junk that does not open, keystones, currencies (never `|Hitem:`
+loot lines), profession tools and accessories, items of the Gem class [3], item enhancements, consumables and
 housing decor. A caged battle pet arrives as a `|Hbattlepet:` link and is never watched; only
 companion items are.
 
@@ -170,7 +175,7 @@ companion items are.
   popup.
 - Wishlists, BiS lists, tier and catalyst flags, Droptimizer import.
 - Addon-to-addon communication, and interop with other loot-trading addons.
-- Void Core tracking, loot-spec nudges.
+- Void Core tracking.
 - Item Search: where an item comes from, its quests and recipes, and a Keep / Hold / Auction /
   Vendor / Toss badge on every item tooltip (DropWatcher#17). It moved to its own addon, Ka0s Item
   Search, now Ka0s Search Master (https://github.com/tusharsaxena/SearchMaster, WoW Forever), and Drop Watcher keeps nothing

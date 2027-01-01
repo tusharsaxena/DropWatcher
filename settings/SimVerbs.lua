@@ -4,8 +4,8 @@ local _, NS = ...
 -- group-loot roll, chosen and won over the next seconds; DW-FP17), `raid` (a 40-player raid roll on
 -- several items, for the Rolls panel's raid mode; rolls panel design §3.6, RX-19), `ml` (an Epic awaiting a
 -- simulated master looter, handed out after about 20 seconds; DW-FP19),
--- `drop <kind> [player|me]` (one item of a kind: equipment, token, mount, pet, toy, recipe or
--- cosmetic; issue #13), `lockdown on|off` and `trade <dropID>`, the lines that say why one did nothing, their usage
+-- `drop <kind> [player|me]` (one item of a kind: equipment, token, mount, pet, toy, recipe,
+-- cosmetic or questitem; issue #13), `lockdown on|off` and `trade <dropID>`, the lines that say why one did nothing, their usage
 -- lines and the status line's host part. settings/Slash.lua's `sim` row hands the whole argument
 -- to NS.Sim:RunVerb (a feature verb, so the dispatcher refuses it while the addon is disabled), and
 -- LibKa0s-Sim-1.0 owns the generic grammar: the bare form (the status, the usage and the step
@@ -44,7 +44,7 @@ end
 
 -- `drop <kind> [player|me]`: the kind as the verb names it, the rest a looter's name.
 local DROP_KIND = { equipment = "equipment", token = "tierToken", mount = "mount", pet = "pet", toy = "toy",
-    recipe = "recipe", cosmetic = "cosmetic" }
+    recipe = "recipe", cosmetic = "cosmetic", questitem = "questItem" }
 V.DROP_KIND = DROP_KIND
 
 local function parseDrop(w)
@@ -170,7 +170,7 @@ do
         L["%s pull: engage the next simulated boss."]:format(s),
         L["%s kill: kill the engaged simulated boss."]:format(s),
         L["%s loot [n] [player|me]: a burst of n simulated drops."]:format(s),
-        L["%s drop equipment|token|mount|pet|toy|recipe|cosmetic [player|me]: one simulated drop of that kind."]:format(s),
+        L["%s drop equipment|token|mount|pet|toy|recipe|cosmetic|questitem [player|me]: one simulated drop of that kind."]:format(s),
         L["%s lockdown on|off: turn the simulated chat lockdown on or off."]:format(s),
         L["%s trade <drop id>: complete a simulated trade of that drop."]:format(s),
         L["%s roll: a simulated group-loot roll, chosen and won over the next seconds."]:format(s),
