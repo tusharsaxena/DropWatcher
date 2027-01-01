@@ -27,8 +27,6 @@
 
 ## The owner, a decision
 
-- **`BAND:third-release-run`** (`docs/ARCHITECTURE.md:385`), which changes files and so holds the verdict until it is answered: modules/CompactGroup.lua (1052 lines) and modules/Window.lua (1099 lines) have now been accepted over 1000 lines for three releases, the most the standard allows without a tracked record: shall they join the twelve files already tracked as DRW-30?
-  Recommendation: Yes: it changes only documents, so this release run stays good. Splitting the two files instead would change code and need a new release run.
 - **The version:** confirm 2.3.0 and its notes (`03_VERSION.md`).
 - W1: 22 older smoke checks still open (`01_CHECKLIST.md`).
 - W2: eight open enhancements. #29 and #24 are untriaged.
@@ -37,7 +35,7 @@
 
 ## A command
 
-- `/dev-copilot:wow-pre-release DropWatcher`, after the answer and the in-game rows. It carries the answer out and runs this checklist again.
+- `/dev-copilot:wow-pre-release DropWatcher`, after the in-game rows. It runs this checklist again.
 - W3: `/dev-copilot:wow-screenshot-showcase`, if the owner wants new screenshots.
 
 ## The bump

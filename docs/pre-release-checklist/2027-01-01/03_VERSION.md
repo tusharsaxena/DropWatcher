@@ -17,6 +17,9 @@ History to 90. W4 does not hold: player files changed.
 
 | Commit | Level | Subject | Reason |
 |---|---|---|---|
+| 47c732b | none | BAND:third-release-run: track CompactGroup.lua and Window.lua as DRW-30 | touches only paths .pkgmeta ignores |
+| 9d52fbf | none | Pre-release: the owner's answers to the last list, 2027-01-01 | touches only paths .pkgmeta ignores |
+| 79d2b3c | none | Record release checklist 2027-01-01 | touches only paths .pkgmeta ignores |
 | d748c86 | none | Record automated tests 20270101-032725 for 2.3.0 | touches only paths .pkgmeta ignores |
 | c7e6e24 | none | docs: correct four stale lines about file sizes and the length of /dw list | touches only paths .pkgmeta ignores |
 | 5a7d87e | none | docs(test-sim): look at the test and sim data after the dead-name cleanup, with nothing to fix | touches only paths .pkgmeta ignores |
@@ -93,7 +96,8 @@ History to 90. W4 does not hold: player files changed.
 
 ## Release notes
 
-This chain's words, from the version step of the same run; the de-AI pass ran there. The owner has not changed them.
+This chain's words, from the version step earlier today; the de-AI pass ran there. Nothing a player sees changed since, and the owner
+has not changed them.
 
 - Added a Tradeable quest items kind, on by default: quest items that aren't soulbound now show as Quest item, and on WoW Forever a Darkmoon card shows as Darkmoon card<br>- Added When items drop to the Insights tab, a chart of your history's drops by day of the week and hour<br>- History now keeps 90 days by default, up from 30. If yours was set to 30 days it moves to 90 too; any other choice stays as it was<br>- Added the toast's opacity, sound and sound channel under Settings › Alerts › Toast, and Tool window scale under Settings › General › Window for the skin picker, simulator and debug windows<br>- Changed the settings pages: tooltips now give each setting's default, several labels are renamed (Close after is now Auto-close delay), and Defaults on the Comparison page asks before it discards your stat weights
 

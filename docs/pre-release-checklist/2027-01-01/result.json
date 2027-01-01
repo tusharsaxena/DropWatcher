@@ -4,7 +4,7 @@
   "date": "2027-01-01",
   "moment": "check",
   "verdict": "blocked",
-  "evaluated_head": "d748c8671b43f0a6aecd0a56f3a70e4ddc66d8cb",
+  "evaluated_head": "47c732bb38e989a88d3620c2cde705915ec90d1c",
   "standard_version": "2.154.0",
   "libka0s": "v1.152.0",
   "interface": {
@@ -879,25 +879,10 @@
       "recommendation": "Yes: it changes only documents, so this release run stays good. Splitting the two files instead would change code and need a new release run.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
-      "applied": false
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
+      "applied": true
     }
   ],
-  "steps": [
-    {
-      "id": "version",
-      "status": "done",
-      "head": "c7e6e244a775510c68fe606e8b4fef6e528715b4",
-      "commits": []
-    },
-    {
-      "id": "tests",
-      "status": "done",
-      "head": "d748c8671b43f0a6aecd0a56f3a70e4ddc66d8cb",
-      "commits": [
-        "d748c8671b43f0a6aecd0a56f3a70e4ddc66d8cb"
-      ]
-    }
-  ]
+  "steps": []
 }

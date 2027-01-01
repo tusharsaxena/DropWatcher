@@ -1,14 +1,14 @@
 # DropWatcher: checklist, 2027-01-01
 
-Moment: check. Standard v2.154.0. HEAD `d748c86` on `feat/2026-12-30-pre-release`. Last release: 2.2.0-release (2026-12-26), 73 commits since
-(83 with merges).
+Moment: check. Standard v2.154.0. HEAD `47c732b` on `feat/2026-12-30-pre-release`. Last release: 2.2.0-release (2026-12-26), 76 commits since
+(86 with merges).
 
 | Id | Check | State | Evidence |
 |---|---|---|---|
 | releasing-§2.B1 | Clean, current branch | pass | `branch.dirty` empty; after `git fetch`, `git rev-list --count HEAD..origin/master` prints 0. On `feat/2026-12-30-pre-release` |
 | releasing-§2.B2 | Vendored LibKa0s is the newest tag | pass | `CLAUDE.md:49` v1.152.0 = newest remote tag v1.152.0; the payload identity suite passes in the commit gate |
 | releasing-§2.B3 | Standard reference current | pass | TOC `## X-Standard:`, README badge and `CLAUDE.md` section present; both quirks stamps 2.154.0 = current |
-| releasing-§2.B4 | Four-suite battery | pass | Commit gate at HEAD green (below). Battery `docs/automated-tests/20270101-032725/manifest.json`, release 2.3.0 at c7e6e24: lint, tests, perf and complexity `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0. `holds --step tests --version 2.3.0` prints `holds`. Its `ANALYSIS.md` records the Forever pass: 2751 passed, 0 failed |
+| releasing-§2.B4 | Four-suite battery | pass | Commit gate at HEAD green (below). Battery `docs/automated-tests/20270101-032725/manifest.json`, release 2.3.0 at c7e6e24: lint, tests, perf and complexity `pass`, tests failed 0, complexity warnings 0, `blindFiles` 0, `crashedFiles` 0. Only files under `docs/` changed since, and `holds --step tests --version 2.3.0` prints `holds`. Its `ANALYSIS.md` records the Forever pass: 2751 passed, 0 failed |
 | releasing-§2.B5 | Interface numbers current | pass | `DropWatcher.toc` 120107, 16001, the shape for `retail+forever`; Retail 120107 and Forever 16001 passed in by the pre-release run; README badges 12.1.7 and 1.60.1, `badges_match: true` |
 | releasing-§2.B6 | Quirks catalogs current | pass | `docs/midnight-quirks.md` and `docs/forever-quirks.md` present, both expected, both stamped 2.154.0 |
 | releasing-§2.B7 | Loads clean on each client | block | REL-LOAD-1, `docs/smoke-tests.md:5651`: `Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)`. Both dates are before the tag (2026-12-26) |
@@ -17,10 +17,10 @@ Moment: check. Standard v2.154.0. HEAD `d748c86` on `feat/2026-12-30-pre-release
 | releasing-§2.B10 | Changed schema has an upgrade test | pass | Schema 19 to 20 (`core/Database.lua:491`). `tests/test_database.lua:468` seeds a store stamped 19 with a stored 30 days, runs the login and asserts 90 at the same path; `:482` keeps every other window. Both pass in the gate |
 | releasing-§2.B11 | Changed hot paths have a fresh capture | block | The item tooltip fill changed after the newest capture (`docs/perf-analysis/20261210-120439/`): `CC.KindRows` (`modules/CollectCells.lua:372`), called through `RT.AddKindRows` (`modules/RowTooltip.lua:271`) from the item icon (`modules/WindowGroup.lua:459`), adds a Kind row for tradeable quest items and reagents (6460567, 1b0e4a8, 8210110). No waiver in the attempt file |
 | releasing-§2.B12 | Version named everywhere | owed | After the bump. The TOC and the README top row say 2.2.0 today |
-| releasing-§2.B13 | No doc drift outside the README | pass | No finding. The docs step synced at c7e6e24 and `holds --step docs` prints `holds`; the mechanical part was run again here (below) |
+| releasing-§2.B13 | No doc drift outside the README | pass | No finding. The docs step synced at c7e6e24. `holds --step docs` names one file changed since, `docs/ARCHITECTURE.md`: the DRW-30 row the owner approved (47c732b), read here against the tree (below) |
 | releasing-§2.B14 | CurseForge page matches the repo | owed | After the bump (`/dev-copilot:wow-update-curseforge-project apply`). Published (`X-Curse-Project-ID` 1748054), `docs/curseforge.json` present at HEAD |
 | releasing-§2.B15 | Test and sim data re-looked at | pass | The battery's `ANALYSIS.md`, `## Preview and simulation data`: Current, from `docs/test-sim/2027-01-01/`. No P1 row open in its `03_FIX_LIST.md`; one P3 (C-1) the owner answered `leave` |
-| releasing-§2.B16 | README passes the README check | pass | 174 lines, no finding. Counter: 115, 180, 243, 143, 191, 209, 106, 218 (cap 300), configuration line 26 (`README.md:101`), total 1431 of 1500, no lead, no table. No numbered list, no placeholder; Tests badge 2864 = `docs/test-cases.md:3478`; every relative link tracked |
+| releasing-§2.B16 | README passes the README check | pass | `README.md` is unchanged since the check earlier today: 174 lines, no finding. Counter: 115, 180, 243, 143, 191, 209, 106, 218 (cap 300), configuration line 26 (`README.md:101`), total 1431 of 1500, no lead, no table. No numbered list, no placeholder; Tests badge 2864 = `docs/test-cases.md:3478`; every relative link tracked |
 | releasing-§2.B17 | No open MUST deviation at Medium or above | pass | `docs/audits/2026-12-31-2/02_DEVIATIONS.md` against v2.154.0: High 0, Medium 0 |
 | releasing-§2.B18 | The log can explain a bug; no unsafe line | pass | `docs/debug-coverage/2027-01-01/` has no open row (`03_FIX_LIST.md`: nothing to fix; `04_PLAN.md`: closed); `holds --step debug` prints `holds`. The flows ruled out are in `docs/debug.md:134` |
 | releasing-§2.W1 | Older smoke debt | warn | 22 older checks open (below) |
@@ -73,15 +73,14 @@ Judged not hot: the addon's own code sets no `OnUpdate` and listens to no combat
 `libs/LibKa0s/TooltipBlockRoles.lua` changed, and nothing in this addon calls that block. The toast's opacity and sound are read
 as a toast shows. The full list is `hot_paths` in `facts.json`.
 
-### B13: what was run again here
+### B13: what was read here
 
-- Every file directly under `docs/` and every folder there is named in the documentation map, and every shipped Lua file in
-  `docs/module-map.md`.
-- Paths named in comments and in the live docs: none past the end of its file. The ones that do not resolve here name another
-  repo, or a file the text itself says is gone.
-- Names nothing reads: none new. The four `core/Constants.lua` tables only the tests and the seed check read are ruled by the
-  owner: leave (`DEAD:core/Constants.lua:SLOT_KIND`). The other names no shipped file calls are read by the suites.
-- `docs/performance.md:144` (61 budget checks, and 21 at the ceilings) agrees with the battery's 82.
+No Lua file, no README and no smoke check changed since this morning's check at d748c86, which found nothing. Since then:
+
+- `docs/ARCHITECTURE.md:385`: the DRW-30 row names fourteen files. All fourteen exist and are between 1000 and 1500 lines, and
+  they are the fourteen `docs/automated-tests/RESULTS.md` marks as tracked under DRW-30. The other three files in the band
+  (`modules/WindowHistory.lua`, `tests/test_history.lua`, `tests/test_toast.lua`) have not reached a third release run.
+- `docs/automated-tests/RESULTS.md:236` and `:239`: the line counts, 1052 and 1099, match the files.
 
 ### W1: older open checks (22)
 
@@ -131,4 +130,4 @@ None is cleared. Each has a blank Result; ASK-6 has a pass on its first Result a
 
 ### Commits since 2.2.0-release
 
-73, each with its level in `03_VERSION.md`.
+76, each with its level in `03_VERSION.md`.

@@ -1,7 +1,7 @@
 {
   "repo": "/mnt/d/Profile/Users/Tushar/Documents/GIT/DropWatcher",
   "addon": "DropWatcher",
-  "head": "d748c8671b43f0a6aecd0a56f3a70e4ddc66d8cb",
+  "head": "47c732bb38e989a88d3620c2cde705915ec90d1c",
   "roster": {
     "roster": "/mnt/d/Profile/Users/Tushar/Documents/GIT/WowAddonStandards/standards/ADDONS.md",
     "clients": "retail+forever",
@@ -24,7 +24,7 @@
     "date": "2026-12-26",
     "ancestor_of_head": true
   },
-  "commits_since_tag": 73,
+  "commits_since_tag": 76,
   "smoke": {
     "file": "docs/smoke-tests.md",
     "checks": 510,
@@ -457,6 +457,24 @@
       }
     ],
     "commits": [
+      {
+        "sha": "47c732bb38",
+        "subject": "BAND:third-release-run: track CompactGroup.lua and Window.lua as DRW-30",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "9d52fbf70c",
+        "subject": "Pre-release: the owner's answers to the last list, 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
+      {
+        "sha": "79d2b3cea5",
+        "subject": "Record release checklist 2027-01-01",
+        "level": "none",
+        "why": "touches only paths .pkgmeta ignores"
+      },
       {
         "sha": "d748c8671b",
         "subject": "Record automated tests 20270101-032725 for 2.3.0",
@@ -1989,8 +2007,6 @@
     "version": null,
     "interface": null,
     "waivers": [],
-    "open_questions": [
-      "BAND:third-release-run"
-    ]
+    "open_questions": []
   }
 }
