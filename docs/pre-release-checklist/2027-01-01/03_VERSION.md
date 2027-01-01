@@ -17,6 +17,7 @@ History to 90. W4 does not hold: player files changed.
 
 | Commit | Level | Subject | Reason |
 |---|---|---|---|
+| b25a634 | none | Record release checklist 2027-01-01 | touches only paths .pkgmeta ignores |
 | 454bfc2 | none | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | touches only paths .pkgmeta ignores |
 | 514c4e3 | none | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | touches only paths .pkgmeta ignores |
 | 7a7a80f | none | Record release checklist 2027-01-01 | touches only paths .pkgmeta ignores |
