@@ -459,7 +459,7 @@ Simulator, Window, Skin, Keybindings, with no Chat tab. Master controls' last ch
 all settings, is Announce load-time indexing in chat, on a line of its own and still unticked. Hover it → the tooltip
 ends `Default: on.` Tick it, get a few drops and `/reload` → one `Indexing done: drop feed ...` line in chat.
 Fail: a Chat tab, the switch in two places or in none, your choice lost, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-16. Toast opacity (settings review 2026-12-30, D-2).** Client: both. `/dw test` with Show a toast on, so a
 sample toast stays up. Settings › Alerts › Toast: Toast opacity is beside the toast's scale and reads 100% → the toast
@@ -467,7 +467,7 @@ looks as it did before the update. Drag it to 50% → the toast on screen turns 
 still solid. Drag it to its left end → 10%, still visible. Untick Show a toast → the slider is dimmed. Put it back with
 the page's Defaults → solid. Master opacity (General) still changes the window and not the toast.
 Fail: a toast fainter than before at 100%, no change until the next toast, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-17. Toast sound and Sound channel (settings review 2026-12-30, D-3).** Client: both. Settings › Alerts ›
 Toast: Toast sound and Sound channel sit under Play a sound and are dimmed until it is ticked. Tick it, leave both as
@@ -476,7 +476,7 @@ sounds, each with a button that plays it. Pick one, set Sound channel to Sound e
 picked sound, and the game's Effects volume slider changes how loud it is. Pick Epic loot → the old sound, on the picked
 channel.
 Fail: another sound or volume with nothing changed, silence, a channel that does not follow its slider, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-18. Comparison's Defaults asks first (settings review 2026-12-30, D-4).** Client: both. Settings › Comparison
 › Weights: change one weight. Press the page's Defaults → a question, `Reset the Comparison page to its defaults? Every
@@ -484,7 +484,7 @@ spec's stat weights and unwanted types are discarded, with the scoring settings.
 weight is as you set it. Defaults, then Yes → the weight is back and Scoring reads its defaults; on WoW Forever your
 Role stays. In combat, press Defaults → no question, one gray line in chat. Drops' Defaults still resets at once.
 Fail: a reset with no question, a weight lost on No, a question in combat, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-19. Every tooltip says its default (settings review 2026-12-30, D-6).** Client: both. Hover rows on each page
 → each one's words are followed by its default, read as the panel draws it, and then by any `Needs` line: Drops ›
@@ -494,7 +494,7 @@ Upgrade glow with a style of Auto cast sparkles, Main spec speed `Default: 0.125
 Toast, Toast scale `Default: 100%.` On WoW Forever, Comparison › Scoring's Role says `Default: Automatic.` above what
 Automatic picks now.
 Fail: a row with no default, one said twice, one after its `Needs` line, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-20. The renamed rows and questions (settings review 2026-12-30, D-7 to D-13).** Client: both. None is cut off
 in the panel, and each keeps the value you had: Drops › Situations, Auto-close delay (seconds); Drops › Rolls, Panel
@@ -506,7 +506,7 @@ every <page> setting on this profile to its default: ...`. Reset all settings as
 or added in it is discarded`; press No. With Solo's Track off, the footer's situation tooltip points at `Drops >
 Situations`.
 Fail: an old name, a label cut off, a value lost, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 **PANEL-21. The grayed boxes say what they need (settings review 2026-12-31, D-1 and D-2).** Client: both, Loot rule on
 Retail only. Drops › Situations, untick Track for Solo → its Auto-open, Quality and Loot rule gray. Hover each: Quality
@@ -514,7 +514,7 @@ and Loot rule end `Needs Track.`, and Auto-open ends `Needs Track. Needs Auto-op
 Tick Track again. Window › Icons, untick Show border → Color by item quality grays, and its tooltip ends `Default: off.
 Needs Show border.` Tick it again. No box or icon looks different from before.
 Fail: a `Needs` line missing, one before the default or said twice, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Profiles
 
@@ -712,7 +712,7 @@ the gray `No action` and no glow, and none of them toasts. Open each one's detai
 `Lockbox`, `Container`, `Reagent`, `Darkmoon card` (Retail: `Quest item`) or `Other loot`, with no Collection row. A kind the pool lacks is drawn on
 another item and named for its kind (on WoW Forever, whose pool is your own gear, all but the Darkmoon card,
 which is Ace of Portals once the client has loaded it). Fail: `Darkmoon card` on Retail, a
-verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result:
+verdict or gain on one of the five, an Ask or Offer on one, a toast for one, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 **STATE-14. Reset all settings ends test mode (TS-5, docs/test-sim/2026-12-09/).** Client: both. The headless
 `test_test_mode` (`Reset all settings ends it; the picker's preview is the only test mode after`) covers it.
@@ -865,7 +865,7 @@ off and loot → one `no auto-open in dungeon: Auto-open is off`, not one per dr
 delete it → `deleted '<name>'`. Stand still for a minute → no new line.
 Fail: a line per member or per drop where one is written above, a hide with no reason, a `<secret>` where a name
 should be, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Degraded
 
@@ -2642,14 +2642,14 @@ last boss shows a drop in gold, someone else's, with the gray `No action`: on Wo
 `Quest item`, `QUEST ITEM` and `Quest item` (TS-2, docs/test-sim/2026-12-30/). End test mode → entries kept in History
 before this version keep their old word (`Item` for a card or a coin). On Retail a Darkmoon card still reads
 `Reagent`. Insights' Your verdicts counts the cards and the coins as one row, `Quest item`. Fail: an old entry
-renamed, two rows in Insights, or a Lua error. Result:
+renamed, two rows in Insights, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 **COLL-13. A tradeable quest item locked to classes (R2-DW, LK-27, DropWatcher#27).** Client: WoW Forever. The headless
 `test_feed` and LibKa0s-Verdict-1.0's `test_verdict_facts` cover the rule. Tradeable quest items ticked, a quest item that
 is not soulbound and has a "Classes:" line dropped or rolled on (an Ahn'Qiraj idol or a Dire Maul class book) → `Quest
 item`, in gold, on a character of a class it names and on one of another class; its icon's tooltip says `Kind: Quest
 item`. Untick Tradeable quest items → the next one stays out of Drops. Fail: a tier token, an upgrade or an item
-level gain, `Can't use`, an Ask or a toast on one, or a Lua error. Result:
+level gain, `Can't use`, an Ask or a toast on one, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Gear
 
@@ -3520,7 +3520,7 @@ is faint, and its TEST strip and close mark are as solid as before and easy to r
 threshold to `1`, `/dw sim start raid` and play to the first loot step → each simulated toast is faint and its cyan SIM
 strip solid. `/dw sim stop`, then put Toast opacity and Gain threshold back.
 Fail: a strip that fades with the toast, a strip left on screen after its toast went, or a Lua error.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Upgrade glow
 
@@ -4713,7 +4713,7 @@ color. The verdict badges (`UPGRADE`, `LIKELY TRADEABLE`), the trade box and the
 boxes look as they did. Put Loot History's Farm Session panel beside it → its chips and these read as
 one style. Switch to Obsidian, WoW Midnight and High Contrast with a card open → the chips and their
 muted labels follow each skin. Fail: a label as bright as its value, a chip left in the old skin's
-colors, a verdict badge that lost its color, a chip that grew, or a Lua error. Result:
+colors, a verdict badge that lost its color, a chip that grew, or a Lua error. Result: pass (the owner's word, 2027-01-01)
 
 ## Rolls
 
@@ -5297,7 +5297,7 @@ error. Result: pass (owner-marked 2026-12-29)
 Window → hover **Tool window scale** → "Scales this addon's debug console, copy, simulator, performance and skin
 picker windows. Separate from Master scale.", then "Default: 1." Open each: `/dw debug`, the console's Copy,
 `/dw sim`, `/dw perf` and `/dw skin`. Fail: an export or icon window named, one of the five missing, or a Lua
-error. Result:
+error. Result: pass (the owner's word, 2027-01-01)
 
 ## Window titles
 
@@ -5347,7 +5347,7 @@ tab, Loot History's Farm Session panel open beside it. Every card has its small 
 its larger white figure under it, centered, on the same card; a figure with a color of its own keeps it;
 the cards are the size they were. Switch skins → they follow with no reload. Fail: a gold figure, a
 figure over its label, the two overlapping, or a card that keeps the old skin.
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## LibKa0s v1.145.0 re-vendor
 
@@ -5358,7 +5358,7 @@ Insights tab. In every section the bars start a small gap after the longest name
 the numbers, and all bars of a section start and end level; a legend stands under its section's bars. Change
 the skin and the window's scale → the same. Fail: a wide empty strip beside the numbers, text over a bar, or
 a name newly cut with "…".
-Result:
+Result: pass (the owner's word, 2027-01-01)
 
 ## Icon crop and the virtual band (IR-R-DropWatcher)
 
@@ -5648,4 +5648,4 @@ documentation spill) change no code the client runs, and have no in-client check
   (`/console scriptErrors 1`, or BugSack), log in to the world on Retail, then `/reload`; repeat on WoW
   Forever. No Lua error and no taint warning at login or after the reload, on either client. **Fail:**
   any Lua error naming this addon or LibKa0s, at login or after the reload.
-  Result: Retail: owner reported pass (2026-12-25); Forever: owner reported pass (2026-12-25)
+  Result: Retail: owner reported pass (2027-01-01); Forever: owner reported pass (2027-01-01)
