@@ -34,7 +34,8 @@
       "file": "03-compact.png",
       "skin": "ka0s",
       "setup": [
-        "As 01, then /dw compact"
+        "As 01, then /dw compact",
+        "Settings > Window > Layout: Card style on Detailed (the default)"
       ],
       "shows": "The compact view: the narrow column of drop cards with Trade, You and Them on each"
     },
@@ -46,7 +47,7 @@
         "As 01, then /dw full and /dw insights",
         "Leave the Character dropdown closed"
       ],
-      "shows": "The Insights tab: the count cards along the top and the charts under them"
+      "shows": "The Insights tab: the count cards along the top and the charts under them, as many as fit"
     },
     {
       "id": "05-toast",
