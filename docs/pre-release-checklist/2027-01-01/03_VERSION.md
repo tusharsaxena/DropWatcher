@@ -17,6 +17,9 @@ History to 90. W4 does not hold: player files changed.
 
 | Commit | Level | Subject | Reason |
 |---|---|---|---|
+| 454bfc2 | none | Smoke tests: the open release checks passed, the owner's word 2027-01-01 | touches only paths .pkgmeta ignores |
+| 514c4e3 | none | Pre-release: the owner waives the in-game capture for this release, 2027-01-01 | touches only paths .pkgmeta ignores |
+| 7a7a80f | none | Record release checklist 2027-01-01 | touches only paths .pkgmeta ignores |
 | 47c732b | none | BAND:third-release-run: track CompactGroup.lua and Window.lua as DRW-30 | touches only paths .pkgmeta ignores |
 | 9d52fbf | none | Pre-release: the owner's answers to the last list, 2027-01-01 | touches only paths .pkgmeta ignores |
 | 79d2b3c | none | Record release checklist 2027-01-01 | touches only paths .pkgmeta ignores |
