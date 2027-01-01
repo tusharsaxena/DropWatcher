@@ -813,8 +813,8 @@
       "recommendation": "Yes: it changes only documents, so this release run stays good. Splitting the two files instead would change code and need a new release run.",
       "changes_files": true,
       "blocks_release": false,
-      "answer": null,
-      "date": null,
+      "answer": "yes, as recommended",
+      "date": "2027-01-01",
       "applied": false
     }
   ],
